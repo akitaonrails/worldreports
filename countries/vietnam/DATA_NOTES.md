@@ -87,9 +87,12 @@ Real growth is within-scale and continuous on every source: 2009 5.40,
   are two tables and two lines, and each standard is drawn as its own
   segment. The World Bank's national headcount (SI.POV.NAHC) is a
   **population** share on a different line (2010 jump) and is kept in
-  its own file. The canonical poverty slot is explicitly a share of people
-  and therefore uses only SI.POV.NAHC. The NSO household-rate histories remain
-  documented and available, but are not overlaid on that person-based panel.
+  its own file. Since 2026-12-07 the canonical poverty slot is the
+  atlas's common line from the World Bank PIP (see below); SI.POV.NAHC,
+  a share of people, moved to the lens and is drawn as two segments,
+  2006–2008 and 2010 on, never joined across the new line. The NSO
+  household-rate histories remain documented and available, but are not
+  overlaid on that person-based panel.
 - **Traffic deaths, 2021→2022.** Deaths go from 5,790 to 13,551 and
   accidents from 11,487 to 23,352. Minor collisions fall in 2022
   (4,055 → 3,490), rise again in 2023 (5,766) and are blank in 2024.
@@ -244,3 +247,22 @@ are not:
 | Mortality | registered deaths vs WHO GHE all causes | 2021: 625,455 vs 708,741 (model) |
 | Credit | NSO credit vs ADB claims on the private sector | 2024: 15,619.5 vs 15,705.6 tn VND (0.6%) |
 | Migration | secondary-income credit ADB vs NSO V03.20 | equal 2018–2025 (2025: 19,766) |
+
+## Poverty at the common line (2026-12-07)
+
+People slot 2 is the atlas's common line: the share of people below
+US$15 a day per person in 2021 PPP, US$8.30 dashed beside it
+(PLATE_SPINE.md, people slot 2, explains why US$15). `fetch/fetch_pip.py`
+queries the World Bank PIP API at release 20260922_2021_01_02_PROD and
+writes `social/poverty_pip_from_wb.csv`, promoted unchanged to
+`social/poverty_pip.csv`.
+
+- VHLSS microdata, consumption per person, national, every other year
+  2006–2022. PIP's comparability spell changes in 2010, so the panel is
+  two segments, 2006–2008 and 2010–2022. Odd years stay missing.
+- Values: 95.8% below US$15 in 2006, 55.2% in 2020, 58.0% in 2022;
+  below US$8.30, 81.8%, 20.4% and 21.5%. The 2022 uptick is in PIP's
+  data and is drawn as published.
+- The national-line headcount (SI.POV.NAHC) moved from slot 2 to the
+  lens. The richest-to-poorest quintile ratio it displaced is no longer
+  drawn; `social/income_quintiles.csv` stays committed.

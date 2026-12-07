@@ -352,14 +352,14 @@ def test_the_three_ginis_are_three_lines_and_the_legend_names_each():
 
 
 def test_the_two_mbm_bases_are_never_joined_into_one_line():
-    """06 people 2: the 2018-base series ends where the 2023-base series
+    """06 people lens: the 2018-base series ends where the 2023-base series
     begins its overlap; joining them would be a rebase seam. In the
     overlapping years the newer basket must read higher on average —
     the panel quotes that gap, so it must not vanish."""
     p = by_year("social/poverty_statcan.csv")
     assert float(p[2018]["mbm_2018_pct"]) == pytest.approx(11.2)
     assert float(p[2024]["mbm_2023_pct"]) == pytest.approx(11.0)
-    panel = plate(SLUG, "plate_people").panel("Poverty rate")
+    panel = plate(SLUG, "plate_people").panel("national poverty line")
     a = panel.points("2018 base")
     b = panel.points("2023 base")
     assert max(a) == 2023, "the 2018-base line grew a year the file never published"
@@ -371,6 +371,31 @@ def test_the_two_mbm_bases_are_never_joined_into_one_line():
     gap = sum(b[y] - a[y] for y in both) / len(both)
     assert gap > 0.3, "the newer basket no longer reads higher — check the file"
     assert any("never one" in s for s in panel.texts())
+
+
+def test_the_common_poverty_line_is_pip_and_the_mbm_left_the_slot():
+    """06 people 2: the spine's common line from PIP (income surveys,
+    national), survey years only, the SLID/CIS spells never joined; the
+    MBM now lives only in the lens."""
+    from core import spine
+    t = by_year("social/poverty_pip.csv")
+    assert float(t[2022]["below_15_pct"]) == pytest.approx(1.5)
+    assert float(t[2022]["below_830_pct"]) == pytest.approx(0.6)
+    assert {r["welfare_type"] for r in t.values()} == {"income"}
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    segs = [ln for ln in panel.ax.get_lines()
+            if ln.get_gid() == "poverty.common.15"]
+    assert len(segs) == 2, "SLID-LIS and CIS-LIS are two segments"
+    pts = {}
+    for ln in segs:
+        xs = [float(x) for x in ln.get_xdata()]
+        assert not (min(xs) <= 2011 and max(xs) >= 2012), xs
+        pts.update(zip(xs, (float(y) for y in ln.get_ydata())))
+    assert max(pts) == 2022 and pts[2022] == pytest.approx(1.5)
+    assert 2023 not in pts, "PIP has no Canadian survey after 2022"
+    assert not any("Market Basket" in s for s in panel.legend_labels())
+    lens = plate(SLUG, "plate_people").panel("national poverty line")
+    assert lens.points("2023 base")[2024] == pytest.approx(11.0)
 
 
 def test_the_national_population_index_is_the_july_vintage():

@@ -17,6 +17,7 @@ from __future__ import annotations
 import matplotlib.ticker as mticker
 import numpy as np
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -643,10 +644,8 @@ def fig_markets(ctx, ig) -> None:
 def fig_people(ctx, ig) -> None:
     gini = ctx.table("social/gini.csv")
     pov = ctx.table("social/poverty.csv")
-    pwb = ctx.table("social/poverty_wb.csv")
     smic = ctx.table("macro/smic.csv")
     fx = ctx.table("macro/eurusd.csv")
-    infl = ctx.table("macro/inflation.csv")
 
     ax = ig.slot("people.gini", "Income inequality: the Gini coefficient")
     gi, gs = _d(gini, "insee"), _d(gini, "silc")
@@ -666,29 +665,11 @@ def fig_people(ctx, ig) -> None:
         _pending(ctx, ax, "Gini not staged")
     _bands(ig, ax, first=True)
 
-    ax = ig.slot("people.poverty", "Poverty rate")
-    r60, r50, arop = (_d(pov, "rate60"), _d(pov, "rate50"),
-                      _d(pov, "arop60"))
-    if r60:
-        ctx.line(ax, *_xy(r60), ctx.p.TEAL,
-                 label="INSEE, below 60% of the median")
-        if arop:
-            ctx.line(ax, *_xy(arop), ctx.p.FAINT, lw=1.8,
-                     label="Eurostat AROP, 60% (EU-SILC)",
-                     dashed_partial=False)
-        if r50:
-            ctx.line(ax, *_xy(r50), ctx.p.RED, lw=1.9, ms=3.4,
-                     label="INSEE, below 50% of the median")
-        w = _d(pwb, "poverty_830_pct")
-        if w:
-            ctx.line(ax, *_xy(w), ctx.p.GOLD, lw=1.8, ms=3.2,
-                     label="World Bank, below US$8.30 a day")
-        ax.legend(loc="upper left", fontsize=7.8, ncol=2)
-        _note(ctx, ax, "relative lines: they move with the median, not "
-              "with hardship alone", x=0.98, y=0.52, ha="right",
-              va="bottom", size=7.4)
-    else:
-        _pending(ctx, ax, "poverty not staged")
+    # The atlas's common absolute line (core/spine.py): France's own
+    # relative lines are the lens below, never in this slot.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            ctx.p.TEAL, ctx.p)
     _bands(ig, ax)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (SMIC), in US$")
@@ -707,33 +688,28 @@ def fig_people(ctx, ig) -> None:
         _pending(ctx, ax, "SMIC or exchange rate not staged")
     _bands(ig, ax)
 
-    ax = ig.slot("people.lens", "The SMIC in euros, before and after inflation")
+    ax = ig.slot("people.lens", "Poverty on the national definition")
     _lens(ctx, ax)
-    ipc = _d(infl, "ipc")
-    if mw and ipc:
-        ax.set_ylabel("€ per month, gross", fontsize=8.6, color=ctx.p.muted)
-        ctx.line(ax, *_xy(mw), ctx.p.GOLD, lw=2.6, label="Nominal")
-        # Deflated with the IPC to euros of the last full year, which is
-        # the index the SMIC itself is indexed on.
-        base = ctx.LAST_FULL_YEAR
-        # The price level of each year, from the IPC's annual-average
-        # changes: P(y) = P(y-1) × (1 + inflation in y).
-        level = {min(ipc): 1.0}
-        for y in sorted(ipc)[1:]:
-            level[y] = level[y - 1] * (1 + ipc[y] / 100)
-        real = {y: mw[y] * level[base] / level[y]
-                for y in mw if y in level and y <= base}
-        ctx.line(ax, *_xy(real), "#8A6D3B", lw=2.2,
-                 label=f"In {base} euros (IPC-deflated)")
-        ctx.endlabel(ax, *_xy(mw), ctx.p.GOLD, lambda v: f"€{v:,.0f}", dy=10)
-        ax.legend(loc="upper left", fontsize=8.2)
-        y0 = min(real)
-        _note(ctx, ax, f"in real terms: €{real[y0]:,.0f} in {y0}, "
-              f"€{real[base]:,.0f} in {base}", x=0.98, y=0.08, ha="right",
-              va="bottom")
-        ax.set_ylim(1000, 2100)
+    r60, r50, arop = (_d(pov, "rate60"), _d(pov, "rate50"),
+                      _d(pov, "arop60"))
+    if r60:
+        ax.set_ylabel("% of people", fontsize=8.6, color=ctx.p.muted)
+        ctx.line(ax, *_xy(r60), ctx.p.TEAL,
+                 label="INSEE, below 60% of the median")
+        if arop:
+            ctx.line(ax, *_xy(arop), ctx.p.FAINT, lw=1.8,
+                     label="Eurostat AROP, 60% (EU-SILC)",
+                     dashed_partial=False)
+        if r50:
+            ctx.line(ax, *_xy(r50), ctx.p.RED, lw=1.9, ms=3.4,
+                     label="INSEE, below 50% of the median")
+        ax.set_ylim(0, 24)
+        ax.legend(loc="upper left", fontsize=7.8, ncol=2)
+        _note(ctx, ax, "relative lines: they move with the median, not "
+              "with hardship alone", x=0.98, y=0.06, ha="right",
+              va="bottom", size=7.4)
     else:
-        _pending(ctx, ax, "SMIC or IPC not staged")
+        _pending(ctx, ax, "poverty not staged")
     _bands(ig, ax)
     _style(ig)
 
@@ -1432,14 +1408,14 @@ PLATES = (
     dict(slug="06_people", topic="people", builder=fig_people,
          title="People — Inequality, Poverty and the Minimum Wage, "
                "2006–2026",
-         subtitle="Slowly rising inequality, a poverty rate that has not "
-                  "improved in twenty years, and a minimum wage that kept "
-                  "pace with prices.",
+         subtitle="Slowly rising inequality, few people below a common "
+                  "US$15-a-day line, and a national poverty rate that has "
+                  "not improved in twenty years.",
          source=_src("people"),
          alt="Four panels: the Gini coefficient from INSEE and EU-SILC; "
-             "poverty rates at 60% and 50% of the median and at US$8.30 a "
-             "day; the SMIC in US dollars; and the SMIC in euros before and "
-             "after inflation."),
+             "the share of people below US$15 and US$8.30 a day (World "
+             "Bank PIP, 2021 PPP); the SMIC in US dollars; and, as a lens, "
+             "poverty at 60% and 50% of the median income."),
     dict(slug="07_world", topic="world", builder=fig_world,
          title="France in the World — Size, Development, Corruption & "
                "Reserves",

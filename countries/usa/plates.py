@@ -21,6 +21,7 @@ from __future__ import annotations
 import numpy as np
 from matplotlib.patches import Patch
 
+from core import plotting, spine
 from countries.usa import events
 
 # 40 hours a week for 52 weeks, over 12 months: the convention that turns
@@ -614,19 +615,14 @@ def plate_people(ctx, ig):
                    "2017 (new processing): each year drawn on both bases.",
           y=0.80, va="top")
 
-    ax = ig.slot("people.poverty", "Poverty rate, all people")
+    # The atlas's common line (core/spine.py): PIP on the CPS ASEC through
+    # LIS, disposable income per person. The Census OPM and SPM are national
+    # definitions and live in the lens.
     pov = "social/poverty.csv"
-    _line(ctx, ax, _d(ctx, pov, "opm_all"), ctx.p.NAVY,
-          label="official measure (OPM)", lw=2.6)
-    _line(ctx, ax, _d(ctx, pov, "spm_all"), ctx.p.RED,
-          label="supplemental measure (SPM)", lw=2.6)
-    _thin(ctx, ax, _d(ctx, "social/poverty_intl.csv", "poverty_830_pct"),
-          ctx.p.GOLD, label="World Bank, under US$8.30 a day")
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            ctx.p.NAVY, ctx.p)
     _frame(ig, ax)
-    _legend(ctx, ax, loc="upper right")
-    _note(ctx, ax, "OPM counts pre-tax cash only. SPM adds tax credits and\n"
-                   "benefits and takes off medical and work costs.", y=0.60,
-          x=0.985, ha="right")
 
     ax = ig.slot("people.minimum_wage", "The federal minimum wage, a month of full-time work")
     mw = _d(ctx, "social/minimum_wage.csv", "federal_min_jan1")
@@ -642,18 +638,22 @@ def plate_people(ctx, ig):
                    f"a week. Most states set a higher floor of their own.",
           y=0.60, x=0.985, ha="right")
 
-    ax = ig.slot("people.lens", "Child poverty: what the official measure cannot see")
+    ax = ig.slot("people.lens", "Lens — poverty on the Census definitions")
     copm = _d(ctx, pov, "opm_under18")
     cspm = _d(ctx, pov, "spm_under18")
-    _line(ctx, ax, copm, ctx.p.NAVY, label="official measure (OPM)", lw=2.6)
-    _line(ctx, ax, cspm, ctx.p.RED, label="supplemental measure (SPM)",
-          lw=2.6)
+    _line(ctx, ax, _d(ctx, pov, "opm_all"), ctx.p.NAVY,
+          label="official measure (OPM), all people", lw=2.6)
+    _line(ctx, ax, _d(ctx, pov, "spm_all"), ctx.p.RED,
+          label="supplemental measure (SPM), all people", lw=2.6)
+    _thin(ctx, ax, copm, ctx.p.NAVY, label="OPM, under 18")
+    _thin(ctx, ax, cspm, ctx.p.RED, label="SPM, under 18")
     _frame(ig, ax)
     yr, txt = events.MARKS["arp"]
     ig.add_event(ax, yr, txt, dy=0.97)
     ax.set_ylim(0, 30)
-    ax.set_ylabel("% of people under 18", fontsize=8.6, color=ctx.p.muted)
-    _legend(ctx, ax, loc="upper left", bbox_to_anchor=(0.0, 0.92))
+    ax.set_ylabel("% of people", fontsize=8.6, color=ctx.p.muted)
+    _legend(ctx, ax, loc="upper left", bbox_to_anchor=(0.0, 0.92),
+            ncol=2, fontsize=7.8)
     low = min(cspm, key=cspm.get)
     ax.annotate(f"{low}: the expanded Child Tax Credit cut SPM child\n"
                 f"poverty to {cspm[low]:.1f}%. The official measure, which counts\n"
@@ -1045,12 +1045,12 @@ PLATES = (
                      "Department of Labor", "BLS CPI-U"),
          alt=("Four panels. The Census Gini index in three segments split at "
               "its 2013 and 2017 method breaks, with the World Bank Gini "
-              "beside it; the official and supplemental poverty rates and "
-              "the World Bank's US$8.30-a-day line; the federal minimum wage "
-              "as a month of full-time work in current dollars; and child "
-              "poverty on the official and supplemental "
-              "measures, where the 2021 Child Tax Credit shows on one and "
-              "not the other.")),
+              "beside it; the share of people below US$15 and US$8.30 a day "
+              "at 2021 PPP, from the World Bank PIP; the federal minimum "
+              "wage as a month of full-time work in current dollars; and "
+              "the Census official and supplemental poverty rates for all "
+              "people and for children, where the 2021 Child Tax Credit "
+              "shows on one and not the other.")),
     dict(id="07", slug="world", topic="world", builder=plate_world,
          title="The United States in the world",
          subtitle="The size of the economy, human development, corruption and reserves",

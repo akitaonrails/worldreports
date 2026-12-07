@@ -305,6 +305,30 @@ people:
       2024 = 7.2%. poverty_umic_pct is the upper-middle-income line:
       2023 = 0.9%. Two definitions, two columns, never one line; the
       national definition is the one Russian policy targets.
+      Since 2026-12-07 poverty_national_pct feeds only the people lens
+      (the canonical slot is poverty_pip.csv), and poverty_umic_pct feeds
+      nothing on the plate: the common panel reads the US$8.30 values from
+      the pinned PIP release in poverty_pip.csv instead (within 0.1 point of this
+      column wherever both exist).
+  poverty_pip.csv:
+    source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day, 2021 PPP, release 20260922_2021_01_02_PROD"
+    url: "https://api.worldbank.org/pip/v1/pip?country=RUS&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. Share of people (%) below US$15 and US$8.30 a
+      day per person, 2021 PPP, national, survey years only — the atlas's
+      common line (PLATE_SPINE.md people slot 2; US$15 is Argentina's
+      national basket expressed through PIP, see countries/argentina/data/
+      social/pip_line_calibration.csv). PIP carries Rosstat's household
+      budget survey (HBS, consumption) for 2006-2020 and its income survey
+      VNDN for 2014-2023. The fetcher keeps the latest survey's welfare
+      type (VNDN income) wherever both exist, the same choice WDI's
+      SI.POV.UMIC makes, so 2006-2013 is consumption and 2014-2023 income:
+      two comparability spells, drawn as two segments, never joined; the
+      drop at 2014 is the change of survey. Known value: 7.1% below US$15
+      in 2023 (11.5% in 2014, 50.9% in 2006). The World Bank is a
+      redistributor here, hence official: false.
 
 demography:
   population.csv:

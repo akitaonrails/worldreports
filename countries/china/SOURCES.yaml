@@ -383,8 +383,9 @@ people:
     notes: >-
       VERIFIED 2026-10-23: 2022 21.3% and survey years 2008-2022 only. The
       US$8.30 line is the poverty line the Bank sets for a country at China's
-      income level: 2008 72.8% — above the spine's 0–50 reference, so the
-      axis grows and says so — falling to 21.3% by 2022. China's own official
+      income level: 2008 72.8%, falling to 21.3% by 2022. Since 2026-12-07
+      it feeds only the people lens (slot 4); slot 2 is the common line,
+      poverty_pip.csv, whose US$8.30 column matches it. China's own official
       poverty standard (a much lower line, last published 2020 and then
       discontinued) has no fetchable series and is not drawn; the survey
       years stay survey years and the holes past 2022 stay holes.
@@ -394,6 +395,30 @@ people:
     refreshed_by: fetch/fetch_harmonised.py
     official: false
     notes: "Fetcher sidecar behind poverty_intl.csv; survey-year holes stay holes."
+  poverty_pip.csv:
+    source: World Bank PIP — poverty headcount at US$15 and US$8.30 a day per person (2021 PPP), release 20260922_2021_01_02_PROD, CHN national (synthetic)
+    url: "https://api.worldbank.org/pip/v1/pip?country=CHN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    refreshed_by: "fetch/fetch_pip.py → sidecar people/poverty_pip_from_wb.csv; promoted with values unchanged (2026-12-07)"
+    official: false
+    notes: >-
+      People slot 2, the atlas's common line: US$15 a day is Argentina's
+      national basket in 2021 PPP (calibration in PLATE_SPINE.md, people
+      slot 2), with US$8.30 dashed beside it. CONSUMPTION per person. PIP has
+      no Chinese microdata: its rural and urban rows are estimated from NBS
+      grouped tabulations and the national row is "synthetic", the two
+      combined with population weights; only the national row is kept.
+      Surveys: separate rural/urban household surveys (CRHS-CUHS) to 2011,
+      the integrated NBS survey (CNIHS) from 2012; PIP starts a new
+      comparability spell in 2013, so the panel breaks the line between
+      2012 and 2013. Survey years 2008, 2010-2022; 2009 and 2023+ stay
+      missing. VERIFIED: 2022 57.0% below US$15 and 21.3% below US$8.30
+      (the latter equal to poverty_intl.csv / SI.POV.UMIC).
+  poverty_pip_from_wb.csv:
+    source: World Bank PIP API, release 20260922_2021_01_02_PROD
+    url: "https://api.worldbank.org/pip/v1/pip?country=CHN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: "Fetcher sidecar behind poverty_pip.csv; diff before adopting."
 
 # --------------------------------------------------------------------------
 # demography — births, deaths, population, life expectancy. NBS + WB/UN cross-check.

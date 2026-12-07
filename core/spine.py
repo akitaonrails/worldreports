@@ -178,7 +178,8 @@ SPINE: dict[str, tuple[Slot, ...]] = {
     "people": (
         _c("people.gini", "Income inequality, Gini", "Gini, 0–100",
            (20, 60)),
-        _c("people.poverty", "Poverty rate", "% of people", (0, 80), UP),
+        _c("people.poverty", "Poverty at a common line", "% of people",
+           (0, 100)),
         _c("people.minimum_wage", "Minimum wage", "US$ per month",
            (0, 3_000), UP),
         _lens("people.lens"),
@@ -240,6 +241,42 @@ SPINE: dict[str, tuple[Slot, ...]] = {
     ),
 }
 
+# ------------------------------------------------- the common poverty line
+# people.poverty is one absolute line for every country (PLATE_SPINE.md,
+# "people"), read from the World Bank Poverty and Inequality Platform at a
+# pinned release so the whole atlas shares one vintage. US$15 a day per
+# person in 2021 PPP is the line at which PIP's own reading of Argentina's
+# EPH reproduces INDEC's published poverty rate, 2016–2023: the median of
+# the eight implied lines is US$14.95 (range 14.03–15.67). The calibration
+# is committed as evidence in countries/argentina/data/social/
+# pip_line_calibration.csv and re-derived by
+# countries/argentina/fetch/calibrate_pip_line.py. US$8.30, the World
+# Bank's upper-middle-income line, is drawn beside it for reference.
+
+#: US$ a day per person, 2021 PPP: the atlas-wide poverty line.
+POVERTY_LINE = 15.0
+#: The World Bank's upper-middle-income line, drawn beside it.
+POVERTY_LINE_UMIC = 8.30
+#: The PIP release every country's poverty_pip.csv is read from.
+POVERTY_PIP_VERSION = "20260922_2021_01_02_PROD"
+
+#: The English strings core.plotting.common_poverty can put on a plate.
+#: Every spine country carries each of them in its i18n.json.
+POVERTY_TITLE = "Poverty at a common line"
+POVERTY_LABEL = "below US$15 a day (common line)"
+POVERTY_LABEL_UMIC = "below US$8.30 a day (World Bank)"
+POVERTY_NOTE = ("World Bank PIP · 2021 PPP · per person\n"
+                "markers are survey years; a break is a change of survey")
+POVERTY_WELFARE = {
+    "income": "income surveys",
+    "consumption": "consumption surveys",
+    "mixed": "income and consumption surveys",
+    "urban": "income surveys, urban areas only",
+}
+POVERTY_STRINGS = (POVERTY_TITLE, POVERTY_LABEL, POVERTY_LABEL_UMIC,
+                   POVERTY_NOTE, *POVERTY_WELFARE.values())
+
+
 #: Every slot by key.
 SLOTS: dict[str, Slot] = {s.key: s for slots in SPINE.values() for s in slots}
 TOPICS = frozenset(SPINE)
@@ -284,6 +321,7 @@ def strings() -> list[str]:
     language it publishes in that isn't English.
     """
     out = {s.unit for s in SLOTS.values() if s.unit}
+    out.update(POVERTY_STRINGS)
     return sorted(out)
 
 

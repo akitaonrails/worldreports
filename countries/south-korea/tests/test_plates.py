@@ -333,3 +333,32 @@ def test_nothing_is_clipped(name):
     for panel in plate(SLUG, name).panels():
         if panel.ax.get_visible():
             panel.nothing_is_clipped(slack=1e-6)
+
+
+def _common(panel, gid):
+    """[{year: value}, ...], one dict per drawn segment of a common line."""
+    return [{int(x): float(y) for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+            for ln in panel.ax.get_lines() if ln.get_gid() == gid]
+
+
+def test_poverty_slot_is_the_common_line_broken_at_the_survey_change(ctx):
+    from core import spine
+    people = plate(SLUG, "plate_people")
+    panel = people.panel(spine.POVERTY_TITLE)
+    segs = _common(panel, "poverty.common.15")
+    # HIES-FHES (2006-2014) and SHFLC (2016-2021) are never joined.
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2014), (2016, 2021)]
+    pip = ctx.table("social/poverty_pip.csv")
+    last = dict(zip(pip["year"], pip["below_15_pct"]))[2021]
+    assert segs[-1][2021] == pytest.approx(last) == 2.2
+    lo = _common(panel, "poverty.common.8_30")
+    assert lo[-1][2021] == pytest.approx(0.5)
+    assert not any("median" in k for k in panel.lines())
+
+
+def test_relative_poverty_rides_on_the_lens_beside_the_elderly(ctx):
+    lens = plate(SLUG, "plate_people").panel("Lens: relative poverty")
+    allages = lens.points("All ages")
+    assert min(allages) == 2011
+    assert allages[2024] == pytest.approx(15.3)
+    assert lens.points("After transfers")[2024] == pytest.approx(35.9)

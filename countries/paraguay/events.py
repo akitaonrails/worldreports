@@ -34,6 +34,5 @@ MARKS = {
     "stagnation": (2022.0, "-0.03% in 2022: stagnation, not banded"),
     "pandemic": (2020.0, "2020-21: the pandemic in the projection"),
     "replacement": (2022.0, "2.00 in 2022: below replacement"),
-    "minimum_wage": (2024.0, "2024: +22% in guaraníes"),
     "annex_c": (2025.0, "2025: Annex C"),
 }

@@ -34,6 +34,7 @@ Two conventions run through the file:
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -569,28 +570,12 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "three income definitions, three lines: the legend names "
           "each; they measure adjacent things, never one series twice")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    py, pv = _yr(ctx, I, "poverty_50_pct")
-    ctx.line(ax, py, pv, p.RED, label="below half the median income (OECD)")
-    wy, wv = _yr(ctx, "social/poverty.csv", "poverty_830_pct")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.6, ms=3.0,
-             label="below US$8.30 a day (World Bank)")
-    m1y, m1v = _yr(ctx, "social/poverty_statcan.csv", "mbm_2018_pct")
-    m2y, m2v = _yr(ctx, "social/poverty_statcan.csv", "mbm_2023_pct")
-    ctx.line(ax, m1y, m1v, p.GOLD, lw=2.0, ms=3.6,
-             label="Market Basket Measure, 2018 base (StatCan)")
-    ctx.line(ax, m2y, m2v, p.TEAL, lw=2.0, ms=3.6,
-             label="Market Basket Measure, 2023 base (StatCan)")
+    # The atlas's common absolute line (core/spine.py); Canada's own
+    # definitions, the MBM on its two bases, are the lens (slot 4).
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.RED, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    both = [y for y in m1y if y in dict(zip(m2y, m2v))]
-    gap = sum(_at(m2y, m2v, y) - _at(m1y, m1v, y) for y in both) / len(both)
-    _note(p, ax, 0.02, 0.62, f"the official line is StatCan's Market Basket "
-          "Measure — its 2018 and\n2023 bases are two lines, never one: "
-          f"the newer basket reads {gap:.1f}\npoints higher across "
-          f"{both[0]}–{both[-1]}", size=7.6)
-    _foot(p, ax, "relative poverty from the OECD and the World Bank; the "
-          "national definition (MBM) on its two bases, never rebased onto one line")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     M = "social/minimum_wage.csv"
@@ -608,21 +593,30 @@ def plate_people(ctx, ig) -> None:
           "the annual average rate", ha="right", va="bottom", size=7.6)
     _foot(p, ax, "OECD minimum wages, at the Federal Reserve H.10 rate")
 
-    ax = ig.slot("people.lens", "Lens — child and old-age poverty "
-                 "(% below half the median income)")
+    ax = ig.slot("people.lens", "Lens — the national poverty line (MBM) "
+                 "and child poverty (%)")
+    m1y, m1v = _yr(ctx, "social/poverty_statcan.csv", "mbm_2018_pct")
+    m2y, m2v = _yr(ctx, "social/poverty_statcan.csv", "mbm_2023_pct")
+    ctx.line(ax, m1y, m1v, p.GOLD, lw=2.0, ms=3.6,
+             label="Market Basket Measure, 2018 base (StatCan)")
+    ctx.line(ax, m2y, m2v, p.TEAL, lw=2.0, ms=3.6,
+             label="Market Basket Measure, 2023 base (StatCan)")
     cy, cv = _yr(ctx, I, "child_poverty_50_pct")
-    oy, ov = _yr(ctx, I, "old_age_poverty_50_pct")
-    ctx.line(ax, cy, cv, p.GOLD, label="under 18")
-    ctx.line(ax, oy, ov, p.PURPLE, label="over 65")
+    ctx.line(ax, cy, cv, p.PURPLE, lw=1.6, ms=3.0,
+             label="under 18, below half the median income (OECD)")
     ax.set_ylabel("% of people", fontsize=8.6, color=p.MUTED)
     ig.add_recessions(ax, label=False)
     _mark(ig, ax, "ccb")
-    ax.set_ylim(0, max(cv + ov) * 1.3)
-    ax.legend(loc="lower left", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.98, 0.04, f"under-18s: {_at(cy, cv, 2015):.1f}% in 2015, "
-          f"{_at(cy, cv, 2020):.1f}% in 2020, {cv[-1]:.1f}% in {cy[-1]}",
-          ha="right", va="bottom", size=7.6)
-    _foot(p, ax, "OECD Income Distribution Database")
+    ax.set_ylim(0, max(m1v + m2v + cv) * 1.45)
+    ax.legend(loc="lower left", fontsize=7.4, frameon=False)
+    both = [y for y in m1y if y in dict(zip(m2y, m2v))]
+    gap = sum(_at(m2y, m2v, y) - _at(m1y, m1v, y) for y in both) / len(both)
+    _note(p, ax, 0.98, 0.88, "the official line is StatCan's Market Basket "
+          "Measure — its 2018 and\n2023 bases are two lines, never one: "
+          f"the newer basket reads {gap:.1f}\npoints higher across "
+          f"{both[0]}–{both[-1]}", ha="right", va="top", size=7.2)
+    _foot(p, ax, "StatCan 11-10-0135 (MBM, the official line); "
+          "OECD Income Distribution Database (under 18)")
     _finish(ctx, ig)
 
 
@@ -1179,22 +1173,23 @@ PLATES = (
              "the S&P 500 rises more than fivefold."),
     dict(id="06", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty and the Minimum Wage",
-         subtitle="The OECD's and the World Bank's readings beside "
-                  "Statistics Canada's own survey lines — three Gini "
-                  "readings and two MBM bases.",
+         subtitle="Three Gini readings, poverty at the atlas's common "
+                  "US$15 line, and Statistics Canada's own MBM on its two "
+                  "bases in the lens.",
          source="Sources: OECD income and minimum-wage tables · World "
                 "Bank PIP · Federal Reserve H.10 · Statistics Canada "
                 "11-10-0134, 11-10-0135",
          alt="Four panels on living standards. The Gini of disposable "
              "income falls from about 32 to 28 in 2020 and is near 31 in "
              "2023, while StatCan's own after-tax Gini reads 28.1 in 2020 "
-             "and 30.1 in 2023; relative poverty dips to 8.6% in 2020, and "
-             "StatCan's own Market Basket Measure is drawn on two bases "
-             "that are never joined; the employment-weighted minimum wage "
-             "reaches about US$2,050 a "
-             "month in 2025; child poverty falls from 17% in 2015 to 7% in "
-             "2020 after the Canada Child Benefit, and is back at 14% in "
-             "2023."),
+             "and 30.1 in 2023; at the common line of US$15 a day (2021 "
+             "PPP) 1.5% of Canadians were poor in 2022 and 0.6% were below "
+             "US$8.30; the employment-weighted minimum wage reaches about "
+             "US$2,050 a month in 2025; the lens draws StatCan's Market "
+             "Basket Measure on two bases that are never joined, 11.0% in "
+             "2024 on the 2023 base, beside child poverty, which falls "
+             "from 17% in 2015 to 7% in 2020 after the Canada Child "
+             "Benefit and is back at 14% in 2023."),
     dict(id="07", slug="world", topic="world", builder=plate_world,
          title="Canada in the World — Size, Development, Integrity and "
                "Reserves",

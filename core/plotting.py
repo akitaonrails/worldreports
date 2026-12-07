@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from core import spine
+
 
 # ------------------------------------------------------------------ input
 def read_table(path: Path) -> dict[str, list] | None:
@@ -129,6 +131,60 @@ def line(ax, years, vals, color, label="", lw=2.4, marker="o", ms=4.2,
         kw2["alpha"] = 0.65
         kw2["ls"] = "--" if dashed_partial else ls
         ax.plot(py, pv, **kw2)
+
+
+def common_poverty(ax, table: dict, color, palette) -> None:
+    """The spine's people.poverty panel, drawn the same way in every country.
+
+    `table` is a country's curated poverty_pip.csv as read_table returns it:
+    one row per PIP survey year, with below_15_pct, below_830_pct,
+    survey_comparability, welfare_type and reporting_level. The US$15 line
+    is solid, the US$8.30 line thin and dashed, in the country's colour.
+    A line runs only through survey years of one comparable spell; a new
+    spell starts a new segment, so two survey designs are never joined.
+    Missing years stay missing: nothing is interpolated or zero-filled.
+    The lines carry gids so tests can tell the common panel from any other.
+    """
+    rows = sorted(
+        (int(y), float(a), float(b), str(sp), str(w), str(lvl))
+        for y, a, b, sp, w, lvl in zip(
+            table["year"], table["below_15_pct"], table["below_830_pct"],
+            table["survey_comparability"], table["welfare_type"],
+            table["reporting_level"]))
+    spells: list[list[tuple]] = []
+    for r in rows:
+        if spells and spells[-1][-1][3] == r[3]:
+            spells[-1].append(r)
+        else:
+            spells.append([r])
+    first = True
+    for seg in spells:
+        ys = [r[0] for r in seg]
+        for col, kw, label, gid in (
+                (1, dict(lw=2.4, ms=4.4, marker="o", ls="-"),
+                 spine.POVERTY_LABEL, "poverty.common.15"),
+                (2, dict(lw=1.5, ms=3.2, marker="s", ls=(0, (3, 2))),
+                 spine.POVERTY_LABEL_UMIC, "poverty.common.8_30")):
+            vs = [r[col] for r in seg]
+            ln, = ax.plot(ys, vs, color=color, zorder=3,
+                          solid_capstyle="round",
+                          label=label if first else "_nolegend_", **kw)
+            ln.set_gid(gid)
+        first = False
+    welfare = {r[4] for r in rows}
+    if {r[5] for r in rows} == {"urban"}:
+        key = "urban"
+    elif len(welfare) > 1:
+        key = "mixed"
+    else:
+        key = welfare.pop()
+    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
+    ax.text(0.98, 0.80, spine.POVERTY_NOTE, transform=ax.transAxes,
+            ha="right", va="top", fontsize=7.0, color=palette.muted,
+            linespacing=1.3)
+    ax.text(0.98, 0.70, spine.POVERTY_WELFARE[key], transform=ax.transAxes,
+            ha="right", va="top", fontsize=7.0, color=palette.muted,
+            style="italic")
 
 
 def bars(ax, years, vals, color_fn, width=0.72, hatch_partial=True, edge=None,

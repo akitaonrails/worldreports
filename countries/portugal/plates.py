@@ -7,6 +7,7 @@ publisher supplies the rate directly.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -275,11 +276,12 @@ def plate_people(ctx, ig):
     _bands(ig, ax, True)
     ax.legend(loc="upper right", fontsize=7.2, frameon=False)
 
-    ax = ig.slot("people.poverty", "At risk of poverty (% of people)")
-    y, v = _yr(ctx, "poverty_estat", "arop60")
-    ctx.line(ax, y, v, p.RED)
+    # The atlas's common absolute line (core/spine.py); Portugal's relative
+    # at-risk-of-poverty rate is the lens below, never in this slot.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("published/poverty_pip.csv"),
+                            p.NAVY, p)
     _bands(ig, ax)
-    _foot(ctx, ax, "EU-SILC, below 60% of national median income")
 
     ax = ig.slot("people.minimum_wage",
                  "Minimum wage (US$ per month, 12-month basis)")
@@ -293,10 +295,13 @@ def plate_people(ctx, ig):
     _foot(ctx, ax, "Eurostat earn_mw_cur; 12-month basis, converted at the "
           "ECB annual-average US$/EUR rate")
 
-    ax = ig.slot("people.lens", "Tax burden (% of GDP)")
-    y, v = _yr(ctx, "tax_burden_estat", "estat")
-    ctx.line(ax, y, v, p.VERDE)
+    ax = ig.slot("people.lens", "Poverty on the national definition (% of people)")
+    y, v = _yr(ctx, "poverty_estat", "arop60")
+    ctx.line(ax, y, v, p.RED, label="At risk of poverty, survey year")
+    ax.set_ylim(0, 25)
+    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
     _bands(ig, ax)
+    _foot(ctx, ax, "EU-SILC, below 60% of national median income")
     _finish(ctx, ig)
 
 
@@ -482,7 +487,7 @@ PLATES = (
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — Household Deleveraging and Bank Repair", subtitle="Household debt, mortgage pricing and non-performing loans.", source="Source: Banco de Portugal BPstat", alt="Four panels on household debt, mortgage rates, non-performing loans and housing debt."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality, Poverty and the Tax Burden", subtitle="EU-SILC measures, with their year convention kept explicit.", source="Sources: Eurostat EU-SILC · World Bank · Eurostat earn_mw_cur · ECB", alt="Four panels on inequality, relative poverty, Portugal's twelve-month-equivalent statutory minimum wage in US dollars, and the tax burden."),
+         title="People — Inequality, Poverty and the Minimum Wage", subtitle="EU-SILC measures: a common US$15-a-day line by income year; the national relative line by survey year.", source="Sources: Eurostat EU-SILC · World Bank · World Bank PIP · Eurostat earn_mw_cur · ECB", alt="Four panels on inequality, the share of people below US$15 and US$8.30 a day (World Bank PIP, 2021 PPP), Portugal's twelve-month-equivalent statutory minimum wage in US dollars, and, as a lens, the at-risk-of-poverty rate below 60% of the national median."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Portugal in the World — Size, Development and Reserves", subtitle="Comparable international measures from one vintage each.", source="Sources: World Bank · UNDP · Transparency International", alt="Four panels on GDP, human development, Transparency International's comparable 2012–2025 corruption index, and international reserves."),
     dict(id="09", slug="demography", topic="demography", builder=plate_demography,

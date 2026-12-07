@@ -122,19 +122,27 @@ def test_credit_slots_use_bis_q4_and_imf_fsi():
 
 
 def test_people_plate_keeps_three_poverty_concepts_and_no_fake_wage():
-    panel = plate(SLUG, "plate_people").panel("Poverty rate")
-    assert set(panel.legend_labels()) == {
+    fig = plate(SLUG, "plate_people")
+    common = fig.panel("Poverty at a common line")
+    # One line per PIP comparability spell, all carrying the same gid.
+    pts = {int(x): y for ln in common.ax.get_lines()
+           if ln.get_gid() == "poverty.common.15"
+           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+    assert pts == pytest.approx(col("social/poverty_pip.csv", "below_15_pct"))
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(1.3)
+    lens = fig.panel("national definitions")
+    assert set(lens.legend_labels()) == {
         "BFS national poverty line", "At risk, below 60% median",
-        "US$8.30/day, 2021 PPP",
     }
-    gini = plate(SLUG, "plate_people").panel("Income inequality")
+    assert lens.points("BFS national poverty line") == pytest.approx(
+        col("social/poverty_bfs.csv", "poverty_rate_pct"))
+    assert lens.points("At risk")[2024] == pytest.approx(16.2)
+    gini = fig.panel("Income inequality")
     assert gini.points("BFS HABE")[2023] == pytest.approx(30.5)
-    wage = plate(SLUG, "plate_people").panel("Minimum wage")
+    wage = fig.panel("Minimum wage")
     assert not wage.data_lines()
     assert any("No statutory national minimum wage" in text
                for text in wage.texts())
-    real = plate(SLUG, "plate_people").panel("real wages")
-    assert len(real.bars()) == len(rows("macro/wages_bfs.csv"))
 
 
 def test_demography_rates_use_mean_population_and_type_changes():

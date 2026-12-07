@@ -92,6 +92,12 @@ and UN Comtrade for trade. Use these for ranking and cross-country
 comparison, never as a substitute for a national number the country itself
 publishes. Where both exist, draw both and label the difference.
 
+Poverty is the one place the spine fixes the comparable reading for every
+country: slot 2 of the people plate is PIP's headcount at the atlas's
+common US$15-a-day line (PLATE_SPINE.md, "people"), fetched by the
+country's own `fetch/fetch_pip.py` at the pinned PIP release. The national
+definition is still researched and staged as usual, and drawn in the lens.
+
 ### What to prefer, in order
 
 1. The body that **computes** the number, in its own release.

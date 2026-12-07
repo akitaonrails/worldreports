@@ -473,6 +473,17 @@ social:
       Verified: 30 annual values from 1995 (2023 17.0, 2024 16.6,
       2025 15.4); INE's poverty_from_ine.csv carries the same values one
       year earlier.
+  poverty_pip_from_wb.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=PRT&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Review sidecar for published/poverty_pip.csv: PIP queried at
+      povline=15.00 and 8.30, national EU-SILC (ICOR) income rows, 2006
+      onward. The fetcher checks JSON content type, fields, one row a
+      year, both lines in every year and the known value 2023 = 8.5%
+      below US$15.
   demography_from_ine.csv:
     source: INE — indicators 0004167 (population), 0008086 (births), 0008834 (deaths), 0001293 (TFR), 0001724 (life expectancy)
     url: https://www.ine.pt/ine/json_indicador/pindica.jsp?op=2&varcd=0004167&lang=PT
@@ -930,11 +941,29 @@ published:
   poverty_estat.csv:
     source: "Eurostat — ilc_li02 (at-risk-of-poverty, 60% of median)"
     refreshed_by: "reviewed publication copy of poverty_from_estat.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 drawn in people.lens (the national relative definition), no longer in the canonical poverty slot; still the people card's spark and stat."
   poverty_ine.csv:
     source: "INE — ICOR, indicators 0009821 (NUTS-2013 vintage) and 0014079 (NUTS-2024)"
     refreshed_by: "reviewed publication copy of poverty_from_ine.csv"
     notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+  poverty_pip.csv:
+    source: "World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD"
+    url: 'https://api.worldbank.org/pip/v1/pip?country=PRT&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    official: false
+    refreshed_by: "reviewed publication copy of social/poverty_pip_from_wb.csv"
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. The spine's
+      people.poverty slot: share of people below US$15 a day
+      (below_15_pct) and below US$8.30 a day (below_830_pct, second query
+      at povline=8.30), per person, 2021 PPP, national. Welfare is
+      disposable income per person from PIP's reading of the EU-SILC
+      (ICOR) microdata. PIP's year is the INCOME reference year, the ICOR
+      wave minus one (INE's convention, one behind Eurostat's ilc_li02),
+      so it is never joined to poverty_estat.csv. Survey years 2006–2023;
+      PIP's comparability spell changes at 2021, drawn as a break. US$15
+      is Argentina's national line in 2021 PPP, the atlas's common line
+      (PLATE_SPINE.md, "people"). Known value: 2023, 8.5% below US$15,
+      2.2% below US$8.30.
   psi20_yahoo.csv:
     source: "Yahoo Finance (redistributor) — PSI20.LS, monthly closes"
     official: false
@@ -964,7 +993,7 @@ published:
   tax_burden_estat.csv:
     source: "Eurostat — gov_10a_taxag (D2+D5+D91+D61 net of D995)"
     refreshed_by: "reviewed publication copy of tax_burden_from_estat.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Feeds nothing on the plates since 2026-12-07: it was the people lens, which now carries the national poverty definition. Kept as a reviewed copy."
   trade_estat.csv:
     source: "Eurostat — nama_10_gdp (P6, P7)"
     refreshed_by: "reviewed publication copy of trade_from_estat.csv"

@@ -190,7 +190,28 @@ people:
       it; MTESS has no machine series) and converted to US$ at the same
       year's average rate from markets/fx.csv; it ends in 2024 because the
       2025 decree is not in the ILOSTAT vintage, and the column is left
-      blank rather than carried forward.
+      blank rather than carried forward. Since 2026-12-07 INE's national
+      and extreme poverty rates are drawn in the people lens, not in
+      people.poverty; minimum_wage_pyg_month no longer feeds the plate
+      (its CPI-deflated lens was displaced by the poverty lens).
+  poverty_pip.csv:
+    source: "World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP), release 20260922_2021_01_02_PROD"
+    url: "https://api.worldbank.org/pip/v1/pip?country=PRY&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The atlas's common poverty line (PLATE_SPINE.md,
+      "people"; core/spine.py POVERTY_LINE): % of people below US$15 a day
+      per person in 2021 PPP, with the World Bank's US$8.30 line beside it
+      (second query with povline=8.30). US$15 is calibrated on Argentina
+      (countries/argentina/data/social/pip_line_calibration.csv). PIP reads
+      INE's household survey at national coverage, income welfare, every
+      year 2006-2024: the EPH to 2021 (PIP comparability spell 3) and the
+      EPHC from 2022 (spell 4), drawn as two segments. PIP's seam is
+      2021/2022, not INE's 2017 redesign: PIP labels 2017-2021 as EPH and
+      keeps them in the earlier spell. Not INE's national line, a
+      different basket. Known value: 2024 = 50.3% below US$15, 20.5% below
+      US$8.30.
 
 demography:
   population.csv:

@@ -19,6 +19,8 @@ import csv
 import matplotlib.ticker as mticker
 import numpy as np
 
+from core import plotting, spine
+
 # The Minimum Wage Commission's monthly conversion: a 40-hour week plus
 # the paid weekly rest day, 48 hours × 365/7/12 ≈ 209. The government
 # quotes the monthly minimum wage at exactly this many hours.
@@ -641,7 +643,6 @@ def plate_people(ctx, ig):
                                            "hies").items()}
     wb = _series(ctx, "social/gini_wb.csv", "gini_wb")
     rel_pov = _series(ctx, "social/poverty.csv", "relative")
-    wb_pov = _series(ctx, "social/poverty_wb.csv", "poverty_830")
     wage = minimum_wage_usd(ctx)
     hourly = _series(ctx, "macro/minimum_wage.csv", "value")
     old = _series(ctx, "social/poverty.csv", "elderly_65")
@@ -660,16 +661,12 @@ def plate_people(ctx, ig):
     _note(ctx, ax, 0.98, 0.93, "disposable income; two surveys, never "
           "joined", ha="right", axes=True, size=7.8)
 
-    ax = ig.slot("people.poverty", "Poverty rate")
-    ctx.line(ax, *_xy(rel_pov), p.RED,
-             label="Below half the median income (national)")
-    ctx.line(ax, *_xy(wb_pov), p.MUTED, lw=1.6, ms=3, ls=(0, (2, 2)),
-             label="Below US$8.30 a day (World Bank)")
+    # The atlas's common line (core/spine.py). Korea's relative measure
+    # (half the median) is not comparable across countries: it is the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.BLUE, p)
     _finish(ig, ax)
-    _legend(ax, loc="upper right")
-    y, v = _last(rel_pov)
-    _note(ctx, ax, y, v + 2.5, f"{y}: {v:.1f}%", ha="center", va="bottom",
-          color=p.RED, weight="bold")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage")
     ctx.line(ax, *_xy(wage), p.TEAL,
@@ -684,16 +681,19 @@ def plate_people(ctx, ig):
     _note(ctx, ax, 0.98, 0.75, f"{y0}: ₩{hourly[y0]:,.0f} an hour",
           ha="right", axes=True)
 
-    ax = ig.slot("people.lens", "Lens: poverty at 65 and over")
+    ax = ig.slot("people.lens", "Lens: relative poverty, all ages and 65 "
+                 "and over")
     yrs = sorted(set(old) & set(old_mkt))
     ax.fill_between(yrs, [old[y] for y in yrs], [old_mkt[y] for y in yrs],
                     color=p.YELLOW, alpha=0.18, lw=0, zorder=1)
     ctx.line(ax, *_xy(old_mkt), p.MUTED, ls=(0, (5, 3)),
              label="Before transfers (market income)")
     ctx.line(ax, *_xy(old), p.RED, label="After transfers (disposable)")
+    ctx.line(ax, *_xy(rel_pov), p.BLUE,
+             label="All ages, below half the median income (national)")
     _finish(ig, ax)
     ax.set_ylim(0, 75)
-    ax.set_ylabel("% of people aged 65+", fontsize=8.6, color=p.MUTED)
+    ax.set_ylabel("% of people in each group", fontsize=8.6, color=p.MUTED)
     _legend(ax, loc="upper left", ncol=2, size=7.8)
     mid = yrs[len(yrs) // 2]
     _note(ctx, ax, mid, (old[mid] + old_mkt[mid]) / 2,
@@ -1083,10 +1083,10 @@ PLATES = (
          source="Sources: Statistics Korea via e-National Indicators · "
                 "Minimum Wage Commission · Bank of Korea ECOS · World Bank",
          alt="Four panels on living standards in Korea: the Gini "
-             "coefficient from two surveys drawn separately, relative "
-             "poverty against the World Bank line, the minimum wage in "
-             "dollars a month, and poverty among people aged 65 and over "
-             "before and after transfers."),
+             "coefficient from two surveys drawn separately, poverty at the "
+             "atlas's common US$15-a-day line, the minimum wage in dollars a "
+             "month, and relative poverty for all ages and among people aged "
+             "65 and over before and after transfers."),
     dict(slug="07_world", topic="world", builder=plate_world,
          title="Korea in the World, 2006–2026",
          subtitle="The size of the economy in dollars, human development, "

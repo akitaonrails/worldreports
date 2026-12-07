@@ -292,20 +292,40 @@ people:
       World Bank column is the harmonised series for the years it exists
       (2008-2020, 33.7-35.4) and is drawn beside the national line, never
       spliced: it is a different income concept and a different vintage.
+  poverty_pip.csv:
+    source: "World Bank Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD — headcount below US$15 and US$8.30 a day per person, 2021 PPP, AUS national"
+    url: "https://api.worldbank.org/pip/v1/pip?country=AUS&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: fetch/fetch_pip.py
+    notes: >-
+      VERIFIED 2026-12-07. The atlas's common poverty line (PLATE_SPINE.md,
+      "people"; core/spine.py POVERTY_LINE): % of people below US$15 a day
+      per person in 2021 PPP, with the World Bank's US$8.30 line beside it
+      (same endpoint, povline=8.30). US$15 is Argentina's national basket
+      expressed in international dollars (calibration in PLATE_SPINE.md);
+      here it is an international yardstick, not an Australian poverty
+      line, which does not exist. PIP computes it from the ABS Survey of
+      Income and Housing (some years pooled with the Household Expenditure
+      Survey; acronyms SIH-LIS and SIH-HES-LIS, harmonised by LIS):
+      income-based, national coverage, reporting level "national", one
+      comparability spell. Survey years only, 2008, 2010, 2014, 2016, 2018
+      and 2020; missing years stay missing. Known value: 2.6% below US$15
+      and 1.5% below US$8.30 in 2020. A redistributor's computation on the
+      national microdata, so official: false. Sidecar
+      poverty_pip_from_wb.csv, promoted after review.
   poverty.csv:
-    source: "World Bank WDI — SI.POV.UMIC (poverty headcount at $4.20 a day, 2021 PPP)"
+    source: "World Bank WDI — SI.POV.UMIC (poverty headcount at $8.30 a day, 2021 PPP); the column was misnamed poverty_4_20_usd"
     url: "https://api.worldbank.org/v2/country/AUS/indicator/SI.POV.UMIC?format=json&per_page=200&date=2000:2026"
-    official: true
+    official: false
     refreshed_by: fetch/fetch_comparables.py
     notes: >-
-      VERIFIED 2026-10-25. A PROXY, and labelled as one. Australia has no
-      official poverty line and the ABS publishes no poverty rate: the
-      public debate uses 50% of median equivalised income (ACOSS/UNSW
-      estimates, not a statistical-office series). The World Bank's
-      $8.30 line (SI.POV.HIC) is empty for Australia; the $4.20 line
-      exists for 2008-2020 and reads 0.9-1.5% of people. Six observations
-      only. The plate says which line it is and that no national rate
-      exists; meta.pending records the routes.
+      Feeds nothing on the plate since 2026-12-07: the poverty panel reads
+      poverty_pip.csv. Kept as earlier evidence. SI.POV.UMIC is the
+      upper-middle-income line, US$8.30 a day in 2021 PPP; the earlier
+      plate and this entry called it the US$4.20 line, which was wrong —
+      its values (0.9-1.5%, 2008-2020) are identical to PIP's US$8.30
+      headcount in poverty_pip.csv. Australia has no official poverty line
+      and the ABS publishes no poverty rate.
   minimum_wage.csv:
     source: "OECD — Minimum wages at current prices in national currency (DSD_EARNINGS@MW_CURP), statutory national minimum wage, AUD per week"
     url: "https://sdmx.oecd.org/public/rest/data/OECD.ELS.SAE,DSD_EARNINGS@MW_CURP/AUS......?startPeriod=2005&format=csvfilewithlabels"
@@ -489,18 +509,19 @@ meta:
       url: https://www.abs.gov.au/statistics/economy/finance/household-income-and-wealth-australia
       official: true
       notes: >-
-        Routes tried 2026-10-25. The ABS publishes NO poverty rate and no
-        official poverty line: HIES gives the income distribution and the
-        Gini only, and its last run is 2019-20. The World Bank's $8.30/day
-        line (SI.POV.HIC) is empty for Australia; the $4.20/day line
-        exists for 2008-2020 and is what the panel draws, labelled as the
-        international line. The domestic debate uses 50% of median
+        Routes tried 2026-10-25, revised 2026-12-07. The ABS publishes NO
+        poverty rate and no official poverty line: HIES gives the income
+        distribution and the Gini only, and its last run is 2019-20. This
+        is a true absence, not a fetch failure. The canonical panel draws
+        the atlas's common line instead (poverty_pip.csv: World Bank PIP,
+        US$15 and US$8.30 a day, 2021 PPP, 2008-2020), labelled as the
+        common international line. The domestic debate uses 50% of median
         equivalised income, estimated by ACOSS/UNSW (13.4% of people in
         2022 in their latest estimate) — a research compilation, not an
         official statistic, and their site offers the figure in a report
         rather than a machine series, so it is cited in the notes and not
-        drawn. If the ABS ever publishes a national poverty line this slot
-        takes it and the World Bank line becomes the second line.
+        drawn. If the ABS ever publishes a national poverty line it
+        belongs in the people lens, not in the common-line slot.
     - name: Corruption Perceptions Index before 2012
       publisher: Transparency International
       url: https://images.transparencycdn.org/images/CPI2025_Results.xlsx

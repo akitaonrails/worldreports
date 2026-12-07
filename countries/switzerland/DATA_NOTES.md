@@ -286,6 +286,10 @@ All of these are general government, 2024, % of GDP, and all are correct.
   - The BFS absolute poverty rate against the SKOS social minimum: 2024
     8.4%.
   - Eurostat's relative at-risk rate (60% of the median): 16.2%.
+
+  Since 2026-12-07 both are drawn in people.lens. The canonical
+  people.poverty slot is the atlas's common line from the World Bank PIP
+  (see "Poverty at the common line" below).
 - **Arrears** are a SILC survey of people, not a loan register. 2024:
   any arrears 15.36%, **taxes 8.75%** (the research pass's 3.86% was the
   utilities column), mortgage 0.21% of owners. Denominators differ by
@@ -360,3 +364,32 @@ deaths and migration per 1,000.
 | Spending by function from fir_art_funk.csv | EFV gfs_dashboard/cofog_int.csv |
 | SNB series include Liechtenstein | unconfirmed (open) |
 | Gold file = gold trade | imports of 7108.12 only |
+
+## Poverty at the common line (World Bank PIP)
+
+The spine's people.poverty slot is one absolute line for every country:
+the share of people below US$15 a day per person in 2021 PPP, with the
+World Bank's US$8.30 line beside it (PLATE_SPINE.md, "people"). It is read
+from the World Bank Poverty and Inequality Platform at the pinned release
+`20260922_2021_01_02_PROD` by `fetch/fetch_pip.py` into
+`data/social/poverty_pip_from_wb.csv`, reviewed and promoted unchanged to
+`data/social/poverty_pip.csv` on 2026-12-07.
+
+- **Survey and welfare.** PIP reads the BFS's SILC microdata, national,
+  disposable income per person; one comparability spell, 2006–2023. PIP
+  also lists 2004 from the household budget survey via LIS (IES-LIS); that
+  is a different survey and the 2006 floor leaves it out.
+- **Year.** PIP's year is the income reference year, the SILC wave minus
+  one: PIP 2023 is the 2024 wave. The BFS Armutsquote and Eurostat's
+  ilc_li02 label by wave, so they are never joined to the PIP line.
+- **Values.** 2023: 1.3% below US$15, 0.6% below US$8.30. The BFS
+  absolute rate against the SKOS social minimum (8.4% in 2024) and the
+  relative at-risk rate (16.4% in 2023) measure something else: a Swiss
+  social minimum is far above Argentina's basket in international dollars.
+- **What moved.** The BFS and Eurostat lines moved to people.lens with
+  their labels and a footnote that they are two definitions. The real-wage
+  lens they displaced is no longer drawn; `macro/wages_bfs.csv` stays
+  committed and feeds nothing on the plate. `social/poverty_wb.csv` (the
+  WDI US$8.30 republication) is kept as a cross-check and feeds nothing.
+- **The earlier "throttled" note** about SI.POV.UMIC is superseded: PIP's
+  own API answered for CHE on 2026-12-07.

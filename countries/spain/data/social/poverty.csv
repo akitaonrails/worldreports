@@ -1,7 +1,7 @@
 # At-risk-of-poverty rate, 60% of the national median equivalised income
 # (EU-SILC). A relative threshold: it barely moves in a recession where
 # everyone's income falls together — a property of the measure, not a finding.
-# wb_830: the World Bank's share below US$8.30 a day (2021 PPP), the line beside it.
+# wb_830: the World Bank's share below US$8.30 a day (2021 PPP), WDI republication; a cross-check, drawn nowhere since the common-line panel (poverty_pip.csv).
 year,arop60,wb_830
 2006,20.3,3.1
 2007,19.7,1.9

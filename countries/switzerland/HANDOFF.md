@@ -259,9 +259,9 @@ The labels used below:
 | credit 3 NPL | **fetch** | WB FB.AST.NPER.ZS = IMF FSI bank NPL ratio (2024 0.83%, all bank loans, not households) |
 | credit 4 lens | staged | SILC arrears (survey of people), bank vs all-lender stock |
 | people 1 Gini | staged | Eurostat SILC + BFS HABE (×100) + WB |
-| people 2 poverty | staged + fetch | BFS absolute + Eurostat AROP; WB US$8.30 line (SI.POV.UMIC) throttled, unconfirmed |
+| people 2 poverty | staged | Common line: World Bank PIP US$15 and US$8.30 a day, 2021 PPP (`fetch/fetch_pip.py`, 2023 1.3%); BFS absolute + Eurostat AROP moved to the lens (2026-12-07) |
 | people 3 minimum wage | **unavailable** | Switzerland has **no statutory national minimum wage** (rejected in the 2014 vote). Some cantons have one (Neuchâtel, Jura, Ticino, Geneva, Basel-Stadt), so `ctx.pending` says exactly that, as Italy's does |
-| people 4 lens | staged | arrears, wages, the HABE transfers |
+| people 4 lens | staged | poverty on the national definitions: BFS absolute (SKOS) + Eurostat AROP 60%, never joined |
 | world 1 GDP US$ bn | staged | WB NY.GDP.MKTP.CD |
 | world 2 HDI | staged | UNDP HDR25 |
 | world 3 corruption (TI CPI) | staged | TI CPI 2025 workbook, comparable 2012–2025 method |

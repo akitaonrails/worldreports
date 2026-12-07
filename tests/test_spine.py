@@ -111,6 +111,22 @@ def check_plate(ig: style.Infographic, cells: bool = True) -> list[str]:
                        f"its shared comparison scale {s.ref}")
         if getattr(ax, "spine_extended", False):
             bad.append(f"{where}: {s.key} has a country-local extension")
+        if s.key == "people.poverty" and not getattr(ax, "spine_pending",
+                                                     False):
+            gids = {ln.get_gid() for ln in ax.get_lines()}
+            want = {"poverty.common.15", "poverty.common.8_30"}
+            if not want <= gids:
+                bad.append(f"{where}: people.poverty must be drawn by "
+                           f"plotting.common_poverty (the common US$15 and "
+                           f"US$8.30 lines) or be ctx.pending")
+            others = [ln.get_label() for ln in ax.get_lines()
+                      if ln.get_gid() not in want
+                      and ln.get_transform() is ax.transData
+                      and not ln.get_label().startswith("_")]
+            if others:
+                bad.append(f"{where}: people.poverty carries non-canonical "
+                           f"series {others}; a national measure belongs "
+                           f"in people.lens")
 
     if cells:
         bad += cell_faults(ig)

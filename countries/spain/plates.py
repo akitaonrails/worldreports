@@ -24,6 +24,7 @@ Every number in a note is read from the CSVs at draw time.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -602,21 +603,12 @@ def plate_people(ctx, ig) -> None:
           f"peaks at {pk[1]:.1f} in {pk[0]};\nEurostat's starts in {sy[0]} "
           f"and reads {sv[-1]:.1f} in {sy[-1]}")
 
-    ax = ig.slot("people.poverty",
-                 "Poverty: below 60% of the median income, and below "
-                 "US$8.30 a day (%)")
-    py, pv = _yr(ctx, "social/poverty.csv", "arop60")
-    by, bv = _yr(ctx, "social/poverty.csv", "wb_830")
+    # The atlas's common absolute line (core/spine.py); the national
+    # relative rate is the lens, never in this slot.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     _bands(ig, ax)
-    ctx.line(ax, py, pv, p.TEAL, label="at risk of poverty, 60% of the "
-             "median (EU-SILC)")
-    ax.fill_between(py, 0, pv, color=p.TEAL, alpha=0.08)
-    ctx.line(ax, by, bv, p.GUALDA, lw=1.9, marker="", dashed_partial=False,
-             label="below US$8.30 a day, 2021 PPP (World Bank)")
-    ctx.endlabel(ax, py, pv, p.TEAL, lambda v: f"{v:.1f}%", dy=10)
-    ax.legend(loc="upper right", fontsize=8.0)
-    _note(ctx, ax, 0.015, 0.80, "a relative line: it barely moves when "
-          "incomes\nfall together — a property of the measure")
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.TEAL, p)
 
     ax = ig.slot("people.minimum_wage",
                  "Minimum wage (US$ per month, 12-month basis)")
@@ -634,24 +626,19 @@ def plate_people(ctx, ig) -> None:
           f"shown over twelve:\n€{w[full]:,.0f} a month in {full}, at the "
           "year's average dollar rate")
 
-    ax = ig.slot("people.lens", "Lens: people in work (millions, EPA)")
-    my, mv = _yr(ctx, "macro/employment.csv", "employed_thousands_avg")
-    mv = [v / 1000 for v in mv]
+    ax = ig.slot("people.lens",
+                 "Lens: poverty on the national definition (%)")
+    py, pv = _yr(ctx, "social/poverty.csv", "arop60")
     _bands(ig, ax)
-    ctx.line(ax, my, mv, p.NAVY)
-    # shaded down to the axis floor, not to zero: this lens starts at 14
-    # million and a fill to zero would be data drawn below the plate.
-    ax.fill_between(my, 14, mv, color=p.NAVY, alpha=0.06)
-    ctx.endlabel(ax, my, mv, p.NAVY, lambda v: f"{v:.1f}M", dy=10)
-    tr, pk = _low(zip(my, mv)), _peak((y, v) for y, v in zip(my, mv)
-                                      if y <= 2010)
-    ax.annotate(f"{tr[1]:.1f}M ({tr[0]})", tr, textcoords="offset points",
-                xytext=(10, -8), ha="left", va="top", fontsize=8.6,
-                fontweight="bold", color=p.ROJO)
-    ax.set_ylim(14, 24)
-    ax.set_ylabel("millions employed", fontsize=8.6, color=p.MUTED)
-    _note(ctx, ax, 0.015, 0.97, f"{pk[1] - tr[1]:.1f} million jobs lost "
-          f"from {pk[0]} to {tr[0]},\nthen a decade to win them back")
+    ctx.line(ax, py, pv, p.TEAL, label="at risk of poverty, 60% of the "
+             "median (EU-SILC)")
+    ax.fill_between(py, 0, pv, color=p.TEAL, alpha=0.08)
+    ctx.endlabel(ax, py, pv, p.TEAL, lambda v: f"{v:.1f}%", dy=10)
+    ax.set_ylim(0, 30)
+    ax.set_ylabel("% of people", fontsize=8.6, color=p.MUTED)
+    ax.legend(loc="upper right", fontsize=8.0)
+    _note(ctx, ax, 0.015, 0.22, "a relative line: it barely moves when "
+          "incomes\nfall together — a property of the measure")
 
     for a in ig.axes_flat:
         ig.style_axis(a)
@@ -1155,19 +1142,20 @@ PLATES = (
              "to 84 in 2022; the IBEX 35 in dollars ends 2025 near its "
              "2006 level while the S&P 500 is almost five times higher."),
     dict(id="06", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality, Poverty, Pay and Work",
-         subtitle="Inequality that rose with the crisis and fell back, one "
-                  "person in five below the relative poverty line, and a "
-                  "minimum wage that doubled in euros.",
+         title="People — Inequality, Poverty and Pay",
+         subtitle="Inequality that rose with the crisis and fell back, "
+                  "poverty at a common line that peaked in the slump, and "
+                  "a minimum wage that doubled in euros.",
          source="Sources: Eurostat — EU-SILC and earn_mw_cur · World Bank "
-                "(Gini, PIP) · ECB (US$ rate) · INE — EPA",
+                "(Gini, PIP) · ECB (US$ rate)",
          alt="Four panels on people. The World Bank Gini peaks at 36.2 in "
              "2013 and Eurostat's EU-SILC Gini, from 2014, reads 30.8 in "
-             "2025; the at-risk-of-poverty rate stays near "
-             "20% while the World Bank's US$8.30-a-day line stays under "
-             "5%; the minimum wage rises from about US$790 a month in "
-             "2006 to US$1,560 in 2025; employment falls to 17.1 million "
-             "in 2013 and rebuilds to 22.2 million."),
+             "2025; the share below US$15 a day (World Bank PIP, 2021 "
+             "PPP) rises from 5.9% in 2008 to 11.2% in 2013 and falls to "
+             "6.2% in 2023, with the US$8.30 line under 5%; the minimum "
+             "wage rises from about US$790 a month in 2006 to US$1,560 in "
+             "2025; and, as a lens, the at-risk-of-poverty rate at 60% of "
+             "the median stays near 20%."),
     dict(id="07", slug="world", topic="world", builder=plate_world,
          title="Spain in the World — Size, Development, Integrity and "
                "Reserves",

@@ -282,13 +282,28 @@ def test_the_gini_is_a_biennial_survey_and_the_world_bank_is_a_second_line():
     assert all(num(g[y], "gini_wb") > num(g[y], "gini_hies") for y in shared)
 
 
-def test_poverty_is_the_international_line_because_no_national_one_exists():
-    p = by_year("people/poverty.csv")
-    assert sorted(p) == [2008, 2010, 2014, 2016, 2018, 2020]
-    assert num(p[2008], "poverty_4_20_usd") == pytest.approx(0.9, abs=0.01)
-    assert num(p[2020], "poverty_4_20_usd") == pytest.approx(1.5, abs=0.01)
-    # There is no national column to confuse it with.
-    assert "poverty_national_pct" not in p[2020]
+def test_poverty_is_the_common_line_because_no_national_one_exists():
+    """The canonical panel is the atlas's common line from PIP's reading of
+    the ABS income survey: survey years only, one spell, US$15 at 2.6% in
+    2020. The old WDI file was SI.POV.UMIC, the US$8.30 line (not US$4.20,
+    as it was once labelled): its values are PIP's US$8.30 column."""
+    with (DATA / "people/poverty_pip.csv").open(encoding="utf-8") as fh:
+        pip = {int(r["year"]): r for r in csv.DictReader(
+            ln for ln in fh if not ln.startswith("#"))}
+    assert sorted(pip) == [2008, 2010, 2014, 2016, 2018, 2020]
+    assert {r["welfare_type"] for r in pip.values()} == {"income"}
+    assert {r["reporting_level"] for r in pip.values()} == {"national"}
+    assert num(pip[2020], "below_15_pct") == pytest.approx(2.6, abs=0.01)
+    assert num(pip[2020], "below_830_pct") == pytest.approx(1.5, abs=0.01)
+    wdi = by_year("people/poverty.csv")
+    for y in wdi:
+        assert num(wdi[y], "poverty_4_20_usd") == \
+            pytest.approx(num(pip[y], "below_830_pct"), abs=0.01)
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    pts = panel.points(spine.POVERTY_LABEL)
+    assert pts[2020] == pytest.approx(2.6)
+    assert max(pts) == 2020 and 2012 not in pts
+    assert panel.points(spine.POVERTY_LABEL_UMIC)[2008] == pytest.approx(0.9)
 
 
 def test_the_minimum_wage_is_one_fx_vintage_from_the_weekly_award():

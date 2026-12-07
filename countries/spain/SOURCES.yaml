@@ -61,7 +61,7 @@ macro:
   employment.csv:
     source: INE — EPA (employment level)
     refreshed_by: fetch/fetch_ine.py
-    notes: Curated from the sidecar above, unchanged.
+    notes: Curated from the sidecar above, unchanged. Drawn on no plate since the common-poverty redraw (2026-12-07), when people.lens became the national poverty rate; it still feeds the people chapter's Employment stat.
   unemployment_from_estat.csv:
     source: Eurostat — une_rt_a (LFS unemployment rate, 15-74)
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?geo=ES
@@ -344,8 +344,26 @@ social:
     source: INE / Eurostat / World Bank
   poverty.csv:
     refreshed_by: fetch/fetch_eurostat.py
-    notes: Curated from the sidecar below, unchanged. A relative threshold — a property of the measure. wb_830 is the World Bank's US$8.30-a-day line from poverty_from_wb.csv, beside it, never spliced.
+    notes: Curated from the sidecar below, unchanged. A relative threshold — a property of the measure. arop60 is drawn in people.lens since the common-poverty redraw (2026-12-07). wb_830 is the World Bank's US$8.30-a-day line from poverty_from_wb.csv; it now feeds nothing on the plate (people.poverty reads poverty_pip.csv) and is kept as the WDI cross-check.
     source: INE / Eurostat / World Bank
+  poverty_pip.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=ESP&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Promoted unchanged from poverty_pip_from_wb.csv (2026-12-07). The
+      spine's people.poverty slot: share of people below US$15 a day
+      (below_15_pct) and below US$8.30 a day (below_830_pct, second query
+      with povline=8.30), per person, 2021 PPP, national. Welfare is
+      disposable income per person from PIP's reading of the EU-SILC
+      microdata (INE's Encuesta de Condiciones de Vida). PIP's year is the
+      income reference year, the ECV wave minus one, so it is not aligned
+      with Eurostat's ilc_li02 (wave year) and is never joined to it.
+      Survey years 2006–2023; PIP opens a new comparability spell at 2007,
+      drawn as a break. US$15 is Argentina's national line in 2021 PPP,
+      the common line chosen for the atlas (PLATE_SPINE.md, "people").
+      Known value: 2023, 6.2% below US$15.
   population.csv:
     refreshed_by: fetch/fetch_ine.py
     notes: Curated from the sidecar below, unchanged. ECP at 1 January (population), one vintage back to 1971; 2026 is a genuine level reading. population_jul is the ECP at 1 July, the mid-year denominator of every rate the plates compute (the INE's own crude rates use it).
@@ -414,6 +432,16 @@ social:
       Survey years only; the gaps are years without a survey, not zeros.
       The cross-country line beside the national poverty definition,
       never spliced into it.
+  poverty_pip_from_wb.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=ESP&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Review sidecar for poverty_pip.csv: PIP queried at povline=15.00 and
+      8.30, national EU-SILC income rows, 2006 onward. The fetcher checks
+      JSON content type, fields, one row a year, both lines in every year
+      and the known value 2023 = 6.2% below US$15.
   security_from_wb.csv:
     source: 'World Bank — World Development Indicators: VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO Global Health Estimates)'
     url: 'https://api.worldbank.org/v2/country/ESP/indicator/VC.IHR.PSRC.P5?format=json'

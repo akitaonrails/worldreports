@@ -111,6 +111,23 @@ people:
       World Bank's SEDLAC-harmonised Gini ends in 2006 (44.7) and is kept as a
       one-point agreement check, not a line. INE's workbook is named
       "1997 - 2020" while its cells run 1999-2025 — the title is stale.
+  poverty_pip.csv:
+    source: "World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP), release 20260922_2021_01_02_PROD"
+    url: "https://api.worldbank.org/pip/v1/pip?country=VEN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The atlas's common poverty line (PLATE_SPINE.md,
+      "people"; core/spine.py POVERTY_LINE): % of people below US$15 a day
+      per person in 2021 PPP, with the World Bank's US$8.30 line beside it
+      (second query with povline=8.30). US$15 is calibrated on Argentina
+      (countries/argentina/data/social/pip_line_calibration.csv). PIP reads
+      the INE's Encuesta de Hogares por Muestreo at national coverage,
+      income welfare, and holds Venezuelan surveys 1981-2006 only; from the
+      atlas window (2006) that is ONE survey year: 2006 = 72.4% below US$15,
+      43.4% below US$8.30. Nothing after 2006 exists in PIP and nothing is
+      carried forward; ENCOVI (a university survey, not an official
+      statistic) is not substituted.
 
 fiscal:
   fiscal.csv:
@@ -392,17 +409,20 @@ meta:
         (TLS), and SUDEBAN's banking statistics are not reachable as a machine
         series. The credit chapter has no panel it could fill and stays
         unpublished rather than published as four empty frames.
-    - name: People — poverty rate
+    - name: People — poverty rate after 2006
       publisher: World Bank PIP; INE
-      url: https://api.worldbank.org/v2/country/VEN/indicator/SI.POV.DDAY?format=json
+      url: https://api.worldbank.org/pip/v1/pip?country=VEN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
       official: false
       notes: >-
-        Probed 2026-10-25. The World Bank's SI.POV.DDAY (US$2.15/day) has SIX
-        Venezuelan observations, the last in 2006 (9.7%): the household survey
-        stopped feeding PIP. There is no official national poverty series: the
-        INE publishes no poverty tabulado on its portal, and the widely quoted
-        ENCOVI figures are a university survey, not an official statistic, and
-        are not used. Pending rather than filled with a non-official proxy.
+        Probed 2026-10-25 (WDI SI.POV.DDAY, last observation 2006) and
+        2026-12-07 (PIP API at the pinned release: Venezuelan surveys
+        1981-2006, none later). Since 2026-12-07 the people.poverty slot is
+        drawn at the atlas's common line from people/poverty_pip.csv, which
+        inside the window is the single 2006 survey year; every later year
+        is missing, not zero. There is no official national poverty series:
+        the INE publishes no poverty tabulado on its portal, and the widely
+        quoted ENCOVI figures are a university survey, not an official
+        statistic, and are not substituted.
     - name: People — statutory minimum wage
       publisher: Presidencia de la República / Gaceta Oficial; Ministerio del Poder Popular para el Proceso Social de Trabajo
       url: http://www.imprenta.gov.ve/

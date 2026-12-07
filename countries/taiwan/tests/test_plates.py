@@ -455,6 +455,25 @@ def test_people_definitions_and_wage_conversion():
     assert drawn.panel("minimum wage").points("Calendar-average")[2025.0] == pytest.approx(916.64)
 
 
+def test_pip_covers_taiwan_and_the_dgbas_measure_moved_to_the_lens():
+    from core import spine
+    with (DATA / "people/poverty_pip.csv").open(encoding="utf-8") as fh:
+        pip = {int(r["year"]): r for r in csv.DictReader(
+            ln for ln in fh if not ln.startswith("#"))}
+    assert {r["survey_acronym"] for r in pip.values()} == {"FIDES-LIS"}
+    people = plate(SLUG, "plate_people")
+    panel = people.panel(spine.POVERTY_TITLE)
+    hi = {}
+    for ln in panel.ax.get_lines():
+        if ln.get_gid() == "poverty.common.15":
+            hi.update(zip(map(int, ln.get_xdata()), map(float, ln.get_ydata())))
+    assert max(hi) == 2021 == max(pip)
+    assert hi[2021] == pytest.approx(num(pip[2021], "below_15_pct")) == 1.8
+    assert not any("median" in k for k in panel.lines())
+    lens = people.panel("Taiwan's official definition").points("Below 50%")
+    assert min(lens) == 2017 and lens[2024.0] == pytest.approx(7.57)
+
+
 # ----------------------------------------------------------------- migration
 def test_registration_flows_are_components_not_border_trips():
     f = by_year("migration/registration_flows.csv")

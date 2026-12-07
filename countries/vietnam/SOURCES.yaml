@@ -537,6 +537,21 @@ social:
       household share in V14.46) 2006 16.0, 2010 20.7, 2022 4.2. The 2010
       jump in NAHC is a new poverty line, not a rise in poverty. Survey
       years only. Holes stay holes.
+  poverty_pip_from_wb.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP) API, release 20260922_2021_01_02_PROD, VNM national
+    url: https://api.worldbank.org/pip/v1/pip?country=VNM&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Share of people below US$15 a day (povline=15.00) and US$8.30 a day
+      (povline=8.30) per person, 2021 PPP: the atlas's common line for people
+      slot 2 (US$15 is Argentina's national basket in 2021 PPP; calibration
+      in PLATE_SPINE.md, people slot 2). VHLSS microdata, CONSUMPTION per
+      person, national, every other year 2006–2022. PIP starts a new
+      comparability spell in 2010 (VHLSS redesign), so the panel breaks the
+      line between 2008 and 2010. Verified 2022 = 58.0% below US$15 and
+      21.5% below US$8.30; 2006 = 95.8% and 81.8%. Promoted unchanged to
+      social/poverty_pip.csv on 2026-12-07.
 
 international:
   gdp_usd_from_wb.csv:
@@ -945,7 +960,8 @@ files:
   social/gini.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Income Gini with the 2020 survey seam preserved"}
   social/poverty.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Household poverty under successive national standards"}
   social/inequality_wb.csv: {publisher: "World Bank WDI", url: "https://api.worldbank.org/", title: "Consumption Gini and poverty comparables", official: false}
-  social/income_quintiles.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Household income quintiles"}
+  social/poverty_pip.csv: {publisher: "World Bank PIP", url: "https://api.worldbank.org/pip/v1/pip?country=VNM&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json", title: "Poverty at the atlas's common line: US$15 and US$8.30 a day per person, 2021 PPP, VHLSS consumption, survey years only", official: false}
+  social/income_quintiles.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Household income quintiles (no longer drawn on a plate since 2026-12-07)"}
   trade/totals.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Customs-value merchandise trade totals"}
   trade/exports_by_partner.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Goods exports by destination"}
   trade/imports_by_partner.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Goods imports by origin"}

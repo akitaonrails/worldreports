@@ -36,6 +36,7 @@ every staged source.
 | credit | `credit/household_credit.csv` | 2006-2026 | BIS |
 | people | `people/gini.csv` | 9 survey years | World Bank (CASEN) |
 | people | `people/poverty.csv` | 9 survey years | World Bank (CASEN, PIP) |
+| people | `people/poverty_pip.csv` | 9 survey years | World Bank PIP (CASEN), US$15 and US$8.30 |
 | demography | `demography/demography.csv` | 2006-2025 | World Bank (UN WPP/INE) |
 | mortality | `mortality/mortality.csv` | **2010-2025** | **MINSAL/DEIS** + WB |
 | security | `security/security.csv` | 2006-2023 | World Bank (UNODC/WHO) |
@@ -113,7 +114,20 @@ another denominator would silently disagree with the source.
   not carry the seam. A future national index level would.
 - **CASEN.** Biennial and rebased twice. The Gini and the national
   poverty rate are drawn as observations, never interpolated, and the
-  poverty line change is a note on the panel.
+  poverty line change is a note on the panel (the national rate is now
+  the people lens).
+- **Poverty at the common line (2026-12-07).** The people.poverty slot is
+  the atlas's one absolute line (PLATE_SPINE.md, "people"): % of people
+  below US$15 a day per person in 2021 PPP, with US$8.30 beside it, from
+  the World Bank PIP at release 20260922_2021_01_02_PROD
+  (`people/poverty_pip.csv`, `fetch/fetch_pip.py`). PIP reads CASEN at
+  national coverage on income; all nine surveys 2006-2024 are one PIP
+  comparability spell, so the shared helper joins them with a line and
+  marks each survey year; it never fills a year between surveys. 2024:
+  22.3% below US$15, 4.5% below US$8.30 (2006: 63.1% and 32.0%). Chile's
+  national line measures a different basket and moved to the lens
+  (slot 4, which was empty), drawn as markers with its rebasing footer;
+  its last reading is 2022 (6.5%).
 - **COFOG.** Starts 2018: that is when Chile began reporting the table to
   the OECD. 2006-2017 are blank. A spine panel spanning 2006-2026 will
   show an eight-year line inside a twenty-one-year axis, and the
@@ -260,7 +274,8 @@ of them arithmetic invented in `plates.py`):
 | credit | 2 lending rate | — | **pending**: CMF HTML/403 |
 | credit | 3 NPL | — | **pending**: CMF provisions, not an NPL ratio |
 | people | 1 Gini | `people/gini.csv` | markers only, nine CASEN surveys |
-| people | 2 poverty | `people/poverty.csv` | markers only; national line and the US$8.30 PIP line as two questions |
+| people | 2 poverty | `people/poverty_pip.csv` | the common panel: PIP US$15 and US$8.30, survey years of one spell |
+| people | 4 lens | `people/poverty.csv: poverty_national_pct` | markers only; Chile's national line, rebased 2013 and 2017 |
 | people | 3 minimum wage | — | **pending**: statutory; next route is bcn.cl/leychile |
 | world | 1 GDP | `world/world.csv: gdp_usd_bn` | none, log |
 | world | 2 HDI | `world/world.csv: hdi` | none; stops 2023 |
@@ -287,13 +302,13 @@ shared range in `core/spine.py`: the widest reading of each slot is
 growth 11.34 / −6.14, expenditure 33.60, fiscal balance 8.00, debt 41.8,
 COFOG total 34.09, investment 26.88, exports 45.13, trade balance 14.02,
 the policy rate's 2023 mean 10.50, household debt 48.3, Gini 47.7, poverty
-28.7, GDP US$357.4bn, HDI 0.878, reserves US$51.3bn, population 120.3
+at US$15 63.1, GDP US$357.4bn, HDI 0.878, reserves US$51.3bn, population 120.3
 index, homicide 6.80, death rate 6.98, excess deaths 29.9, foreign-born
 7.78.
 
 ### Lens choices
 
-Three lenses carry a story the canonical slots cannot:
+Four lenses carry a story the canonical slots cannot:
 
 - **Trade** — the 2024 goods snapshot: China takes 37.8% of a US$98.9bn
   total, more than the next two together. It is one year, labelled, and is
@@ -304,6 +319,10 @@ Three lenses carry a story the canonical slots cannot:
 - **Migration** — persons a year, because "12.6 per 1,000" hides that the
   2018 wave was 237,807 people and that 2020's collapse was a measurement
   artefact as much as a border closure.
+- **People** — poverty on Chile's own national line (CASEN via World Bank
+  SI.POV.NAHC), markers only, 28.7% in 2006 to 6.5% in 2022. It answers a
+  different question from the common US$15 line in slot 2 and is kept
+  apart from it; there is no 2024 national reading yet.
 
 Credit and security have no lens: nothing staged answers a fourth question
 there, and the panel is hidden rather than filled with a duplicate line.

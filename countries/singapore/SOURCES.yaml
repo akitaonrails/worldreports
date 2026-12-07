@@ -458,18 +458,22 @@ meta:
         panel has no international comparison line. The national series
         (SingStat M810361) is the only one and is drawn alone, which the plate
         must say.
-    - name: Poverty rate (people slot 2)
-      publisher: none — Singapore publishes no official poverty line
-      url: ''
+    - name: Poverty at the common line (people slot 2)
+      publisher: none — not covered by the World Bank PIP; Singapore publishes no official poverty line
+      url: https://api.worldbank.org/pip/v1/pip?country=SGP&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
       official: true
       notes: >-
-        NOT A GAP AND NOT AN ACCESS FAILURE. Singapore has no official poverty
-        line and no national poverty rate: the government publishes household
-        income deciles, the ComCare scheme caseload and the Workfare top-ups
-        instead of a headcount. The World Bank's US$8.30/day line is not
-        published for Singapore either (SI.POV.* are empty on the same route).
-        The panel states this directly rather than substituting an income
-        threshold that no Singaporean publisher uses.
+        NOT A GAP AND NOT AN ACCESS FAILURE. The canonical slot is the atlas's
+        common line, US$15 a day per person in 2021 PPP with US$8.30 beside it
+        (PLATE_SPINE.md, people slot 2), which only the World Bank PIP
+        computes. PIP does not cover Singapore: the URL above answers HTTP 404
+        (application/json) at release 20260922_2021_01_02_PROD, checked
+        2026-12-07, and SI.POV.* are empty on the WDI route. Singapore also
+        has no official poverty line and no national poverty rate: the
+        government publishes household income deciles, the ComCare scheme
+        caseload and the Workfare top-ups instead of a headcount. The panel
+        stays pending and states this directly rather than substituting an
+        income threshold that no Singaporean publisher uses.
     - name: Statutory minimum wage (people slot 3)
       publisher: none — Singapore has no statutory minimum wage
       url: ''

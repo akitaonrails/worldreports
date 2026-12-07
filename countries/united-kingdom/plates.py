@@ -39,6 +39,7 @@ exists (DATA_NOTES.md).
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -616,26 +617,12 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "ONS FYE series is drawn at the financial-year midpoint; "
           "World Bank is calendar-year")
 
-    ax = ig.slot("people.poverty", "Relative low income "
-                 "(% of people)")
-    by, bv = _fy(ctx, "social/poverty.csv",
-                 "relative_low_income_bhc_pct")
-    ay, av = _fy(ctx, "social/poverty.csv",
-                 "relative_low_income_ahc_pct")
-    wy, wv = _yr(ctx, "international/poverty.csv",
-                 "poverty_at_8_30_2021_ppp_pct")
-    ctx.line(ax, by, bv, p.BLUE, label="Before housing costs")
-    ctx.line(ax, ay, av, p.RED, label="After housing costs")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.7, ms=3.2,
-             label="Below US$8.30/day (World Bank)")
+    # The atlas's common absolute line (core/spine.py); DWP's relative
+    # measure is a different definition and lives in the lens below.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.NAVY, p)
     ig.add_recessions(ax, label=False)
-    ig.add_event(ax, *events.MARKS["hbai_seam"], dy=0.54, fontsize=7.0)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.66, "the DWP lines are relative to that year's median; the\n"
-          "World Bank line is an absolute international threshold",
-          va="bottom", size=7.7)
-    _foot(p, ax, "DWP HBAI, UK (financial-year midpoint); World Bank "
-          "SI.POV.UMIC (calendar year)")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage "
                  "(US$ per month)")
@@ -650,17 +637,32 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "Low Pay Commission statutory-rate history; Bank of England "
           "exchange rate (2026 year-to-date)")
 
-    ax = ig.slot("people.lens", "Lens — top 1% share of household income "
-                 "(%)")
-    ty, tv = _fy(ctx, "social/gini.csv", "top1_share_pct")
-    ctx.line(ax, ty, tv, p.GOLD)
+    ax = ig.slot("people.lens", "Lens — poverty on the national "
+                 "definition (% of people)")
+    seam = events.MARKS["hbai_seam"][0]
+    for col, color, label in (
+            ("relative_low_income_bhc_pct", p.BLUE, "Before housing costs"),
+            ("relative_low_income_ahc_pct", p.RED, "After housing costs")):
+        xs, vs = _fy(ctx, "social/poverty.csv", col)
+        # The 2021/22 integration with admin records is a method seam:
+        # two segments, never one line across it.
+        for part, lab in (([i for i, x in enumerate(xs) if x < seam], label),
+                          ([i for i, x in enumerate(xs) if x >= seam], None)):
+            ctx.line(ax, [xs[i] for i in part], [vs[i] for i in part],
+                     color, label=lab or "_nolegend_")
     ig.add_recessions(ax, label=False)
-    ax.set_ylabel("% of household income", fontsize=8.6, color=p.MUTED)
-    ax.set_ylim(0, 12)
-    _note(p, ax, 0.02, 0.96, f"equivalised disposable household income, adjusted\n"
-          f"for top-earner under-coverage; {tv[-1]:.1f}% in FY{int(ty[-1] - FY_SHIFT)}-"
-          f"{(int(ty[-1] - FY_SHIFT) + 1) % 100:02d}",
-          size=7.7)
+    # The seam's label sits left of its line: to the right it runs past
+    # the panel edge in the longer locales.
+    sx, slab = events.MARKS["hbai_seam"]
+    ig.add_event(ax, sx, "", dy=0.40)
+    ax.text(sx - 0.12, 0.40, slab, transform=ax.get_xaxis_transform(),
+            fontsize=7.0, color=p.MUTED, ha="right", va="top")
+    ax.set_ylim(0, 30)
+    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
+    _note(p, ax, 0.02, 0.12, "DWP HBAI: below 60% of that year's median income;\n"
+          "a relative line, not comparable with the common line",
+          va="bottom", size=7.7)
+    _foot(p, ax, "DWP HBAI, UK (financial-year midpoint)")
     _finish(ctx, ig)
 
 
@@ -818,9 +820,9 @@ def plate_demography(ctx, ig) -> None:
 PLATES += (
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty and the Income Floor",
-         subtitle="Household inequality, two poverty concepts and the statutory adult wage floor.",
-         source="Sources: ONS · DWP HBAI · Low Pay Commission · World Bank WDI",
-         alt="Four panels on people in the United Kingdom: two definitions of the Gini index; relative low income before and after housing costs beside the World Bank absolute poverty threshold; the statutory adult minimum wage converted to a monthly US-dollar equivalent; and the top one percent income share."),
+         subtitle="Household inequality, poverty at a common line and on the national definition, and the statutory adult wage floor.",
+         source="Sources: ONS · World Bank PIP · DWP HBAI · Low Pay Commission · World Bank WDI",
+         alt="Four panels on people in the United Kingdom: two definitions of the Gini index; the share of people below the atlas's common lines of US$15 and US$8.30 a day; the statutory adult minimum wage converted to a monthly US-dollar equivalent; and DWP's relative low income before and after housing costs, split at the 2021/22 method seam."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="The United Kingdom in the World — Size and Development",
          subtitle="Current-dollar output, human development, corruption perceptions and reserves.",

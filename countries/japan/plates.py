@@ -28,6 +28,7 @@ the OECD poverty methods, and the three different government debts.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -172,12 +173,16 @@ def _finish(ctx, ig):
             # plate keeps only the comparable marks and axes. Legends stay:
             # a stacked layer or a second series nobody can name is not
             # comparable, it is unreadable (issue #3).
+            # The shared poverty panel's survey note is part of the spine.
+            common = any(str(ln.get_gid()).startswith("poverty.common")
+                         for ln in a.get_lines())
             for text in list(a.texts):
                 # Keep only the spine's own status markers. Data-point labels,
                 # event captions and end labels all fail in at least one
                 # locale on the fixed 2×2 comparison frame.
                 if text.get_gid() == "spine-extended" or \
-                        text.get_text().startswith("data pending"):
+                        text.get_text().startswith("data pending") or \
+                        common:
                     continue
                 text.remove()
             ig.style_axis(a)
@@ -726,7 +731,23 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "OECD Income Distribution Database (the MHLW survey), and "
           "the World Bank")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
+    # The atlas's common line (core/spine.py): PIP on LIS-harmonised panel
+    # income data. Japan's own relative measure is the lens, not this slot.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("published/poverty_pip.csv"),
+                            p.RED, p)
+    ig.add_recessions(ax, label=False)
+
+    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
+    ctx.pending(ax)
+    _note(p, ax, 0.5, 0.55, "Pending: Japan has a statutory minimum wage set by prefecture; the MHLW national weighted average was ¥1,055 per hour in FY2024, and the monthly conversion is not yet staged.",
+          ha="center", va="center", size=7.6)
+
+    # Japan's national measure: below half the median equivalised
+    # disposable income (MHLW, triennial). The OECD redrew the income
+    # concept in 2018; both readings of 2018 are kept and never joined.
+    ax = ig.slot("people.lens", "Lens — relative poverty on Japan's "
+                 "national definition (% of people)")
     P = "published/poverty_mhlw.csv"
     p1, v1 = _yr(ctx, P, "poverty_rate_old")
     p2, v2 = _yr(ctx, P, "poverty_rate_new")
@@ -734,36 +755,9 @@ def plate_people(ctx, ig) -> None:
              label="national relative poverty, old definition (to 2018)")
     ctx.line(ax, p2, v2, p.RED, marker="o", ms=6, dashed_partial=False,
              label="new definition (from 2018)")
+    ax.set_ylim(0, 25)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper left", fontsize=7.4, frameon=False)
-    _note(p, ax, 0.02, 0.96, "below half the median equivalised disposable "
-          "income — triennial,\nso the gaps are real gaps, not interpolation; "
-          "the World Bank's\nUS$8.30 line for Japan is a pending fetch",
-          size=7.4)
-    _foot(p, ax, "MHLW National Survey on Income and Living Conditions, via "
-          "the OECD")
-
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _note(p, ax, 0.5, 0.55, "Pending: Japan has a statutory minimum wage set by prefecture; the MHLW national weighted average was ¥1,055 per hour in FY2024, and the monthly conversion is not yet staged.",
-          ha="center", va="center", size=7.6)
-
-    ax = ig.slot("people.lens", "Lens — an ageing labour force keeps working "
-                 "(% of those 15 and over)")
-    L = "published/labour_stat.csv"
-    ry, rv = _yr(ctx, L, "participation_rate_pct")
-    ey, ev = _yr(ctx, L, "employment_rate_pct")
-    ctx.line(ax, ry, rv, p.NAVY, label="participation rate")
-    ctx.line(ax, ey, ev, p.GREEN, label="employment rate")
-    ax.set_ylabel("% of ages 15 and over", fontsize=8.6, color=p.MUTED)
-    ig.add_recessions(ax, label=False)
-    # The employment dip owns the lower left; the upper left is clear.
-    ax.legend(loc="upper left", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.96, f"participation, {rv[0]:.1f}% to {rv[-1]:.1f}% "
-          f"({ry[-1]}), while the 15+ population\nfalls: the workforce is "
-          "older and thinner each year, and women\nand older workers are "
-          f"what grew. Child poverty: {_at(*_yr(ctx, P, 'child_poverty_new'), 2024):.1f}% "
-          "in 2024", size=7.4)
+    ax.legend(loc="lower left", fontsize=7.4, frameon=False)
     _finish(ctx, ig)
 
 
@@ -1212,17 +1206,18 @@ PLATES = (
              "reasons stated; the lens shows household loans of about ¥390tn "
              "with housing the largest part."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality the Quiet, and Work the Older",
+         title="People — Inequality the Quiet, Poverty Two Ways",
          subtitle="Income distribution from the OECD's database of the MHLW "
-                  "survey, poverty on its two definitions, and the labour "
-                  "force survey as the lens.",
+                  "survey, poverty at the atlas's common US$15-a-day line, "
+                  "and Japan's own relative poverty as the lens.",
          source="Sources: OECD Income Distribution Database · MHLW · "
-                "Statistics Bureau labour force survey · World Bank",
+                "World Bank PIP (LIS-harmonised panel surveys) · World Bank",
          alt="Four panels on people. The Gini runs in the low 30s across two "
-             "OECD method segments; relative poverty reads 15–16% and child "
-             "poverty near 11–13% on triennial points; the minimum-wage panel "
-             "states its pending fetch; participation and employment rates "
-             "rise as the 15+ population shrinks."),
+             "OECD method segments; 7.1% of people were below US$15 a day "
+             "and 3.3% below US$8.30 in 2020 on the World Bank's common "
+             "line; the minimum-wage panel states its pending fetch; the lens "
+             "shows Japan's relative poverty at 15–16% on triennial points, "
+             "15.0% in 2024, its old and new definitions kept apart."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Japan Among the Others — A Dollar Mirror",
          subtitle="Size, development, corruption and reserves as the world "

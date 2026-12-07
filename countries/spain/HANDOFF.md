@@ -35,7 +35,7 @@ read 42 files).
 | 03 | spending | COFOG stack · social protection vs the rest · GFCF, whole economy · government GFCF |
 | 04 | trade | exports and imports % of GDP (openness in the note) · balance % of GDP with goods and services lines · top destinations, % of goods exports (Comext) · lens: products, % of goods exports (Comext) |
 | 05 | markets | ECB DFR + MRO vs Spanish IPC · 10y Maastricht yield · euro vs US$, index 2006 = 100, log · IBEX 35 in US$ vs S&P 500, index 2006 = 100, log |
-| 06 | people | Gini, Eurostat + WB, not inverted · AROP-60 + WB US$8.30 · SMI in US$ a month · lens: employment |
+| 06 | people | Gini, Eurostat + WB, not inverted · common line: PIP US$15 + US$8.30 · SMI in US$ a month · lens: AROP-60 (national definition) |
 | 07 | world | GDP US$ bn, log (€ level in the note) · HDI · TI CPI 2012–2025 · reserves US$ bn, log |
 | 08 | demography | population index 2006 = 100 · TFR · births and deaths per 1,000 · natural increase + net migration per 1,000, seam kept |
 | 09 | security | homicide per 100k (INE + UNODC, log) · suicide per 100k (INE + WHO) · road deaths per 100k (INE + WHO) · lens: the three side by side; police count pending |

@@ -140,7 +140,7 @@ def _hatched_bands(panel):
     ("plate_output", "Unemployment"),
     ("plate_prices", "Consumer price inflation"),
     ("plate_living", "Gini"),
-    ("plate_living", "Poverty rate"),
+    ("plate_living", "Poverty at a common line"),
     ("plate_living", "poverty each half year"),
     ("plate_markets", "Policy rate vs inflation"),
 ])
@@ -171,9 +171,31 @@ def test_cpi_is_two_series_never_one_line():
 
 
 def test_poverty_is_never_drawn_across_the_withdrawn_years():
-    panel = plate(SLUG, "plate_living").panel("Poverty rate")
-    for xs in segments(panel, "national basket"):
+    panel = plate(SLUG, "plate_living").panel("poverty each half year")
+    segs = segments(panel, "first and second half")
+    assert segs
+    for xs in segs:
         assert not (min(xs) < 2007 and max(xs) > 2015), xs
+
+
+def test_the_common_poverty_line_reproduces_indec_on_the_same_survey():
+    """US$15 a day is Argentina's basket in international dollars: the
+    calibration's median implied line rounds to the spine's line, and the
+    common panel draws PIP's urban EPH headcount at it."""
+    import csv
+    from core import spine
+    from core.country import Country
+    c = Country.load(SLUG)
+    with (c.dir / "data/social/pip_line_calibration.csv").open() as f:
+        rows = list(csv.DictReader(ln for ln in f if not ln.startswith("#")))
+    implied = sorted(float(r["implied_line_usd_ppp2021"]) for r in rows
+                     if 2016 <= int(r["year"]) <= 2023)
+    assert len(implied) == 8
+    assert round((implied[3] + implied[4]) / 2) == spine.POVERTY_LINE
+    panel = plate(SLUG, "plate_living").panel("Poverty at a common line")
+    pts = panel.points(spine.POVERTY_LABEL)
+    assert pts[2024] == pytest.approx(38.1)
+    assert 2015 not in pts
 
 
 def test_the_three_fiscal_methodologies_stay_three():
@@ -312,7 +334,7 @@ def test_no_policy_rate_is_drawn_before_2016_and_badlar_says_it_is_a_proxy():
 
 @pytest.mark.parametrize("name,needle", [
     ("plate_output", "Unemployment"),
-    ("plate_living", "Poverty rate"),
+    ("plate_living", "Poverty at a common line"),
     ("plate_living", "Gini"),
 ])
 def test_the_urban_scope_of_the_eph_is_stated(name, needle):

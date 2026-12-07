@@ -97,6 +97,17 @@ break because it is one published series from one publisher, but the
 break is a change of survey design and the plate annotates 2017. Nothing
 was smoothed across it.
 
+INE's series now sits in the people lens. The canonical poverty slot is
+the atlas's common line (PLATE_SPINE.md, "people"): the World Bank PIP's
+share of people below US$15 a day per person in 2021 PPP, with US$8.30
+beside it (`people/poverty_pip.csv`, `fetch/fetch_pip.py`, release
+20260922_2021_01_02_PROD). PIP reads the same survey but marks its own
+comparability seam at 2021/2022 (EPH 2006-2021, EPHC 2022-2024), so the
+common panel breaks there, while the lens keeps INE's 2017 annotation.
+The two are different baskets and never spliced: 2024 reads 50.3% below
+US$15 and 20.5% below US$8.30 on PIP, against 19.6% on INE's national
+line.
+
 ### The 2022 census and the projection
 
 The revision-2024 workbook is one vintage and contains the census, so the
@@ -216,7 +227,7 @@ by a proxy.
 | trade | exports/imports, national accounts | balance | customs destinations, five shares | **Itaipú–Yacyretá treaty revenue** |
 | markets | **pending** (policy rate) | **pending** (10y yield) | guaraní index 2006 = 100 | **pending** (equity index) |
 | credit | **pending** (household debt) | **pending** (household lending rate) | NPL ratio | **private-sector credit**, labelled as not household debt |
-| people | Gini, World Bank harmonised | poverty + extreme poverty, INE | minimum wage in US$ | **what the minimum is worth in guaraníes** |
+| people | Gini, World Bank harmonised | poverty at the common US$15 and US$8.30 lines, World Bank PIP | minimum wage in US$ | **poverty + extreme poverty on INE's national lines** |
 | world | GDP, US$ | HDI | **pending** (CPI) | reserves |
 | demography | population index, INE and UN | fertility + 2.1 line | crude birth and death rates | natural increase + net migration |
 | security | homicide | suicide | road deaths | **the three on one axis** |
@@ -232,13 +243,14 @@ The four lenses that needed a decision, and why:
   footnote saying the electricity itself is inside the exports series.
   The canonical slots still carry national-accounts trade and customs
   shares only. `test_plates` asserts the label.
-- **people** — the statutory minimum is drawn in dollars (the spine's
-  unit) and its guaraní path is drawn beside it as an index chained
-  against the CPI of one vintage. The finding is not the nominal rise:
-  the rate rose 2.3-fold in guaraníes between 2006 and 2024, prices rose
-  2.3-fold too, and the real minimum ends at **98 on 2006 = 100** — just
-  below where it started. The panel says the index is derived and not a
-  published real wage.
+- **people** — INE's national and extreme poverty rates, moved from the
+  canonical slot when it became the atlas's common US$15 line
+  (2026-12-07). They are Paraguay's own measure and a different basket,
+  so they are drawn here, with the 2017 EPH/EPHC break marked, rather
+  than beside the common line. This displaced the earlier lens, the
+  statutory minimum in guaraníes chained against the CPI (it ended at 98
+  on 2006 = 100 in 2024); `minimum_wage_pyg_month` stays committed in
+  `people/income.csv` but no longer feeds the plate.
 - **security** — no extra source exists, so the lens puts the plate's own
   three staged rates on one axis. It answers the question the three
   separate panels leave open: road deaths exceed the homicide rate in

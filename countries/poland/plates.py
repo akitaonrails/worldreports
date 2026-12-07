@@ -32,6 +32,7 @@ notes there.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -480,22 +481,12 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "Eurostat ilc_di12 and the World Bank's harmonised Gini — "
           "two compilations, never spliced")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ay, av = _yr(ctx, P, "arop60_pct")
-    ny, nv = _yr(ctx, P, "relative_poverty_after_transfers_pct")
-    by, bv = _yr(ctx, P, "relative_poverty_before_transfers_pct")
-    ctx.line(ax, by, bv, p.FAINT, label="GUS, 50% of median, before "
-             "transfers")
-    ctx.line(ax, ay, av, p.TEAL, label="Eurostat, 60% of median")
-    ctx.line(ax, ny, nv, p.ALERT, label="GUS, 50% of median, after "
-             "transfers")
+    # The atlas's common absolute line (core/spine.py). Poland's own
+    # relative measures are a different definition and live in the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.ALERT, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"transfers cut the national rate from "
-          f"{bv[-1]:.1f}%\nto {nv[-1]:.1f}% in {ny[-1]}; three thresholds, "
-          "three lines")
-    _legend(ax, "upper right", size=6.8)
-    _foot(p, ax, "Three thresholds and two publishers: Eurostat's EU "
-          "headline and GUS's national 50% series")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     my, mv = _yr(ctx, P, "minimum_wage_usd_month")
@@ -508,14 +499,23 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "Statutory monthly gross minimum at NBP's mean USD/PLN; "
           "the 2023 and 2024 mid-year rises are averaged")
 
-    ax = ig.slot("people.lens", "Statutory minimum wage (PLN per month)")
-    zy, zv = _yr(ctx, P, "minimum_wage_pln_month")
-    ctx.line(ax, zy, zv, p.RED_D)
+    # GUS's "relative poverty" columns are its EU-SILC at-risk-of-poverty
+    # rates (60% of median): after transfers they equal Eurostat's ilc_li02
+    # in every year, so one line is drawn, with the pre-transfer rate.
+    ax = ig.slot("people.lens", "Lens — poverty on the EU definition, 60% "
+                 "of median (% of people)")
+    ay, av = _yr(ctx, P, "arop60_pct")
+    by, bv = _yr(ctx, P, "relative_poverty_before_transfers_pct")
+    ctx.line(ax, by, bv, p.FAINT, label="before social transfers (GUS)")
+    ctx.line(ax, ay, av, p.TEAL, label="after social transfers "
+             "(Eurostat, GUS)")
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"PLN {zv[0]:,.0f} in 2006, {zv[-1]:,.0f} in "
-          f"{zy[-1]}:\nin zloty the wage rose in every single year")
-    _foot(p, ax, "The same statutory wage in the currency it is legislated "
-          "in — the dollar panel moves with the exchange rate")
+    ax.set_ylim(0, 75)
+    _note(p, ax, 0.02, 0.96, f"transfers cut the at-risk rate from "
+          f"{bv[-1]:.1f}%\nto {av[-1]:.1f}% in {ay[-1]}")
+    _legend(ax, "upper right", size=7.2)
+    _foot(p, ax, "EU-SILC at-risk-of-poverty rate, 60% of median "
+          "equivalised income — a line set by each country's own median")
     _finish(ctx, ig)
 
 
@@ -913,21 +913,22 @@ PLATES = (
              "2025, and the World Bank's wider cross-check, which stops in "
              "2020, sits above the banks' own figure."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality Falling, and a Wage Rising in Zloty",
-         subtitle="The Gini and the poverty thresholds on their own "
-                  "definitions, and the statutory minimum wage in both "
-                  "currencies.",
+         title="People — Inequality and Poverty Falling",
+         subtitle="The Gini, poverty at the atlas's common line and on the "
+                  "EU definition, and the statutory minimum wage.",
          source="Sources: Eurostat EU-SILC (ilc_di12, ilc_li02) · GUS "
-                "national relative-poverty series · World Bank Gini · NBP "
-                "exchange rates",
+                "EU-SILC at-risk-of-poverty rates · World Bank PIP and Gini "
+                "· NBP exchange rates",
          alt="Four panels on incomes. The EU-SILC Gini falls from 30.8 in "
              "2014 to 24.9 in 2025 while the World Bank's compilation runs "
-             "lower and stops in 2023. Poverty at 60% of median is 19.1% in "
-             "2006 and 13.2% in 2025, and the national 50% series falls "
-             "from 49.1% before transfers to 13.8% after them in 2024. The "
+             "lower and stops in 2023. At the atlas's common line, the share "
+             "of people below US$15 a day (2021 PPP, EU-SILC income) falls "
+             "from 37.2% in 2006 to 4.5% in 2023, and below US$8.30 from "
+             "11.1% to 1.1%. The lens keeps the EU definition: the "
+             "at-risk-of-poverty rate at 60% of median is 19.1% in 2006 and "
+             "13.2% in 2025, against 43.9% before social transfers. The "
              "minimum wage rises from US$290 a month in 2006 to US$1,241 in "
-             "2025, and in zloty from 899 to 4,666 — it rose every year in "
-             "the currency it is set in."),
+             "2025."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Poland in the World — Size, Development, Reputation, "
                "Reserves",

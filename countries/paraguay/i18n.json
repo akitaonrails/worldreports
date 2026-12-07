@@ -91,10 +91,6 @@
   "es": "{0} fue el año de la pandemia: el único déficit",
   "pt": "{0} foi o ano da pandemia: o único déficit"
  },
- "{0}: +{1}% in guaraníes": {
-  "es": "{0}: +{1}% en guaraníes",
-  "pt": "{0}: +{1}% em guaranis"
- },
  "{0}: Annex C": {
   "es": "{0}: Anexo C",
   "pt": "{0}: Anexo C"
@@ -215,10 +211,6 @@
   "es": "Defunciones",
   "pt": "Óbitos"
  },
- "Deflated by the CPI": {
-  "es": "Deflactado por el IPC",
-  "pt": "Deflacionado pelo IPC"
- },
  "Demography — The Census and the UN, Nine Per Cent Apart": {
   "es": "Demografía — el censo y la ONU, nueve por ciento aparte",
   "pt": "Demografia — o censo e a ONU, nove por cento de distância"
@@ -226,10 +218,6 @@
  "Derived: exports minus imports, same World Bank columns": {
   "es": "Derivado: exportaciones menos importaciones, las mismas columnas del Banco Mundial",
   "pt": "Derivado: exportações menos importações, as mesmas colunas do Banco Mundial"
- },
- "Derived: the statutory rate chained against the CPI of one vintage, not a published real wage": {
-  "es": "Derivado: el salario legal encadenado con el IPC de una sola edición, no un salario real publicado",
-  "pt": "Derivado: o salário legal encadeado com o IPC de uma única edição, não um salário real publicado"
  },
  "Each line divides by its own publisher's population,": {
   "es": "Cada línea divide por la población de su propio editor,",
@@ -423,17 +411,9 @@
   "es": "Importaciones",
   "pt": "Importações"
  },
- "In guaraníes, nominal": {
-  "es": "En guaraníes, nominal",
-  "pt": "Em guaranis, nominal"
- },
  "Income inequality, Gini ({0}–{1})": {
   "es": "Desigualdad de ingresos, Gini ({0}–{1})",
   "pt": "Desigualdade de renda, Gini ({0}–{1})"
- },
- "Inequality and poverty from INE's survey, the statutory minimum in dollars, and what it is worth in guaraníes.": {
-  "es": "Desigualdad y pobreza de la encuesta del INE, el salario mínimo legal en dólares y lo que vale en guaraníes.",
-  "pt": "Desigualdade e pobreza da pesquisa do INE, o salário mínimo legal em dólares e o que ele vale em guaranis."
  },
  "Interest cost {0}% of GDP in {1} against {2}% in {3} —": {
   "es": "El costo de intereses fue {0}% del PIB en {1} frente a {2}% en {3} —",
@@ -587,10 +567,6 @@
   "es": "índice paraguayo. Un índice construido con un puñado de",
   "pt": "índice paraguaio. Um índice construído com um punhado de"
  },
- "People — A Slow Gini and a Minimum Wage in Guaraníes": {
-  "es": "Personas — un Gini lento y un salario mínimo en guaraníes",
-  "pt": "Pessoas — um Gini lento e um salário mínimo em guaranis"
- },
  "Policy rate vs inflation (%)": {
   "es": "Tasa de política frente a inflación (%)",
   "pt": "Taxa de política frente à inflação (%)"
@@ -598,10 +574,6 @@
  "Population (index {0} = {1})": {
   "es": "Población (índice {0} = {1})",
   "pt": "População (índice {0} = {1})"
- },
- "Poverty rate (% of people)": {
-  "es": "Tasa de pobreza (% de las personas)",
-  "pt": "Taxa de pobreza (% das pessoas)"
  },
  "Primary balance (before interest)": {
   "es": "Resultado primario (antes de intereses)",
@@ -910,10 +882,6 @@
  "WHO's GHO catalogue carries no general COVID{0} death": {
   "es": "El catálogo GHO de la OMS no trae ninguna serie general de muertes por COVID{0}",
   "pt": "O catálogo GHO da OMS não traz nenhuma série geral de mortes por COVID{0}"
- },
- "What the statutory minimum is worth (index {0} = {1})": {
-  "es": "Cuánto vale el salario mínimo legal (índice {0} = {1})",
-  "pt": "Quanto vale o salário mínimo legal (índice {0} = {1})"
  },
  "Without the COFOG split it cannot say what social": {
   "es": "Sin la apertura COFOG no puede decir cuánto cuesta la",
@@ -1303,14 +1271,6 @@
   "es": "puntaje, 0–100",
   "pt": "nota, 0–100"
  },
- "The nominal minimum rose {0}× and prices {1}×:": {
-  "es": "El mínimo nominal subió {0}× y los precios {1}×:",
-  "pt": "O mínimo nominal subiu {0}× e os preços {1}×:"
- },
- "the real minimum is {0} on the same {1} base.": {
-  "es": "el mínimo real es {0} sobre la misma base de {1}.",
-  "pt": "o mínimo real é {0} sobre a mesma base de {1}."
- },
  "{0}% in {1} was a stagnation, not a recession:": {
   "es": "{0}% en {1} fue un estancamiento, no una recesión:",
   "pt": "{0}% em {1} foi estagnação, não recessão:"
@@ -1358,5 +1318,16 @@
  "{0} points in {1} years.": {
   "es": "{0} puntos en {1} años.",
   "pt": "{0} pontos em {1} anos."
- }
+ },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "es": "Pobreza con una línea común"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "es": "bajo 15 US$ al día (línea común)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "es": "bajo 8,30 US$ al día (Banco Mundial)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"},
+ "income surveys": {"pt": "pesquisas de renda", "es": "encuestas de ingresos"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "es": "encuestas de consumo"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "es": "encuestas de ingresos y de consumo"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "es": "encuestas de ingresos, solo áreas urbanas"},
+ "Inequality from INE's survey, poverty at the atlas's common line and on INE's own, and the statutory minimum in dollars.": {"es": "La desigualdad de la encuesta del INE, la pobreza con la línea común del atlas y con la del propio INE, y el salario mínimo legal en dólares.", "pt": "A desigualdade da pesquisa do INE, a pobreza pela linha comum do atlas e pela do próprio INE, e o salário mínimo legal em dólares."},
+ "Lens — poverty on INE's national lines (% of people)": {"es": "Lente — pobreza según las líneas nacionales del INE (% de personas)", "pt": "Lente — pobreza pelas linhas nacionais do INE (% das pessoas)"},
+ "People — A Slow Gini and Two Ways to Count the Poor": {"es": "Personas — Un Gini lento y dos maneras de contar a los pobres", "pt": "Pessoas — Um Gini lento e duas maneiras de contar os pobres"}
 }

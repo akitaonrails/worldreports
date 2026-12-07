@@ -223,6 +223,35 @@ published would have become a zero inside a sum. It now sums only years
 where every part is published. Re-run from cache: every sidecar is
 byte-identical, so no published number moved.
 
+## Poverty at the atlas's common line (World Bank PIP, 2026-12-07)
+
+The spine's people.poverty slot is one absolute line for every country:
+the share of people below US$15 a day per person in 2021 PPP, with the
+World Bank's US$8.30 line beside it (PLATE_SPINE.md, "people"). It is read
+from the World Bank Poverty and Inequality Platform at the pinned release
+`20260922_2021_01_02_PROD` by `fetch/fetch_pip.py` into
+`data/social/poverty_pip_from_wb.csv`, reviewed and promoted unchanged to
+`data/social/poverty_pip.csv`.
+
+- **Survey and welfare.** PIP reads the EU-SILC microdata (INE's ECV),
+  national coverage, disposable income per person.
+- **Year.** PIP's year is the income reference year, the ECV wave minus
+  one: PIP 2023 is the 2024 wave. Eurostat's at-risk-of-poverty rate
+  (ilc_li02) is labelled by wave year, one more reason the two are never
+  joined. The US$8.30 values PIP returns equal `wb_830` in `poverty.csv`
+  year for year (the WDI republication uses the same year labels).
+- **Break.** PIP opens a new comparability spell at 2007; the panel
+  starts a new segment there, so 2006 stands alone.
+- **Values.** Below US$15: 5.9% in 2008, 11.2% at the 2013 peak, 6.2% in
+  2023; below US$8.30: 2.3% in 2023. The relative AROP rate stayed near
+  20% throughout: the absolute line moves with the slump, the relative
+  one barely does.
+- **The national measure** (AROP, 60% of the median) moved to
+  people.lens. The lens it displaced, people in work from the EPA, is no
+  longer drawn; `macro/employment.csv` still feeds the chapter's
+  Employment stat. `wb_830` in `poverty.csv` feeds nothing on the plate
+  and stays as the WDI cross-check.
+
 ## What is not here yet
 
 Crime as the police record it (Interior portal walled — see HANDOFF),

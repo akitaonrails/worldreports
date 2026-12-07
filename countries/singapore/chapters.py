@@ -215,12 +215,16 @@ def build(ctx) -> list[dict]:
                 en="One survey prints six coefficients; the two drawn are "
                    "before and after taxes and transfers, on employment "
                    "income of resident employed households. Poverty and the "
-                   "minimum wage have no national definition.",
+                   "minimum wage have no national definition, and the World "
+                   "Bank's PIP does not cover Singapore, so the common "
+                   "poverty line has no reading either.",
                 pt="Um só inquérito imprime seis coeficientes; os dois "
                    "traçados são antes e depois de impostos e "
                    "transferências, sobre a renda do trabalho de famílias "
                    "residentes ocupadas. Pobreza e salário mínimo não têm "
-                   "definição nacional."),
+                   "definição nacional, e o PIP do Banco Mundial não cobre "
+                   "Singapura, então a linha comum de pobreza também não "
+                   "tem leitura."),
             "spark": ctx.col("people/income.csv", "gini_after_taxes_transfers"),
             "stats": [
                 ctx.stat(T(en="Gini after taxes and transfers",

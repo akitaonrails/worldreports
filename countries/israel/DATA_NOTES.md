@@ -147,6 +147,18 @@ series. Other residual routes remain itemised in SOURCES.yaml `meta.pending`.
   METH2012/D_CUR 2023 point. The plate must not connect them into one line.
   Poverty means below 50% of median equivalised disposable household income,
   not an absolute poverty line.
+  Since 2026-12-07 these relative rates are drawn in the people lens (all
+  ages on both method segments, children and 65+, with the 2023
+  current-definition squares apart), not in the canonical poverty slot.
+- The canonical poverty slot is the atlas's common absolute line: the share
+  of people below US$15 a day per person in 2021 PPP, US$8.30 dashed
+  beside it, from the World Bank PIP at the release pinned in
+  `core/spine.py` (`social/poverty_pip.csv`, `fetch/fetch_pip.py`). PIP
+  reads the CBS household expenditure survey harmonised by LIS
+  (disposable income), one comparability spell 2006–2022: 28.9% in 2006,
+  14.2% in 2022. National relative lines are not comparable across
+  countries, which is why the 50%-of-median rate moved to the lens; the
+  two are never substituted for each other.
 - The statutory minimum wage is the calendar-year mean of the twelve monthly
   legal ILS levels. Its USD view divides by committed annual-average ILS/USD;
   it is a nominal conversion, not purchasing power. The incomplete 2026 year

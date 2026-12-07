@@ -236,31 +236,38 @@ def build(ctx):
 
         ("07-people", "people", PEOPLE, "people/gini.csv", "gini",
          T(es="Personas", en="People", pt="Pessoas"),
-         T(es="La encuesta CASEN, que no es anual: el Gini de ingresos y las "
-              "dos líneas de pobreza se dibujan como observaciones, sin "
-              "interpolar.",
-           en="The CASEN survey, which is not annual: the income Gini and "
-              "both poverty lines are drawn as observations, never "
-              "interpolated.",
-           pt="A pesquisa CASEN, que não é anual: o Gini de renda e as duas "
-              "linhas de pobreza são desenhados como observações, sem "
-              "interpolação."),
+         T(es="La encuesta CASEN, que no es anual: el Gini de ingresos, la "
+              "pobreza con la línea común del atlas y, en la lente, con la "
+              "línea nacional de Chile.",
+           en="The CASEN survey, which is not annual: the income Gini, "
+              "poverty at the atlas's common line and, in the lens, on "
+              "Chile's own national line.",
+           pt="A pesquisa CASEN, que não é anual: o Gini de renda, a pobreza "
+              "pela linha comum do atlas e, na lente, pela linha nacional do "
+              "Chile."),
          T(es=f"El Gini bajó de 47,7 en 2006 a 43,0 en 2024, con un repunte a "
-              f"47,0 en 2020. La pobreza por línea nacional cayó de 28,7% a "
-              f"6,5% (2022) y la línea de US$ 8,30 diarios marca 4,5% en "
-              f"2024: son preguntas distintas. El salario mínimo queda "
-              f"pendiente y la ruta siguiente es la ley en bcn.cl.",
+              f"47,0 en 2020. Con la línea común del atlas, US$ 15 diarios por "
+              f"persona en PPA de 2021, la pobreza bajó de 63,1% en 2006 a "
+              f"22,3% en 2024, y bajo US$ 8,30 de 32,0% a 4,5%. La lente "
+              f"muestra la línea nacional, que cayó de 28,7% a 6,5% (2022): "
+              f"es otra pregunta. El salario mínimo queda pendiente y la ruta "
+              f"siguiente es la ley en bcn.cl.",
            en=f"The Gini fell from 47.7 in 2006 to 43.0 in 2024, with a rise "
-              f"to 47.0 in 2020. Poverty on the national line fell from 28.7% "
-              f"to 6.5% (2022) and the US$8.30-a-day line reads 4.5% in "
-              f"2024 — different questions. The minimum wage stays pending, "
-              f"and the next route is the statutes on bcn.cl.",
+              f"to 47.0 in 2020. At the atlas's common line of US$15 a day "
+              f"per person in 2021 PPP, poverty fell from 63.1% in 2006 to "
+              f"22.3% in 2024, and below US$8.30 from 32.0% to 4.5%. The lens "
+              f"shows the national line, which fell from 28.7% to 6.5% "
+              f"(2022) — a different question. The minimum wage stays "
+              f"pending, and the next route is the statutes on bcn.cl.",
            pt=f"O Gini caiu de 47,7 em 2006 para 43,0 em 2024, com repique a "
-              f"47,0 em 2020. A pobreza pela linha nacional caiu de 28,7% "
-              f"para 6,5% (2022) e a linha de US$ 8,30 por dia marca 4,5% em "
-              f"2024: são perguntas distintas. O salário mínimo segue "
-              f"pendente, e a próxima rota é a lei em bcn.cl."),
-         ["people/gini.csv", "people/poverty.csv"]),
+              f"47,0 em 2020. Pela linha comum do atlas, US$ 15 por dia por "
+              f"pessoa em PPC de 2021, a pobreza caiu de 63,1% em 2006 para "
+              f"22,3% em 2024, e abaixo de US$ 8,30 de 32,0% para 4,5%. A "
+              f"lente mostra a linha nacional, que caiu de 28,7% para 6,5% "
+              f"(2022): é outra pergunta. O salário mínimo segue pendente, e "
+              f"a próxima rota é a lei em bcn.cl."),
+         ["people/gini.csv", "people/poverty_pip.csv",
+          "people/poverty.csv"]),
 
         ("08-world", "world", WORLD, "world/world.csv", "gdp_usd_bn",
          T(es="Chile en el mundo", en="Chile in the World",
@@ -522,6 +529,10 @@ def _stats(ctx, ident, last, partners, fx25):
         return [
             s({"es": "Gini", "en": "Gini", "pt": "Gini"}, GINI, "gini",
               "dec2", kind="level"),
+            s({"es": "Pobreza bajo US$ 15 al día",
+               "en": "Poverty below US$15 a day",
+               "pt": "Pobreza abaixo de US$ 15 por dia"},
+              "people/poverty_pip.csv", "below_15_pct", "pct"),
             s({"es": "Pobreza nacional", "en": "National poverty",
                "pt": "Pobreza nacional"}, P, "poverty_national_pct", "pct"),
             s({"es": "Pobreza US$ 8,30 al día", "en": "Poverty at US$8.30 a day",

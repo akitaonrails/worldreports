@@ -142,14 +142,33 @@ exchange series could be assembled in this pass.
 
 ## People
 
-Three poverty numbers, three thresholds, none interchangeable:
-
 - `gini_eurostat` — EU-SILC Gini, 0–100 (24.9 in 2025, from 32.1 in 2014).
 - `arop60_pct` — at-risk-of-poverty after transfers at **60% of median**,
   the EU headline (13.2% in 2025).
-- `relative_poverty_after_transfers_pct` — GUS's national series at **50%
-  of median** (13.8% in 2024), with the pre-transfer rate beside it (45.4%)
-  so the effect of transfers is visible rather than asserted.
+- `relative_poverty_after_transfers_pct` / `_before_transfers_pct` — GUS's
+  EU-SILC "wskaźnik zagrożenia ubóstwem" after and before social
+  transfers. **Corrected 2026-12-07:** these were labelled a 50%-of-median
+  national line, but the after-transfer column equals `arop60_pct` in every
+  year 2006–2025: GUS publishes the same 60%-of-median EU-SILC rate. The
+  plate now draws it once, with the pre-transfer rate (43.9% in 2025)
+  beside it, so the effect of transfers stays visible. GUS's own
+  expenditure-based "ubóstwo relatywne" (HBS) is not staged.
+
+### Poverty at the common line (`people/poverty_pip.csv`)
+
+The canonical poverty slot is the atlas's common absolute line: the share
+of people below **US$15 a day** per person in 2021 PPP, with the World
+Bank's US$8.30 line dashed beside it, from the World Bank PIP at the pinned
+release in `core/spine.py` (`fetch/fetch_pip.py`). PIP carries two Polish
+surveys for 2004–2019 — the household budget survey (consumption) and
+EU-SILC (income) — and only EU-SILC from 2020. The fetcher's rule is to
+keep the welfare type of the latest survey wherever both exist, so the
+series is EU-SILC income throughout (37.2% in 2006, 4.5% in 2023).
+PIP changes the EU-SILC comparability spell between 2021 and 2022, and the
+panel breaks the line there rather than joining it. The EU 60%-of-median
+rates are a relative definition and live in the people lens; they are
+never substituted for the common line. The PLN minimum-wage lens this
+replaced is no longer drawn (the column still feeds the chapter text).
 
 The minimum wage is the statutory monthly gross rate. Poland legislated a
 **second increase on 1 July** in 2023 and 2024, so those years have two
@@ -347,8 +366,8 @@ be claimed with no other change.
 
 **The lens choices**, one per topic, are the country's own story and not
 expected to register with a peer: the customs goods balance in EUR
-(trade), the two NPL compilations (credit), the statutory wage in zloty
-beside the dollar one (people), police offences against assault deaths
+(trade), the two NPL compilations (credit), the EU at-risk-of-poverty
+rate before and after transfers (people), police offences against assault deaths
 (security), circulatory and cancer deaths (mortality), and the two
 net-migration series (migration).
 

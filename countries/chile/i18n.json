@@ -79,10 +79,6 @@
   "es": "CASEN vía el Banco Mundial; la línea se rebasó en 2013 y con la encuesta de 2017",
   "pt": "CASEN via o Banco Mundial; a linha foi rebaseada em 2013 e com a pesquisa de 2017"
  },
- "CASEN's biennial observations, never interpolated: the income Gini and both poverty lines. The statutory minimum wage is pending.": {
-  "es": "Las observaciones bienales de la CASEN, nunca interpoladas: el Gini de ingresos y las dos líneas de pobreza. El salario mínimo legal queda pendiente.",
-  "pt": "As observações bienais da CASEN, nunca interpoladas: o Gini de renda e as duas linhas de pobreza. O salário mínimo legal segue pendente."
- },
  "COFOG for {}–{}, the years Chile reports it, beside the whole economy's investment rate and the government's own, which stops in {}.": {
   "es": "COFOG para {}–{}, los años en que Chile lo reporta, junto a la inversión de toda la economía y la del gobierno, que se detiene en {}.",
   "pt": "COFOG para {}–{}, os anos em que o Chile o reporta, ao lado do investimento de toda a economia e do governo, que para em {}."
@@ -423,10 +419,6 @@
   "es": "Población, fecundidad, nacimientos y muertes, y los dos componentes del crecimiento, en las series de la ONU y del INE que republica el Banco Mundial.",
   "pt": "População, fecundidade, nascimentos e mortes, e os dois componentes do crescimento, nas séries da ONU e do INE que o Banco Mundial republica."
  },
- "Poverty rate (% of people)": {
-  "es": "Tasa de pobreza (% de las personas)",
-  "pt": "Taxa de pobreza (% das pessoas)"
- },
  "Primary balance": {
   "es": "Balance primario",
   "pt": "Saldo primário"
@@ -530,10 +522,6 @@
  "Sources: World Bank WDI (national accounts, the INE CPI and ILO-modelled unemployment) · IMF WEO as the growth check": {
   "es": "Fuentes: Banco Mundial (WDI), cuentas nacionales, IPC del INE y desempleo modelado por la OIT · FMI WEO como contraste del crecimiento",
   "pt": "Fontes: Banco Mundial (WDI), contas nacionais, IPC do INE e desemprego modelado pela OIT · FMI WEO como contraste do crescimento"
- },
- "Sources: World Bank WDI from CASEN (Gini, national poverty line) and PIP (US${} a day) · Dirección del Trabajo pending": {
-  "es": "Fuentes: Banco Mundial (WDI) desde CASEN (Gini, línea de pobreza nacional) y PIP (US$ 8,30 al día) · Dirección del Trabajo pendiente",
-  "pt": "Fontes: Banco Mundial (WDI) a partir da CASEN (Gini, linha nacional de pobreza) e PIP (US$ 8,30 por dia) · Direção do Trabalho pendente"
  },
  "Spain": {
   "es": "España",
@@ -642,10 +630,6 @@
  "US$, current": {
   "es": "US$ corrientes",
   "pt": "US$ correntes"
- },
- "US${} a day, {} PPP": {
-  "es": "US$ 8,30 al día, PPA 2021",
-  "pt": "US$ 8,30 por dia, PPC 2021"
  },
  "US${} in {} to US${} in {} —": {
   "es": "US$ {} en {} a US$ {} en {} —",
@@ -991,10 +975,6 @@
   "es": "los años de superávit del cobre no dejaron casi nada",
   "pt": "os anos de superávit do cobre não deixaram quase nada"
  },
- "the national line reads {}% in {};": {
-  "es": "la línea nacional marca {}% en {};",
-  "pt": "a linha nacional marca {}% em {};"
- },
  "the {}-{} tightening": {
   "es": "el endurecimiento de {}-{}",
   "pt": "o aperto de {}-{}"
@@ -1138,5 +1118,17 @@
  "{}× the {} level": {
   "es": "{}× el nivel de {}",
   "pt": "{}× o nível de {}"
- }
+ },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "es": "Pobreza con una línea común"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "es": "bajo 15 US$ al día (línea común)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "es": "bajo 8,30 US$ al día (Banco Mundial)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"},
+ "income surveys": {"pt": "pesquisas de renda", "es": "encuestas de ingresos"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "es": "encuestas de consumo"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "es": "encuestas de ingresos y de consumo"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "es": "encuestas de ingresos, solo áreas urbanas"},
+ "CASEN's biennial observations: the income Gini, poverty at the atlas's common line and on Chile's own line. The statutory minimum wage is pending.": {"es": "Las observaciones bienales de la CASEN: el Gini de ingresos, la pobreza con la línea común del atlas y con la línea propia de Chile. El salario mínimo legal queda pendiente.", "pt": "As observações bienais da CASEN: o Gini de renda, a pobreza pela linha comum do atlas e pela linha própria do Chile. O salário mínimo legal segue pendente."},
+ "Lens — poverty on Chile's national line (% of people)": {"es": "Lente — pobreza según la línea nacional de Chile (% de personas)", "pt": "Lente — pobreza pela linha nacional do Chile (% das pessoas)"},
+ "{}% in {}, {}% in {}; no national reading yet for {}": {"es": "{}% en {}, {}% en {}; aún sin lectura nacional para {}", "pt": "{}% em {}, {}% em {}; ainda sem leitura nacional para {}"},
+ "Sources: World Bank WDI from CASEN (Gini, national poverty line) and PIP (US${} and {} a day) · Dirección del Trabajo pending": {"es": "Fuentes: Banco Mundial (WDI) desde CASEN (Gini, línea de pobreza nacional) y PIP (US$ 15 y 8,30 al día) · Dirección del Trabajo pendiente", "pt": "Fontes: Banco Mundial (WDI) a partir da CASEN (Gini, linha nacional de pobreza) e PIP (US$ 15 e 8,30 por dia) · Direção do Trabalho pendente"}
 }

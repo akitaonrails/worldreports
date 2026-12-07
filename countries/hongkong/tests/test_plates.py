@@ -337,7 +337,7 @@ def test_every_slot_that_has_no_series_says_so_on_the_panel():
     for name, needle in (
             ("plate_markets", "10-year government bond yield"),
             ("plate_people", "Income inequality"),
-            ("plate_people", "Poverty rate"),
+            ("plate_people", "Poverty at a common line"),
             ("plate_people", "Minimum wage"),
             ("plate_security", "Suicide rate"),
             ("plate_security", "Road traffic deaths"),
@@ -394,3 +394,16 @@ def test_the_headline_leads_with_the_size_of_the_economy():
     assert labels[1].startswith("GDP per person")
     assert labels[2] == "Population"
     assert len(labels) >= 6
+
+
+def test_the_poverty_slot_is_the_common_line_and_says_pip_does_not_cover_hk():
+    """The common US$15 line exists only in the World Bank PIP, which does
+    not cover Hong Kong; the panel stays pending and names that, and the
+    relative 50%-of-median rate is not drawn in its place."""
+    from core import spine
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    assert getattr(panel.ax, "spine_pending", False)
+    assert not panel.data_lines()
+    text = " ".join(panel.texts()).replace("\n", " ")
+    assert "not covered by the World Bank PIP" in text
+    assert "not substituted" in text

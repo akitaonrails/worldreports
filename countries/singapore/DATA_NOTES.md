@@ -279,6 +279,11 @@ this is the classification the repo requires.
 - **No policy interest rate.** MAS targets an exchange-rate band (§4).
 - **No official poverty line** and therefore no national poverty rate. The
   government publishes income deciles, ComCare caseloads and Workfare instead.
+- **No reading at the common poverty line.** The poverty slot is the atlas's
+  US$15-a-day line (2021 PPP, per person), computed only by the World Bank
+  PIP, and PIP does not cover Singapore: the API answers 404 for SGP at
+  release 20260922_2021_01_02_PROD (checked 2026-12-07). The slot stays
+  pending; nothing is substituted.
 - **No statutory minimum wage.** The Progressive Wage Model sets sectoral
   floors; that is not a national minimum wage and is not converted into one.
 - **No immigration or emigration flow series** on any route probed. What is

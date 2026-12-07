@@ -6,6 +6,7 @@ no harmonised line is relabelled as a Chinese national series.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -242,21 +243,29 @@ def plate_people(ctx, ig):
     ig.add_recessions(ax, label=False)
     ax.legend(loc="upper right", fontsize=7.3, frameon=False)
     _foot(p, ax, "Holes remain holes; the NBS national Gini would ride beside this line")
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    y, v = _yr(ctx, "people/poverty_intl.csv", "poverty_830_pct")
-    ctx.line(ax, y, v, p.RED, label="US$8.30/day, 2021 PPP")
+    # The atlas's common line (core/spine.py). PIP's national row for China
+    # is synthetic: rural and urban grouped NBS consumption data combined.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _foot(p, ax, "World Bank PIP; an international threshold, not China's national poverty line")
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     _pending(ctx, ig, ax, "No national statutory rate: provinces and municipalities set different floors")
     ax = ig.slot("people.lens", "Lens — poverty at three international lines (%)")
     y, low = _yr(ctx, "people/pov_lines_intl.csv", "poverty_300_pct")
     _, mid = _yr(ctx, "people/pov_lines_intl.csv", "poverty_420_pct")
     _, high = _yr(ctx, "people/poverty_intl.csv", "poverty_830_pct")
-    ctx.line(ax, y, low, p.GREEN, label="US$3.00/day")
-    ctx.line(ax, y, mid, p.BLUE, label="US$4.20/day")
-    ctx.line(ax, y, high, p.RED, label="US$8.30/day")
+    # One piece per PIP comparability spell (poverty_pip.csv): the 2013
+    # survey redesign is a seam, and a line is never drawn across it.
+    pip = ctx.table("people/poverty_pip.csv")
+    spell = dict(zip(pip["year"], pip["survey_comparability"]))
+    for vals, colour, label in ((low, p.GREEN, "US$3.00/day"),
+                                (mid, p.BLUE, "US$4.20/day"),
+                                (high, p.RED, "US$8.30/day")):
+        for i, sp in enumerate(sorted({spell[yr] for yr in y if yr in spell})):
+            seg = [(yr, v) for yr, v in zip(y, vals) if spell.get(yr) == sp]
+            if seg:
+                ctx.line(ax, [a for a, _ in seg], [b for _, b in seg], colour,
+                         label="" if i else label)
     ax.legend(loc="upper right", fontsize=7.1, frameon=False)
     _foot(p, ax, "World Bank PIP, 2021 PPP; survey years only")
     _finish(ig)

@@ -99,9 +99,9 @@ CH_ALT = {
         "pt": "Quatro painéis sobre crédito: dívida das famílias e taxa de empréstimo às famílias pendentes, o índice de inadimplência e o crédito ao setor privado rotulado como não dívida das famílias.",
     },
     "07-people": {
-        "es": "Cuatro paneles sobre personas: el Gini; la pobreza nacional con su ruptura de encuesta de 2017 marcada; el salario mínimo legal en dólares; y su valor en guaraníes frente al IPC.",
-        "en": "Four panels on people: the Gini coefficient; the national poverty rate with its 2017 survey break marked; the statutory minimum wage in dollars per month; and its value in guaraníes against the CPI.",
-        "pt": "Quatro painéis sobre pessoas: o Gini; a pobreza nacional com a ruptura de pesquisa de 2017 marcada; o salário mínimo legal em dólares; e o seu valor em guaranis frente ao IPC.",
+        "es": "Cuatro paneles sobre personas: el Gini; la pobreza con la línea común del atlas, bajo US$15 diarios por persona (50,3% en 2024) y bajo US$8,30 (20,5%), del PIP del Banco Mundial; el salario mínimo legal en dólares; y, en la lente, la pobreza nacional y extrema del INE con su ruptura de encuesta de 2017 marcada.",
+        "en": "Four panels on people: the Gini coefficient; poverty at the atlas's common line, below US$15 a day per person (50.3% in 2024) and below US$8.30 (20.5%), from the World Bank's PIP; the statutory minimum wage in dollars per month; and, in the lens, INE's national and extreme poverty rates with the 2017 survey break marked.",
+        "pt": "Quatro painéis sobre pessoas: o Gini; a pobreza pela linha comum do atlas, abaixo de US$15 por dia por pessoa (50,3% em 2024) e abaixo de US$8,30 (20,5%), do PIP do Banco Mundial; o salário mínimo legal em dólares; e, na lente, a pobreza nacional e extrema do INE com a ruptura de pesquisa de 2017 marcada.",
     },
     "08-world": {
         "es": "Cuatro paneles que sitúan al Paraguay en el mundo: PIB nominal en dólares, IDH, un índice de corrupción pendiente con su razón, y reservas oficiales.",
@@ -305,15 +305,20 @@ def build(ctx):
           "facts": ("npl_ratio", "private_credit_pct_gdp")}),
         ("07-people", "people", PEOPLE,
          T(es="Personas", en="People", pt="Pessoas"),
-         T(es="Desigualdad y pobreza de la encuesta del INE, el salario "
-              "mínimo legal en dólares y lo que vale en guaraníes.",
-           en="Inequality and poverty from INE's survey, the statutory "
-              "minimum in dollars, and what it is worth in guaraníes.",
-           pt="Desigualdade e pobreza da pesquisa do INE, o salário mínimo "
-              "legal em dólares e o que ele vale em guaranis."),
+         T(es="Desigualdad de la encuesta del INE, la pobreza con la línea "
+              "común del atlas y con la del INE, y el salario mínimo legal "
+              "en dólares.",
+           en="Inequality from INE's survey, poverty at the atlas's common "
+              "line and on INE's own, and the statutory minimum in dollars.",
+           pt="Desigualdade da pesquisa do INE, a pobreza pela linha comum "
+              "do atlas e pela do INE, e o salário mínimo legal em "
+              "dólares."),
          "people/income.csv", "poverty_rate_pct", True,
          [S(T(es="Pobreza", en="Poverty", pt="Pobreza"),
             ctx.col("people/income.csv", "poverty_rate_pct"), "pct"),
+          S(T(es="Bajo US$ 15 al día", en="Below US$15 a day",
+              pt="Abaixo de US$ 15 por dia"),
+            ctx.col("people/poverty_pip.csv", "below_15_pct"), "pct"),
           S(T(es="Gini", en="Gini", pt="Gini"),
             ctx.col("people/income.csv", "gini"), "dec2", kind="level")],
          {"csv": "people/income.csv", "key": "year",

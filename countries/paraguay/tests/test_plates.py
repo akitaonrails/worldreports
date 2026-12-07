@@ -212,32 +212,30 @@ def test_the_minimum_wage_conversion_uses_the_same_year_rate():
         num(inc[2025], "minimum_wage_usd_month")
 
 
-def test_the_price_level_lens_chains_the_cpi_from_2006():
-    p = plate(SLUG, "plate_people").panel("What the statutory minimum")
-    e = by_year("macro/economy.csv")
-    inc = by_year("people/income.csv")
-    level, run = {2006: 100.0}, 100.0
-    for y in range(2007, 2025):
-        run *= 1 + num(e[y], "cpi_inflation_pct") / 100
-        level[y] = run
-    base = num(inc[2006], "minimum_wage_pyg_month")
-    nominal = num(inc[2024], "minimum_wage_pyg_month") / base * 100
-    real = nominal / (level[2024] / 100)
-    assert p.points("nominal")[2024] == pytest.approx(nominal, abs=0.01)
-    assert p.points("Deflated")[2024] == pytest.approx(real, abs=0.01)
-    # The statutory minimum rose about 2.3-fold and prices as much, so
-    # in real terms the 2024 minimum is just BELOW its 2006 level — the
-    # panel's finding, and not what a nominal chart would suggest.
-    assert nominal == pytest.approx(229.4, abs=0.5)
-    assert real == pytest.approx(98, abs=1)
+def test_the_common_poverty_panel_is_pip_split_at_its_own_seam():
+    """Slot 2 is PIP at US$15 and US$8.30, EPH and EPHC as two segments
+    (PIP's spell change, 2021/2022); no INE series is drawn there."""
+    panel = plate(SLUG, "plate_people").panel("Poverty at a common line")
+    pip = by_year("people/poverty_pip.csv")
+    assert num(pip[2024], "below_15_pct") == pytest.approx(50.3, abs=0.05)
+    assert num(pip[2024], "below_830_pct") == pytest.approx(20.5, abs=0.05)
+    for gid in ("poverty.common.15", "poverty.common.8_30"):
+        segs = [[float(x) for x in ln.get_xdata()]
+                for ln in panel.data_lines() if ln.get_gid() == gid]
+        assert [(min(s), max(s)) for s in segs] == [(2006, 2021),
+                                                     (2022, 2024)]
+    assert not any("National" in k or "Extreme" in k for k in panel.lines())
 
 
-def test_the_people_panel_carries_the_survey_break():
-    p = plate(SLUG, "plate_people").panel("Poverty rate")
+def test_the_lens_carries_ine_poverty_and_the_survey_break():
+    p = plate(SLUG, "plate_people").panel("national lines")
     assert any("EPH" in t for t in p.texts())
     inc = by_year("people/income.csv")
     assert num(inc[2006], "poverty_rate_pct") == pytest.approx(47.26, abs=0.01)
     assert num(inc[2025], "poverty_rate_pct") == pytest.approx(16.0, abs=0.01)
+    assert p.points("National poverty line")[2025] == pytest.approx(16.0)
+    assert p.points("Extreme poverty")[2006] == pytest.approx(
+        num(inc[2006], "extreme_poverty_rate_pct"))
 
 
 # ------------------------------------------------ recession bands and 2022

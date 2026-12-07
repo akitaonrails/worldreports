@@ -230,6 +230,20 @@ Points to annotate:
   basket and is not staged. Household incidence is not overlaid on the
   canonical person-rate axis. The lens explicitly contrasts person-based
   EU-SILC risk with ISTAT's household-based relative-poverty measure.
+- **The canonical poverty slot is the atlas's common line** (since
+  2026-12-07): the share of people below US$15 a day per person in 2021
+  PPP, with the World Bank's US$8.30 line beside it, from the World Bank
+  PIP at the pinned release `20260922_2021_01_02_PROD`
+  (`fetch/fetch_pip.py` → `social/poverty_pip_from_wb.csv`, promoted
+  unchanged to `social/poverty_pip.csv`). PIP reads the EU-SILC microdata,
+  national, disposable income per person, in one comparability spell
+  2006–2023. Its year is the income reference year, the SILC wave minus
+  one, so PIP 2023 is the 2024 wave; it is never joined to `ilc_li02`.
+  2023: 5.1% below US$15, 1.9% below US$8.30. The old panel note said the
+  US$8.30 line "is not computed for Italy"; that was wrong — PIP covers
+  Italy, and the note is gone. AROP 60%, which the canonical slot used to
+  draw, was already in the lens beside ISTAT's relative households, so
+  the lens is unchanged.
 
 ## Markets
 

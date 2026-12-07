@@ -50,9 +50,17 @@ about 1,006, i.e. 10.1× the 2006 price level. The plate says it is derived.
   total series unambiguously. That is incomplete definition research, and
   the panels stay pending rather than drawing a series that might be a
   sub-slice (for example, births to one citizenship group).
-- **Poverty, minimum wage**: the survey has not published since 2021; the
-  statutory minimum is set in hryvnia and no official monthly US$ series is
-  staged.
+- **Minimum wage**: the statutory minimum is set in hryvnia and no
+  official monthly US$ series is staged.
+- **Poverty** is no longer pending (2026-12-07): the canonical slot draws
+  the atlas's common line, the share of people below US$15 a day (2021 PPP,
+  per person, US$8.30 dashed beside it), from the World Bank PIP's reading
+  of Ukrstat's household living conditions survey (consumption), one
+  comparability spell 2006–2020 (`people/poverty_pip.csv`,
+  `fetch/fetch_pip.py`). 77.8% in 2006, 58.9% in 2020. PIP has no survey
+  after 2020; the war years stay missing and no modelled estimate is drawn.
+  Ukraine published no national poverty series on the old canonical slot,
+  so the people lens (the chained price level) is unchanged.
 - **Corruption Perceptions Index**: Transparency International's workbook
   answers 403 to this network.
 

@@ -541,6 +541,36 @@ datasets:
       Computed by the World Bank from the same urban EPH microdata, on a
       0-100 scale; 2015 is absent (no survey released for it).
 
+  - file: social/poverty_pip.csv
+    title: Poverty at the atlas's common line, US$15 and US$8.30 a day (2021 PPP)
+    publisher: World Bank — Poverty and Inequality Platform
+    official: false
+    access: https://api.worldbank.org/pip/v1/pip?country=ARG&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    fetcher: fetch/fetch_pip.py
+    sidecar: social/poverty_pip_from_wb.csv
+    caveats: >
+      Headcount, % of people, per person, 2021 PPP, survey years only, PIP
+      release 20260922_2021_01_02_PROD (core/spine.py). Urban EPH only (31
+      agglomerations), income-based, one comparability spell 2006-2024;
+      2015 is absent. US$15 is the line at which PIP reproduces INDEC's
+      published rate on this survey (pip_line_calibration.csv), so here it
+      tracks INDEC by construction; elsewhere it is the common yardstick.
+      Known value: 38.1% below US$15 in 2024.
+
+  - file: social/pip_line_calibration.csv
+    title: Calibration of the common poverty line against INDEC
+    publisher: World Bank PIP (headcounts) and INDEC (target rates), derived here
+    official: false
+    access: https://api.worldbank.org/pip/v1/pip?country=ARG&year=2023&povline=15.27&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    fetcher: fetch/calibrate_pip_line.py
+    sidecar: social/pip_line_calibration_check.csv
+    caveats: >
+      Derived: for each year 2016-2024, the PIP line (US$ a day, 2021 PPP)
+      whose urban headcount equals the mean of INDEC's two half-year rates
+      in social/poverty.csv. The median of 2016-2023 (14.97) rounds to the
+      atlas line of US$15; 2024 (17.49) is kept but excluded, see
+      DATA_NOTES.md. Not a published statistic.
+
   - file: social/poverty_intl.csv
     title: Poverty headcount at US$8.30 and US$3.00 a day (2021 PPP)
     publisher: World Bank — Poverty and Inequality Platform
@@ -551,4 +581,5 @@ datasets:
     caveats: >
       Urban EPH only, like INDEC's own rate, but against an international
       dollar line rather than the national basket, so it sits far below
-      it. 2015 is absent.
+      it. 2015 is absent. No longer drawn: the plate reads the same
+      US$8.30 values from poverty_pip.csv.

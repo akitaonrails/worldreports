@@ -7,6 +7,7 @@ fetch sidecars are never read here.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -271,19 +272,25 @@ def plate_people(ctx, ig):
           "World Bank consumption Gini")
     _mark(ig, ax, "gini_break"); ax.legend(loc="lower left", fontsize=6.8, frameon=False)
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    _line(ctx, ax, "social/inequality_wb.csv", "poverty_national_line_pct", p.GOLD,
-          "World Bank people, national line", ls="--")
-    ax.legend(loc="upper right", fontsize=6.9, frameon=False)
+    # The atlas's common line (core/spine.py), on VHLSS consumption. The
+    # national GSO-World Bank line is not comparable across countries: lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"), p.GOLD, p)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax); _foot(p, ax, "Four regional statutory rates; reviewed history not staged")
 
-    ax = ig.slot("people.lens", "Lens — richest-to-poorest income ratio")
-    t = ctx.table("social/income_quintiles.csv")
-    pts = [(int(y), float(q5)/float(q1)) for y, level, q1, q5 in zip(t["year"], t["breakdown"], t["q1"], t["q5"]) if level == "national" and int(y) >= W0 and q1 == q1 and q5 == q5]
-    ctx.line(ax, *zip(*pts), p.PURPLE)
-    _foot(p, ax, "NSO monthly income per person: quintile 5 divided by quintile 1")
+    # The national expenditure line was rebased in 2010 (the jump from
+    # 14.5% to 20.7% is a new line, not more poverty): two segments.
+    ax = ig.slot("people.lens", "Lens — poverty on the national line (% of people)")
+    W = "social/inequality_wb.csv"
+    a, b = _yr(ctx, W, "poverty_national_line_pct", until=2008)
+    c, d = _yr(ctx, W, "poverty_national_line_pct", since=2010)
+    ctx.line(ax, a, b, p.NAVY, label="GSO-World Bank line, to 2008")
+    ctx.line(ax, c, d, p.NAVY, ls="--", label="new line from 2010")
+    ax.set_ylim(0, 25)
+    ax.legend(loc="upper right", fontsize=6.9, frameon=False)
+    _foot(p, ax, "World Bank SI.POV.NAHC, people; not the NSO household rate")
     _finish(ig)
 
 
@@ -423,7 +430,7 @@ PLATES = (
     dict(id="04", slug="trade", topic="trade", builder=plate_trade, title="Trade", subtitle="An export economy whose partner balances point in opposite directions.", source="Source: NSO", alt="Four panels on Vietnam's trade."),
     dict(id="05", slug="markets", topic="markets", builder=plate_markets, title="Markets", subtitle="The policy history stays pending; the đồng and VN-Index remain comparable.", source="Sources: NSO/SBV · World Bank · CafeF", alt="Four panels on Vietnam's markets, with policy rates visibly pending."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit, title="Credit and Money", subtitle="Household debt stays pending; economy-wide credit remains in the country lens.", source="Sources: NSO/SBV · ADB · World Bank", alt="Four panels on credit and money in Vietnam, separating household debt from economy-wide credit."),
-    dict(id="07", slug="people", topic="people", builder=plate_people, title="People and Incomes", subtitle="Survey seams and changing poverty standards stay separate.", source="Sources: NSO · World Bank", alt="Four panels on inequality, poverty and income in Vietnam."),
+    dict(id="07", slug="people", topic="people", builder=plate_people, title="People and Incomes", subtitle="Survey seams and changing poverty standards stay separate.", source="Sources: NSO · World Bank", alt="Four panels on inequality and poverty in Vietnam: the Gini, poverty at the common US$15-a-day line (58.0% in 2022), the pending minimum wage and poverty on the national line (4.2% in 2022)."),
     dict(id="08", slug="world", topic="world", builder=plate_world, title="Vietnam in the World", subtitle="International comparables beside Vietnam's national HDI.", source="Sources: IMF · UNDP · NSO · World Bank · Transparency International", alt="Four panels placing Vietnam in international context, including the comparable 2012-method Corruption Perceptions Index."),
     dict(id="09", slug="demography", topic="demography", builder=plate_demography, title="Demography", subtitle="Population growth slows as fertility falls below replacement.", source="Sources: NSO · World Bank · UN", alt="Four panels on Vietnam's demography."),
     dict(id="10", slug="security", topic="security", builder=plate_security, title="Security and Road Safety", subtitle="Modelled violence rates beside police and justice-system counts.", source="Sources: WHO · World Bank/UNODC · NSO", alt="Four panels on security and road deaths in Vietnam."),

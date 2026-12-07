@@ -106,8 +106,10 @@ def build(ctx):
     npl25 = _at(ctx, C, "npl_ratio_pct_q4", 2025)
     gini14 = _at(ctx, P, "gini_eurostat", 2014)
     gini25 = _at(ctx, P, "gini_eurostat", 2025)
-    pov_before = _at(ctx, P, "relative_poverty_before_transfers_pct", 2024)
-    pov_after = _at(ctx, P, "relative_poverty_after_transfers_pct", 2024)
+    pov_before = _at(ctx, P, "relative_poverty_before_transfers_pct", 2025)
+    pov_after = _at(ctx, P, "arop60_pct", 2025)
+    pip06 = _at(ctx, "people/poverty_pip.csv", "below_15_pct", 2006)
+    pip23 = _at(ctx, "people/poverty_pip.csv", "below_15_pct", 2023)
     wage06 = _at(ctx, P, "minimum_wage_pln_month", 2006)
     wage25 = _at(ctx, P, "minimum_wage_pln_month", 2025)
     gdp25 = _at(ctx, "macro/gdp_per_person.csv", "gdp_usd_bn", 2025)
@@ -360,41 +362,54 @@ def build(ctx):
              C, "household_debt_pct_gdp", "pct_gdp", [C]),
 
         card("07-people", "people", PEOPLE,
-             T(pl="Ludzie — nierówność spada, płaca rośnie w złotych",
-               en="People — Inequality Falling, and a Wage Rising in Zloty",
-               pt="Pessoas — Desigualdade em Queda e um Salário a Subir em "
-                  "Zlóti"),
+             T(pl="Ludzie — nierówność i ubóstwo spadają",
+               en="People — Inequality and Poverty Falling",
+               pt="Pessoas — Desigualdade e Pobreza em Queda"),
              T(pl=f"Wskaźnik Giniego z EU-SILC spadł z {_num(gini14, 'pl')} "
-                  f"w 2014 do {_num(gini25, 'pl')} w 2025. Transfery "
-                  f"obniżają krajową stopę ubóstwa z {_num(pov_before, 'pl')}"
-                  f"% do {_num(pov_after, 'pl')}% w 2024 roku, a płaca "
+                  f"w 2014 do {_num(gini25, 'pl')} w 2025. Poniżej wspólnej "
+                  f"granicy 15 USD dziennie żyło {_num(pip06, 'pl')}% ludzi "
+                  f"w 2006 i {_num(pip23, 'pl')}% w 2023. Transfery "
+                  f"obniżają stopę zagrożenia ubóstwem (60% mediany) z "
+                  f"{_num(pov_before, 'pl')}% do {_num(pov_after, 'pl')}% w "
+                  f"2025 roku, a płaca "
                   f"minimalna rośnie z {_num(wage06, 'pl', 0)} do "
                   f"{_num(wage25, 'pl', 0)} zł miesięcznie.",
                en=f"The EU-SILC Gini fell from {_num(gini14, 'en')} in 2014 "
-                  f"to {_num(gini25, 'en')} in 2025. Transfers cut the "
-                  f"national poverty rate from {_num(pov_before, 'en')}% to "
-                  f"{_num(pov_after, 'en')}% in 2024, and the minimum wage "
+                  f"to {_num(gini25, 'en')} in 2025. Below the common US$15 "
+                  f"a day line were {_num(pip06, 'en')}% of people in 2006 "
+                  f"and {_num(pip23, 'en')}% in 2023. Transfers cut the "
+                  f"at-risk-of-poverty rate (60% of median) from "
+                  f"{_num(pov_before, 'en')}% to {_num(pov_after, 'en')}% in "
+                  f"2025, and the minimum wage "
                   f"rises from {_num(wage06, 'en', 0)} to "
                   f"{_num(wage25, 'en', 0)} zloty a month.",
                pt=f"O Gini do EU-SILC caiu de {_num(gini14, 'pt')} em 2014 "
-                  f"para {_num(gini25, 'pt')} em 2025. As transferências "
-                  f"reduzem a taxa nacional de pobreza de "
-                  f"{_num(pov_before, 'pt')}% para {_num(pov_after, 'pt')}% "
-                  f"em 2024, e o salário mínimo sobe de "
+                  f"para {_num(gini25, 'pt')} em 2025. Abaixo da linha comum "
+                  f"de US$ 15 por dia estavam {_num(pip06, 'pt')}% das "
+                  f"pessoas em 2006 e {_num(pip23, 'pt')}% em 2023. As "
+                  f"transferências reduzem a taxa de risco de pobreza (60% "
+                  f"da mediana) de {_num(pov_before, 'pt')}% para "
+                  f"{_num(pov_after, 'pt')}% em 2025, e o salário mínimo "
+                  f"sobe de "
                   f"{_num(wage06, 'pt', 0)} para {_num(wage25, 'pt', 0)} "
                   f"zlóti por mês."),
-             T(pl="Cztery panele o dochodach. Gini spada, ubóstwo względne "
-                  "spada, płaca minimalna w dolarach rośnie z 290 do 1 241 "
-                  "USD, a w złotych rośnie w każdym roku bez wyjątku.",
-               en="Four panels on incomes. The Gini falls, relative poverty "
-                  "falls, the minimum wage in dollars rises from US$290 to "
-                  "US$1,241, and in zloty it rises in every year without "
-                  "exception.",
+             T(pl="Cztery panele o dochodach. Gini spada, ubóstwo według "
+                  "wspólnej granicy 15 USD dziennie spada z 37,2% do 4,5%, "
+                  "płaca minimalna w dolarach rośnie z 290 do 1 241 USD, a "
+                  "soczewka pokazuje unijną stopę zagrożenia ubóstwem przed "
+                  "transferami socjalnymi i po nich.",
+               en="Four panels on incomes. The Gini falls, poverty at the "
+                  "common US$15 a day line falls from 37.2% to 4.5%, the "
+                  "minimum wage in dollars rises from US$290 to US$1,241, "
+                  "and the lens shows the EU at-risk-of-poverty rate before "
+                  "and after social transfers.",
                pt="Quatro painéis sobre rendimentos. O Gini cai, a pobreza "
-                  "relativa cai, o salário mínimo em dólares sobe de US$ 290 "
-                  "para US$ 1.241 e, em zlóti, sobe em todos os anos sem "
-                  "exceção."),
-             P, "gini_eurostat", "dec2", [P, "macro/economy.csv"]),
+                  "pela linha comum de US$ 15 por dia cai de 37,2% para "
+                  "4,5%, o salário mínimo em dólares sobe de US$ 290 para "
+                  "US$ 1.241 e a lente mostra a taxa de risco de pobreza da "
+                  "UE antes e depois das transferências sociais."),
+             P, "gini_eurostat", "dec2",
+             [P, "people/poverty_pip.csv", "macro/economy.csv"]),
 
         card("08-world", "world", WORLD,
              T(pl="Polska w świecie — rozmiar, rozwój, reputacja, rezerwy",

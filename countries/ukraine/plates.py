@@ -15,6 +15,8 @@ are never spliced.
 """
 from __future__ import annotations
 
+from core import plotting, spine
+
 W0 = 2006
 
 
@@ -219,12 +221,13 @@ def plate_people(ctx, ig) -> None:
           "the invasion", size=7.8)
     _foot(p, ax, "World Bank (Ukrstat household survey). No 2022+ value")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The household survey that measures poverty has not\n"
-             "published since 2021; the wartime rate is modelled by\n"
-             "others and is not an official statistic.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # The atlas's common absolute line (core/spine.py), from PIP's reading
+    # of the Ukrstat household survey; PIP has no survey after 2020, and the
+    # wartime years stay missing rather than modelled.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.BLUE, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)

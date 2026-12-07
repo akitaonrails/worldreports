@@ -235,6 +235,33 @@ reports would be partly an artefact of the reports.
   says so, because a country adding a million people a year would print a
   positive excess with no mortality event at all.
 
+## Poverty at the common line, and the MBM in the lens
+
+The spine's people.poverty slot is one absolute line for every country:
+the share of people below US$15 a day per person in 2021 PPP, with the
+World Bank's US$8.30 dashed beside it (PLATE_SPINE.md, people; the
+release is pinned in `core/spine.py`). `fetch/fetch_pip.py` queries the
+PIP API twice (povline 15.00 and 8.30) and writes
+`data/social/poverty_pip_from_wb.csv`; reviewed on 2026-12-07 and
+promoted unchanged to `poverty_pip.csv`.
+
+- Welfare is disposable household **income** (Statistics Canada's
+  surveys as harmonised by LIS), national, per person — not the MBM's
+  basket of goods, and not equivalised to a household median.
+- Survey years 2006–2022; PIP has no Canadian survey after 2022, so
+  2023 on is missing, not zero. Two comparability spells inside the
+  window, SLID-LIS (to 2011) and CIS-LIS (from 2012), are drawn as two
+  segments, never joined.
+- Known values: 1.5% below US$15 and 0.6% below US$8.30 in 2022; the
+  US$8.30 column equals the older `poverty.csv` (SI.POV.UMIC) year by
+  year, which now feeds nothing on the plate.
+
+Canada's official poverty line, the Market Basket Measure, moved from
+the canonical slot to the lens, still as two columns and two lines (2018
+base, 2023 base), beside the OECD's under-18 rate below half the median.
+The OECD all-ages half-median rate and the over-65 rate left the plate;
+they remain in `income.csv` for the chapter stats.
+
 ## What is still pending even so
 
 - The national line switch on the plates: the StatCan series are

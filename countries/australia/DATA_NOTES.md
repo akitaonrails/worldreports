@@ -249,8 +249,9 @@ Each of these has a `meta.pending` entry with the endpoint and the failure:
    above.
 3. **Road deaths 2023–2025** — BITRE host resets/times out; mirror stops
    at October 2023.
-4. **A national poverty rate** — the ABS publishes no official line; the
-   World Bank's $8.30 line is empty; the domestic 50%-of-median estimate is
+4. **A national poverty rate** — the ABS publishes no official line, a true
+   absence; the canonical panel draws the atlas's common US$15/US$8.30 line
+   from the World Bank PIP instead; the domestic 50%-of-median estimate is
    a research compilation, cited in the notes, not drawn.
 5. **CPI corruption before 2012** — TI's retired 0–10 scale is not in the
    2025 workbook and TI declares it incomparable.
@@ -320,11 +321,12 @@ Nothing calendar-year is ever drawn on that plate.
   panel says which endpoint is missing; three other panels carry the chapter.
 - **Road deaths** stop in 2022 and the panel says so on its face. The rest of
   the axis is a hole, not a zero.
-- **Poverty** is drawn as the World Bank's US$4.20-a-day line, labelled as the
-  international line, because no national poverty rate exists: the ABS
-  publishes none and the domestic 50%-of-median figure is a research
-  compilation. The panel and the page both say this; the panel does not
-  pretend the proxy is the national measure.
+- **Poverty** is drawn at the atlas's common line, the same for every country
+  (see "Poverty at the common line" below). Australia has no national poverty
+  rate: the ABS publishes none and the domestic 50%-of-median figure is a
+  research compilation. The panel does not pretend the common line is a
+  national measure, and there is no national series to put in the lens, so
+  the lens keeps the minimum wage in A$.
 - **Corruption Perceptions Index** starts in 2012. TI's retired 0–10 scale is
   not comparable and the 2026 workbook does not carry it; the panel says where
   the line begins and why.
@@ -333,3 +335,27 @@ Nothing calendar-year is ever drawn on that plate.
   a visa-grant count on a NOM axis would be the exact error this file warns
   about. The migration lens draws net overseas migration in persons instead,
   labelled as a count of the same NOM series the canonical panel divides.
+
+## Poverty at the common line
+
+`people/poverty_pip.csv`, fetched by `fetch/fetch_pip.py` (sidecar
+`people/poverty_pip_from_wb.csv`, reviewed and promoted 2026-12-07), is the
+spine's people.poverty slot: the share of people below US$15 a day per
+person in 2021 PPP, with the World Bank's US$8.30 upper-middle-income line
+dashed beside it, from the World Bank PIP at the pinned release
+`20260922_2021_01_02_PROD` (`core/spine.py`). Why US$15 and how it was
+calibrated is in PLATE_SPINE.md, "people".
+
+- **Survey:** the ABS Survey of Income and Housing as harmonised by LIS
+  (some years pooled with the Household Expenditure Survey: SIH-HES-LIS).
+  Income-based, national coverage, reporting level "national", one
+  comparability spell, so the line is drawn unbroken.
+- **Years:** survey years only, 2008, 2010, 2014, 2016, 2018, 2020 (each
+  financial-year survey labelled by PIP's reporting year). Nothing is
+  interpolated; the survey has not run since 2019–20.
+- **Values:** US$15: 2.0–2.6% of people (2.6% in 2020); US$8.30: 0.9–1.5%
+  (1.5% in 2020).
+- `people/poverty.csv` (WDI SI.POV.UMIC) no longer feeds the plate. It was
+  drawn and labelled as the "US$4.20-a-day" line, which was a mislabel:
+  SI.POV.UMIC is the US$8.30 line, and its values equal PIP's US$8.30
+  column here. Kept as earlier evidence.

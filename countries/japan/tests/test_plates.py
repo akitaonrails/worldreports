@@ -204,3 +204,35 @@ def test_the_cash_benefits_line_is_in_the_key():
     built, so the key never named it. The label must land in the legend."""
     panel = plate(SLUG, "plate_spending").panel("Social protection vs")
     assert "of which cash benefits" in panel.legend_labels()
+
+
+def _common(panel, gid):
+    """{year: value} over every segment of one common-poverty line."""
+    out = {}
+    for ln in panel.ax.get_lines():
+        if ln.get_gid() == gid:
+            out.update({int(x): float(y)
+                        for x, y in zip(ln.get_xdata(), ln.get_ydata())})
+    return out
+
+
+def test_poverty_slot_is_the_common_line_and_mhlw_moved_to_the_lens():
+    from core import spine
+    pip = years("poverty_pip")
+    people = plate(SLUG, "plate_people")
+    panel = people.panel(spine.POVERTY_TITLE)
+    hi = _common(panel, "poverty.common.15")
+    lo = _common(panel, "poverty.common.8_30")
+    assert max(hi) == 2020 == max(pip)
+    assert hi[2020] == pytest.approx(num(pip[2020], "below_15_pct")) == 7.1
+    assert lo[2020] == pytest.approx(3.3)
+    assert set(hi) == set(range(2008, 2021))
+    # The relative measure is no longer on the canonical slot ...
+    assert not any("relative" in k for k in panel.lines())
+    # ... but on the lens, its two definitions never joined.
+    lens = people.panel("national definition")
+    old = lens.points("old definition")
+    new = lens.points("new definition")
+    assert max(old) == 2018 == min(new)
+    assert new[2024] == pytest.approx(num(years("poverty_mhlw")[2024],
+                                          "poverty_rate_new")) == 15.0

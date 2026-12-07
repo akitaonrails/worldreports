@@ -88,6 +88,25 @@ def test_minimum_wage_uses_eurostats_twelve_month_equivalent():
         num(wages[2024], "eur_month_jul") * num(fx[2024], "avg"))
 
 
+def test_common_poverty_is_pips_line_and_arop_lives_in_the_lens():
+    """people.poverty draws PIP's US$15 line (income year), latest 2023 =
+    8.5%, in two comparability spells never joined across 2020/2021; the
+    Eurostat at-risk-of-poverty rate (survey year) is the lens only."""
+    fig = plate(SLUG, "plate_people")
+    ax = fig.panel("Poverty at a common line").ax
+    segs = [dict(zip(map(int, ln.get_xdata()), map(float, ln.get_ydata())))
+            for ln in ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    pts = {y: v for seg in segs for y, v in seg.items()}
+    pip = years("poverty_pip")
+    assert pts == pytest.approx({y: num(r, "below_15_pct")
+                                 for y, r in pip.items()})
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(8.5)
+    assert len(segs) == 2 and max(segs[0]) == 2020 and min(segs[1]) == 2021
+    lens = fig.panel("national definition").points("At risk of poverty")
+    arop = years("poverty_estat")
+    assert lens[2025] == pytest.approx(num(arop[2025], "arop60"))
+
+
 def test_cpi_is_the_complete_comparable_2012_2025_run():
     cpi = years("cpi_ti")
     assert sorted(cpi) == list(range(2012, 2026))

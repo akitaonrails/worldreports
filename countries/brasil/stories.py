@@ -2488,27 +2488,29 @@ def people_stories(ctx) -> dict:
          "the World Bank 2021 rebound is gone")
 
     # --------------------------------------------------------- poverty
-    pov = dict(ctx.col("social/poverty.csv", "poverty_pct"))
-    ext = dict(ctx.col("social/poverty.csv", "extreme_pct"))
+    # The common panel: PIP's US$15 (solid) and US$8.30 (dashed) lines,
+    # PNAD to 2011 and PNAD Contínua from 2012, drawn as two segments.
+    pov = dict(ctx.col("social/poverty_pip.csv", "below_15_pct"))
+    ext = dict(ctx.col("social/poverty_pip.csv", "below_830_pct"))
+    spell = dict(ctx.col("social/poverty_pip.csv", "survey_comparability"))
     p0, p1 = min(pov), max(pov)
-    need(p0 == 2006 and p1 == full - 1 and pov[p1] < pov[p0] / 2,
-         "poverty is no longer under half of its start")
+    need(p0 == 2006 and p1 == full - 1 and ext[p1] < ext[p0] / 2 and
+         pov[p1] < pov[p0], "the dashed line is no longer under half its start")
+    need(2010 not in pov, "2010 now has a poverty rate")
+    pnad = [y for y in pov if spell[y] == spell[p0]]
+    pnadc = [y for y in pov if spell[y] == spell[p1]]
+    need(max(pnad) == 2011 and min(pnadc) == 2012 and
+         len(pnad) + len(pnadc) == len(pov),
+         "the PNAD / PNAD Contínua seam is no longer 2011/2012")
     d20p = r1(pov[2019] - pov[2020])
     d21p = r1(pov[2021] - pov[2020])
     need(d21p > d20p > 0 and pov[2021] > pov[2019] and
-         pov[2021] > max(pov[y] for y in range(2012, 2021)) and
-         pov[2011] > pov[2021],
-         "the 2021 rebound is no longer the highest since 2011")
-    need(pov[2014] == min(v for y, v in pov.items() if y < 2020) and
-         all(pov[y] > pov[2014] for y in (2015, 2016, 2017, 2018, 2019, 2021))
-         and pov[2020] < pov[2014] and pov[2022] < pov[2014],
-         "poverty no longer stays above the 2014 low until 2022")
+         pov[2021] == max(pov[y] for y in pnadc),
+         "2021 is no longer the PNAD Contínua high at US$15")
     rel_hi = round((1 - pov[p1] / pov[p0]) * 100)
     rel_lo = round((1 - ext[p1] / ext[p0]) * 100)
-    need(rel_lo > rel_hi and pov[p0] - pov[p1] > ext[p0] - ext[p1],
-         "the lower line no longer falls more in proportion")
-    need(all(ext[y] < pov[y] for y in pov), "the red line leaves the teal one")
-    need(2010 not in pov, "2010 now has a poverty rate")
+    need(rel_lo > rel_hi, "the lower line no longer falls more in proportion")
+    need(all(ext[y] < pov[y] for y in pov), "the dashed line leaves the solid one")
 
     # ----------------------------------------------------- minimum wage
     mw = dict(ctx.col("macro/minimum_wage.csv", "value"))
@@ -2620,61 +2622,72 @@ def people_stories(ctx) -> dict:
                    "ib18": val(ib[2018], "dec1", year=2018)}),
         "people.poverty": ctx.story(
             title=ctx.text(
-                en="Poverty (US${hi}/day) in {p1_year}: under half of "
-                   "{p0_year}",
-                pt="Pobreza (US$ {hi}/dia) em {p1_year}: menos da metade de "
-                   "{p0_year}"),
+                en="Poverty at US${hi} a day fell {rel_hi}% from {p0_year} "
+                   "to {p1_year}",
+                pt="A pobreza a US$ {hi} por dia caiu {rel_hi}% de {p0_year} "
+                   "a {p1_year}"),
             beats=[
+                (ctx.text(en="One line for every country",
+                          pt="Uma linha para todos os países"),
+                 ctx.text(
+                    en="Brazil sets no official poverty line. The atlas reads "
+                       "the World Bank's PIP at US${hi} a day per person "
+                       "(solid) and US${lo} (dashed), in 2021 PPP, from "
+                       "IBGE's income surveys.",
+                    pt="O Brasil não tem linha oficial de pobreza. O atlas lê "
+                       "o PIP do Banco Mundial a US$ {hi} por dia por pessoa "
+                       "(contínua) e a US$ {lo} (tracejada), em PPC de 2021, "
+                       "das pesquisas de renda do IBGE.")),
+                (ctx.text(en="Two surveys, two segments",
+                          pt="Duas pesquisas, dois trechos"),
+                 ctx.text(
+                    en="The PNAD runs to {p11_year} ({p11}); the PNAD "
+                       "Contínua starts in {p12_year} ({p12}). The line breaks "
+                       "between them, and {y10_year}, a census year, has no "
+                       "survey.",
+                    pt="A PNAD vai até {p11_year} ({p11}); a PNAD Contínua "
+                       "começa em {p12_year} ({p12}). A linha se interrompe "
+                       "entre elas, e {y10_year}, ano de censo, não tem "
+                       "pesquisa.")),
                 (ctx.text(en="{p21_year} rose more than {p20_year} fell",
                           pt="{p21_year} subiu mais do que {p20_year} caiu"),
                  ctx.text(
-                    en="The line falls {d20} points in {p20_year} ({p19} to "
-                       "{p20}) and rises {d21} in {p21_year}, to {p21}: the "
-                       "highest since {p11_year}.",
-                    pt="A linha cai {d20} pontos em {p20_year} ({p19} para "
-                       "{p20}) e sobe {d21} em {p21_year}, até {p21}: o maior "
-                       "valor desde {p11_year}.")),
-                (ctx.text(en="Only in {p22_year}, back at {p14_year}'s level",
-                          pt="Só {p22_year} volta ao nível de {p14_year}"),
-                 ctx.text(
-                    en="After the low of {p14} in {p14_year}, poverty stayed "
-                       "above it every year, except {p20_year}, until "
-                       "{p22_year}, when it reached {p22}.",
-                    pt="Depois do piso de {p14} em {p14_year}, a pobreza ficou "
-                       "acima dele todos os anos, exceto {p20_year}, até "
-                       "{p22_year}, quando chegou a {p22}.")),
-                (ctx.text(en="The lower line fell more in proportion",
-                          pt="A de baixo caiu mais em proporção"),
+                    en="At US${hi}, the line falls {d20} points in {p20_year} "
+                       "({p19} to {p20}) and rises {d21} in {p21_year}, to "
+                       "{p21}: the highest of the PNAD Contínua years.",
+                    pt="A US$ {hi}, a linha cai {d20} pontos em {p20_year} "
+                       "({p19} para {p20}) e sobe {d21} em {p21_year}, até "
+                       "{p21}: o maior valor da PNAD Contínua.")),
+                (ctx.text(en="The dashed line fell more in proportion",
+                          pt="A tracejada caiu mais em proporção"),
                  ctx.text(
                     en="From {p0_year} to {p1_year}, the US${hi} rate fell "
                        "{rel_hi}% ({p0} to {p1}); the US${lo} rate fell "
-                       "{rel_lo}% ({e0} to {e1}). In points, the top one fell "
-                       "more.",
+                       "{rel_lo}% ({e0} to {e1}), to under half.",
                     pt="De {p0_year} a {p1_year}, a taxa de US$ {hi} caiu "
                        "{rel_hi}% ({p0} para {p1}); a de US$ {lo} caiu "
-                       "{rel_lo}% ({e0} para {e1}). Em pontos, a de cima "
-                       "caiu mais.")),
-                (ctx.text(en="Red sits inside the teal line",
-                          pt="A vermelha está dentro da verde"),
+                       "{rel_lo}% ({e0} para {e1}), a menos da metade.")),
+                (ctx.text(en="The lines do not add up",
+                          pt="As linhas não se somam"),
                  ctx.text(
-                    en="Whoever is below US${lo} is also below US${hi}. In "
-                       "{p1_year}, {e1} of the population is inside the {p1}: "
-                       "the lines do not add up. Brazil has no official line.",
+                    en="Whoever is below US${lo} is also below US${hi}: in "
+                       "{p1_year}, {e1} of the population is inside the {p1}. "
+                       "Survey years only; nothing between them is drawn.",
                     pt="Quem está abaixo de US$ {lo} também está abaixo de "
-                       "US$ {hi}. Em {p1_year}, {e1} da população está dentro "
-                       "dos {p1}: as linhas não se somam. O Brasil não tem "
-                       "linha oficial.")),
+                       "US$ {hi}: em {p1_year}, {e1} da população está dentro "
+                       "dos {p1}. Só anos de pesquisa; nada entre eles é "
+                       "desenhado.")),
             ],
-            facts={"hi": val(8.30, "dec2"), "lo": val(3.00, "dec2"),
+            facts={"hi": val(15, "count"), "lo": val(8.30, "dec2"),
                    "p0": val(pov[p0], "pct", year=p0),
                    "p1": val(pov[p1], "pct", year=p1),
                    "e0": val(ext[p0], "pct"), "e1": val(ext[p1], "pct", year=p1),
                    "p11": val(pov[2011], "pct", year=2011),
-                   "p14": val(pov[2014], "pct", year=2014),
+                   "p12": val(pov[2012], "pct", year=2012),
+                   "y10": at(2010),
                    "p19": val(pov[2019], "pct", year=2019),
                    "p20": val(pov[2020], "pct", year=2020),
                    "p21": val(pov[2021], "pct", year=2021),
-                   "p22": val(pov[2022], "pct", year=2022),
                    "d20": val(d20p, "dec1"), "d21": val(d21p, "dec1"),
                    "rel_hi": val(rel_hi, "count"),
                    "rel_lo": val(rel_lo, "count")}),

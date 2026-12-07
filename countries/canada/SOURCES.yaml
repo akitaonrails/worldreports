@@ -462,10 +462,13 @@ social:
     notes: >-
       Curated from the sidecar below, unchanged. Share of people below
       US$8.30 a day (2021 PPP), survey years only — the gaps are years
-      without a survey, not zeros. Canada's official line is the Market
-      Basket Measure, staged in social/poverty_statcan.csv with each MBM
-      base as its own column; the two are different measures and never
-      one line.
+      without a survey, not zeros. It now feeds nothing on the plate:
+      the people.poverty slot draws US$15 and US$8.30 from
+      social/poverty_pip.csv at a pinned PIP release (the same 8.30
+      values). Canada's official line is the Market Basket Measure,
+      staged in social/poverty_statcan.csv with each MBM base as its
+      own column and drawn in the people lens; the two are different
+      measures and never one line.
   poverty_from_wb.csv:
     source: 'World Bank — Poverty and Inequality Platform, SI.POV.UMIC'
     url: 'https://api.worldbank.org/v2/country/CAN/indicator/SI.POV.UMIC?format=json'
@@ -476,6 +479,35 @@ social:
       Survey years only; the gaps are years without a survey, not zeros.
       The cross-country line beside the national poverty definition,
       never spliced into it.
+  poverty_pip.csv:
+    source: 'World Bank — Poverty and Inequality Platform (PIP) API, release 20260922_2021_01_02_PROD, 2021 PPP'
+    url: 'https://api.worldbank.org/pip/v1/pip?country=CAN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Curated from poverty_pip_from_wb.csv, unchanged (reviewed
+      2026-12-07). The spine's common line: % of people living on less
+      than US$15 a day (below_15_pct) and US$8.30 a day (below_830_pct,
+      the same API at povline=8.30), per person, 2021 PPP. Welfare type
+      income (disposable household income, Statistics Canada surveys as
+      harmonised by LIS), reporting level national. Survey years
+      2006–2022 only; 2023 on has no PIP survey yet and stays missing.
+      Two comparability spells inside the window — SLID-LIS to 2011,
+      CIS-LIS from 2012 — drawn as separate segments, never joined.
+      Known value: 1.5% below US$15 in 2022. Why US$15: it is
+      Argentina's national basket in 2021 international dollars, see
+      PLATE_SPINE.md (people) and core/spine.py; it is not Canada's
+      official line (the MBM, in the lens).
+  poverty_pip_from_wb.csv:
+    source: 'World Bank — Poverty and Inequality Platform (PIP) API, release 20260922_2021_01_02_PROD, 2021 PPP'
+    url: 'https://api.worldbank.org/pip/v1/pip?country=CAN&year=all&povline=8.30&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Review sidecar: the two PIP queries (povline 15.00 and 8.30) at
+      the pinned release, national rows from 2006, survey years only.
+      The fetcher checks JSON, one row per year, both lines covering the
+      same years, coverage to 2022 and the known 2022 value (1.5%).
   security.csv:
     source: 'World Bank — World Development Indicators: VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO Global Health Estimates)'
     url: https://api.worldbank.org/v2/country/CAN/indicator/VC.IHR.PSRC.P5?format=json
@@ -514,7 +546,9 @@ social:
       one, which the OECD carries back to 2005; the 2011 definition
       stops in 2011 and would be a seam. Statistics Canada's own survey
       Gini and the Market Basket Measure are the national lines,
-      pending.
+      staged in gini_statcan.csv and poverty_statcan.csv. The plate
+      now draws only child_poverty_50_pct (people lens); poverty_50_pct
+      and old_age_poverty_50_pct feed the chapter stats only.
   income_from_oecd.csv:
     source: 'OECD — Income Distribution Database (DSD_WISE_IDD@DF_IDD), measure INC_DISP_GINI and PR_INC_DISP'
     url: https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/CAN.A........

@@ -157,9 +157,27 @@ US$ or local-currency levels go in the annotations.
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
 | 1 | Income inequality, Gini | 0 … 100 points, not inverted | 20 … 60 | national survey + WB/SILC beside it |
-| 2 | Poverty rate, national definition; WB US$8.30/day line beside it where it exists | % of people | 0 … 80 | national; WB PIP |
+| 2 | Poverty at a common line: share of people below US$15 a day (2021 PPP, per person), US$8.30 dashed beside it | % of people | 0 … 100 | WB PIP, pinned release (`core/spine.py`) |
 | 3 | Minimum wage | US$ per month at the annual average exchange rate | 0 … 3,000 ↑ | national; converted with the staged FX |
 | 4 | lens (median income, child or old-age poverty, employment, …) | | | |
+Slot 2 is one absolute line for every country, because national poverty
+lines are not comparable: they range from a fixed basket (Argentina, Chile)
+to 50% or 60% of each country's own median (the EU, Japan, Korea, Israel).
+US$15 a day per person in 2021 PPP is Argentina's national line expressed
+in international dollars: on the same EPH microdata, PIP's headcount equals
+INDEC's published annual rate at a median implied line of US$14.97 for
+2016–2023 (range 14.05–15.65; 2024 is excluded because the post-devaluation
+semester does not line up with PIP's annual CPI deflation). The evidence is
+`countries/argentina/data/social/pip_line_calibration.csv`, re-derived by
+`countries/argentina/fetch/calibrate_pip_line.py`. Every country draws it
+with `plotting.common_poverty` from its own `poverty_pip.csv`, fetched by
+its own `fetch/fetch_pip.py` at `spine.POVERTY_PIP_VERSION`; the panel
+states the survey basis (income, consumption, urban only) and breaks the
+line where PIP's comparability spell changes. The country's national
+measure, where it has one, moves to the lens (slot 4), which is where a
+definition that is not shared belongs. A country PIP does not cover
+(Hong Kong, Singapore) keeps the slot visibly pending.
+
 A country with no statutory national minimum wage (Italy, Switzerland)
 says exactly that in slot 3 via `ctx.pending`, which is a true statement,
 not a gap.

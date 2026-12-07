@@ -307,7 +307,6 @@ def test_parked_slots_stay_parked():
                         ("plate_demography", "Total fertility rate"),
                         ("plate_demography", "Crude birth and death rates"),
                         ("plate_demography", "Natural increase and net migration"),
-                        ("plate_people", "Poverty rate"),
                         ("plate_people", "Minimum wage"),
                         ("plate_trade", "Top export destinations"),
                         ("plate_markets", "10-year government bond yield"),
@@ -315,3 +314,17 @@ def test_parked_slots_stay_parked():
                         ("plate_mortality", "Excess deaths"),
                         ("plate_mortality", "COVID-19 deaths")]:
         is_pending(name, panel)
+
+
+def test_poverty_is_drawn_at_the_common_line_to_2020_and_no_further():
+    """people.poverty is PIP at US$15 on the HLCS consumption survey; the
+    last survey is 2020 and nothing is drawn after it."""
+    from core import spine
+    t = Country.load(SLUG).table("people/poverty_pip.csv")
+    pip = {int(y): (float(a), float(b)) for y, a, b in
+           zip(t["year"], t["below_15_pct"], t["below_830_pct"])}
+    assert max(pip) == 2020
+    assert pip[2020] == pytest.approx((58.9, 11.3))
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    pts = panel.points(spine.POVERTY_LABEL)
+    assert pts[2020] == pytest.approx(58.9) and max(pts) == 2020

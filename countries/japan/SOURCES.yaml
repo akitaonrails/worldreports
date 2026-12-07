@@ -572,6 +572,22 @@ social:
     notes: >-
       Sparse: non-null 2008–2020 only (2020 = 32.3). Kept as the
       cross-country comparable; the national figure is MHLW's.
+  poverty_pip_from_wb.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: https://api.worldbank.org/pip/v1/pip?country=JPN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Share of people below US$15 and US$8.30 a day per person, 2021 PPP
+      (the second query is povline=8.30), national reporting level,
+      disposable INCOME per person. PIP has no MHLW microdata: it reads the
+      Japan and Keio Household Panel Surveys as harmonised by LIS
+      (survey_acronym JHPS-KHPS-LIS), one comparability spell, every year
+      2008–2020, nothing after 2020 in this release. Verified 2020 = 7.1%
+      below US$15 and 3.3% below US$8.30. US$15 is the atlas's common line
+      (Argentina's national basket in 2021 PPP; calibration in
+      PLATE_SPINE.md, people slot 2). Not the official relative-poverty
+      rate, which is poverty_mhlw.csv on the lens.
 
 demography:
   population_from_stat.csv:
@@ -1113,7 +1129,13 @@ published:
   poverty_mhlw.csv:
     source: "MHLW — Comprehensive Survey of Living Conditions 2025 (国民生活基礎調査), 表11 貧困率の年次推移 (09.xlsx)"
     refreshed_by: "reviewed publication copy of poverty_from_mhlw.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 it feeds the people lens (slot 4), not the canonical poverty slot: a relative line (half the median) is not comparable across countries."
+  poverty_pip.csv:
+    source: "World Bank — Poverty and Inequality Platform (PIP) 20260922_2021_01_02_PROD, JPN national, US$15 and US$8.30 a day (2021 PPP)"
+    url: "https://api.worldbank.org/pip/v1/pip?country=JPN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: "reviewed publication copy of poverty_pip_from_wb.csv"
+    notes: "Reviewed 2026-12-07; byte-identical to the staged sidecar (data/social/poverty_pip_from_wb.csv). Feeds people slot 2, the common line; income per person from LIS-harmonised JHPS/KHPS panel data, survey years 2008–2020."
   projection_ipss.csv:
     source: "IPSS — Population Projections for Japan (2023), 2021–2070"
     refreshed_by: "reviewed publication copy of projection_from_ipss.csv"

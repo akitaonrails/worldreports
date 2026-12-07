@@ -1,9 +1,10 @@
-# GUS EU-SILC relative poverty ("zagrożenie ubóstwem relatywnym"): the share
-# of people below 50% of median equivalised household income, before and
-# after social transfers. Poland's NATIONAL headline ("ubóstwo relatywne")
-# is the 50%-of-median line; Eurostat's AROP in people_from_estat.csv is the
-# 60%-of-median line and is a different threshold, so the two are two
-# labelled series and never one line.
+# GUS EU-SILC at-risk-of-poverty rate ("wskaźnik zagrożenia ubóstwem"): the
+# share of people below 60% of median equivalised household income, before
+# and after social transfers. This is the EU definition: the after-transfer
+# column equals Eurostat's AROP in people_from_estat.csv year by year
+# (checked 2026-12-07), so it is drawn once. GUS's expenditure-based
+# "ubóstwo relatywne" (household budget survey) is a different series and
+# is not staged here.
 year,relative_poverty_before_transfers_pct,relative_poverty_after_transfers_pct
 2006,49.1,19.1
 2007,47.1,17.3

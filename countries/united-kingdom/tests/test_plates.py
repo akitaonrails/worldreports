@@ -132,14 +132,39 @@ def test_people_plate_keeps_wage_conversion_and_poverty_concepts_explicit():
     assert any("40 hours/week" in text and "annual-average" in text
                for text in panel.texts())
 
-    poverty = col("international/poverty.csv",
-                  "poverty_at_8_30_2021_ppp_pct")
-    panel = plate(SLUG, "plate_people").panel("Relative low income")
-    assert panel.points("US$8.30/day")[2021] == pytest.approx(poverty[2021])
-    assert {"Before housing costs", "After housing costs"}.issubset(
-        panel.legend_labels())
-    assert any("absolute international threshold" in text
-               for text in panel.texts())
+
+
+def test_common_poverty_panel_draws_pip_and_hbai_lives_in_the_lens_unspliced():
+    from core import spine
+    pip = by_year("social/poverty_pip.csv")
+    assert max(pip) == 2021
+    assert float(pip[2021]["below_15_pct"]) == pytest.approx(2.0)
+    assert float(pip[2021]["below_830_pct"]) == pytest.approx(0.9)
+    assert {r["welfare_type"] for r in pip.values()} == {"income"}
+    assert {r["reporting_level"] for r in pip.values()} == {"national"}
+    # PIP's US$8.30 at the pinned release is WDI SI.POV.UMIC year for year.
+    wdi = col("international/poverty.csv", "poverty_at_8_30_2021_ppp_pct")
+    assert {y: float(r["below_830_pct"]) for y, r in pip.items()} == wdi
+
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    assert panel.points(spine.POVERTY_LABEL)[2021] == pytest.approx(2.0)
+    assert panel.points(spine.POVERTY_LABEL_UMIC)[2021] == pytest.approx(0.9)
+    assert not any("housing costs" in lab for lab in panel.legend_labels())
+
+    lens = plate(SLUG, "plate_people").panel("poverty on the national")
+    assert {"Before housing costs", "After housing costs"} == set(
+        lens.legend_labels())
+    hbai = {int(r["fiscal_year"]): float(r["relative_low_income_ahc_pct"])
+            for r in rows("social/poverty.csv")}
+    assert lens.points("After housing costs")[2006.25] == \
+        pytest.approx(hbai[2006])
+    seam = 2021.5  # events.MARKS["hbai_seam"]: admin-data integration
+    lines = lens.data_lines()
+    assert len(lines) == 4
+    for ln in lines:
+        xs = list(ln.get_xdata())
+        assert not (min(xs) < seam < max(xs)), "HBAI joined across the seam"
+    assert any("relative line" in t for t in lens.texts())
 
 
 def test_corruption_index_methods_are_two_unjoined_segments():

@@ -220,9 +220,17 @@ These are findings, not omissions. Each has its routes and exact failure in
   and the 2013 submission attributes about US$82bn of US$88bn of exports to
   residual buckets ("nes" partner groups), so a destination chart would chart
   Comtrade's code list. Pending.
-- **Poverty** — the World Bank's PIP series ends in 2006; the INE publishes no
-  poverty tabulado; the ENCOVI university survey is not an official statistic
-  and is not used.
+- **Poverty after 2006** — the people.poverty slot is drawn at the atlas's
+  common line (PLATE_SPINE.md, "people"): the World Bank PIP's share below
+  US$15 a day per person in 2021 PPP, with US$8.30 beside it
+  (`people/poverty_pip.csv`, `fetch/fetch_pip.py`, release
+  20260922_2021_01_02_PROD). PIP holds no Venezuelan survey after 2006, so
+  inside the window the panel is one point per line: 72.4% and 43.4% in
+  2006. Every later year is missing, not zero, and nothing is carried
+  forward. The INE publishes no poverty tabulado; the ENCOVI university
+  survey is not an official statistic and is not substituted. The lens is
+  unchanged (prices on a log axis): there is no national poverty measure
+  to move there.
 - **Minimum wage** — the Imprenta Nacional's DNS does not resolve, no machine
   series exists, and the US$-per-month conversion the spine wants is
   impossible after 2017 because the official exchange rate ends there.

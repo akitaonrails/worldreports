@@ -334,6 +334,30 @@ on offer matured within 1.5 years of ten.
   in 2042).
 - The mortality log panel is gone: everything is per 100,000 on linear
   axes, where influenza and dengue no longer need a log scale to show.
+### Poverty at the atlas's common line (2026-12-07)
+
+The people.poverty slot is now one absolute line for every country
+(PLATE_SPINE.md, "people"): the share of people below US$15 a day per
+person in 2021 PPP, solid, with the World Bank's US$8.30 line dashed
+beside it, read from the World Bank PIP at the pinned release
+20260922_2021_01_02_PROD (`social/poverty_pip.csv`, fetched by
+`fetch/fetch_pip.py`). US$15 is the line at which PIP reproduces
+Argentina's official rate on its own survey; Brazil sets no official
+poverty line, so there is no national series to move to the lens, and the
+lens (the minimum wage in reais) is unchanged.
+
+- PIP reads IBGE's income surveys at national coverage: the PNAD to 2011
+  and the PNAD Contínua from 2012. PIP flags them as two comparability
+  spells, so the plate draws two segments and never joins 2011 to 2012.
+  2020 and 2021 come from the fifth-visit file (PNADC-E5), which PIP keeps
+  in the PNAD Contínua spell. 2010 is a census year with no survey and is
+  not drawn.
+- 2024: 44.6% below US$15, 20.6% below US$8.30 (2006: 67.7% and 43.7%).
+- The US$3.00 line left the plate. `social/poverty.csv` (WDI SI.POV.UMIC
+  and SI.POV.DDAY) is no longer drawn; its US$8.30 column agrees with
+  PIP's to within 0.1 point (2011: 32.2 against 32.1) and still feeds
+  the people chapter's card stat and spark.
+
 # Migration
 
 The gross-flow slot remains pending after a focused definition gate. IBGE's

@@ -149,10 +149,10 @@ def build(ctx) -> list[dict]:
         {
             "id": "06_people", "topic": "people", "n": "06", "family": PEOPLE,
             "title": ctx.text(en="Inequality, Poverty & the Minimum Wage", fr="Inégalités, Pauvreté et Salaire Minimum", pt="Desigualdade, Pobreza e Salário Mínimo"),
-            "blurb": ctx.text(en="Inequality, a poverty rate that will not fall, and the "
-                "SMIC in dollars and in real euros.", fr="Les inégalités, un taux de pauvreté qui ne baisse pas, et "
-                "le SMIC en dollars et en euros constants.", pt="A desigualdade, uma taxa de pobreza que não cai, e o "
-                "SMIC em dólares e em euros reais."),
+            "blurb": ctx.text(en="Inequality, poverty at a common US$15-a-day line, the "
+                "SMIC in dollars, and a national poverty rate that will not fall.", fr="Les inégalités, la pauvreté à un seuil commun de 15 $US "
+                "par jour, le SMIC en dollars, et un taux de pauvreté national qui ne baisse pas.", pt="A desigualdade, a pobreza por uma linha comum de "
+                "US$ 15 por dia, o SMIC em dólares e uma taxa de pobreza nacional que não cai."),
             "spark": ctx.col("social/poverty.csv", "rate60"),
             "stats": [
                 ctx.stat({"en": "Poverty rate", "fr": "Taux de pauvreté", "pt": "Taxa de pobreza"},

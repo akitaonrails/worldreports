@@ -207,10 +207,6 @@
   "it": "da 9,6 a 11,1 ogni 1.000 — struttura per età, non catastrofe; il 2020",
   "pt": "de 9,6 a 11,1 por 1.000 — estrutura etária, não catástrofe; 2020"
  },
- "At risk after transfers, 60% median (EU-SILC)": {
-  "it": "A rischio dopo i trasferimenti, soglia 60% del mediano (EU-SILC)",
-  "pt": "Em risco após transferências, 60% da mediana (EU-SILC)"
- },
  "At-risk-of-poverty, persons (EU-SILC)": {
   "it": "A rischio di povertà, persone (EU-SILC)",
   "pt": "Em risco de pobreza, pessoas (EU-SILC)"
@@ -759,10 +755,6 @@
   "it": "Popolazione (indice 2006 = 100)",
   "pt": "População (índice 2006 = 100)"
  },
- "Poverty rate (% of people)": {
-  "it": "Tasso di povertà (% delle persone)",
-  "pt": "Taxa de pobreza (% das pessoas)"
- },
  "Primary balance": {
   "it": "Saldo primario",
   "pt": "Resultado primário"
@@ -818,10 +810,6 @@
  "Sources: Eurostat EDP (gov_10dd_edpt1, gov_10q_ggdebt)": {
   "it": "Fonti: Eurostat EDP (gov_10dd_edpt1, gov_10q_ggdebt)",
   "pt": "Fontes: Eurostat EDP (gov_10dd_edpt1, gov_10q_ggdebt)"
- },
- "Sources: Eurostat ILC · ISTAT 34_727 · World Bank": {
-  "it": "Fonti: ILC Eurostat · ISTAT 34_727 · Banca Mondiale",
-  "pt": "Fontes: ILC do Eurostat · ISTAT 34_727 · Banco Mundial"
  },
  "Sources: Eurostat P6/P7 · World Bank WDI": {
   "it": "Fonti: Eurostat P6/P7 · Banca Mondiale WDI",
@@ -966,10 +954,6 @@
  "World Bank SILC cut — never joined": {
   "it": "Banca Mondiale (rilettura SILC) — mai congiunta",
   "pt": "Banco Mundial (leitura do SILC) — nunca emendada"
- },
- "a fixed basket (8.1% in 2025); the World Bank's US$8.30 line is not": {
-  "it": "un paniere fisso (8,1% nel 2025); la linea della Banca Mondiale a US$8,30 non è",
-  "pt": "uma cesta fixa (8,1% em 2025); a linha do Banco Mundial de US$8,30 não é"
  },
  "a positive flow every year, but thin after 2020; ISTAT 2025:": {
   "it": "un flusso positivo ogni anno, ma sottile dopo il 2020; ISTAT 2025:",
@@ -1403,10 +1387,6 @@
   "it": "due conteggi, mai ricuciti: la polizia ne registra di più ogni anno",
   "pt": "duas contagens, nunca emendadas: a polícia registra mais todos os anos"
  },
- "two different ideas of poor: the EU's relative line (18.6%) against": {
-  "it": "due idee diverse di povero: la linea relativa UE (18,6%) contro",
-  "pt": "duas ideias diferentes de pobreza: a linha relativa da UE (18,6%) contra"
- },
  "two lines, one statistic, never spliced": {
   "it": "due linee, una statistica, mai ricucite",
   "pt": "duas linhas, uma estatística, nunca emendadas"
@@ -1563,18 +1543,6 @@
   "it": "nient'altro è tracciato qui",
   "pt": "nada mais é desenhado aqui"
  },
- "Eurostat ilc_li02, persons on the survey-year axis": {
-  "it": "Eurostat ilc_li02, persone sull'asse dell'anno d'indagine",
-  "pt": "Eurostat ilc_li02, pessoas no eixo do ano da pesquisa"
- },
- "Person-based EU-SILC in the canonical slot, a labelled household comparison in the lens, and an explicit absence: Italy sets pay floors through collective agreements.": {
-  "it": "EU-SILC per persone nello slot canonico, un confronto familiare etichettato nella lente e un'assenza esplicita: l'Italia fissa i minimi tramite contratti collettivi.",
-  "pt": "EU-SILC por pessoas no slot canônico, uma comparação familiar rotulada na lente e uma ausência explícita: a Itália define pisos por acordos coletivos."
- },
- "The World Bank's US$8.30 line is not computed for Italy, so it is not drawn (meta.pending)": {
-  "it": "La linea della Banca Mondiale a US$8,30 non è calcolata per l'Italia, quindi non viene tracciata (meta.pending)",
-  "pt": "A linha de US$8,30 do Banco Mundial não é calculada para a Itália, portanto não é desenhada (meta.pending)"
- },
  "a comparable annual partner series is not staged; the reviewed 2023 customs snapshot is retained in the lens": {
   "it": "non è stata preparata una serie annuale comparabile dei partner; l'istantanea doganale 2023 verificata resta nella lente",
   "pt": "uma série anual comparável de parceiros não foi preparada; a fotografia aduaneira revista de 2023 fica na lente"
@@ -1591,8 +1559,15 @@
   "it": "decessi stradali ISTAT a 30 giorni o Eurostat tran_sf_roadus in attesa; nessun proxy di tutti i trasporti disegnato",
   "pt": "óbitos rodoviários do ISTAT em 30 dias ou Eurostat tran_sf_roadus pendentes; nenhum proxy de todos os transportes desenhado"
  },
- "two different ideas of poor: the EU's relative line ({0}%); household-based national measures stay in the lens.": {
-  "it": "due idee diverse di povertà: la linea relativa UE ({0}%); le misure nazionali per famiglie restano nella lente.",
-  "pt": "duas ideias diferentes de pobreza: a linha relativa da UE ({0}%); medidas nacionais por domicílio ficam na lente."
- }
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "it": "Povertà a una soglia comune"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "it": "sotto US$15 al giorno (soglia comune)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "it": "sotto US$8,30 al giorno (Banca Mondiale)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "it": "Banca Mondiale, PIP · PPA 2021 · per persona\ni punti sono anni d'indagine; un'interruzione è un cambio d'indagine"},
+ "income surveys": {"pt": "pesquisas de renda", "it": "indagini sul reddito"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "it": "indagini sui consumi"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "it": "indagini sul reddito e sui consumi"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "it": "indagini sul reddito, solo aree urbane"},
+ "PIP reads EU-SILC; its year is the income year, the survey wave minus one": {"it": "PIP legge EU-SILC; il suo anno è quello dei redditi, l'onda dell'indagine meno uno", "pt": "O PIP lê o EU-SILC; o ano é o da renda, a onda da pesquisa menos um"},
+ "Sources: Eurostat ILC · ISTAT 34_727 · World Bank PIP": {"it": "Fonti: Eurostat ILC · ISTAT 34_727 · Banca Mondiale PIP", "pt": "Fontes: Eurostat ILC · ISTAT 34_727 · Banco Mundial PIP"},
+ "A common US$15-a-day line, the EU's relative line against ISTAT's households in the lens, and no statutory minimum wage: collective agreements set the floors.": {"it": "Una soglia comune di 15 US$ al giorno, la linea relativa UE contro le famiglie ISTAT nella lente, e nessun salario minimo legale: i minimi li fissano i contratti collettivi.", "pt": "Uma linha comum de US$ 15 por dia, a linha relativa da UE contra os domicílios do ISTAT na lente, e nenhum salário mínimo legal: os pisos vêm dos acordos coletivos."}
 }

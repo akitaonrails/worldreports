@@ -291,6 +291,7 @@ manifest and the page copy:
 | Policy rate: DFR vs MRO | large after 2014 | The deposit facility rate steered policy 2014–2022 while the main refinancing rate sat at zero. The MRO fixed-rate series also only starts in October 2008 — before that, variable-rate tenders with a minimum bid rate, a different instrument. |
 | All-cause deaths: INSEE vs CépiDc | ~2,100 in 2024 | Civil registration versus certificates actually received and codable. CépiDc's own total is the right denominator for a CépiDc numerator. |
 | Household debt: four measures | large | Consolidated against non-consolidated, loans against all debt instruments, GDP against adjusted disposable income. See §17. |
+| Poverty: World Bank PIP (US$15 a day) vs INSEE/Eurostat (60% and 50% of median) | 1.5% vs 15.4% | An absolute line in 2021 PPP against relative lines that move with the median; PIP's year is also the income year (SILC wave minus one). See §19. |
 
 The last one is the subtle one: dividing a CépiDc cause-of-death count by an
 INSEE total understates every share, for no reason, which is why both columns
@@ -486,3 +487,32 @@ difference of the levels beside them.
 ---
 
 *Compiled 21 October 2026, against the data available on that date.*
+
+---
+
+## 19. Poverty at the atlas's common line (World Bank PIP)
+
+The spine's people.poverty slot is one absolute line for every country:
+the share of people below US$15 a day per person in 2021 PPP, with the
+World Bank's US$8.30 line beside it (PLATE_SPINE.md, "people"). It is read
+from the World Bank Poverty and Inequality Platform at the pinned release
+`20260922_2021_01_02_PROD` by `fetch/fetch_pip.py` into
+`data/social/poverty_pip_from_wb.csv`, reviewed and promoted unchanged to
+`data/social/poverty_pip.csv` on 2026-12-07.
+
+- **Survey and welfare.** PIP reads the EU-SILC microdata (SRCV), national
+  coverage, disposable income per person. It is not INSEE's ERFS.
+- **Year.** PIP's year is the income reference year, i.e. the SILC wave
+  minus one: PIP 2023 is the 2024 wave. INSEE's ERFS rates and Eurostat's
+  ilc_li02 use their own year labels, which is one more reason they are never
+  joined to the PIP line.
+- **Breaks.** PIP opens new comparability spells at 2008, 2020 and 2022;
+  the panel starts a new segment at each.
+- **Values.** 2023: 1.5% below US$15, 0.3% below US$8.30. Almost no one in
+  France lives below Argentina's poverty line, while 15.4% (2023, INSEE) are
+  below 60% of the French median: the two measure different things.
+- **The national measure** (INSEE 60% and 50% of median, Eurostat AROP 60%)
+  moved to people.lens, labelled as relative lines. The SMIC-in-real-euros
+  lens it displaced is no longer drawn; `macro/inflation.csv` and
+  `macro/smic.csv` still feed other panels. `poverty_wb.csv` (WDI's
+  US$8.30 republication) is kept as a cross-check and feeds nothing.
