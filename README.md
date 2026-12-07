@@ -2,10 +2,13 @@
 
 Plates of official statistics, one country at a time.
 
-Five atlases — Argentina, Brazil, France, South Korea, the United
-States — built only from the numbers each country's own institutions
-publish. 52 plates, 13 country-language editions, 158 committed datasets,
-2006 to 2026.
+Twenty-five country atlases, each built from the numbers its own
+institutions publish, laid out on one shared spine so any two can be wiped
+over each other. Where a national figure cannot be compared across borders
+— poverty, inequality, GDP per person, the minimum wage, bad loans,
+suicide and road deaths — the spine slot reads one international publisher
+for every country instead (the *common yardsticks*). About 300 plates, 69
+country-language editions and 400 committed datasets, 2006 to 2026.
 
 Live at **[worldreports.io](https://worldreports.io)**.
 
@@ -33,10 +36,15 @@ countries/<slug>/      one country, and nothing of any other
   output/                the rendered plates, committed
   tests/                 what can only be asked of this country
 
-core/                  everything the five share, and no country's name
+core/                  everything the countries share, and no country's name
   country.py             the Country object — and the isolation boundary
   style.py               the figure: palette, header, footer, fonts
   plotting.py            the one CSV reader, and the drawing primitives
+  spine.py               the shared topics, slots, units, scales, yardsticks
+  rates.py               counts into the spine's units: rates, 2006 indices
+  numstyle.py            how each language writes a number
+  hover.py               what a plate drew, read back for the viewer
+  sideload.py            load a country module by path
   i18n.py                the translation engine
   context.py             what a plate is handed
   render.py              draw one country, or all of them
@@ -68,8 +76,8 @@ a page of empty boxes.
 
 **No code that draws one country's plate may read another country's data.**
 
-Five atlases that used to be five repositories now share a checkout, and
-the failure that matters is not a crash. It is a French number on a
+Twenty-five atlases share a checkout, and the failure that matters is not
+a crash. It is a French number on a
 Brazilian plate, which nobody notices, because both are plausible.
 
 So the rule is mechanical, not a convention:
@@ -89,18 +97,20 @@ So the rule is mechanical, not a convention:
 Adding a country is therefore a directory, not an edit to anything shared.
 **[ADDING_A_COUNTRY.md](ADDING_A_COUNTRY.md)** is the mechanics;
 **[SOURCING_A_COUNTRY.md](SOURCING_A_COUNTRY.md)** is the research that
-comes first — which eleven questions an atlas answers, which institution
-answers each of them, and the traps that have already produced a wrong
-published chart here.
+comes first — which questions an atlas answers, which institution answers
+each of them, and the traps that have already produced a wrong published
+chart here. **[PLATE_SPINE.md](PLATE_SPINE.md)** is the shared layout: the
+thirteen topics, every slot's unit and scale, and the common yardsticks.
 
 ## Where the numbers come from
 
 Each country's `SOURCES.yaml` names every CSV, who publishes it, and how
 it is refreshed; each page prints that table with the years read off the
 files themselves rather than off the manifest. A dataset is official
-unless the manifest says otherwise, and the one series here that is not —
-a French industry survey of household credit — says so in the file and on
-the page.
+unless the manifest says `official: false` — market series, associations,
+redistributors, and the common-yardstick files, which re-publish an
+international estimate rather than a national statistic — and the page
+says so.
 
 Fetchers never overwrite a curated number. They write what they pulled to
 a sidecar beside it — `<name>_check.csv` or `<name>_from_<source>.csv` —
@@ -135,8 +145,8 @@ separate here rather than being hidden behind a plausible substitute.
   idea differently, both are drawn and the difference is named. They are
   never spliced into one line.
 - **A figure is a picture of a table.** Every plate on every page carries
-  the committed files it was drawn from, and the American plates carry the
-  table itself, so a reader who cannot see the chart still has the numbers.
+  the committed files it was drawn from, and the US and Paraguay plates
+  carry the table itself, so a reader who cannot see the chart still has the numbers.
 
 ## Licence
 
