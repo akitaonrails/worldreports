@@ -408,7 +408,7 @@ social:
     source: "ONS — curated publication copy of gini_from_ons.csv"
     url: https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/datasets/householddisposableincomeandinequality
     refreshed_by: human review of fetch/fetch_ons.py sidecar
-    notes: "Reviewed 2026-10-23; the people plate reads this file, never the fetch sidecar. UK financial years, keyed by starting year."
+    notes: "Reviewed 2026-10-23; UK financial years, keyed by starting year. Since 2026-12-07 no plate or card reads it: the canonical Gini slot is the World Bank PIP Gini in poverty_pip.csv (a common yardstick), and the ONS disposable-income Gini and top-1% share are kept here, not drawn."
   poverty.csv:
     source: "DWP — curated publication copy of poverty_from_dwp.csv"
     url: https://www.gov.uk/government/collections/households-below-average-income-hbai--2
@@ -431,6 +431,11 @@ social:
       below US$15 and 0.9% below US$8.30 in 2021 (the US$8.30 series
       equals WDI SI.POV.UMIC in international/poverty.csv for every year).
       An absolute line; not comparable with DWP's relative HBAI measure.
+      Since 2026-12-07 the file also carries PIP's `gini` column (Gini ×
+      100, per person, the same FRS-LIS rows), drawn in people.gini (a
+      common yardstick) and on the people card: 35.9 in 2006, 32.4 in
+      2021. It matches WDI SI.POV.GINI (international/gini.csv) in every
+      year but 2020 (32.6 here, 32.7 in the older WDI copy).
   poverty_pip_from_wb.csv:
     source: "World Bank — Poverty and Inequality Platform API, /pip, GBR, povline 15.00 and 8.30, 2021 PPP"
     url: https://api.worldbank.org/pip/v1/pip?country=GBR&year=all&povline=8.30&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
@@ -448,11 +453,17 @@ social:
     refreshed_by: human review of fetch/fetch_lpc.py sidecar
     notes: >-
       Reviewed 2026-10-23. Calendar-year average of the highest statutory
-      adult hourly rate in force, weighted by days. The monthly amount is a
-      transparent plate convention, not a legal UK monthly wage: 40 hours a
-      week times 52 divided by 12 (173.333 hours), converted at the staged
-      Bank of England annual-average USD per GBP. The 2026 exchange rate is
-      year-to-date.
+      adult hourly rate in force, weighted by days. Since 2026-12-07 the
+      people plate reads only adult_rate_gbp_hour_avg: × 37.5 hours a week
+      (the Low Pay Commission's full-time NLW worker, LPC rates
+      announcement of 29 October 2024) × 52 ÷ 12 = 162.5 hours a month, no
+      extra statutory salaries (the UK has none), divided by the IMF WEO
+      PPPEX rate in common/imf_ppp.csv; 2026 has no PPP rate and is not
+      drawn. Known result: 2024 £11.1864 × 162.5 = £1,817.79 ÷ 0.66 =
+      2,754 international $ a month. The hours_month (40-hour convention,
+      173.333) and adult_rate_usd_month columns, converted at the Bank of
+      England annual-average USD per GBP (2026 year-to-date), are no
+      longer drawn.
   minimum_wage_from_lpc.csv:
     source: "Low Pay Commission — 2025 Report data tables, Historic rates sheet"
     url: https://www.gov.uk/government/publications/low-pay-commission-report-2025
@@ -691,6 +702,7 @@ credit:
     url: https://api.worldbank.org/v2/country/GBR/indicator/FB.AST.NPER.ZS
     refreshed_by: human review of fetch/fetch_credit.py sidecar
     official: false
+    notes: "Same values as common/wb_npl.csv; since 2026-12-07 no plate reads this file (credit.npl draws the common file)."
   household_debt_from_ons.csv:
     source: "ONS — UK Economic Accounts, households sector: debt-to-income ratio (CVZH / CVZI), quarterly, %, NSA"
     url: https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/cvzh/ukea
@@ -977,19 +989,100 @@ migration:
       §4a's Frontex caveat applies verbatim). Drawn as its own series
       with that label, never as "illegal immigration".
 
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) — curated publication copy of imf_ppp_from_imf.csv"
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/GBR
+    refreshed_by: human review of fetch/fetch_imf_ppp.py sidecar
+    official: false
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. Two columns, both
+      calendar years 2006–2025: gdp_per_person_ppp_intl (DataMapper PPPPC,
+      GDP per person in current international dollars), drawn as published
+      in the economy plate's canonical slot (economy.gdp_per_person, a
+      common yardstick, core/spine.py COMMON); ppp_lcu_per_intl (PPPEX,
+      pounds sterling per international dollar, endpoint
+      https://www.imf.org/external/datamapper/api/v1/PPPEX/GBR), the
+      divisor of the statutory minimum wage in people.minimum_wage.
+      DataMapper serves projections to 2031; the fetcher keeps years up to
+      core/spine.py IMF_LAST_ACTUAL (2025) only, and 2025 may itself be an
+      IMF estimate. PPPEX is published to three decimals (0.666 in 2025),
+      a rounding of at most 0.08% on the converted wage. Known values:
+      2019 PPPPC 50,729 and PPPEX 0.67 (asserted by the fetcher); 2025
+      PPPPC 65,758, PPPEX 0.666.
+  imf_ppp_from_imf.csv:
+    source: "IMF — World Economic Outlook via DataMapper API, PPPPC and PPPEX, GBR"
+    url: https://www.imf.org/external/datamapper/api/v1/PPPEX/GBR
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Review sidecar. The fetcher rejects a non-JSON answer, a missing GBR
+      series, coverage not starting in 2006 or ending before 2025, and the
+      known 2019 values above; projection years are dropped.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS — curated publication copy of wb_npl_from_wb.csv"
+    url: https://api.worldbank.org/v2/country/GBR/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: human review of fetch/fetch_wb_npl.py sidecar
+    official: false
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. Non-performing
+      loans as % of total gross loans, deposit takers, annual, on the FSI
+      Guide definition (90 days past due or unlikely to be repaid),
+      2008–2025; earlier years are not in the WDI for the UK and stay
+      missing. Drawn in credit.npl (common yardstick). Same values as the
+      older credit/npl.csv in every year (2011 3.96%, 2025 0.95%), which
+      is no longer read by any plate. Known value: 2019 1.02% (asserted by
+      the fetcher).
+  wb_npl_from_wb.csv:
+    source: "World Bank WDI API — FB.AST.NPER.ZS, GBR"
+    url: https://api.worldbank.org/v2/country/GBR/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Review sidecar. Rejects non-JSON, rows for another country or
+      indicator, more than one value a year, coverage ending before 2025
+      and a 2019 value other than 1.02.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory, MH_12 and RS_198 — curated publication copy of who_gho_from_who.csv"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'GBR'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: human review of fetch/fetch_who.py sidecar
+    official: false
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. United Kingdom,
+      both sexes, per 100,000, 2006–2023: suicide_age_std_per_100k (MH_12,
+      age-standardised to the WHO world population) drawn in
+      security.suicide; road_deaths_per_100k (RS_198, the WHO's estimated
+      road traffic death rate, registered deaths corrected for
+      under-reporting; endpoint .../api/RS_198 with the same filter) drawn
+      in security.road_deaths. Both are common yardsticks. This GHO
+      vintage differs from the older WDI copies in
+      international/suicide.csv and road_deaths.csv (2021 suicide 9.2 here
+      against 9.55 there; 2019 road deaths 2.7 against 3.2), which are no
+      longer drawn; the two are never mixed. Known values: 2019 suicide
+      8.8, road deaths 2.7 (asserted by the fetcher); 2023 suicide 9.6,
+      road deaths 2.5.
+  who_gho_from_who.csv:
+    source: "WHO — Global Health Observatory OData API, MH_12 and RS_198, GBR, both sexes"
+    url: "https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'GBR'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Review sidecar. Rejects non-JSON, rows for another country or sex,
+      coverage not reaching 2006–2023 and the known 2019 values.
+
 international:
   suicide.csv:
     source: "World Bank — curated publication copy of suicide_from_wb.csv (WHO Global Health Observatory estimate)"
     url: https://api.worldbank.org/v2/country/GBR/indicator/SH.STA.SUIC.P5
     refreshed_by: human review of fetch/fetch_comparables.py sidecar
     official: false
-    notes: "Reviewed 2026-10-23; publisher-supplied age-standardised UK rate per 100,000 through 2021, used unchanged."
+    notes: "Reviewed 2026-10-23; publisher-supplied age-standardised UK rate per 100,000 through 2021, used unchanged. Since 2026-12-07 not drawn: security.suicide reads the WHO GHO directly (common/who_gho.csv), whose vintage runs to 2023."
   road_deaths.csv:
     source: "World Bank — curated publication copy of road_deaths_from_wb.csv (WHO Global Health Observatory estimate)"
     url: https://api.worldbank.org/v2/country/GBR/indicator/SH.STA.TRAF.P5
     refreshed_by: human review of fetch/fetch_comparables.py sidecar
     official: false
-    notes: "Reviewed 2026-10-23; publisher-supplied UK road-traffic death rate per 100,000 through 2019, used unchanged."
+    notes: "Reviewed 2026-10-23; publisher-supplied UK road-traffic death rate per 100,000 through 2019, used unchanged. Since 2026-12-07 not drawn: security.road_deaths and the security card read the WHO GHO directly (common/who_gho.csv)."
   cpi.csv:
     source: "Transparency International — CPI annual archives (2006–2011) and CPI 2025 results workbook (2012–2025)"
     url: https://www.transparency.org/en/cpi/2025
@@ -1014,7 +1107,7 @@ international:
     url: https://api.worldbank.org/v2/country/GBR/indicator/SI.POV.GINI
     refreshed_by: human review of fetch/fetch_comparables.py sidecar
     official: false
-    notes: "Reviewed 2026-10-23; harmonised calendar-year Gini, ending in 2021, never spliced into the ONS financial-year series."
+    notes: "Reviewed 2026-10-23; harmonised calendar-year Gini, ending in 2021, never spliced into the ONS financial-year series. Since 2026-12-07 not drawn: people.gini reads the same PIP Gini from social/poverty_pip.csv."
   poverty.csv:
     source: "World Bank — curated publication copy of poverty_from_wb.csv"
     url: https://api.worldbank.org/v2/country/GBR/indicator/SI.POV.UMIC
@@ -1038,6 +1131,7 @@ international:
     url: https://api.worldbank.org/v2/country/GBR/indicator/NY.GDP.PCAP.CD
     refreshed_by: human review of fetch/fetch_comparables.py sidecar
     official: false
+    notes: "Current US$ per person at market exchange rates. Since 2026-12-07 neither the economy plate nor any card reads it: economy.gdp_per_person draws the IMF's GDP per person at PPP (common/imf_ppp.csv)."
   fiscal_imf.csv:
     source: "IMF WEO and Fiscal Monitor — curated publication copy of fiscal_from_imf.csv"
     url: https://www.imf.org/external/datamapper/api/v1/GGR_G01_GDP_PT/GBR

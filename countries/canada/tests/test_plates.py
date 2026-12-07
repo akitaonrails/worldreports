@@ -336,19 +336,71 @@ def test_statcan_trade_pair_and_the_balance_is_a_difference_not_a_column():
     assert any("never averaged" in s for s in panel.texts())
 
 
-def test_the_three_ginis_are_three_lines_and_the_legend_names_each():
-    """06 people 1: market, total and after-tax measure adjacent things;
-    StatCan's after-tax line (11-10-0134, ×100) must read 28.1 in 2020
-    and 30.1 in 2023 — the values the fetcher verified."""
-    g = by_year("social/gini_statcan.csv")
-    assert float(g[2020]["gini_aftertax"]) == pytest.approx(0.281)
-    assert float(g[2023]["gini_aftertax"]) == pytest.approx(0.301)
-    panel = plate(SLUG, "plate_people").panel("Income inequality")
-    sc = panel.points("StatCan, after-tax")
-    assert sc[2020] == pytest.approx(28.1, abs=0.05)
-    assert sc[2023] == pytest.approx(30.1, abs=0.05)
-    assert len(panel.legend_labels()) == 3, \
-        "the panel must name all three income definitions"
+def _common_points(plate_name: str, key: str) -> dict[float, float]:
+    """{year: value} of a common-yardstick slot, from its gid'd segments."""
+    from core import spine
+    panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+    pts = {}
+    for ln in panel.ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            pts.update(zip((float(x) for x in ln.get_xdata()),
+                           (float(y) for y in ln.get_ydata())))
+    assert pts, f"{key}: no common line drawn"
+    return pts
+
+
+@pytest.mark.parametrize("plate_name,key,rel,col,year,value", [
+    ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+     "gdp_per_person_ppp_intl", 2025, 67054),
+    ("plate_people", "people.gini", "social/poverty_pip.csv", "gini",
+     2022, 31.5),
+    ("plate_credit", "credit.npl", "common/wb_npl.csv", "npl_pct_of_loans",
+     2025, 0.71),
+    ("plate_security", "security.suicide", "common/who_gho.csv",
+     "suicide_age_std_per_100k", 2023, 8.4),
+    ("plate_security", "security.road_deaths", "common/who_gho.csv",
+     "road_deaths_per_100k", 2023, 5.3),
+])
+def test_the_common_yardsticks_draw_the_curated_file(plate_name, key, rel,
+                                                      col, year, value):
+    """The five filled common slots draw their curated file exactly, and
+    the latest point is the hand-checked value (DATA_NOTES.md, Common
+    yardsticks)."""
+    t = {y: float(r[col]) for y, r in by_year(rel).items() if r[col]}
+    assert max(t) == year and t[year] == pytest.approx(value)
+    pts = _common_points(plate_name, key)
+    assert max(pts) == year
+    for y, v in t.items():
+        if y >= 2006:
+            assert pts[float(y)] == pytest.approx(v), (key, y)
+
+
+def test_the_pip_gini_keeps_the_survey_break_and_the_2020_low():
+    """06 people 1: PIP's Gini, SLID-LIS and CIS-LIS never joined; its
+    lowest point is 2020, the pandemic benefits the card speaks of."""
+    from core import spine
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.gini"].indicator)
+    segs = [ln for ln in panel.ax.get_lines()
+            if ln.get_gid() == "people.gini.common"]
+    assert len(segs) == 2
+    pts = _common_points("plate_people", "people.gini")
+    assert min(pts, key=pts.get) == 2020 and pts[2020] == pytest.approx(29.8)
+    assert len(panel.legend_labels()) == 1, "only the yardstick is labelled"
+
+
+def test_the_minimum_wage_slot_is_a_finding_not_a_line():
+    """06 people 3: Canada has no statutory national minimum wage, so the
+    slot is pending with that finding; the OECD's employment-weighted
+    provincial average stays in its CSV and is not drawn."""
+    from core import spine
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.minimum_wage"].indicator)
+    assert getattr(panel.ax, "spine_pending", False)
+    assert not panel.lines(), "a pending slot must draw no labelled line"
+    assert any("no statutory national" in s for s in panel.texts())
+    assert float(by_year("social/minimum_wage.csv")[2025]["hourly_cad"]) \
+        == pytest.approx(16.57)
 
 
 def test_the_two_mbm_bases_are_never_joined_into_one_line():

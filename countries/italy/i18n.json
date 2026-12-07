@@ -795,9 +795,9 @@
   "it": "Protezione sociale contro tutto il resto (% del PIL)",
   "pt": "Proteção social contra todo o resto (% do PIB)"
  },
- "Sources: Banca d'Italia (financial accounts, MIR, BDS) · IMF FSI · Eurostat": {
-  "it": "Fonti: Banca d'Italia (conti finanziari, MIR, BDS) · FMI FSI · Eurostat",
-  "pt": "Fontes: Banca d'Italia (contas financeiras, MIR, BDS) · FMI FSI · Eurostat"
+ "Sources: Banca d'Italia (financial accounts, MIR) · IMF FSI via the World Bank · Eurostat": {
+  "it": "Fonti: Banca d'Italia (conti finanziari, MIR) · FMI FSI tramite la Banca Mondiale · Eurostat",
+  "pt": "Fontes: Banca d'Italia (contas financeiras, MIR) · FMI FSI via Banco Mundial · Eurostat"
  },
  "Sources: ECB · Eurostat · Yahoo Finance (FTSE MIB, official: false)": {
   "it": "Fonti: BCE · Eurostat · Yahoo Finance (FTSE MIB, official: false)",
@@ -831,13 +831,13 @@
   "it": "Fonti: suite migrazione Eurostat · ISTAT 28_185, 29_7",
   "pt": "Fontes: conjunto de migração do Eurostat · ISTAT 28_185, 29_7"
  },
- "Sources: Eurostat · ISTAT 163_156, 151_884, 167_747 · World Bank WDI": {
-  "it": "Fonti: Eurostat · ISTAT 163_156, 151_884, 167_747 · Banca Mondiale WDI",
-  "pt": "Fontes: Eurostat · ISTAT 163_156, 151_884, 167_747 · Banco Mundial WDI"
+ "Sources: Eurostat · ISTAT 163_156, 151_884, 167_747 · IMF WEO": {
+  "it": "Fonti: Eurostat · ISTAT 163_156, 151_884, 167_747 · FMI WEO",
+  "pt": "Fontes: Eurostat · ISTAT 163_156, 151_884, 167_747 · FMI WEO"
  },
- "Sources: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494": {
-  "it": "Fonti: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494",
-  "pt": "Fontes: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494"
+ "Sources: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494 · WHO": {
+  "it": "Fonti: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494 · OMS",
+  "pt": "Fontes: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · ISTAT 39_494 · OMS"
  },
  "Sources: World Bank WDI · UNDP HDR 2025": {
   "it": "Fonti: Banca Mondiale WDI · PNUD HDR 2025",
@@ -899,9 +899,9 @@
   "it": "Commercio — un paese esportatore con una bolletta energetica",
   "pt": "Comércio — um país exportador com uma conta de energia"
  },
- "Two homicide counts that never cross, a flat suicide line, and a pending slot for organised crime.": {
-  "it": "Due conteggi di omicidi che non si incrociano mai, una linea dei suicidi piatta e uno slot in sospeso per la criminalità organizzata.",
-  "pt": "Duas contagens de homicídios que nunca se cruzam, uma linha de suicídios plana e um espaço pendente para o crime organizado."
+ "Two homicide counts that never cross, a flat suicide line, road deaths halved, and a pending slot for organised crime.": {
+  "it": "Due conteggi di omicidi che non si incrociano mai, una linea dei suicidi piatta, i morti sulle strade dimezzati e uno slot in sospeso per la criminalità organizzata.",
+  "pt": "Duas contagens de homicídios que nunca se cruzam, uma linha de suicídios plana, as mortes no trânsito pela metade e um espaço pendente para o crime organizado."
  },
  "Two readings of EU-SILC, two national poverty lines, and an explicit absence: Italy sets pay floors through collective agreements.": {
   "it": "Due letture della EU-SILC, due soglie di povertà nazionali e un'assenza esplicita: l'Italia fissa i minimi salariali con i contratti collettivi.",
@@ -1039,9 +1039,9 @@
   "it": "scende sotto 1,25 nel 2020 e continua a calare; il ricambio (2,1) non è mai",
   "pt": "cruza 1,25 em 2020 e segue caindo; a reposição (2,1) nunca é"
  },
- "data pending — run fetchers / add CSV": {
-  "it": "dati in sospeso — eseguire i fetcher / aggiungere CSV",
-  "pt": "dados pendentes — rodar coletores / adicionar CSV"
+ "data not available": {
+  "it": "dati non disponibili",
+  "pt": "dados indisponíveis"
  },
  "dementia climbs toward 41 — the cardiology win and the ageing bill,": {
   "it": "la demenza sale verso 41 — la vittoria della cardiologia e il conto dell'invecchiamento,",
@@ -1568,6 +1568,26 @@
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "it": "indagini sul reddito e sui consumi"},
  "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "it": "indagini sul reddito, solo aree urbane"},
  "PIP reads EU-SILC; its year is the income year, the survey wave minus one": {"it": "PIP legge EU-SILC; il suo anno è quello dei redditi, l'onda dell'indagine meno uno", "pt": "O PIP lê o EU-SILC; o ano é o da renda, a onda da pesquisa menos um"},
- "Sources: Eurostat ILC · ISTAT 34_727 · World Bank PIP": {"it": "Fonti: Eurostat ILC · ISTAT 34_727 · Banca Mondiale PIP", "pt": "Fontes: Eurostat ILC · ISTAT 34_727 · Banco Mundial PIP"},
- "A common US$15-a-day line, the EU's relative line against ISTAT's households in the lens, and no statutory minimum wage: collective agreements set the floors.": {"it": "Una soglia comune di 15 US$ al giorno, la linea relativa UE contro le famiglie ISTAT nella lente, e nessun salario minimo legale: i minimi li fissano i contratti collettivi.", "pt": "Uma linha comum de US$ 15 por dia, a linha relativa da UE contra os domicílios do ISTAT na lente, e nenhum salário mínimo legal: os pisos vêm dos acordos coletivos."}
+ "Sources: World Bank PIP · Eurostat ILC · ISTAT 34_727": {"it": "Fonti: Banca Mondiale PIP · Eurostat ILC · ISTAT 34_727", "pt": "Fontes: Banco Mundial PIP · Eurostat ILC · ISTAT 34_727"},
+ "A common US$15-a-day line, the EU's relative line against ISTAT's households in the lens, and no statutory minimum wage: collective agreements set the floors.": {"it": "Una soglia comune di 15 US$ al giorno, la linea relativa UE contro le famiglie ISTAT nella lente, e nessun salario minimo legale: i minimi li fissano i contratti collettivi.", "pt": "Uma linha comum de US$ 15 por dia, a linha relativa da UE contra os domicílios do ISTAT na lente, e nenhum salário mínimo legal: os pisos vêm dos acordos coletivos."},
+ "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "it": "PIL pro capite in PPA"},
+ "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "it": "FMI, FSI: crediti deteriorati"},
+ "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "it": "FMI, WEO: PIL pro capite in PPA"},
+ "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "it": "Disuguaglianza, indice di Gini"},
+ "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "it": "Salario minimo in PPA"},
+ "Non-performing loans": {"pt": "Empréstimos inadimplentes", "it": "Crediti deteriorati"},
+ "Road traffic deaths": {"pt": "Mortes no trânsito", "it": "Morti per incidenti stradali"},
+ "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "it": "Tasso di suicidio, standardizzato per età"},
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "it": "Stime sanitarie globali dell'OMS · entrambi i sessi\nstandardizzato sulla popolazione mondiale dell'OMS"},
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "it": "Stime sanitarie globali dell'OMS · entrambi i sessi\nmorti registrate corrette per la sottonotifica"},
+ "WHO estimate": {"pt": "estimativa da OMS", "it": "stima dell'OMS"},
+ "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "it": "OMS, standardizzato per età"},
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"it": "Banca Mondiale, PIP · per persona\ni punti sono anni d'indagine; un'interruzione è un cambio d'indagine", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+ "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "it": "Banca Mondiale, PIP: Gini"},
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "it": "dollari internazionali correnti, convertiti a parità di potere d'acquisto:\nciò che la produzione compra in patria, non al cambio"},
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "it": "istituzioni di deposito, 90 giorni di ritardo o rimborso improbabile\nIndicatori di solidità finanziaria dell'FMI, tramite la Banca Mondiale"},
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "it": "adulto a tempo pieno, paga legale dell'anno ÷ 12\nconvertita alla parità di potere d'acquisto del WEO dell'FMI"},
+ "international $ per month": {"pt": "dólares internacionais por mês", "it": "dollari internazionali al mese"},
+ "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "it": "dollari internazionali, PPA corrente"},
+ "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "it": "minimo legale in PPA"}
 }

@@ -20,11 +20,87 @@ meta:
     url: https://stooq.com/q/d/l/?s=%5Eibex&i=d
     official: false
     notes: Walled behind a JavaScript proof-of-work page on 2026-10-22 — the same wall that blocked ^TSX in the Canada session. Staged from Yahoo instead (markets/ibex_from_yahoo.csv); stooq stays here as the alternative if Yahoo ever fails.
+common:
+  imf_ppp.csv:
+    source: IMF — World Economic Outlook (October 2026), via DataMapper (PPPPC, PPPEX)
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/ESP
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Promoted unchanged from imf_ppp_from_imf.csv (2026-12-07).
+      gdp_per_person_ppp_intl is PPPPC, GDP per person in current
+      international dollars, the spine's economy.gdp_per_person common
+      yardstick (PLATE_SPINE.md, "Common yardsticks"). ppp_lcu_per_intl is
+      PPPEX (same API, /PPPEX/ESP), the implied PPP conversion rate in euro
+      per international dollar, used to put the SMI at PPP
+      (people.minimum_wage). Years after 2025 are IMF staff projections
+      and are cut by the fetcher; 2025 itself may still be an estimate.
+      2006–2025. Known values: 2019 PPPPC 43,857, PPPEX 0.604; 2025 reads
+      57,282 international $ per person.
+  imf_ppp_from_imf.csv:
+    source: IMF — World Economic Outlook (October 2026), via DataMapper (PPPPC, PPPEX)
+    url: https://www.imf.org/external/datamapper/api/v1/PPPEX/ESP
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Review sidecar for imf_ppp.csv. The fetcher checks the JSON, one
+      value a year 2006–2025, and the known values 2019 = 43,857 (PPPPC)
+      and 0.604 (PPPEX), and drops projection years.
+  wb_npl.csv:
+    source: IMF — Financial Soundness Indicators, via World Bank WDI (FB.AST.NPER.ZS)
+    url: https://api.worldbank.org/v2/country/ESP/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Promoted unchanged from wb_npl_from_wb.csv (2026-12-07). Non-
+      performing loans as % of total gross loans, deposit takers, on the
+      IMF FSI Guide definition (90 days past due or unlikely to be
+      repaid); the spine's credit.npl common yardstick. Coverage for
+      Spain starts in 2012 — earlier years are not published, left blank.
+      Not the Banco de España's doubtful-loan ratio (credit/npl.csv),
+      which covers credit to all resident sectors and peaked at 13.6% in
+      December 2013 against 7.12% here. Known value: 2019, 3.15; 2025
+      reads 2.58.
+  wb_npl_from_wb.csv:
+    source: IMF — Financial Soundness Indicators, via World Bank WDI (FB.AST.NPER.ZS)
+    url: https://api.worldbank.org/v2/country/ESP/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Review sidecar for wb_npl.csv. The fetcher checks the JSON, the
+      country and indicator codes, one value a year, coverage to 2025 and
+      the known value 2019 = 3.15.
+  who_gho.csv:
+    source: WHO — Global Health Observatory (MH_12, RS_198)
+    url: https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'ESP'%20and%20Dim1%20eq%20'SEX_BTSX'
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Promoted unchanged from who_gho_from_who.csv (2026-12-07). Both
+      sexes, per 100,000 people. suicide_age_std_per_100k is MH_12, the
+      age-standardised suicide rate (WHO world standard population);
+      road_deaths_per_100k is RS_198 (same API, /RS_198), the WHO's
+      estimated road traffic death rate, registered deaths corrected for
+      under-reporting. The spine's security.suicide and
+      security.road_deaths common yardsticks. 2006–2023. These are WHO
+      modelled estimates, not INE's death-certificate counts, which stay
+      in social/causes_of_death.csv and are drawn, crude, in the security
+      lens. Known values: 2019, 6.8 (suicide) and 4.0 (road); 2023 reads
+      7.1 and 3.9.
+  who_gho_from_who.csv:
+    source: WHO — Global Health Observatory (MH_12, RS_198)
+    url: https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'ESP'%20and%20Dim1%20eq%20'SEX_BTSX'
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Review sidecar for who_gho.csv. The fetcher checks the JSON, the
+      country and sex codes, one value a year, coverage to 2023 and the
+      known values for 2019.
 macro:
   gdp.csv:
     source: Eurostat — nama_10_gdp, with INE CNTR and the World Bank beside it
     refreshed_by: fetch/fetch_eurostat.py, fetch/fetch_ine.py, fetch/fetch_comparables.py
-    notes: 'Curated from the sidecars below, values unchanged, verified against the spot values in HANDOFF.md (2024: €1,598.6bn on BOTH Eurostat and the INE — same transmission, same vintage today; the columns are still two releases of one quantity and are never spliced). gdp_per_capita_usd is the World Bank''s current-US$ comparables series.'
+    notes: 'Curated from the sidecars below, values unchanged, verified against the spot values in HANDOFF.md (2024: €1,598.6bn on BOTH Eurostat and the INE — same transmission, same vintage today; the columns are still two releases of one quantity and are never spliced). gdp_per_capita_usd is the World Bank''s current-US$ comparables series; since the common-yardstick redraw (2026-12-07) it is no longer drawn on a plate (economy.gdp_per_person reads common/imf_ppp.csv) and feeds only the world card''s US$ figure.'
   gdp_from_estat.csv:
     source: Eurostat — nama_10_gdp (ESA 2010, Spain's transmission)
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=ES&na_item=B1GQ
@@ -284,7 +360,7 @@ credit:
     source: Banco de España
   npl.csv:
     refreshed_by: fetch/fetch_bde.py
-    notes: 'Curated from the sidecar below, unchanged. December stocks; npl_ratio is computed (doubtful ÷ total) and labelled. Dec-2013: 13.6%.'
+    notes: 'Curated from the sidecar below, unchanged. December stocks; npl_ratio is computed (doubtful ÷ total) and labelled. Dec-2013: 13.6%. No longer drawn since the common-yardstick redraw (2026-12-07): credit.npl reads the IMF FSI ratio (common/wb_npl.csv), a narrower deposit-taker definition that reads 7.1% at its 2013 peak.'
     source: Banco de España
   lending_rates.csv:
     refreshed_by: fetch/fetch_bde.py
@@ -340,7 +416,7 @@ credit:
 social:
   gini.csv:
     refreshed_by: fetch/fetch_eurostat.py, fetch/fetch_comparables.py
-    notes: Curated from the sidecars below, unchanged. Two cuts of one survey (EU-SILC), not two measurements.
+    notes: Curated from the sidecars below, unchanged. Two cuts of one survey (EU-SILC), not two measurements. No longer drawn since the common-yardstick redraw (2026-12-07); people.gini reads PIP's Gini from poverty_pip.csv.
     source: INE / Eurostat / World Bank
   poverty.csv:
     refreshed_by: fetch/fetch_eurostat.py
@@ -363,7 +439,10 @@ social:
       Survey years 2006–2023; PIP opens a new comparability spell at 2007,
       drawn as a break. US$15 is Argentina's national line in 2021 PPP,
       the common line chosen for the atlas (PLATE_SPINE.md, "people").
-      Known value: 2023, 6.2% below US$15.
+      Known value: 2023, 6.2% below US$15. The gini column (PIP's Gini
+      × 100, per person, same rows) is the spine's people.gini common
+      yardstick since 2026-12-07: 36.2 at the 2013 and 2015 peaks, 33.4
+      in 2023.
   population.csv:
     refreshed_by: fetch/fetch_ine.py
     notes: Curated from the sidecar below, unchanged. ECP at 1 January (population), one vintage back to 1971; 2026 is a genuine level reading. population_jul is the ECP at 1 July, the mid-year denominator of every rate the plates compute (the INE's own crude rates use it).
@@ -462,14 +541,22 @@ social:
       month basis: the SMI is paid in fourteen instalments, so this is the
       BOE figure times 14/12. eur_month_jul (in force on 1 July) is drawn,
       because the decree is often approved in February and back-dated.
-      Converted to US$ on the plate at the annual average ECB rate.
+      Since 2026-12-07 the people.minimum_wage common yardstick: the
+      column is already a year's pay ÷ 12 (fourteen payments × 14 / 12),
+      divided on the plate by the IMF WEO PPP rate (common/imf_ppp.csv,
+      ppp_lcu_per_intl) — 2025: 1,381 / 0.597 = 2,313 international $ a
+      month; 2026 has no actual PPP rate yet and is not drawn. No longer
+      converted to US$.
     source: Eurostat — earn_mw_cur
   security.csv:
     refreshed_by: fetch/fetch_harmonised.py
     official: false
     notes: >-
-      Curated from security_from_wb.csv, unchanged, 2006 on. The
-      harmonised comparators drawn beside INE's death-certificate rates:
+      Curated from security_from_wb.csv, unchanged, 2006 on. UNODC
+      homicide is drawn beside INE's death-certificate rate. The WHO
+      suicide and road-death columns (World Bank republication, older
+      release) are no longer drawn since 2026-12-07: the security plate
+      reads the WHO's own GHO API (common/who_gho.csv). Columns:
       UNODC homicide, WHO suicide (age-standardised) and WHO road deaths,
       per 100,000.
     source: UNODC and WHO via the World Bank

@@ -15,8 +15,9 @@ without changing a byte of its data rows. `plates.py` reads only those stable
 publication copies; `provenance.json` and the country tests enforce that no
 `_from_` or `_check` file can reach a published chart. Missing histories remain
 visible pending panels rather than inferred values: the SBV policy rate, the
-ten-year government yield, household debt, comparable excess deaths and the
-four-region statutory minimum wage. Commercial lending rates remain on the
+ten-year government yield, household debt and comparable excess deaths. (The
+four-region statutory minimum wage, pending at that review, was staged from
+the Official Gazette on 2026-12-07; see "Common yardsticks" below.) Commercial lending rates remain on the
 credit plate rather than being relabelled as policy rates. The
 Transparency International CPI was staged on 2026-10-23 from its pinned 2025
 workbook, using only the comparable 2012-method series.
@@ -266,3 +267,80 @@ writes `social/poverty_pip_from_wb.csv`, promoted unchanged to
 - The national-line headcount (SI.POV.NAHC) moved from slot 2 to the
   lens. The richest-to-poorest quintile ratio it displaced is no longer
   drawn; `social/income_quintiles.csv` stays committed.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now draw one publisher for every atlas country
+(PLATE_SPINE.md, "Common yardsticks"; `core/spine.py` `COMMON`) and nothing
+else: no national line, legend, note or event mark.
+
+| Slot | Draws | Latest point |
+|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ (`common/imf_ppp.csv`) | 17,962 in 2025 (4,436 in 2006) |
+| people.gini | PIP Gini, VHLSS consumption per person, same rows as the poverty panel (`social/poverty_pip.csv`, `gini`); broken at PIP's 2010 spell change | 36.1 in 2022 |
+| people.minimum_wage | region IV statutory minimum, year's pay ÷ 12, ÷ IMF PPPEX | 493 international $ a month in 2025 (204 in 2012) |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS (`common/wb_npl.csv`) | 4.85% in 2024 (5.41% in 2023, 1.60% in 2021) |
+| security.suicide | WHO GHO MH_12, age-standardised (`common/who_gho.csv`) | 10.0 per 100,000 in 2023 |
+| security.road_deaths | WHO GHO RS_198, estimate (`common/who_gho.csv`) | 12.9 per 100,000 in 2023 (34.7 in 2006) |
+
+**Minimum wage: how four regions map to one slot.** Vietnam has no single
+national rate, but neither does it leave the minimum to provinces (as China
+does): one Government decree sets four monthly rates for the whole country
+(Labour Code 2019 Art. 91), and the employer's location decides which
+applies. The spine's slot is "the statutory national minimum for a
+full-time adult". The slot draws **region IV**, the lowest rate and so the
+floor no full-time employee anywhere in Vietnam may be paid below. That is
+the same reading as the US federal floor, where states may set more. Region I
+covers the main urban areas (Hanoi and Ho Chi Minh City among them) and runs 44% above
+region IV (4.96 against 3.45 million đồng a month in 2025, i.e. 709 against
+493 international $). All four regions are in `social/minimum_wage.csv`
+(`MINWAGE_REGION` in `plates.py` names the column drawn). ILOSTAT's
+Vietnam series was not used: it is the median of the four regions to 2021
+and region I from 2023, a change of definition inside one series.
+
+- **Source.** The gazetted decrees, fetched by `fetch/fetch_gazette.py`
+  through the Official Gazette's search API and PDF store
+  (congbao.chinhphu.vn). The legal-document portal and the Ministry of
+  Justice database refuse (403) and the labour ministry times out; those
+  routes and dates are in `SOURCES.yaml`.
+- **Conversion.** Monthly rates, so no hours. 12 payments a year: Vietnam
+  has no statutory 13th month (the Tết bonus is discretionary). A decree
+  changing mid-year is weighted by months in force: 2022 is half 90/2019
+  and half 38/2022, 2024 half 38/2022 and half 74/2024 (both from
+  1 July). Then `spine.to_ppp` divides by the IMF's PPPEX for the year.
+  Worked example, 2025: 3,450,000 ÷ 6,991.79 = 493.4.
+- **Years.** 2012–2025. 2011 and earlier are not staged: Decree 70/2011
+  (from 1 October 2011) was the first single schedule for domestic and
+  foreign-invested firms. 2026 (Decree 293/2025, region IV 3,700,000) is in
+  the CSV but has no IMF actual PPP rate, so it is not drawn.
+
+**What moved.** None of the displaced national series became a lens; the
+people lens stays the national-line headcount and the security lens the
+justice-system counts.
+
+- GDP per person: the World Bank's current-US$ segments either side of the
+  2010 revaluation are no longer drawn (the IMF series is back-cast and
+  continuous). `international/gdp_usd_wb.csv` still feeds the headline.
+- Gini: the NSO income Gini (two segments, the unexplained 2019→2020 step)
+  and the WDI consumption Gini are no longer drawn; `social/gini.csv` and
+  `social/inequality_wb.csv` stay committed.
+- NPL: ADB's copy of the same FSI ratio (`credit/credit_adb.csv`,
+  `npl_ratio_pct`) is no longer drawn; it equals the World Bank's to two
+  decimals.
+- Suicide: the GHE crude self-harm rate (`mortality/causes.csv`, code 1610)
+  gave way to the age-standardised rate.
+- Road deaths: the police count per 100,000 (two segments around the 2022
+  reclassification) and the older WHO copy (`security/road_deaths.csv`, the
+  same RS_198 values) are no longer drawn. The police–WHO gap described
+  above remains true and is recorded here, not plotted.
+- The event marks for the GDP scale change, the VHLSS Gini break and the
+  police traffic break were removed with the lines they annotated.
+
+**Pending.** None of the six. The minimum-wage entry was removed from every
+locale's `unavailable` list; a note in `ui.json` names the region drawn.
+
+**Fiscal perimeter (audit).** All four canonical fiscal slots are general
+government: revenue and expenditure, the overall balance (bars) and primary
+balance, and interest are ADB's GFSM 2014 general-government table
+(through 2022); gross debt is IMF WEO general government (projection
+dashed). The NSO's state budget is not drawn in a canonical slot.

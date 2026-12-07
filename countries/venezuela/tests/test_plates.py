@@ -67,7 +67,7 @@ def panel(plate_name: str, title: str):
 def is_pending(plate_name: str, title: str) -> None:
     p = panel(plate_name, title)
     assert getattr(p.ax, "spine_pending", False), f"{title}: not marked pending"
-    assert any("data pending" in t.lower() for t in p.texts()), \
+    assert any("data not available" in t.lower() for t in p.texts()), \
         f"{title}: the placeholder is missing"
 
 
@@ -103,6 +103,25 @@ def test_the_inflation_slot_is_pending_and_says_why():
     assert "65,374" in note and "lens" in note
 
 
+def test_the_hyperinflation_peak_reads_as_sixty_five_thousand_percent():
+    """65,374.1% in 2018: the card copy is written in English marks and
+    localised once, so es/pt must show the thousands dot, never a comma
+    that would read as 65.374%."""
+    cpi = {int(r["year"]): float(r["cpi_inflation_pct_imf"])
+           for r in csv.DictReader(
+               l for l in open(Country.load(SLUG).dir / "data/macro/economy.csv")
+               if not l.startswith("#"))
+           if r["cpi_inflation_pct_imf"]}
+    assert cpi[2018] == pytest.approx(65374.1)
+    want = {"en": "65,374%", "es": "65.374%", "pt": "65.374%"}
+    for ch in sitebuild.chapters_for(Country.load(SLUG)):
+        for key in ("blurb", "alt"):
+            for loc, text in ch[key].items():
+                if "374%" in text:
+                    assert want[loc] in text, (ch["id"], key, loc, text)
+                    assert "65,374%" not in text or loc == "en"
+
+
 def test_the_prices_lens_is_logarithmic_and_keeps_the_two_publishers_apart():
     pan = panel("plate_people", "Prices —")
     assert pan.ax.get_yscale() == "log"
@@ -126,11 +145,14 @@ def test_the_prices_lens_is_logarithmic_and_keeps_the_two_publishers_apart():
     assert lo <= min(v for v in imf.values() if v == v)
 
 
-def test_gdp_per_person_is_on_the_shared_log_scale():
-    pan = panel("plate_economy", "GDP per person")
+def test_gdp_per_person_is_the_imf_ppp_yardstick_on_the_shared_log_scale():
+    pan = panel("plate_economy", "GDP per person at PPP")
     assert pan.ax.get_yscale() == "log"
-    pc = col("world/gdp_per_person.csv", "gdp_per_person_usd")
-    assert pan.points("")[2025] == pytest.approx(pc[2025], abs=0.05)
+    ppp = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    drawn = pan.points("IMF WEO")
+    assert drawn == {float(y): pytest.approx(v) for y, v in ppp.items()}
+    assert drawn[2025] == pytest.approx(9_122)
+    assert min(drawn, key=drawn.get) == 2020
     lo, hi = sorted(pan.ax.get_ylim())
     assert (lo, hi) == spine.SLOTS["economy.gdp_per_person"].ref
 
@@ -252,19 +274,52 @@ def test_the_unpriced_market_panels_stay_pending():
 
 
 # ------------------------------------------------------------------ people
-def test_the_gini_is_the_ine_series_on_the_atlas_scale():
-    gini = col("people/gini.csv", "gini")
-    pan = panel("plate_people", "Income inequality, Gini")
-    drawn = pan.points("")
-    assert drawn[2006] == pytest.approx(gini[2006], abs=1e-6)
-    assert min(drawn.values()) == pytest.approx(gini[2018], abs=1e-6)
-    assert all(20 <= v <= 60 for v in drawn.values())
+def test_the_gini_is_the_single_pip_survey_and_not_the_ine_line():
+    pip = col("people/poverty_pip.csv", "gini")
+    pan = panel("plate_people", "Inequality, Gini index")
+    assert pan.points("World Bank PIP") == {2006.0: pytest.approx(pip[2006])}
+    assert pip[2006] == pytest.approx(44.7)
+    # PIP and the WDI cross-check kept in the national file agree.
+    gini = by_year("people/gini.csv")
+    assert pip[2006] == pytest.approx(
+        num(gini[2006], "gini_wdi_crosscheck"), abs=0.05)
     lo, hi = pan.ax.get_ylim()
     assert (lo, hi) == spine.SLOTS["people.gini"].ref
 
 
-def test_the_minimum_wage_stays_pending():
-    is_pending("plate_people", "Minimum wage")
+def _wage_ppp(year: int) -> float:
+    ves = col("people/minimum_wage.csv", "ves_year_avg")[year]
+    rate = col("common/imf_ppp.csv", "ppp_lcu_per_intl")[year]
+    return ves * 13 / 12 / rate
+
+
+def test_the_minimum_wage_is_the_decree_at_ppp_with_a_thirteenth_month():
+    wage = by_year("people/minimum_wage.csv")
+    # 130 VES from 15 March 2022 (Decreto 4.653), 7 VES before, 30-day
+    # months: the year's pay ÷ 12.
+    assert num(wage[2022], "ves_year_avg") == pytest.approx(
+        (2 * 7 + (14 * 7 + 16 * 130) / 30 + 9 * 130) / 12, abs=1e-5)
+    assert all(num(wage[y], "ves_dec31") == 130 for y in (2022, 2023, 2024,
+                                                          2025))
+    # Hand check: 130 × 13/12 ÷ 10.895 (IMF PPPEX 2023) = 12.93.
+    assert _wage_ppp(2023) == pytest.approx(12.93, abs=0.005)
+    pan = panel("plate_people", "Minimum wage at PPP")
+    drawn = pan.points("statutory minimum")
+    assert sorted(drawn) == [2022, 2023, 2024, 2025]
+    for y in drawn:
+        assert drawn[y] == pytest.approx(_wage_ppp(y))
+    assert drawn[2025] == pytest.approx(2.20, abs=0.01)
+    assert max(drawn.values()) < spine.SLOTS["people.minimum_wage"].ref[1]
+
+
+def test_the_ilo_cross_check_agrees_with_the_decree():
+    ilo = by_year("people/minimum_wage_from_ilo.csv")
+    for y in (2022, 2023, 2024):
+        assert ilo[y]["statutory"] == "1"
+        assert num(ilo[y], "min_wage_lcu_dec31") == 130
+    # The 2021 row is not the statutory rate and is not staged.
+    assert ilo[2021]["statutory"] == "0"
+    assert 2021 not in by_year("people/minimum_wage.csv")
 
 
 def test_common_poverty_is_the_single_2006_pip_survey_and_nothing_after():
@@ -357,20 +412,23 @@ def test_homicide_keeps_its_two_holes_open():
     assert hom[2018] != hom[2018]
 
 
-def test_the_suicide_vintage_shift_is_annotated():
-    sui = col("security/security.csv", "suicide_per_100k")
+def test_suicide_is_the_who_age_standardised_yardstick():
+    who = col("common/who_gho.csv", "suicide_age_std_per_100k")
     pan = panel("plate_security", "Suicide rate")
-    assert pan.points("")[2015] == pytest.approx(sui[2015], abs=1e-6)
-    assert sui[2016] - sui[2015] == pytest.approx(4.37, abs=0.01)
-    note = " ".join(pan.texts())
-    assert "estimate vintage" in note
+    drawn = pan.points("WHO")
+    assert drawn == {float(y): pytest.approx(v) for y, v in who.items()}
+    assert max(drawn) == 2023 and drawn[2023] == pytest.approx(8.0)
+    # The old republication's 2016 vintage jump is not on the panel.
+    assert not any("vintage" in t for t in pan.texts())
 
 
-def test_road_deaths_stop_in_2019():
+def test_road_deaths_are_the_who_estimate_and_fall_after_2013():
+    who = col("common/who_gho.csv", "road_deaths_per_100k")
     pan = panel("plate_security", "Road traffic deaths")
-    drawn = pan.points("")
-    assert max(drawn) == 2019
-    assert drawn[2019] == pytest.approx(39.00, abs=0.01)
+    drawn = pan.points("WHO")
+    assert drawn == {float(y): pytest.approx(v) for y, v in who.items()}
+    assert drawn[2023] == pytest.approx(9.6)
+    assert max(drawn, key=drawn.get) == 2008
 
 
 # --------------------------------------------------------------- mortality
@@ -461,7 +519,6 @@ PENDING = [
     ("plate_markets", "Policy rate vs inflation"),
     ("plate_markets", "10-year government bond yield"),
     ("plate_markets", "Main equity index in US$"),
-    ("plate_people", "Minimum wage"),
     ("plate_world", "Corruption Perceptions Index"),
     ("plate_mortality", "Excess deaths"),
     ("plate_mortality", "COVID-19 deaths"),
@@ -513,9 +570,12 @@ def test_every_card_reads_the_committed_csvs():
                       "people", "world", "demography", "security",
                       "mortality", "migration"}
     # No card's copy carries a number the data does not:
-    gini = col("people/gini.csv", "gini")
     people = cards["06-people"]
-    assert people["stats"][0]["value"]["en"] == f"{gini[2025]:,.2f}"
+    assert people["stats"][0]["year"] == 2025
+    assert people["stats"][0]["value"]["en"] == f"{_wage_ppp(2025):,.1f}"
+    eco = cards["01-economy"]
+    ppp = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert eco["stats"][0]["value"]["en"] == f"{ppp[2025]:,.0f}"
     # Every card describes its figure for a screen reader.
     for ch in cards.values():
         for loc in COUNTRY.locale_codes:

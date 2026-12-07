@@ -277,7 +277,8 @@ Three things the data says that I did not expect to be so stark:
    on a personal loan), and the non-performing ratio on private loans
    jumps from 1.54% to **5.54%**, its worst reading since 2006. The credit
    expansion and the delinquency spike are the same event seen a year
-   apart, and the panel should draw them together.
+   apart. (That is the BCRA's ratio; since 2026-12-07 the NPL slot draws
+   the IMF FSI ratio instead, 1.56% to 5.29% — see "Common yardsticks".)
 
 The two system-level indicators behind that last point — non-performing
 loans and credit as a share of bank assets — do come from the series
@@ -454,8 +455,8 @@ Rule 5: a rate is a count over the population of the same year and scope.
 | births, deaths, natural increase per 1,000 | DEIS `social/vitals.csv` (registered, by residence) | INDEC `macro/gdp.csv : population_mn`, national, mid-year projection | 2014 births: 777,012 ÷ 42.67 m × 1,000 = 18.2 |
 | crude death rate per 1,000 | DEIS `social/causes.csv : deaths_total` | same | identical totals to vitals.csv |
 | COVID-19, pneumonia, influenza per 100,000 | DEIS `social/causes.csv` | same | 2021 COVID: 84,695 ÷ 45.81 m × 1e5 = 184.9 |
-| suicide per 100,000 | DEIS X60-X84 | same | crude; WHO's line beside it is age-standardised |
-| land-transport deaths per 100,000 | DEIS V01-V89 | same | wider than road traffic (see below) |
+| suicide per 100,000 | DEIS X60-X84 | same | crude; no longer drawn (WHO age-standardised rate since 2026-12-07) |
+| land-transport deaths per 100,000 | DEIS V01-V89 | same | wider than road traffic (see below); no longer drawn |
 | homicide per 100,000 | — | — | SNIC's **published** rate, drawn as published; SNIC divides by the same INDEC projection |
 | femicide per 100,000 women | — | — | the CSJN's **published** rate |
 | net migration per 1,000 | WB `SM.POP.NETM` (a count) | WB `SP.POP.TOTL`, mid-year | same source both sides |
@@ -472,12 +473,15 @@ characters, so **V01-V89 cannot be narrowed to road traffic** (WHO's
 definition needs the fourth). It is labelled "all land transport", and it
 still comes out far *below* WHO's road estimate — 5.2 per 100,000 in 2020
 against WHO's 13-15 — because the register codes many crash deaths as
-events of undetermined intent, which WHO models back in. The plate says
-the two do not measure alike rather than choosing one.
+events of undetermined intent, which WHO models back in. Until
+2026-12-07 the plate drew both and said they do not measure alike; it now
+draws only the WHO series (see "Common yardsticks"), and the register
+counts stay in `causes.csv`.
 
 ### Other conversions
 
-- **Gini** is INDEC's 0-1 coefficient × 100, to share the 0-100 axis.
+- **Gini** was INDEC's 0-1 coefficient × 100 until 2026-12-07; it is now
+  the World Bank PIP Gini (see "Common yardsticks").
 - **Poverty, slot 2**, is the atlas's common line (PLATE_SPINE.md,
   "people"): the share of people below US$15 a day per person in 2021 PPP,
   with US$8.30 beside it, from the World Bank PIP at a pinned release
@@ -572,9 +576,10 @@ margins over it), and it tracks the policy rate closely where both exist
 
 ### Stories moved rather than dropped
 
-- Dollar GDP and its peak move to world slot 1; GDP per person stays in
-  economy at the World Bank's figure, with INDEC's own beside it: the two
-  agree within 2% except in 2012-2015, when INDEC's is 7-12% higher.
+- Dollar GDP and its peak move to world slot 1. GDP per person stayed in
+  economy at the World Bank's dollar figure, with INDEC's own beside it
+  (within 2% except in 2012-2015, when INDEC's is 7-12% higher), until
+  2026-12-07; it is now the IMF's PPP series (see "Common yardsticks").
 - The real-output index (2006 = 100) is gone: the growth bars carry the
   same information on the shared axis, and the slot note says how many
   years fell.
@@ -598,3 +603,56 @@ the existing UN WPP modelled count divided by the same WDI population. Stock
 uses INDEC's published census share of private-dwelling residents born abroad,
 and the lens uses 2022 census countries of birth. Birthplace is never relabelled
 as citizenship.
+
+# Common yardsticks (2026-12-07)
+
+Six spine slots now draw one publisher for every country (PLATE_SPINE.md,
+"Common yardsticks"), and nothing else. The national series they replace
+stay in their CSVs and manifest entries; none became a lens, because each
+topic's existing lens (poverty by half year, real interest rates,
+femicide) tells more of Argentina's story.
+
+| slot | now draws | file | replaces (no longer drawn) |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, GDP per person, current international $ | `common/imf_ppp.csv` | World Bank and INDEC GDP per person in current US$ (`macro/world.csv`, `macro/gdp.csv`) |
+| people.gini | World Bank PIP Gini × 100, pinned release, same rows as the poverty panel | `social/poverty_pip.csv : gini` | INDEC's coefficient (`social/gini.csv`) and the WDI Gini (`social/gini_intl.csv`) |
+| people.minimum_wage | SMVM year's pay ÷ 12 ÷ IMF PPPEX, international $ a month | `macro/minimum_wage.csv : ars_year_pay`, `common/imf_ppp.csv` | the December SMVM at the official rate, US$ |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS | `common/wb_npl.csv` | the BCRA private-sector ratio (`macro/credit_quality.csv`) |
+| security.suicide | WHO GHO MH_12, age-standardised | `common/who_gho.csv` | DEIS X60-X84, crude; WDI's copy of the WHO rate |
+| security.road_deaths | WHO GHO RS_198, estimated rate | `common/who_gho.csv` | DEIS V01-V89, all land transport; WDI's copy |
+
+**The minimum wage, exactly.** The SMVM is a monthly amount for a
+full-time adult (series 57.1_SMVMM_0_M_34). The curated `ars` column was
+the **December** level (the fetcher's "eop" aggregation), not an annual
+average; the first conversion multiplied it by 13/12, which in a year the
+minimum doubles overstates the year's pay badly (2023: December 156,000
+pesos, but the year paid an average of 102,126 a month). The column is now
+`ars_december`, and `ars_year_pay` is what the minimum actually paid in a
+calendar year: the twelve monthly levels in force plus the aguinaldo
+(sueldo anual complementario, Ley 23.041 art. 1: half the highest monthly
+pay of each semester, in June and December), so 13 payments a year in
+effect. `fetch_datos_gob.py: year_pay_with_sac()` computes it; complete
+years only. The slot draws `ars_year_pay / 12 / ppp_lcu_per_intl`.
+Worked example, 2023: months sum to 1,225,511.5; SAC = 87,987/2 +
+156,000/2 = 121,993.5; year's pay 1,347,504 (rounded); ÷ 12 = 112,292;
+÷ 140.697 pesos per international $ = **798** a month. The December-based
+figure would have been 1,201. No hours conversion is needed (a monthly
+rate). Years drawn: 2006-2025 (the IMF rate stops at 2025; 2026 has no
+year's pay until the year closes). On 2026-12-07 the series API answered
+HTTP 521, so the monthly values came from the same series' bulk CSV on
+infra.datos.gob.ar (SOURCES.yaml); its December values equal the curated
+`ars_december` in every year.
+
+**Readings.** GDP per person at PPP: 17,550 international $ in 2006,
+22,302 in 2020, 31,497 in 2025. PIP Gini: 46.4 in 2006, 41.1 in 2013,
+42.4 in 2024 (INDEC's quarterly average was 0.442 that year). Minimum
+wage at PPP: 720 in 2006, a high of 957 in 2013, 615 in 2024 and 597 in
+2025, the lowest of the window. NPL (IMF FSI): 1.56% in 2024, 5.29% in
+2025; in 2023 the FSI ratio is 3.55% against the BCRA's 1.58%. WHO
+suicide, age-standardised: 9.5-11.2, 11.2 in 2023 (the DEIS crude rate
+was 6.3-8.0). WHO road deaths: 14.8 in 2008, 8.0 in 2020, 10.3 in 2023.
+
+No slot became pending. The fiscal plate's canonical lines were already
+general government (IMF WEO/Fiscal Monitor); the interest slot draws the
+IMF primary minus overall balance, i.e. net interest, not gross interest
+paid.

@@ -32,9 +32,11 @@ def headline(ctx) -> list[dict]:
     return [
         ctx.stat({"fr": 'PIB', "en": 'GDP', "pt": 'PIB'},
                  ctx.col("macro/gdp.csv", "nominal_eurbn"), "money_bn"),
-        ctx.stat({"fr": 'PIB par habitant, US$', "en": 'GDP per person, US$',
-                  "pt": 'PIB por pessoa, US$'},
-                 ctx.col("macro/gdp.csv", "gdp_per_capita_usd"), "count"),
+        ctx.stat({"fr": 'PIB par habitant, PPA, $ int.',
+                  "en": 'GDP per person, PPP, intl $',
+                  "pt": 'PIB por pessoa, PPC, US$ int.'},
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
+                 "count"),
         ctx.stat({"fr": 'Population', "en": 'Population', "pt": 'População'},
                  ctx.col("macro/gdp.csv", "population_mn"), "pop_mn", kind="level"),
         ctx.stat({"fr": 'Inflation (IPC)', "en": 'Inflation (CPI)',
@@ -150,15 +152,15 @@ def build(ctx) -> list[dict]:
             "id": "06_people", "topic": "people", "n": "06", "family": PEOPLE,
             "title": ctx.text(en="Inequality, Poverty & the Minimum Wage", fr="Inégalités, Pauvreté et Salaire Minimum", pt="Desigualdade, Pobreza e Salário Mínimo"),
             "blurb": ctx.text(en="Inequality, poverty at a common US$15-a-day line, the "
-                "SMIC in dollars, and a national poverty rate that will not fall.", fr="Les inégalités, la pauvreté à un seuil commun de 15 $US "
-                "par jour, le SMIC en dollars, et un taux de pauvreté national qui ne baisse pas.", pt="A desigualdade, a pobreza por uma linha comum de "
-                "US$ 15 por dia, o SMIC em dólares e uma taxa de pobreza nacional que não cai."),
+                "SMIC at purchasing-power parity, and a national poverty rate that will not fall.", fr="Les inégalités, la pauvreté à un seuil commun de 15 $US "
+                "par jour, le SMIC en parité de pouvoir d'achat, et un taux de pauvreté national qui ne baisse pas.", pt="A desigualdade, a pobreza por uma linha comum de "
+                "US$ 15 por dia, o SMIC em paridade de poder de compra e uma taxa de pobreza nacional que não cai."),
             "spark": ctx.col("social/poverty.csv", "rate60"),
             "stats": [
                 ctx.stat({"en": "Poverty rate", "fr": "Taux de pauvreté", "pt": "Taxa de pobreza"},
                      ctx.col("social/poverty.csv", "rate60"), "pct"),
-                ctx.stat({"en": "Gini", "fr": "Gini", "pt": "Gini"},
-                     ctx.col("social/gini.csv", "insee"), "dec3"),
+                ctx.stat({"en": "Gini (World Bank PIP)", "fr": "Gini (PIP, Banque mondiale)", "pt": "Gini (PIP, Banco Mundial)"},
+                     ctx.col("social/poverty_pip.csv", "gini"), "dec1"),
                 ctx.stat({"en": "SMIC, gross a month", "fr": "SMIC brut mensuel", "pt": "SMIC bruto mensal"},
                      ctx.col("macro/smic.csv", "monthly_eur"), "money",
                      kind="level"),
@@ -214,8 +216,8 @@ def build(ctx) -> list[dict]:
             "stats": [
                 ctx.stat({"en": "Homicide rate", "fr": "Taux d'homicides", "pt": "Taxa de homicídios"},
                      ctx.col("social/homicides.csv", "ssmsi_rate"), "per100k"),
-                ctx.stat({"en": "Suicide rate", "fr": "Taux de suicide", "pt": "Taxa de suicídio"},
-                     ctx.col("social/causes.csv", "suicide_rate"), "per100k"),
+                ctx.stat({"en": "Suicide rate, age-standardised (WHO)", "fr": "Taux de suicide standardisé (OMS)", "pt": "Taxa de suicídio padronizada (OMS)"},
+                     ctx.col("common/who_gho.csv", "suicide_age_std_per_100k"), "per100k"),
                 ctx.stat({"en": "Killed by a partner", "fr": "Tuées par leur conjoint", "pt": "Mortas pelo companheiro"},
                      ctx.col("social/violence.csv", "women_killed_by_partner"),
                      "count"),

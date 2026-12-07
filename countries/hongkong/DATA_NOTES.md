@@ -155,10 +155,11 @@ unavailable-data disclosures:
   every year-end 2015-2023 and no 10-year note is outstanding from 2024. The
   probe is kept as `markets/efn_tenor_probe_from_hkma.csv` so the finding is
   reproducible.
-- **Gini, poverty, minimum wage.** Published in thematic reports, report
-  attachments and Gazette notices; none on a machine-readable official route
-  this pass could find. The `people` chapter has three canonical slots
-  pending and says where each number lives.
+- **Gini.** The slot is the common yardstick, the World Bank PIP's
+  per-person Gini, and PIP does not cover Hong Kong. C&SD's household-income
+  Gini (census thematic report, Household Expenditure Survey reports, PDF)
+  is a different basis and is not substituted. The minimum wage, pending
+  until 2026-12-07, is now drawn (see "Common yardsticks" below).
 - **Poverty at the common line.** The poverty slot is the atlas's common
   US$15-a-day line (2021 PPP, per person), which only the World Bank PIP
   computes. PIP does not cover Hong Kong: the API answers 404 for HKG at
@@ -167,9 +168,12 @@ unavailable-data disclosures:
   household income) is a different definition and is not substituted. Its lens slot carries the median
   household income (`people/income.csv`), which is the income series that
   *does* exist as a table.
-- **Suicide, road deaths.** The Department of Health aggregates suicides into
-  "external causes"; Hong Kong is not a WHO member state so GHO carries no
-  row; WDI is empty for both. Not guessed from adjacent series.
+- **Suicide, road deaths.** The slots are the WHO's age-standardised suicide
+  rate and road-death estimate, and the WHO publishes neither for Hong Kong,
+  which is not a member state. The national figures are different measures
+  and are not substituted: the Department of Health aggregates suicides into
+  "external causes", and the Transport Department's police count has no
+  machine-readable series. WDI is empty for both.
 - **Gross immigration and emigration; foreign-born share.** Neither is
   published on a residence basis; the census gives a single foreign-born point
   (2021) and the atlas does not interpolate between census points.
@@ -314,3 +318,56 @@ the fifth wave caused.
 long UNODC comparison is staged only as a fetcher sidecar, and a plate may
 not read a sidecar; the canonical slot is therefore the national series,
 five years long, with the re-base stated on the panel.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every country (PLATE_SPINE.md,
+"Common yardsticks") and draw nothing else.
+
+- **economy.gdp_per_person** draws the IMF WEO (October 2026) GDP per person
+  at PPP, `common/imf_ppp.csv` `gdp_per_person_ppp_intl`: 38,418
+  international dollars in 2006, 80,408 in 2025 (the last IMF actual; later
+  years are projections and are not staged). The World Bank current-US$
+  line (`world/gdp_usd.csv` `gdp_per_person_usd`, US$56,983 in 2025) is no
+  longer drawn; the file still draws world slot 1. The headline and the
+  economy card read the PPP figure too.
+- **people.gini** stays pending: PIP does not cover Hong Kong (HTTP 404 for
+  HKG, checked 2026-12-07). C&SD's household-income Gini is not substituted.
+- **people.minimum_wage** is drawn for the first time. The Statutory Minimum
+  Wage is hourly and staged in `people/minimum_wage.csv` from the Labour
+  Department's guides (`fetch/fetch_labour.py`): $28 (1 May 2011), $30
+  (2013), $32.5 (2015), $34.5 (2017), $37.5 (2019, frozen through 2022),
+  $40 (2023), $42.1 (2025), $43.1 (2026). Conversion:
+  1. the calendar-year average rate, 4 months at the old rate and 8 at the
+     new, because every change took effect on 1 May;
+  2. × 40 hours × 52 ÷ 12 = 173.3 hours a month. Hong Kong has no statutory
+     standard working week (the Standard Working Hours Committee reported in
+     2017 without legislating one), so the atlas's 40-hour full-time
+     convention, the one the US and UK plates use, is applied and stated in
+     the plate's source line. A 44-hour week would raise every value by 10%;
+     paid rest days are not statutory and are not added;
+  3. 12 payments a year: Hong Kong has no statutory 13th salary (year-end
+     payments are contractual);
+  4. ÷ the IMF PPPEX, `common/imf_ppp.csv` `ppp_lcu_per_intl` (5.515 HK$
+     per international dollar in 2025).
+  2025: (4 × 40 + 8 × 42.1) / 12 = HK$41.40 an hour × 173.3 = HK$7,176 a
+  month ÷ 5.515 = 1,301 international dollars; 2012: 846. 2011 is not drawn
+  (the minimum applied from May only) and 2026 is not drawn (no IMF actual).
+- **credit.npl** draws the IMF FSI non-performing-loan ratio via WDI
+  FB.AST.NPER.ZS, `common/wb_npl.csv`: 0.51% in 2014 at its low, 1.56% in
+  2024 and 2025. The HKMA's classified-loan ratio (`credit/classified_loans.csv`,
+  substandard + doubtful + loss, 2.01% at end-2025) is a different
+  definition and is no longer drawn; the credit card now cites the IMF ratio.
+- **security.suicide** and **security.road_deaths** stay pending: the WHO
+  publishes no estimate for Hong Kong. The register and police counts are
+  not substituted.
+
+Panel notes are drawn with `parse_math=False` from this pass, because a note
+carrying two "HK$" figures was being read as mathtext and printed garbled
+(the people lens).
+
+Fiscal perimeter, audited the same day: all four canonical fiscal slots draw
+the IMF WEO general government on calendar years (revenue/expenditure,
+overall balance bars and primary balance, gross debt, interest). The General
+Revenue Account (cash, financial year, narrower perimeter) is the labelled
+second line on the balance panel only. No change was needed.

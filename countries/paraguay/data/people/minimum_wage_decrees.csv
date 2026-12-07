@@ -1,0 +1,27 @@
+# Paraguay. Statutory minimum wage for "actividades diversas no especificadas"
+# (the general rate), guaraníes per month, one row per decree: the year and
+# month it took effect, the decree, its date and the adjustment it ordered.
+# Decrees, dates and percentages: MTESS Observatorio Laboral, "Reporte
+# técnico: ingresos laborales y salario mínimo" (2026), Tabla 1, from the
+# Gaceta Oficial. Levels: the same report's Gráfico 1 (2013-2025) and the
+# decrees (Decreto 7.270/2022 G. 2.550.307; 9.584/2023 G. 2.680.373;
+# 1.909/2024 G. 2.798.309; 4.122/2025 G. 2.899.048). The April 2005 level is
+# derived as the 2006 level ÷ 1.12 (Decreto 7.402/2006 ordered +12%) and
+# serves only January-March 2006. Decreto 3.817/2020 ordered no adjustment.
+year,month,decree,decree_date,adjustment_pct,pyg_month
+2005,4,5078/2005,2005-04-15,12,1089103
+2006,4,7402/2006,2006-04-26,12,1219795
+2007,10,11137/2007,2007-10-24,10,1341775
+2009,5,1946/2009,2009-04-30,5,1408863
+2010,7,4686/2010,2010-07-12,7,1507484
+2011,4,6472/2011,2011-04-20,10,1658232
+2014,3,1324/2014,2014-02-28,10,1824055
+2016,12,6414/2016,2016-11-29,7.7,1964507
+2017,7,7351/2017,2017-06-27,3.9,2041123
+2018,7,9088/2018,2018-06-22,3.5,2112562
+2019,7,2046/2019,2019-06-28,3.8,2192839
+2021,7,5562/2021,2021-06-25,4.4,2289324
+2022,7,7270/2022,2022-06-21,11.4,2550307
+2023,7,9584/2023,2023-06-29,5.1,2680373
+2024,7,1909/2024,2024-06-17,4.4,2798309
+2025,7,4122/2025,2025-06-27,3.6,2899048

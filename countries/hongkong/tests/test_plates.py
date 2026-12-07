@@ -68,17 +68,23 @@ def test_growth_is_csd_chained_volume_and_pinned_twice():
         "the 2020 collapse is no longer labelled on the bar"
 
 
-def test_gdp_per_person_is_the_world_bank_dollar_reading():
-    """Slot 2 is the harmonised US$ reading, not the HK$ national figure:
-    the peg is what makes the two agree, and on a log scale both would look
-    the same, so the source is what the test holds."""
-    w = by_year("world/gdp_usd.csv")
+def test_gdp_per_person_is_the_imf_ppp_common_yardstick():
+    """Slot 2 is the common yardstick: the IMF WEO's GDP per person at PPP,
+    one line drawn by the shared helper, ending at the last IMF actual
+    (2025: 80,408 international dollars). The World Bank's US$ figure is
+    no longer drawn."""
+    w = by_year("common/imf_ppp.csv")
+    assert num(w[2025], "gdp_per_person_ppp_intl") == pytest.approx(80408)
     panel = plate(SLUG, "plate_economy").panel("GDP per person")
-    ys = [y for ln in panel.data_lines() for y in ln.get_ydata()]
-    assert max(ys) == pytest.approx(num(w[2025], "gdp_per_person_usd"),
-                                    rel=1e-6)
-    assert min(ys) == pytest.approx(num(w[2006], "gdp_per_person_usd"),
-                                    rel=1e-6)
+    lines = [ln for ln in panel.data_lines()
+             if ln.get_gid() == "economy.gdp_per_person.common"]
+    assert len(lines) == len(panel.data_lines()) == 1
+    drawn = dict(zip(lines[0].get_xdata(), lines[0].get_ydata()))
+    assert max(drawn) == 2025
+    assert drawn[2025] == pytest.approx(num(w[2025],
+                                            "gdp_per_person_ppp_intl"))
+    assert drawn[2006] == pytest.approx(num(w[2006],
+                                            "gdp_per_person_ppp_intl"))
 
 
 def test_the_underlying_cpi_is_a_second_labelled_line():
@@ -233,17 +239,60 @@ def test_base_rate_and_prime_are_annual_means_pinned_at_2024():
 
 
 # ------------------------------------------------------------------ people
-def test_classified_loans_are_year_end_and_not_an_ifrs_stage_3_ratio():
+def test_classified_loans_stay_staged_year_end_and_are_not_drawn():
     """The HKMA's table is ordered Q4, Q2, Q1, Q3 inside a year, so reading
-    it by position publishes the third quarter as the year-end. The plate
-    filters on Q4 and the card reads the same rows."""
+    it by position would publish the third quarter as the year-end. The
+    staged file still holds it; the NPL slot now draws the IMF FSI ratio,
+    and the HKMA's classified-loan measure is not drawn beside it."""
     t = rows("credit/classified_loans.csv")
     q4 = {int(r["year"]): float(r["classified_loans_pct"])
           for r in t if r["quarter"] == "Q4"}
     assert q4[2018] == pytest.approx(0.55)
     assert q4[2025] == pytest.approx(2.01)
-    panel = plate(SLUG, "plate_credit").panel("Classified loans")
-    assert _points(panel, "Classified loans")[2018.0] == pytest.approx(0.55)
+    panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
+    assert not any("classified" in s.lower() for s in panel.legend_labels())
+
+
+def test_npl_is_the_imf_fsi_ratio():
+    n = by_year("common/wb_npl.csv")
+    assert num(n[2025], "npl_pct_of_loans") == pytest.approx(1.56)
+    panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
+    (ln,) = panel.data_lines()
+    assert ln.get_gid() == "credit.npl.common"
+    drawn = dict(zip(ln.get_xdata(), ln.get_ydata()))
+    assert drawn == {y: pytest.approx(num(r, "npl_pct_of_loans"))
+                     for y, r in n.items()}
+
+
+def test_minimum_wage_is_the_hourly_smw_at_40_hours_and_ppp():
+    """Every SMW change took effect on 1 May, so a year is four months at
+    the old rate and eight at the new; 40 hours a week × 52 ÷ 12 makes it a
+    month (Hong Kong has no statutory week, no statutory 13th salary); the
+    IMF PPPEX makes it international dollars. Hand-checked for 2025:
+    (4 × 40 + 8 × 42.1) / 12 = HK$41.40 an hour, × 173.33 = HK$7,176 a
+    month, ÷ 5.515 = 1,301. 2011, when the minimum began in May, is not
+    drawn."""
+    from core import spine
+    w = by_year("people/minimum_wage.csv")
+    ppp = by_year("common/imf_ppp.csv")
+    hours = 40 * 52 / 12
+    expect = {}
+    for y, r in w.items():
+        a, b = num(r, "smw_hkd_per_hour_jan_apr"), num(r,
+                                                     "smw_hkd_per_hour_may_dec")
+        if a is None or y not in ppp:
+            continue
+        expect[y] = (4 * a + 8 * b) / 12 * hours / num(ppp[y],
+                                                       "ppp_lcu_per_intl")
+    assert expect[2025] == pytest.approx(1301.2, abs=0.1)
+    assert num(w[2025], "smw_hkd_per_hour_may_dec") == pytest.approx(42.1)
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.minimum_wage"].indicator)
+    (ln,) = panel.data_lines()
+    assert ln.get_gid() == "people.minimum_wage.common"
+    drawn = dict(zip(ln.get_xdata(), ln.get_ydata()))
+    assert min(drawn) == 2012 and max(drawn) == 2025
+    assert drawn == {y: pytest.approx(v) for y, v in expect.items()}
 
 
 def test_the_household_debt_peak_is_2022_not_2020():
@@ -331,14 +380,15 @@ def test_the_2025_fourth_quarter_anomaly_is_published_as_recorded():
 
 # ------------------------------------------------------------- the ordinary
 def test_every_slot_that_has_no_series_says_so_on_the_panel():
-    """Seven canonical slots have no official machine-readable series in
-    Hong Kong at all. Each must be visibly pending rather than plotted from
-    a convenient neighbour."""
+    """Seven canonical slots stay pending: the common yardsticks whose
+    publisher does not cover Hong Kong (PIP for the Gini and poverty, the
+    WHO for suicide and road deaths) and slots with no series at all. Each
+    must be visibly pending rather than plotted from a convenient
+    neighbour."""
     for name, needle in (
             ("plate_markets", "10-year government bond yield"),
-            ("plate_people", "Income inequality"),
+            ("plate_people", "Inequality, Gini"),
             ("plate_people", "Poverty at a common line"),
-            ("plate_people", "Minimum wage"),
             ("plate_security", "Suicide rate"),
             ("plate_security", "Road traffic deaths"),
             ("plate_migration", "Immigration and emigration"),

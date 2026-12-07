@@ -472,6 +472,9 @@ credit:
       SAME month. In the 2024 row, bad_loans_period is 2024-03 and the
       ratio divides by March loans, while loans_period/loans_eur_mn are
       December: read the period columns. Stocks, never summed months.
+      Since 2026-12-07 not drawn: credit.npl is the common FSI series
+      through the World Bank (common/wb_npl.csv), which matches the FSI
+      column here and also covers 2006–2010.
   npl_from_bdi.csv: *curated_credit_npl_csv
   lending_rate.csv: &curated_credit_lending_rate_csv
     source: Banca d'Italia — Base Dati Statistica (TUB/TAE lending rates, new business to households)
@@ -491,7 +494,7 @@ social:
     source: Eurostat and World Bank — reviewed inequality publication table
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di12?geo=IT&age=TOTAL&statinfo=GINI_HND
     refreshed_by: fetch/fetch_eurostat.py
-    notes: Curated comparison table; source-specific Eurostat and World Bank series remain separately labelled.
+    notes: Curated comparison table; source-specific Eurostat and World Bank series remain separately labelled. Since 2026-12-07 not drawn on the plate or the cards (people.gini reads poverty_pip.csv).
   gini_estat.csv: &curated_social_gini_estat_csv
     source: Eurostat — ilc_di12 (EU-SILC Gini of equivalised disposable income)
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di12?geo=IT&age=TOTAL&statinfo=GINI_HND
@@ -507,7 +510,8 @@ social:
       publishes the same survey nationally (Condizioni di vita); the World
       Bank's harmonised Gini for Italy is ALSO EU-SILC-derived (2023: WB
       34.3 vs Eurostat 31.5) — three cuts of one survey, not three
-      measurements.
+      measurements. Since 2026-12-07 not drawn: people.gini is the PIP
+      Gini (poverty_pip.csv).
   gini_from_estat.csv: *curated_social_gini_estat_csv
   poverty.csv: &curated_social_poverty_csv
     source: Eurostat — ilc_li02 (at-risk-of-poverty rate, 60% of median)
@@ -559,7 +563,10 @@ social:
       consumption-based household poverty. One comparability spell,
       2006-2023. US$15 is Argentina's national line in 2021 PPP, the
       atlas's common line (PLATE_SPINE.md, "people"). Known value checked
-      by the fetcher: 2023, 5.1% below US$15 (1.9% below US$8.30).
+      by the fetcher: 2023, 5.1% below US$15 (1.9% below US$8.30). The
+      gini column (PIP's Gini × 100, per person, same rows; 2023 34.3,
+      within 0.1 point of the WDI release in gini_wb.csv every year) is
+      the spine's people.gini slot since 2026-12-07.
   poverty_pip_from_wb.csv: *curated_social_poverty_pip_csv
   demography.csv: &curated_social_demography_csv
     source: Eurostat — demo_gind (JAN, LBIRTH, DEATH) and demo_find (TOTFERRT)
@@ -624,7 +631,10 @@ social:
       Codes nest — never sum the column. Useful codes: 99 all causes,
       17_2 suicide, 17_1_1 transport accidents (all modes, not road only),
       17_3 assault, 20 COVID-19 (2020+). All-causes here (certificates)
-      is not the register deaths count: 2023 662,652 vs 671,065.
+      is not the register deaths count: 2023 662,652 vs 671,065. Since
+      2026-12-07 code 17_2 (suicide) is no longer drawn: security.suicide
+      is the WHO age-standardised rate (common/who_gho.csv); 17_1_1 was
+      never drawn.
   causes_of_death_from_istat.csv: *curated_social_causes_of_death_csv
 
   gini_wb.csv: &curated_social_gini_wb_csv
@@ -635,9 +645,10 @@ social:
       The Bank's harmonised Gini for Italy is EU-SILC-derived — the same
       survey as the Eurostat series through a different income definition
       (verified 2023: WB 34.3 vs Eurostat 31.5). Two cuts of one survey,
-      not two measurements; both drawn, both labelled. 2005-2023; the
-      only coverage of 2006-2013, which Eurostat no longer publishes for
-      Italy.
+      not two measurements. 2005-2023; the only coverage of 2006-2013,
+      which Eurostat no longer publishes for Italy. Since 2026-12-07 not
+      drawn: PIP's release of the same estimate (within 0.1) is people.gini
+      (poverty_pip.csv).
   gini_from_wb.csv: *curated_social_gini_wb_csv
 
 security:
@@ -804,7 +815,9 @@ international:
     notes: >-
       Current US$ per person, harmonised across countries. WB 2024-25
       GDP is 0.4% below Eurostat × the ECB mean rate (older national-
-      accounts vintage; equal within 0.2% in 2006-2023).
+      accounts vintage; equal within 0.2% in 2006-2023). Since
+      2026-12-07 not drawn: economy.gdp_per_person is the IMF's PPP
+      series (common/imf_ppp.csv).
   gdp_pc_from_wb.csv: *curated_international_gdp_pc_csv
   population.csv: &curated_international_population_csv
     source: World Bank — SP.POP.TOTL
@@ -862,3 +875,57 @@ international:
       Timeseries 2012 - 2025". Score 0–100; only the comparable 2012
       methodology onward is retained. Spot checks: 2012 42, 2024 54, 2025 53.
   cpi_from_ti.csv: *curated_international_cpi_csv
+common:
+  # The spine's common yardsticks (PLATE_SPINE.md, "Common yardsticks"),
+  # one publisher for every atlas country; added 2026-12-07.
+  imf_ppp.csv: &curated_common_imf_ppp_csv
+    source: IMF — World Economic Outlook (October 2026) via DataMapper, PPPPC and PPPEX (ITA)
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/ITA
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar imf_ppp_from_imf.csv on
+      2026-12-07. gdp_per_person_ppp_intl is PPPPC, GDP per person in
+      current international dollars, drawn in economy.gdp_per_person;
+      ppp_lcu_per_intl is PPPEX (…/PPPEX/ITA), the implied PPP rate in
+      euros per international dollar. Italy has no statutory minimum
+      wage, so PPPEX converts nothing on the plate here. Years after 2025
+      (core/spine.py IMF_LAST_ACTUAL) are WEO projections and are
+      dropped. The WEO's own national-accounts vintage, not Eurostat's.
+      Checks: JSON content type, both indicators, 2006–2025 coverage,
+      known values read by the fetcher. Values: 2008 39,476; 2025 63,508
+      international $.
+  imf_ppp_from_imf.csv: *curated_common_imf_ppp_csv
+  wb_npl.csv: &curated_common_wb_npl_csv
+    source: IMF — Financial Soundness Indicators via World Bank WDI, FB.AST.NPER.ZS (ITA)
+    url: https://api.worldbank.org/v2/country/ITA/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar wb_npl_from_wb.csv on
+      2026-12-07. Non-performing loans as % of total gross loans, deposit
+      takers, annual, on the FSI Guide's definition (90 days past due or
+      unlikely to be repaid); drawn in credit.npl. It covers 2006–2010,
+      which Banca d'Italia's FSI column (credit/npl.csv, from 2011) does
+      not. From 2015 it agrees with that column within 0.1 point (2015
+      18.06 vs 18.0; 2025 2.46 vs 2.4); for 2011–2014 the WDI reads
+      0.2–0.6 point higher (2011 11.74 vs 11.2, 2013 16.54 vs 15.9), a
+      different vintage of the FSI back years. Peak 18.06% in 2015; 2025
+      2.46%.
+  wb_npl_from_wb.csv: *curated_common_wb_npl_csv
+  who_gho.csv: &curated_common_who_gho_csv
+    source: WHO — Global Health Observatory, MH_12 and RS_198 (ITA, both sexes)
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'ITA'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar who_gho_from_who.csv on
+      2026-12-07. suicide_age_std_per_100k is MH_12, the suicide rate
+      age-standardised to the WHO world population (security.suicide);
+      road_deaths_per_100k is RS_198 (same endpoint with RS_198), the
+      WHO's estimated road-traffic death rate, registered deaths corrected
+      for under-reporting (security.road_deaths, which was pending until
+      this file). Both per 100,000, both sexes, Global Health Estimates,
+      2006–2023. Values: suicide 5.5–6.4 across the window, 5.7 in 2023;
+      road deaths 10.0 in 2006, 4.1 in 2020, 5.3 in 2023.
+  who_gho_from_who.csv: *curated_common_who_gho_csv

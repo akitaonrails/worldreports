@@ -29,11 +29,14 @@ Four conventions run through the file:
   negative year-on-year reading in C&SD's chained-volume GDP: 2008Q4-2009Q3,
   2019Q3-Q4, 2020, 2022. No band is inferred from an annual number.
 
-Two slots are visibly pending for reasons that are not gaps in the research: a
-ten-year sovereign benchmark does not exist continuously (documented in
-`markets/efn_tenor_probe_from_hkma.csv` and `SOURCES.yaml`), and the Gini, the
-poverty rate and the statutory minimum wage are published only inside reports
-and Gazette notices, with no machine-readable official series this pass found.
+Several slots are visibly pending for reasons that are not gaps in the
+research: a ten-year sovereign benchmark does not exist continuously
+(documented in `markets/efn_tenor_probe_from_hkma.csv` and `SOURCES.yaml`);
+the Gini and the poverty rate are common yardsticks read from the World Bank
+PIP, which does not cover Hong Kong; suicide and road deaths are the WHO's
+estimates, and the WHO publishes none for Hong Kong. The national measures
+are different definitions and are not substituted. The minimum wage, GDP per
+person and non-performing loans are drawn on their common yardsticks.
 Trade slot 1 is pending for a third reason, stated on the panel: the entrepot's
 exports and imports of goods and services run 176-222% of GDP, past the atlas's
 shared 0-100% scale, so the ratio is drawn in the lens at its own scale until
@@ -41,13 +44,29 @@ the one shared scale is widened for every country.
 """
 from __future__ import annotations
 
-from core import spine
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
 
 W0 = 2006        # the shared plate window opens here
 FY_SHIFT = 0.25  # an April-March financial year, drawn at its midpoint
+#: Hong Kong has no statutory working week, so the hourly minimum becomes a
+#: month at the atlas's full-time convention (the US and UK use the same):
+#: 40 hours a week, 52 weeks, over 12 months. No statutory 13th salary.
+SMW_HOURS_PER_MONTH = 40 * 52 / 12
+
+
+def smw_monthly_hkd(ctx) -> dict:
+    """What a full-time adult on the Statutory Minimum Wage is paid over a
+    calendar year, ÷ 12, in HK$. Every change took effect on 1 May, so a
+    year is four months at the old rate and eight at the new. 2011, when
+    the minimum started in May, is left out: it was not in force all year.
+    """
+    t = _cols(ctx, "people/minimum_wage.csv")
+    old, new = t["smw_hkd_per_hour_jan_apr"], t["smw_hkd_per_hour_may_dec"]
+    return {y: (4 * old[y] + 8 * new[y]) / 12 * SMW_HOURS_PER_MONTH
+            for y in new if y in old}
 
 
 # ------------------------------------------------------------ small helpers
@@ -79,7 +98,8 @@ def _cols(ctx, rel: str) -> dict:
 def _note(p, ax, x, y, text, color=None, ha="left", va="top", size=8.0):
     """A short italic note in axes fractions."""
     ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va,
-            fontsize=size, style="italic", color=color or p.MUTED, zorder=7)
+            fontsize=size, style="italic", color=color or p.MUTED, zorder=7,
+            parse_math=False)  # "HK$17,000 ... HK$30,000" is not mathtext
 
 
 def _foot(p, ax, text):
@@ -138,16 +158,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "C&SD 310-30001, chained (2024) dollars. One vintage "
           "throughout; 2026 not staged")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/gdp_usd.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's dollar figure stays in world/gdp_usd.csv and is not drawn.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _cols(ctx, "common/imf_ppp.csv")[
+                             "gdp_per_person_ppp_intl"], p.BLUE, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.96,
-          f"US${_at(py, pv, 2006):,.0f} in 2006, US${pv[-1]:,.0f} in "
-          f"{py[-1]} —\nat market rates, with the peg holding the divisor")
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD (HKG, its own economy). "
-          "Current US$, not per person present")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     cy, cv = _yr(ctx, "macro/cpi.csv", "cpi_yoy_pct")
@@ -530,22 +550,14 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "C&SD 340-45021, annual averages. The effective "
           "new-mortgage rate is published in prose only")
 
-    ax = ig.slot("credit.npl", "Classified loans (% of loans)")
-    t = ctx.table("credit/classified_loans.csv")
-    rows = sorted((y, v) for y, q, v in
-                  zip(t["year"], t["quarter"], t["classified_loans_pct"])
-                  if q == "Q4")
-    ctx.line(ax, [y for y, _ in rows], [v for _, v in rows], p.ALERT,
-             label="Classified loans at each year-end")
+    # Common yardstick: the IMF FSI ratio. The HKMA's classified-loan
+    # ratio (credit/classified_loans.csv) is a different measure and is no
+    # longer drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _cols(ctx, "common/wb_npl.csv")["npl_pct_of_loans"],
+                         p.ALERT, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, [y for y, _ in rows], [v for _, v in rows], p.ALERT,
-                 lambda v: f"{v:.2f}%", dy=8)
-    _note(p, ax, 0.02, 0.96,
-          "the HKMA's own asset-quality measure, at each year-end:\n"
-          "substandard, doubtful and loss together — not IFRS 9 stage 3",
-          size=7.8)
-    _foot(p, ax, "HKMA Monthly Statistical Bulletin 3.6.1, authorised "
-          "institutions, Q4 of each year")
 
     ax = ig.slot("credit.lens", "What a deposit pays — savings rate against "
                  "prime (%, annual averages)")
@@ -573,15 +585,15 @@ def plate_credit(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0-100)")
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
     ctx.pending(ax)
     _pending(ig, ax,
-             "Published in the 2021 census thematic report and the\n"
-             "Household Expenditure Survey reports as PDF tables. Not one\n"
-             "of C&SD's 590 web tables, absent from data.gov.hk, empty in\n"
-             "the World Bank, and the HDR carries none.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — the number exists, the route "
-          "does not")
+             "The common Gini is the World Bank PIP's, and PIP does not\n"
+             "cover Hong Kong (its API answers 404 for HKG; checked\n"
+             "7 Dec 2026). C&SD's census Gini, on household income in\n"
+             "PDF reports, is a different basis and is not substituted.")
+    _foot(p, ax, "SOURCES.yaml meta.pending — not in PIP; the national "
+          "measure is not substituted")
 
     ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     ctx.pending(ax)
@@ -594,15 +606,17 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "SOURCES.yaml meta.pending — not in PIP; the national "
           "measure is not substituted")
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _pending(ig, ax,
-             "The statutory minimum is an HOURLY rate set by the Minimum\n"
-             "Wage Commission and published in the Gazette; the Labour\n"
-             "Department's pages answer 404 and data.gov.hk has nothing.\n"
-             "A monthly US$ figure would be an assumption, not a statistic.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — statutory, hourly, no machine "
-          "route found")
+    # Common yardstick: the hourly Statutory Minimum Wage at 40 hours a
+    # week (SMW_HOURS_PER_MONTH), averaged over the calendar year, at the
+    # IMF's PPP rate for that year.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(smw_monthly_hkd(ctx),
+                                      _cols(ctx, "common/imf_ppp.csv")[
+                                          "ppp_lcu_per_intl"]),
+                         p.GOLD, p, loc="upper left")
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.lens", "Median household income, HK$ per month at "
                  "2024 prices", unit=False)
@@ -769,25 +783,27 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "Hong Kong Police via C&SD 940-92033, cases ÷ mid-year "
           "population")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
     ctx.pending(ax)
     _pending(ig, ax,
-             "The Department of Health publishes one 'external causes\n"
-             "(V01-Y89)' row holding suicides, road deaths and falls\n"
-             "together. Hong Kong is not a WHO member state, so the GHO\n"
-             "has no row; the World Bank is empty. Not guessed.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — the Coroner's reports are PDF "
-          "only")
+             "The common yardstick is the WHO's age-standardised rate,\n"
+             "and the WHO publishes no estimate for Hong Kong, which is\n"
+             "not a member state. The Department of Health's register\n"
+             "is a different measure and is not substituted.")
+    _foot(p, ax, "SOURCES.yaml meta.pending — no WHO estimate; the register "
+          "is not substituted")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
     ctx.pending(ax)
     _pending(ig, ax,
-             "The Transport Department publishes road accident statistics\n"
-             "in reports and a one-off feature article; no annual series\n"
-             "is staged, and the World Bank and WHO both have no HKG row.\n"
-             "The slot stays pending rather than borrowing another cause.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — data.gov.hk has no series")
+             "The common yardstick is the WHO's road-death estimate, and\n"
+             "the WHO publishes none for Hong Kong, which is not a member\n"
+             "state. The Transport Department's police count is a\n"
+             "different measure and is not substituted.")
+    _foot(p, ax, "SOURCES.yaml meta.pending — no WHO estimate; the police "
+          "count is not substituted")
 
     ax = ig.slot("security.lens", "Reported offences, all types "
                  "(per 100,000, own scale)", unit=False)
@@ -960,14 +976,17 @@ PLATES = (
     dict(id="01", slug="economy", topic="economy", builder=plate_economy,
          title="The Economy — A Pegged Price Level and Four Downturns",
          subtitle="C&SD's national accounts on one chained-volume vintage, "
-                  "with the World Bank's dollar reading of the same output.",
+                  "with the IMF's purchasing-power reading of output per "
+                  "person.",
          source="Sources: Census and Statistics Department 310-30001, "
-                "510-60001/60002, 210-06101 · World Bank WDI",
+                "510-60001/60002, 210-06101 · IMF World Economic Outlook "
+                "(PPP)",
          alt="Four panels on Hong Kong's economy, 2006-2026. Real GDP growth "
              "averaged about 3% a year and fell in three episodes plus one "
              "quarter: -2.5% in 2009, -1.7% in 2019, -6.5% in 2020 and -3.7% "
-             "in 2022, recovering to +3.6% in 2025; GDP per person in US "
-             "dollars doubled from 28,224 to 56,983; consumer price "
+             "in 2022, recovering to +3.6% in 2025; GDP per person at purchasing-"
+             "power parity rose from 38,418 international dollars to 80,408 "
+             "in 2025; consumer price "
              "inflation stayed between 0.3% and 5.3% and is 1.4% in 2025, with "
              "no target line because Hong Kong has no inflation target; "
              "unemployment ran 2.8-5.8% and is 3.7% in 2025."),
@@ -1029,26 +1048,32 @@ PLATES = (
              "1.28 times its 2006 level against 4.8 times for the S&P 500."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — Household Debt and What a Deposit Pays",
-         subtitle="BIS household credit, the prime rate, the HKMA's "
-                  "classified loans, and the margin between what a "
+         subtitle="BIS household credit, the prime rate, the IMF's "
+                  "non-performing-loan ratio, and the margin between what a "
                   "deposit earns and what a loan costs.",
-         source="Sources: BIS total credit · C&SD 340-45021/45022 · HKMA "
-                "Monthly Statistical Bulletin 3.6.1",
+         source="Sources: BIS total credit · C&SD 340-45021/45022 · IMF "
+                "Financial Soundness Indicators via the World Bank",
          alt="Four panels on credit. Household debt rose from 52% of GDP in "
              "2006 to a peak of 96% in 2022 and is 88%; the best lending "
-             "rate is 5.19% against a Base Rate of 4.62%; classified loans "
-             "rose from 0.55% in 2018 to 2.01% at the end of 2025; a savings "
+             "rate is 5.19% against a Base Rate of 4.62%; non-performing loans "
+             "rose from 0.55% of gross loans in 2018 to 1.56% in 2024 and "
+             "2025 on the IMF's definition; a savings "
              "account paid 0.01% from 2009 to 2018 while prime stayed at "
              "5.00%."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Where the Income Distribution Is Not Published",
-         subtitle="Three canonical panels have no machine-readable official "
-                  "series; the lens carries the household median that does.",
-         source="Sources: C&SD 130-06102 · SOURCES.yaml meta.pending",
-         alt="Four panels on living standards. The Gini and the statutory "
-             "minimum wage are visibly pending, each with the publication it "
-             "appears in; poverty at the common US$15 line is pending because "
-             "the World Bank's PIP does not cover Hong Kong; the lens draws the median "
+         subtitle="The World Bank's PIP does not cover Hong Kong, so the "
+                  "common Gini and poverty panels are pending; the minimum "
+                  "wage and the household median are drawn.",
+         source="Sources: Labour Department SMW guides (HK$ an hour × 40 "
+                "hours × 52 ÷ 12) · IMF World Economic Outlook (PPP) · C&SD "
+                "130-06102 · SOURCES.yaml meta.pending",
+         alt="Four panels on living standards. The Gini and poverty at the "
+             "common US$15 line are pending because the World Bank's PIP "
+             "does not cover Hong Kong; the statutory minimum wage, at 40 "
+             "hours a week and purchasing-power parity, rose from 846 "
+             "international dollars a month in 2012 to 1,301 in 2025; the "
+             "lens draws the median "
              "household income, HK$17,000 a month in 2006 and HK$30,000 in "
              "2025, which is HK$27,548 in 2024 prices — barely above its "
              "2006 level in real terms."),
@@ -1083,8 +1108,8 @@ PLATES = (
          source="Sources: Hong Kong Police via C&SD 940-92033",
          alt="Four panels on violent and accidental death. The homicide rate "
              "runs 0.25-0.41 per 100,000 from 2021 to 2024 and 2.59 in 2025; "
-             "the suicide and road-death panels are pending because neither "
-             "has a separate official series; the lens shows 170 murder and "
+             "the suicide and road-death panels are pending because the WHO "
+             "publishes no estimate for Hong Kong; the lens shows 170 murder and "
              "manslaughter cases reported in 2025's fourth quarter against "
              "5, 2 and 12 in the first three, published as recorded."),
     dict(id="11", slug="mortality", topic="mortality",

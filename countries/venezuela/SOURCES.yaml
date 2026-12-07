@@ -69,7 +69,10 @@ world:
       VERIFIED 2026-10-25. US$ current per person, mid-year UN WPP population
       as the denominator — per resident, on a population series that counts
       everyone the UN still places in the territory. 2006 = 6,739; 2020 =
-      1,506; 2025 = 3,495.
+      1,506; 2025 = 3,495. Since 2026-12-07 NOT DRAWN on any plate: the
+      economy.gdp_per_person slot draws the IMF's PPP series
+      (common/imf_ppp.csv). It remains the page headline's "GDP per person,
+      US$" reading.
   hdi.csv:
     source: "UNDP Human Development Report 2025 — composite indices, complete time series"
     url: "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
@@ -111,8 +114,11 @@ people:
       World Bank's SEDLAC-harmonised Gini ends in 2006 (44.7) and is kept as a
       one-point agreement check, not a line. INE's workbook is named
       "1997 - 2020" while its cells run 1999-2025 — the title is stale.
+      Since 2026-12-07 NOT DRAWN: the people.gini slot is the common
+      yardstick, the PIP Gini in people/poverty_pip.csv (one 2006 survey
+      inside the window). The file stays as the national record.
   poverty_pip.csv:
-    source: "World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP), release 20260922_2021_01_02_PROD"
+    source: "World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP) and the Gini index, release 20260922_2021_01_02_PROD"
     url: "https://api.worldbank.org/pip/v1/pip?country=VEN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
     official: false
     refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
@@ -127,7 +133,45 @@ people:
       atlas window (2006) that is ONE survey year: 2006 = 72.4% below US$15,
       43.4% below US$8.30. Nothing after 2006 exists in PIP and nothing is
       carried forward; ENCOVI (a university survey, not an official
-      statistic) is not substituted.
+      statistic) is not substituted. GINI column (added 2026-12-07): PIP's
+      Gini (0-100, per person, income) on the same survey rows, drawn in the
+      people.gini slot by plotting.common_gini: 2006 = 44.7, the same value
+      as the WDI SI.POV.GINI cross-check in people/gini.csv.
+  minimum_wage.csv:
+    source: "Gaceta Oficial de la República Bolivariana de Venezuela — Decreto 4.602 (GO 6.622 Ext., 2021) and Decreto 4.653 (GO 6.691 Ext., 15 March 2022), statutory national monthly minimum wage; cross-checked against ILOSTAT EAR_INEE_NOC_NB"
+    url: "https://rplumber.ilo.org/data/indicator/?id=EAR_INEE_NOC_NB_A&ref_area=VEN&format=.csv"
+    official: true
+    refreshed_by: fetch/fetch_ilo.py (sidecar people/minimum_wage_from_ilo.csv, cross-check only)
+    notes: >-
+      VERIFIED 2026-12-07. Bolívares digitales (VES, the unit since the
+      1,000,000:1 redenomination of 1 Oct 2021, Decreto 4.553), per month,
+      adults, public and private sectors. TRANSCRIBED FROM THE DECREES: the
+      legal publisher (Imprenta Nacional, imprenta.gov.ve) does not resolve
+      in DNS (EAI_AGAIN, 2026-10-25 and 2026-12-07); Decreto 4.653's text
+      (GO 6.691 Ext.) was read from a republished copy of the gazette: Art.
+      1 sets 130.00 Bs a month "a partir del 15 de marzo de 2022", daily
+      wage = monthly / 30. Before it, 7,000,000 BsS (Decreto 4.602, GO
+      6.622 Ext., May 2021) = 7 VES. ves_dec31 is the level at 31 December
+      (130 for 2022-2025: no later decree); ves_year_avg is the year's
+      statutory pay / 12 on 30-day months, 2022 = (2 x 7 + (14 x 7 + 16 x
+      130) / 30 + 9 x 130) / 12 = 104.72. CROSS-CHECK: ILOSTAT's rows
+      flagged "singular national minimum wage" (I19:3444) read 130 at 31
+      Dec 2022, 2023 and 2024; ILOSTAT has no 2025 row yet. ILOSTAT's
+      2018-2021 rows are flagged "central tendency: minimum" and
+      "full-time and part-time workers" (not the decree; e.g. 2021 =
+      7,000,000 but labelled bolívar soberano at year-end, after the
+      redenomination) and are not used. NOT STAGED: 2021 and earlier — the
+      January-April 2021 level (1,800,000 BsS) was announced but never
+      gazetted, and the IMF PPP rate is unusable (< 0.1, rounded) before
+      2021, so the 1e5 (2018) and 1e6 (2021) redenomination factors are
+      documented but no pre-2021 level needs converting. SALARY ONLY: the
+      cestaticket socialista (bono de alimentación) and the bonos (guerra
+      económica, ingreso mínimo integral) are not salary under the decrees
+      and are excluded. DRAWN in people.minimum_wage as ves_year_avg x 13/12
+      (the 30-day utilidades floor of LOTTT art. 131-132 as a thirteenth
+      month; the 15-day bono vacacional is not counted, as for Brazil's
+      vacation third) ÷ common/imf_ppp.csv ppp_lcu_per_intl: 2022 = 38.8,
+      2023 = 12.9, 2024 = 7.7, 2025 = 2.2 international $ a month.
 
 fiscal:
   fiscal.csv:
@@ -265,6 +309,42 @@ security:
       publishers stopped. The national publishers (CICPC for homicides, the
       INE/MPPS for cause of death) are not reachable as series
       (meta.pending), and no count is invented for the missing years.
+      Since 2026-12-07 the suicide and road-death columns are NOT DRAWN: the
+      security.suicide and security.road_deaths slots draw the WHO's own
+      GHO series (common/who_gho.csv), a later estimate vintage. Homicide
+      is still drawn from this file.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, national currency per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/VEN"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX at https://www.imf.org/external/datamapper/api/v1/PPPEX/VEN)
+    notes: >-
+      VERIFIED 2026-12-07, a common yardstick (PLATE_SPINE.md). PPPPC is
+      drawn in economy.gdp_per_person: 2013 = 17,679 (peak), 2020 = 5,121
+      (low), 2025 = 9,122 international $. Staff estimates throughout:
+      Venezuela submits no national accounts. Years after 2025
+      (spine.IMF_LAST_ACTUAL) are projections and are not written. PPPEX is
+      in the current unit, bolívares digitales, for every year: DataMapper
+      rounds to three decimals, so the rates before 2021 (< 0.1) are too
+      coarse and are left missing; 2021 = 0.831, 2023 = 10.895 (known
+      value), 2025 = 63.859. It divides people/minimum_wage.csv for the
+      people.minimum_wage slot.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'VEN'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at the same endpoint)
+    notes: >-
+      VERIFIED 2026-12-07, common yardsticks (PLATE_SPINE.md). Suicide is
+      age-standardised to the WHO world population (7.5 in 2019, known
+      value; 9.9 in 2022, 8.0 in 2023); road deaths are registered deaths
+      corrected by the WHO for under-registration (36.8 in 2008, 16.6 in
+      2019, known value; 9.6 in 2023). Both run 2006-2023. This vintage has
+      no 2016 suicide spike: the 6.1 -> 10.5 jump in the World Bank's
+      republication (security/security.csv) was an older vintage. The road
+      series falls after 2013 where the older one rose to 2019.
 
 meta:
   pending:
@@ -407,7 +487,12 @@ meta:
         Venezuela is not a reporting country, so there is no harmonised
         household-credit series. The BCV (credit and rates) is unreachable
         (TLS), and SUDEBAN's banking statistics are not reachable as a machine
-        series. The credit chapter has no panel it could fill and stays
+        series. Non-performing loans, the atlas's common yardstick (IMF FSI
+        via WDI FB.AST.NPER.ZS,
+        https://api.worldbank.org/v2/country/VEN/indicator/FB.AST.NPER.ZS?format=json):
+        probed 2026-12-07, 66 rows, every value null — the IMF Financial
+        Soundness Indicators carry no non-performing-loan ratio for
+        Venezuela. The credit chapter has no panel it could fill and stays
         unpublished rather than published as four empty frames.
     - name: People — poverty rate after 2006
       publisher: World Bank PIP; INE
@@ -423,20 +508,20 @@ meta:
         the INE publishes no poverty tabulado on its portal, and the widely
         quoted ENCOVI figures are a university survey, not an official
         statistic, and are not substituted.
-    - name: People — statutory minimum wage
-      publisher: Presidencia de la República / Gaceta Oficial; Ministerio del Poder Popular para el Proceso Social de Trabajo
+    - name: People — statutory minimum wage before 2022
+      publisher: Presidencia de la República / Gaceta Oficial; ILOSTAT
       url: http://www.imprenta.gov.ve/
       official: true
       notes: >-
-        Probed 2026-10-25: the Imprenta Nacional (which publishes the Gaceta
-        Oficial where the decree is printed) does not resolve in DNS
-        (getaddrinfo EAI_AGAIN), and the labour ministry publishes no
-        machine-readable wage series. Two independent reasons the slot cannot
-        be drawn even if the decrees were transcribed: the wage is set in
-        bolívares across three redenominations, and the official exchange rate
-        that would convert it to US$ per month stops in 2017 (markets/
-        fx_official.csv). Pending, with the redenomination and FX reasons
-        stated rather than a converted guess.
+        Probed 2026-10-25 and 2026-12-07: the Imprenta Nacional (which
+        publishes the Gaceta Oficial) does not resolve in DNS (getaddrinfo
+        EAI_AGAIN). Since 2026-12-07 the slot is drawn for 2022-2025 from
+        people/minimum_wage.csv (decree transcription, ILOSTAT statutory
+        cross-check). Still not drawn: 2006-2020, because the IMF PPP rate
+        in bolívares digitales is too coarse (< 0.1) to convert with, and
+        2021, because the January-April 2021 level was announced but never
+        gazetted and ILOSTAT's 2021 row is not the statutory rate (central
+        tendency "minimum", year-end bolívar soberano label).
     - name: Spending — COFOG functional breakdown and public investment
       publisher: IMF GFS; MPPEF
       url: https://www.mppef.gob.ve/spr-ampliada-trimestral/

@@ -1,17 +1,17 @@
 {
  "en": {
   "line": "{n} plates of official data, {window}",
-  "dek": "Every figure on this page comes from a publisher that names its definition — the National Institute of Statistics for the Gini, and the IMF, the World Bank, UNDP and UNHCR for everything the Venezuelan state stopped publishing — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. This is the first country in the atlas whose national statistical system is largely absent: the Central Bank's site does not answer over TLS from this network, the INE publishes no consumer prices and no national accounts, and the open-data portal times out. What is left is the harmonised layer, drawn as what it is — a staff estimate — never as a Venezuelan outturn. Two series leave the atlas's comparison ranges on purpose and are drawn in lens panels on their own axes: a hyperinflation of 65,374% and an emigration wave of −45.5 per 1,000.",
+  "dek": "Every figure on this page comes from a publisher that names its definition — the Gaceta Oficial's decrees for the minimum wage, and the IMF, the World Bank, the WHO, UNDP and UNHCR for everything the Venezuelan state stopped publishing — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. This is the first country in the atlas whose national statistical system is largely absent: the Central Bank's site does not answer over TLS from this network, the INE publishes no consumer prices and no national accounts, and the open-data portal times out. What is left is the harmonised layer, drawn as what it is — a staff estimate — never as a Venezuelan outturn. Two series leave the atlas's comparison ranges on purpose and are drawn in lens panels on their own axes: a hyperinflation of 65,374% and an emigration wave of −45.5 per 1,000.",
   "notes": [
    "2026 is a partial year. Annual totals on this page stop at 2025, the last year both harmonised publishers carry as an outturn; everything after it is a projection and stays out of the plates.",
-   "The bolívar was redenominated three times inside this window: 1,000 bolívares became 1 bolívar fuerte in 2008, 100,000 bolívares fuertes became 1 bolívar soberano in 2018, and 1,000,000 soberanos became 1 bolívar digital in 2021. No local-currency level is drawn anywhere: money is a share of GDP, US$ or an index, and the one series that crosses a redenomination — the official exchange rate — is converted through the documented divisor and says so.",
+   "The bolívar was redenominated three times inside this window: 1,000 bolívares became 1 bolívar fuerte in 2008, 100,000 bolívares fuertes became 1 bolívar soberano in 2018, and 1,000,000 soberanos became 1 bolívar digital in 2021. No local-currency level is drawn anywhere: money is a share of GDP, US$, international dollars or an index. The official exchange rate crosses a redenomination and is converted through the documented divisor; the minimum wage is drawn only from 2022, wholly in bolívares digitales, the unit the IMF's PPP rate is quoted in.",
    "The exchange rate and the reserves stop in 2017 and the holes are left open. The Central Bank stopped publishing on a route this network can reach, and no parallel or market rate is substituted: a parallel rate is not an official statistic.",
    "Growth, the overall balance and the trade balance are drawn on the atlas's shared comparison scales, which were widened for this country and regenerated for every peer, so a collapsed economy registers in the comparison viewer instead of being squeezed into a range built for business cycles.",
    "Two panels are lenses and say so on their faces. Inflation is drawn on a log axis — the IMF's staff estimate for the whole window and the BCV's own INPC as a separate short line to 2016 — because no linear axis can hold 65,374% beside a 2% deflation without either clipping the peak or flattening twenty years to a line. Net migration is drawn on its own axis for the same reason: −45.5 per 1,000 in 2018 is an emigration wave, not a migration rate.",
    "Two publishers, two lines: real growth, dollar GDP and unemployment are drawn from both the World Bank and the Fund wherever both exist, labelled, because Venezuela submits no national accounts and the two are independent estimates of the same rebased series. The gap between the two dollar GDP lines is which official exchange rate each used, not a revision.",
    "The population is the UN model, not a count: no census has been taken since 2011. It is the denominator for every per-1,000 rate on these plates, and the 2016–2021 fall in it is modelled emigration.",
-   "Two seams are annotated rather than smoothed: the 2009 inflation seam, where the BCV's rebased INPC says 27.08% and the Fund did not follow the revision and says 26.00%; and the 2016 suicide spike from 6.1 to 10.5 per 100,000, which is a change of WHO estimate vintage and not behaviour.",
-   "The Gini is the one national series that runs the whole window, and it is nearly flat through the largest economic collapse in the region's modern history. That is the publisher's claim, not this atlas's finding: the INE documents neither the survey's coverage nor its non-response in the emigration years, and the independent university survey that reports far higher inequality is not an official statistic and is not used.",
+   "One seam is annotated rather than smoothed: the 2009 inflation seam, where the BCV's rebased INPC says 27.08% and the Fund did not follow the revision and says 26.00%.",
+   "Inequality is drawn at the atlas's common yardstick, the World Bank PIP Gini on the same survey rows as poverty, and PIP holds one Venezuelan survey in the window: 44.7 in 2006. The INE's own Gini, the one national series that runs the whole window and is nearly flat through the collapse, is kept in the data but no longer drawn: it is the publisher's claim, its survey's coverage and non-response in the emigration years are undocumented, and the independent university survey that reports far higher inequality is not an official statistic and is not used.",
    "The plates are drawn in the three languages this country publishes — Spanish, English and Portuguese — and so is this page."
   ],
   "unavailable": [
@@ -33,11 +33,15 @@
    },
    {
     "term": "Credit",
-    "detail": "The chapter has no panel it could fill. BIS total credit returns HTTP 404 for the Venezuelan series key while the identical US key answers 200, so Venezuela is not a reporting country and there is no harmonised household-credit series; the BCV is unreachable; SUDEBAN publishes no machine-readable banking statistics. The chapter is not published rather than published as four empty frames."
+    "detail": "The chapter has no panel it could fill. BIS total credit returns HTTP 404 for the Venezuelan series key while the identical US key answers 200, so Venezuela is not a reporting country and there is no harmonised household-credit series; the BCV is unreachable; SUDEBAN publishes no machine-readable banking statistics. The chapter is not published rather than published as four empty frames. The non-performing-loan ratio the atlas uses everywhere else (IMF Financial Soundness Indicators, via the World Bank) has no Venezuelan observation either (checked 2026-12-07)."
    },
    {
-    "term": "Poverty after 2006 and the minimum wage",
-    "detail": "The poverty panel shows the atlas's common line, US$15 and US$8.30 a day per person in 2021 PPP, from the World Bank's PIP, but PIP holds no Venezuelan household survey after 2006 (checked 2026-12-07), so inside the window it is a single 2006 reading: 72.4% below US$15 and 43.4% below US$8.30. Nothing is carried forward. The INE publishes no poverty tabulado, and the widely quoted ENCOVI figures are a university survey, not an official statistic, and are not substituted. The minimum wage is set in bolívares across three redenominations, the official rate that would convert it to US$ per month stops in 2017, and the Gaceta's publisher does not resolve in DNS."
+    "term": "Poverty and inequality after 2006",
+    "detail": "The poverty panel shows the atlas's common line, US$15 and US$8.30 a day per person in 2021 PPP, from the World Bank's PIP, but PIP holds no Venezuelan household survey after 2006 (checked 2026-12-07), so inside the window it is a single 2006 reading: 72.4% below US$15 and 43.4% below US$8.30. Nothing is carried forward. The INE publishes no poverty tabulado, and the widely quoted ENCOVI figures are a university survey, not an official statistic, and are not substituted. The Gini panel has the same single 2006 survey (44.7)."
+   },
+   {
+    "term": "Minimum wage before 2022",
+    "detail": "The minimum-wage panel converts the statutory salario mínimo at the IMF's purchasing-power parity, which the IMF quotes usably only from 2021. 2021 itself is not drawn: its January–April level was announced but never gazetted. The Gaceta Oficial's host does not resolve in DNS (checked 2026-12-07), so the 2022–2025 levels are transcribed from Decreto 4.653 (Gaceta 6.691 Extraordinario: 130 bolívares from 15 March 2022) and checked against ILOSTAT's statutory rows. Only the salary is converted: the cestaticket and the bonos are not salary."
    },
    {
     "term": "The functional budget, COFOG and public investment",
@@ -62,8 +66,16 @@
   ],
   "colophon": [
    {
+    "term": "GDP per person",
+    "detail": "IMF WEO October 2026, GDP per person at purchasing-power parity (PPPPC), current international dollars. The World Bank's current-US$ figure is the headline reading."
+   },
+   {
     "term": "Income inequality",
-    "detail": "Instituto Nacional de Estadística, 'Tabulados — Coeficiente GINI', household survey; the workbook's 0–1 index is drawn as 0–100 points. The World Bank's SEDLAC-harmonised Gini is kept as a one-point cross-check for 2006, not as a line."
+    "detail": "World Bank Poverty and Inequality Platform, the Gini on the same survey rows as the poverty panel: one Venezuelan survey in the window, 2006. The INE's household-survey Gini is kept in the data and not drawn."
+   },
+   {
+    "term": "Minimum wage",
+    "detail": "The statutory salario mínimo from the Gaceta Oficial decrees, cross-checked against ILOSTAT, as the year's pay with the 30 days of utilidades (a thirteenth month) ÷ 12, divided by the IMF WEO implied PPP conversion rate."
    },
    {
     "term": "National accounts, prices, labour",
@@ -91,23 +103,23 @@
    },
    {
     "term": "Violence and road deaths",
-    "detail": "UNODC (VC.IHR.PSRC.P5) and WHO (SH.STA.SUIC.P5, SH.STA.TRAF.P5) via the World Bank. The national publishers — the CICPC for homicides and the INE for causes of death — are not reachable as machine-readable series."
+    "detail": "UNODC (VC.IHR.PSRC.P5) via the World Bank for homicide; the WHO Global Health Observatory itself for the age-standardised suicide rate (MH_12) and the road-death estimate (RS_198). The national publishers — the CICPC for homicides and the INE for causes of death — are not reachable as machine-readable series."
    }
   ]
  },
  "es": {
   "line": "{n} planchas de datos oficiales, {window}",
-  "dek": "Cada cifra de esta página viene de un editor que nombra su definición — el Instituto Nacional de Estadística para el Gini, y el FMI, el Banco Mundial, el PNUD y ACNUR para todo lo que el Estado venezolano dejó de publicar — y cada plancha se regenera a partir de CSVs versionados, así que los gráficos y los números de aquí no pueden divergir. Es el primer país del atlas cuyo sistema estadístico nacional está en buena parte ausente: el sitio del Banco Central no responde por TLS desde esta red, el INE no publica precios al consumidor ni cuentas nacionales, y el portal de datos abiertos expira. Lo que queda es la capa harmonizada, dibujada por lo que es — una estimación técnica — y nunca como un resultado venezolano. Dos series salen a propósito de los rangos comparables del atlas y se dibujan en lentes con eje propio: una hiperinflación de 65.374% y una ola de emigración de −45,5 por 1.000.",
+  "dek": "Cada cifra de esta página viene de un editor que nombra su definición — los decretos de la Gaceta Oficial para el salario mínimo, y el FMI, el Banco Mundial, la OMS, el PNUD y ACNUR para todo lo que el Estado venezolano dejó de publicar — y cada plancha se regenera a partir de CSVs versionados, así que los gráficos y los números de aquí no pueden divergir. Es el primer país del atlas cuyo sistema estadístico nacional está en buena parte ausente: el sitio del Banco Central no responde por TLS desde esta red, el INE no publica precios al consumidor ni cuentas nacionales, y el portal de datos abiertos expira. Lo que queda es la capa harmonizada, dibujada por lo que es — una estimación técnica — y nunca como un resultado venezolano. Dos series salen a propósito de los rangos comparables del atlas y se dibujan en lentes con eje propio: una hiperinflación de 65.374% y una ola de emigración de −45,5 por 1.000.",
   "notes": [
    "2026 es un año incompleto. Los totales anuales de esta página terminan en 2025, el último año que ambos editores harmonizados traen como resultado; lo que viene después es proyección y queda fuera de las planchas.",
-   "El bolívar fue redenominado tres veces dentro de esta ventana: 1.000 bolívares pasaron a ser 1 bolívar fuerte en 2008, 100.000 bolívares fuertes pasaron a 1 bolívar soberano en 2018, y 1.000.000 de soberanos pasaron a 1 bolívar digital en 2021. No se dibuja ningún nivel en moneda local: el dinero es una proporción del PIB, dólares o un índice, y la única serie que cruza una redenominación — el tipo de cambio oficial — se convierte con el divisor documentado y lo dice.",
+   "El bolívar fue redenominado tres veces dentro de esta ventana: 1.000 bolívares pasaron a ser 1 bolívar fuerte en 2008, 100.000 bolívares fuertes pasaron a 1 bolívar soberano en 2018, y 1.000.000 de soberanos pasaron a 1 bolívar digital en 2021. No se dibuja ningún nivel en moneda local: el dinero es una proporción del PIB, dólares, dólares internacionales o un índice. El tipo de cambio oficial cruza una redenominación y se convierte con el divisor documentado; el salario mínimo se dibuja solo desde 2022, enteramente en bolívares digitales, la unidad en que el FMI cotiza su tipo de PPA.",
    "El tipo de cambio y las reservas terminan en 2017 y los huecos quedan abiertos. El Banco Central dejó de publicar en una ruta que esta red pueda alcanzar, y no se sustituye ningún tipo paralelo ni de mercado: un tipo paralelo no es una estadística oficial.",
    "El crecimiento, el balance global y el balance comercial se dibujan en las escalas compartidas del atlas, que se ampliaron para este país y se regeneraron para todos los pares, de modo que una economía colapsada registra en el comparador en lugar de quedar comprimida en un rango hecho para ciclos económicos.",
    "Dos paneles son lentes y lo dicen en su cara. La inflación se dibuja en eje logarítmico — la estimación técnica del FMI para toda la ventana y el INPC del BCV como línea corta aparte hasta 2016 — porque ningún eje lineal puede sostener 65.374% junto a una deflación del 2% sin recortar el pico o aplanar veinte años en una línea. La migración neta se dibuja en eje propio por la misma razón: −45,5 por 1.000 en 2018 es una ola de emigración, no una tasa migratoria.",
    "Dos editores, dos líneas: el crecimiento real, el PIB en dólares y el desempleo se dibujan del Banco Mundial y del Fondo donde ambos existen, con etiqueta, porque Venezuela no entrega cuentas nacionales y las dos son estimaciones independientes de la misma serie reconstruida. La brecha entre las dos líneas del PIB en dólares es qué tipo oficial usó cada uno, no una revisión.",
    "La población es el modelo de la ONU, no un conteo: no hay censo desde 2011. Es el denominador de cada tasa por 1.000 de estas planchas, y la caída de 2016–2021 es emigración modelada.",
-   "Dos costuras están anotadas en vez de suavizadas: la costura de inflación de 2009, donde el INPC reconstruido del BCV dice 27,08% y el Fondo no siguió la revisión y dice 26,00%; y el salto del suicidio de 2016, de 6,1 a 10,5 por 100.000, que es un cambio de edición de la estimación de la OMS y no de conducta.",
-   "El Gini es la única serie nacional que recorre toda la ventana, y es casi plano a través del mayor derrumbe económico de la historia moderna de la región. Eso es la afirmación del editor, no un hallazgo de este atlas: el INE no documenta ni la cobertura de la encuesta ni su no respuesta en los años de emigración, y la encuesta universitaria independiente que reporta una desigualdad mucho mayor no es una estadística oficial y no se usa.",
+   "Una costura está anotada en vez de suavizada: la costura de inflación de 2009, donde el INPC reconstruido del BCV dice 27,08% y el Fondo no siguió la revisión y dice 26,00%.",
+   "La desigualdad se dibuja con la vara común del atlas, el Gini del PIP del Banco Mundial sobre las mismas filas de encuesta que la pobreza, y el PIP tiene una sola encuesta venezolana en la ventana: 44,7 en 2006. El Gini propio del INE, la única serie nacional que recorre toda la ventana y que es casi plano a través del derrumbe, se conserva en los datos pero ya no se dibuja: es la afirmación del editor, la cobertura y la no respuesta de su encuesta en los años de emigración no están documentadas, y la encuesta universitaria independiente que reporta una desigualdad mucho mayor no es una estadística oficial y no se usa.",
    "Las planchas se dibujan en las tres lenguas en que este país publica — español, inglés y portugués — y esta página también."
   ],
   "unavailable": [
@@ -129,11 +141,15 @@
    },
    {
     "term": "Crédito",
-    "detail": "La plancha no tiene ningún panel que pueda llenar. El crédito total del BIS devuelve HTTP 404 para la clave venezolana mientras la misma clave estadounidense responde 200, así que Venezuela no es país informante y no hay serie harmonizada de crédito a los hogares; el BCV es inalcanzable; la SUDEBAN no publica estadísticas bancarias legibles por máquina. La plancha no se publica en vez de publicarse como cuatro marcos vacíos."
+    "detail": "La plancha no tiene ningún panel que pueda llenar. El crédito total del BIS devuelve HTTP 404 para la clave venezolana mientras la misma clave estadounidense responde 200, así que Venezuela no es país informante y no hay serie harmonizada de crédito a los hogares; el BCV es inalcanzable; la SUDEBAN no publica estadísticas bancarias legibles por máquina. La plancha no se publica en vez de publicarse como cuatro marcos vacíos. La tasa de préstamos morosos que el atlas usa en los demás países (Indicadores de Solidez Financiera del FMI, vía el Banco Mundial) tampoco tiene ninguna observación venezolana (verificado el 7 de diciembre de 2026)."
    },
    {
-    "term": "Pobreza después de 2006 y salario mínimo",
-    "detail": "El panel de pobreza muestra la línea común del atlas, US$ 15 y US$ 8,30 diarios por persona en PPA de 2021, del PIP del Banco Mundial, pero el PIP no tiene ninguna encuesta de hogares venezolana posterior a 2006 (verificado el 7 de diciembre de 2026), así que dentro de la ventana es una sola lectura de 2006: 72,4% bajo US$ 15 y 43,4% bajo US$ 8,30. Nada se arrastra hacia adelante. El INE no publica ningún tabulado de pobreza, y las cifras de ENCOVI que se citan mucho son una encuesta universitaria, no una estadística oficial, y no la sustituyen. El salario mínimo se fija en bolívares a través de tres redenominaciones, el tipo oficial que lo convertiría a dólares por mes termina en 2017, y el editor de la Gaceta no resuelve en DNS."
+    "term": "Pobreza y desigualdad después de 2006",
+    "detail": "El panel de pobreza muestra la línea común del atlas, US$ 15 y US$ 8,30 diarios por persona en PPA de 2021, del PIP del Banco Mundial, pero el PIP no tiene ninguna encuesta de hogares venezolana posterior a 2006 (verificado el 7 de diciembre de 2026), así que dentro de la ventana es una sola lectura de 2006: 72,4% bajo US$ 15 y 43,4% bajo US$ 8,30. Nada se arrastra hacia adelante. El INE no publica ningún tabulado de pobreza, y las cifras de ENCOVI que se citan mucho son una encuesta universitaria, no una estadística oficial, y no la sustituyen. El panel del Gini tiene la misma única encuesta de 2006 (44,7)."
+   },
+   {
+    "term": "Salario mínimo antes de 2022",
+    "detail": "El panel del salario mínimo convierte el salario mínimo legal con la paridad de poder adquisitivo del FMI, que el FMI cotiza de forma utilizable solo desde 2021. El propio 2021 no se dibuja: su nivel de enero a abril se anunció pero nunca se publicó en Gaceta. El servidor de la Gaceta Oficial no resuelve en DNS (verificado el 7 de diciembre de 2026), así que los niveles de 2022 a 2025 se transcriben del Decreto 4.653 (Gaceta 6.691 Extraordinario: 130 bolívares desde el 15 de marzo de 2022) y se verifican contra las filas legales de ILOSTAT. Solo se convierte el salario: el cestaticket y los bonos no son salario."
    },
    {
     "term": "El presupuesto funcional, COFOG y la inversión pública",
@@ -158,8 +174,16 @@
   ],
   "colophon": [
    {
+    "term": "PIB por persona",
+    "detail": "FMI WEO octubre 2026, PIB por persona en paridad de poder adquisitivo (PPPPC), dólares internacionales corrientes. La cifra en dólares corrientes del Banco Mundial es la lectura del encabezado."
+   },
+   {
     "term": "Desigualdad de ingreso",
-    "detail": "Instituto Nacional de Estadística, «Tabulados — Coeficiente GINI», encuesta de hogares; el índice 0–1 del libro se dibuja en puntos de 0–100. El Gini harmonizado del Banco Mundial se conserva como verificación de un punto para 2006, no como línea."
+    "detail": "Plataforma de Pobreza y Desigualdad del Banco Mundial, el Gini sobre las mismas filas de encuesta que el panel de pobreza: una encuesta venezolana en la ventana, 2006. El Gini de la encuesta de hogares del INE se conserva en los datos y no se dibuja."
+   },
+   {
+    "term": "Salario mínimo",
+    "detail": "El salario mínimo legal de los decretos de la Gaceta Oficial, verificado contra ILOSTAT, como la paga del año con los 30 días de utilidades (un decimotercer mes) ÷ 12, dividido por el tipo de conversión de PPA implícito del FMI WEO."
    },
    {
     "term": "Cuentas nacionales, precios, trabajo",
@@ -187,23 +211,23 @@
    },
    {
     "term": "Violencia y muertes de tránsito",
-    "detail": "UNODC (VC.IHR.PSRC.P5) y OMS (SH.STA.SUIC.P5, SH.STA.TRAF.P5) vía el Banco Mundial. Los editores nacionales — el CICPC para homicidios y el INE para causas de muerte — no son alcanzables como series legibles por máquina."
+    "detail": "UNODC (VC.IHR.PSRC.P5) vía el Banco Mundial para los homicidios; el Observatorio Mundial de la Salud de la OMS directamente para la tasa de suicidio estandarizada por edad (MH_12) y la estimación de muertes de tránsito (RS_198). Los editores nacionales — el CICPC para homicidios y el INE para causas de muerte — no son alcanzables como series legibles por máquina."
    }
   ]
  },
  "pt": {
   "line": "{n} pranchas de dados oficiais, {window}",
-  "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o Instituto Nacional de Estatística para o Gini, e o FMI, o Banco Mundial, o PNUD e o ACNUR para tudo o que o Estado venezuelano parou de publicar — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. É o primeiro país do atlas cujo sistema estatístico nacional está em boa parte ausente: o site do Banco Central não responde por TLS a partir desta rede, o INE não publica preços ao consumidor nem contas nacionais, e o portal de dados abertos expira. O que resta é a camada harmonizada, desenhada pelo que é — uma estimativa técnica — e nunca como um resultado venezuelano. Duas séries saem de propósito das faixas comparáveis do atlas e são desenhadas em lentes com eixo próprio: uma hiperinflação de 65.374% e uma onda de emigração de −45,5 por 1.000.",
+  "dek": "Todo número desta página vem de um editor que nomeia a sua definição — os decretos da Gaceta Oficial para o salário mínimo, e o FMI, o Banco Mundial, a OMS, o PNUD e o ACNUR para tudo o que o Estado venezuelano parou de publicar — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. É o primeiro país do atlas cujo sistema estatístico nacional está em boa parte ausente: o site do Banco Central não responde por TLS a partir desta rede, o INE não publica preços ao consumidor nem contas nacionais, e o portal de dados abertos expira. O que resta é a camada harmonizada, desenhada pelo que é — uma estimativa técnica — e nunca como um resultado venezuelano. Duas séries saem de propósito das faixas comparáveis do atlas e são desenhadas em lentes com eixo próprio: uma hiperinflação de 65.374% e uma onda de emigração de −45,5 por 1.000.",
   "notes": [
    "2026 é um ano incompleto. Os totais anuais desta página param em 2025, o último ano que os dois editores harmonizados trazem como resultado; o que vem depois é projeção e fica fora das pranchas.",
-   "O bolívar foi redenominado três vezes dentro desta janela: 1.000 bolívares viraram 1 bolívar fuerte em 2008, 100.000 bolívares fuertes viraram 1 bolívar soberano em 2018, e 1.000.000 de soberanos viraram 1 bolívar digital em 2021. Nenhum nível em moeda local é desenhado: dinheiro é parcela do PIB, dólares ou um índice, e a única série que cruza uma redenominação — o câmbio oficial — é convertida pelo divisor documentado e o diz.",
+   "O bolívar foi redenominado três vezes dentro desta janela: 1.000 bolívares viraram 1 bolívar fuerte em 2008, 100.000 bolívares fuertes viraram 1 bolívar soberano em 2018, e 1.000.000 de soberanos viraram 1 bolívar digital em 2021. Nenhum nível em moeda local é desenhado: dinheiro é parcela do PIB, dólares, dólares internacionais ou um índice. O câmbio oficial cruza uma redenominação e é convertido pelo divisor documentado; o salário mínimo é desenhado só a partir de 2022, inteiramente em bolívares digitais, a unidade em que o FMI cota a sua taxa de PPC.",
    "O câmbio e as reservas param em 2017 e os buracos ficam abertos. O Banco Central parou de publicar numa rota que esta rede alcança, e nenhum câmbio paralelo ou de mercado é usado: um câmbio paralelo não é uma estatística oficial.",
    "O crescimento, o saldo total e o saldo comercial são desenhados nas escalas compartilhadas do atlas, que foram alargadas para este país e regeneradas para todos os pares, de modo que uma economia colapsada registra no comparador em vez de ficar comprimida numa faixa feita para ciclos econômicos.",
    "Dois painéis são lentes e o dizem na cara. A inflação é desenhada em eixo logarítmico — a estimativa técnica do FMI para toda a janela e o INPC do BCV como linha curta separada até 2016 — porque nenhum eixo linear sustenta 65.374% ao lado de uma deflação de 2% sem cortar o pico ou achatar vinte anos numa linha. A migração líquida é desenhada em eixo próprio pela mesma razão: −45,5 por 1.000 em 2018 é uma onda de emigração, não uma taxa migratória.",
    "Dois editores, duas linhas: o crescimento real, o PIB em dólares e o desemprego são desenhados do Banco Mundial e do Fundo onde ambos existem, com rótulo, porque a Venezuela não entrega contas nacionais e as duas são estimativas independentes da mesma série reconstruída. A distância entre as duas linhas do PIB em dólares é qual câmbio oficial cada um usou, não uma revisão.",
    "A população é o modelo da ONU, não uma contagem: não há censo desde 2011. É o denominador de cada taxa por 1.000 destas pranchas, e a queda de 2016–2021 é emigração modelada.",
-   "Duas costuras estão anotadas em vez de suavizadas: a costura de inflação de 2009, onde o INPC reconstruído do BCV diz 27,08% e o Fundo não seguiu a revisão e diz 26,00%; e o salto do suicídio de 2016, de 6,1 para 10,5 por 100.000, que é uma mudança de edição da estimativa da OMS e não de comportamento.",
-   "O Gini é a única série nacional que atravessa toda a janela, e é quase plano através do maior colapso econômico da história moderna da região. Isso é a afirmação do editor, não uma descoberta deste atlas: o INE não documenta nem a cobertura da pesquisa nem a sua não resposta nos anos de emigração, e a pesquisa universitária independente que reporta desigualdade muito maior não é uma estatística oficial e não é usada.",
+   "Uma costura está anotada em vez de suavizada: a costura de inflação de 2009, onde o INPC reconstruído do BCV diz 27,08% e o Fundo não seguiu a revisão e diz 26,00%.",
+   "A desigualdade é desenhada pela régua comum do atlas, o Gini do PIP do Banco Mundial sobre as mesmas linhas de pesquisa que a pobreza, e o PIP tem uma só pesquisa venezuelana na janela: 44,7 em 2006. O Gini do próprio INE, a única série nacional que atravessa toda a janela e que é quase plano através do colapso, é mantido nos dados mas não é mais desenhado: é a afirmação do editor, a cobertura e a não resposta da sua pesquisa nos anos de emigração não são documentadas, e a pesquisa universitária independente que reporta desigualdade muito maior não é uma estatística oficial e não é usada.",
    "As pranchas são desenhadas nas três línguas em que este país publica — espanhol, inglês e português — e esta página também."
   ],
   "unavailable": [
@@ -225,11 +249,15 @@
    },
    {
     "term": "Crédito",
-    "detail": "A prancha não tem nenhum painel que possa preencher. O crédito total do BIS devolve HTTP 404 para a chave venezuelana enquanto a mesma chave americana responde 200, então a Venezuela não é país informante e não há série harmonizada de crédito às famílias; o BCV é inalcançável; a SUDEBAN não publica estatísticas bancárias legíveis por máquina. A prancha não é publicada em vez de publicada como quatro molduras vazias."
+    "detail": "A prancha não tem nenhum painel que possa preencher. O crédito total do BIS devolve HTTP 404 para a chave venezuelana enquanto a mesma chave americana responde 200, então a Venezuela não é país informante e não há série harmonizada de crédito às famílias; o BCV é inalcançável; a SUDEBAN não publica estatísticas bancárias legíveis por máquina. A prancha não é publicada em vez de publicada como quatro molduras vazias. A taxa de empréstimos inadimplentes que o atlas usa nos demais países (Indicadores de Solidez Financeira do FMI, via Banco Mundial) também não tem nenhuma observação venezuelana (verificado em 7 de dezembro de 2026)."
    },
    {
-    "term": "Pobreza depois de 2006 e salário mínimo",
-    "detail": "O painel de pobreza mostra a linha comum do atlas, US$ 15 e US$ 8,30 por dia por pessoa em PPC de 2021, do PIP do Banco Mundial, mas o PIP não tem nenhuma pesquisa domiciliar venezuelana posterior a 2006 (verificado em 7 de dezembro de 2026), então dentro da janela é uma única leitura de 2006: 72,4% abaixo de US$ 15 e 43,4% abaixo de US$ 8,30. Nada é levado adiante. O INE não publica nenhum tabulado de pobreza, e os números da ENCOVI muito citados são uma pesquisa universitária, não uma estatística oficial, e não os substituem. O salário mínimo é fixado em bolívares ao longo de três redenominações, o câmbio oficial que o converteria em dólares por mês para em 2017, e o editor da Gaceta não resolve em DNS."
+    "term": "Pobreza e desigualdade depois de 2006",
+    "detail": "O painel de pobreza mostra a linha comum do atlas, US$ 15 e US$ 8,30 por dia por pessoa em PPC de 2021, do PIP do Banco Mundial, mas o PIP não tem nenhuma pesquisa domiciliar venezuelana posterior a 2006 (verificado em 7 de dezembro de 2026), então dentro da janela é uma única leitura de 2006: 72,4% abaixo de US$ 15 e 43,4% abaixo de US$ 8,30. Nada é levado adiante. O INE não publica nenhum tabulado de pobreza, e os números da ENCOVI muito citados são uma pesquisa universitária, não uma estatística oficial, e não os substituem. O painel do Gini tem a mesma única pesquisa de 2006 (44,7)."
+   },
+   {
+    "term": "Salário mínimo antes de 2022",
+    "detail": "O painel do salário mínimo converte o salário mínimo legal pela paridade de poder de compra do FMI, que o FMI cota de forma utilizável só a partir de 2021. O próprio 2021 não é desenhado: o seu nível de janeiro a abril foi anunciado mas nunca publicado na Gaceta. O servidor da Gaceta Oficial não resolve em DNS (verificado em 7 de dezembro de 2026), então os níveis de 2022 a 2025 são transcritos do Decreto 4.653 (Gaceta 6.691 Extraordinário: 130 bolívares a partir de 15 de março de 2022) e conferidos com as linhas legais da ILOSTAT. Só o salário é convertido: o cestaticket e os bônus não são salário."
    },
    {
     "term": "O orçamento funcional, COFOG e o investimento público",
@@ -254,8 +282,16 @@
   ],
   "colophon": [
    {
+    "term": "PIB por pessoa",
+    "detail": "FMI WEO outubro 2026, PIB por pessoa em paridade de poder de compra (PPPPC), dólares internacionais correntes. O número em dólares correntes do Banco Mundial é a leitura do cabeçalho."
+   },
+   {
     "term": "Desigualdade de renda",
-    "detail": "Instituto Nacional de Estatística, «Tabulados — Coeficiente GINI», pesquisa domiciliar; o índice 0–1 da planilha é desenhado em pontos de 0–100. O Gini harmonizado do Banco Mundial é mantido como verificação de um ponto para 2006, não como linha."
+    "detail": "Plataforma de Pobreza e Desigualdade do Banco Mundial, o Gini sobre as mesmas linhas de pesquisa que o painel de pobreza: uma pesquisa venezuelana na janela, 2006. O Gini da pesquisa domiciliar do INE é mantido nos dados e não é desenhado."
+   },
+   {
+    "term": "Salário mínimo",
+    "detail": "O salário mínimo legal dos decretos da Gaceta Oficial, conferido com a ILOSTAT, como o pagamento do ano com os 30 dias de utilidades (um décimo terceiro) ÷ 12, dividido pela taxa de conversão de PPC implícita do FMI WEO."
    },
    {
     "term": "Contas nacionais, preços, trabalho",
@@ -283,7 +319,7 @@
    },
    {
     "term": "Violência e mortes no trânsito",
-    "detail": "UNODC (VC.IHR.PSRC.P5) e OMS (SH.STA.SUIC.P5, SH.STA.TRAF.P5) via Banco Mundial. Os editores nacionais — o CICPC para homicídios e o INE para causas de morte — não são alcançáveis como séries legíveis por máquina."
+    "detail": "UNODC (VC.IHR.PSRC.P5) via Banco Mundial para os homicídios; o Observatório Global da Saúde da OMS diretamente para a taxa de suicídio padronizada por idade (MH_12) e a estimativa de mortes no trânsito (RS_198). Os editores nacionais — o CICPC para homicídios e o INE para causas de morte — não são alcançáveis como séries legíveis por máquina."
    }
   ]
  }

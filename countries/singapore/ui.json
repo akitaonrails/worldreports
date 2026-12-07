@@ -4,7 +4,7 @@
   "dek": "Every figure on this page comes from a publisher that names its definition — the Singapore Department of Statistics for the national accounts, prices, population, vital statistics, crime and household finances, and the IMF, World Bank, UNDP and BIS for the harmonised layer — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. Singapore is a city and a state at once, and three of the atlas's usual frames break on it: exports of goods and services run at 178% of GDP because a port re-exports what it imports, gross debt near 166% of GDP is issued against assets rather than as a burden, and there is no policy interest rate at all — MAS manages a trade-weighted exchange-rate band. Each of those is said on the panel that draws it. Gaps are gaps: a slot with no official number says which route was tried and why the number is not there.",
   "notes": [
    "2026 is a partial year. Annual totals stop at 2025; what 2026 carries is what is genuinely a point reading — the mid-2026 population, the end-June 2026 unemployment rate and the mid-2026 pass-type shares — and those points are dashed.",
-   "The population is three populations, and every rate names the one it divides by. Vital rates (births, deaths, fertility) are per RESIDENT, the publisher's own definition. Murder, suicide, road deaths and every crime rate here are per EVERYONE PRESENT, because those counts cover everyone in Singapore; the same total in 2025 is 6,111,175 people against 4,204,515 residents.",
+   "The population is three populations, and every rate names the one it divides by. Vital rates (births, deaths, fertility) are per RESIDENT, the publisher's own definition. Murder and every crime rate here are per EVERYONE PRESENT, because those counts cover everyone in Singapore (the suicide and road-death panels draw the WHO's estimates, on the WHO's own population basis); the same total in 2025 is 6,111,175 people against 4,204,515 residents.",
    "Public finances are on two different year bases and are never joined. The general-government line (revenue, balance, debt, expenditure) is on calendar years from the IMF. The national budget, staged but drawn only where a panel says so, is on 1 April to 31 March and labelled by the starting year: FY2025 ran to 31 March 2026, and FY2026 is a budget estimate, not an outturn.",
    "Gross debt is drawn gross with no asset offset, and the panel says so. The Singapore Government Securities behind it are issued to hold CPF Board liabilities and to build the reserves that fund the Net Investment Returns Contribution; the government publishes no net-debt series on any route probed, so the ratio is real and the reading of a debt crisis would not be.",
    "There is no policy interest rate in Singapore. MAS sets the slope, width and level of the Singapore dollar's trade-weighted band, so the markets plate keeps that slot pending rather than importing the Fed funds rate or relabelling SORA, which is a money-market benchmark the publisher reports.",
@@ -31,8 +31,8 @@
     "detail": "No government fixed-capital-formation series is published. The capital budget — development expenditure — is on a 1 April to 31 March year with no published fiscal-year GDP, and a fiscal-year flow is not put over a calendar-year GDP here. The internationally comparable whole-economy investment rate is drawn."
    },
    {
-    "term": "Bank lending rate and non-performing loans",
-    "detail": "MAS's statistics API serves an HTML maintenance page under HTTP 200 (or a 404 with an HTML body) from this network — an HTML failure served as success, which is not parsed or cached. That blocks the household lending rate and the NPL ratio, and also MAS core inflation and the S$NEER band itself. Retry is one fetch from an unblocked network."
+    "term": "Bank lending rate",
+    "detail": "MAS's statistics API serves an HTML maintenance page under HTTP 200 (or a 404 with an HTML body) from this network — an HTML failure served as success, which is not parsed or cached. That blocks the household lending rate, and also MAS core inflation and the S$NEER band itself. Retry is one fetch from an unblocked network. The non-performing-loan panel no longer depends on it: it draws the IMF Financial Soundness Indicators ratio via the World Bank, which Singapore reported for 2008–2019 only; later years are left blank, not filled."
    },
    {
     "term": "Straits Times Index",
@@ -43,8 +43,8 @@
     "detail": "Transparency International's workbook answers 403 (S3 AccessDenied) to this network, with and without a browser User-Agent and following redirects. No proxy is substituted for a perception index."
    },
    {
-    "term": "World Bank Gini comparison",
-    "detail": "The World Bank's SI.POV.GINI returns an empty series for Singapore, so the inequality panel has no international comparison line. The national series prints six coefficients; the two drawn are before and after taxes and transfers among resident employed households, and the 6.7-point gap between them is the transfers' effect."
+    "term": "Inequality at the common yardstick (Gini)",
+    "detail": "The atlas compares inequality with one publisher's Gini, the World Bank PIP coefficient read off the same survey rows as the poverty panel. Singapore is not covered by PIP: its API answers 404 for SGP (checked 7 December 2026) and SI.POV.GINI returns an empty series, so the canonical Gini slot stays pending. SingStat's own coefficients are a different measure — employment income per household member among resident employed households, which leaves out investment income and non-working households — so they are not substituted; the people lens draws them, 42.6 before and 35.9 after taxes and transfers in 2025."
    },
    {
     "term": "Poverty at a common line",
@@ -52,7 +52,7 @@
    },
    {
     "term": "Statutory minimum wage",
-    "detail": "Not applicable: Singapore has no national minimum wage. The Progressive Wage Model sets sectoral floors for cleaning, security, landscaping and lift maintenance, and the Local Qualifying Salary governs work-pass quotas; neither is a national minimum wage and neither is converted into one."
+    "detail": "Not applicable: Singapore has no national minimum wage, so the minimum wage at PPP has nothing to convert. The Progressive Wage Model sets mandatory floors by sector and occupation — cleaning, security, landscaping, lift and escalator maintenance, retail, food services, waste management, and administrators and drivers among others — and the Local Qualifying Salary applies to firms hiring foreign workers; neither is a national minimum wage and neither is converted into one."
    },
    {
     "term": "COVID-19 deaths",
@@ -95,7 +95,7 @@
   "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o Departamento de Estatística de Singapura para as contas nacionais, os preços, a população, as estatísticas vitais, a criminalidade e as finanças das famílias, e o FMI, o Banco Mundial, o PNUD e o BIS para a camada harmonizada — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. Singapura é cidade e Estado ao mesmo tempo, e três das molduras habituais do atlas quebram aqui: as exportações de bens e serviços somam 178% do PIB porque um porto reexporta o que importa, a dívida bruta perto de 166% do PIB é emitida contra ativos e não como fardo, e não existe taxa básica de juros alguma — o MAS administra uma banda cambial ponderada pelo comércio. Cada uma dessas coisas está dita no painel que a desenha. Lacuna é lacuna: uma vaga sem número oficial diz qual rota foi tentada e por que o número não está ali.",
   "notes": [
    "2026 é um ano incompleto. Os totais anuais param em 2025; o que 2026 traz é o que é de fato leitura pontual — a população de meados de 2026, o desemprego de fim de junho de 2026 e a composição dos passes em meados de 2026 — e esses pontos aparecem tracejados.",
-   "A população são três populações, e cada taxa nomeia por qual delas divide. As taxas vitais (nascimentos, mortes, fecundidade) são por RESIDENTE, a definição do próprio editor. Homicídio, suicídio, mortes no trânsito e toda taxa de criminalidade aqui são por TODOS OS PRESENTES, porque essas contagens cobrem todas as pessoas em Singapura; o mesmo total em 2025 é 6.111.175 pessoas contra 4.204.515 residentes.",
+   "A população são três populações, e cada taxa nomeia por qual delas divide. As taxas vitais (nascimentos, mortes, fecundidade) são por RESIDENTE, a definição do próprio editor. Homicídio e toda taxa de criminalidade aqui são por TODOS OS PRESENTES, porque essas contagens cobrem todas as pessoas em Singapura (os painéis de suicídio e de trânsito trazem as estimativas da OMS, na base populacional da própria OMS); o mesmo total em 2025 é 6.111.175 pessoas contra 4.204.515 residentes.",
    "As finanças públicas estão em duas bases anuais diferentes e nunca são unidas. A linha do governo geral (receita, saldo, dívida, despesa) é em anos civis, do FMI. O orçamento nacional, preparado mas desenhado só onde um painel o diz, é de 1º de abril a 31 de março e rotulado pelo ano de início: o exercício de 2025 foi até 31 de março de 2026, e o de 2026 é estimativa orçamentária, não execução.",
    "A dívida bruta é desenhada bruta, sem compensação de ativos, e o painel diz isso. Os títulos do governo por trás dela são emitidos para sustentar passivos do CPF e formar as reservas que financiam a Contribuição de Retorno sobre Investimentos Líquidos; o governo não publica série de dívida líquida em nenhuma rota sondada, então a razão é real e a leitura de crise de dívida não seria.",
    "Não existe taxa básica de juros em Singapura. O MAS define a inclinação, a largura e o nível da banda cambial ponderada pelo comércio, por isso a prancha de mercados mantém essa vaga pendente em vez de importar o juro do Fed ou renomear a SORA, que é uma referência de mercado monetário publicada pelo editor.",
@@ -122,8 +122,8 @@
     "detail": "Não há série publicada de formação bruta de capital fixo do governo. O orçamento de capital — despesa de desenvolvimento — é de 1º de abril a 31 de março, sem PIB do exercício publicado, e um fluxo de exercício não é colocado sobre um PIB de ano civil aqui. A taxa de investimento da economia inteira, comparável internacionalmente, é desenhada."
    },
    {
-    "term": "Taxa de crédito bancário e inadimplência",
-    "detail": "A API de estatísticas do MAS serve uma página HTML de manutenção sob HTTP 200 (ou um 404 com corpo HTML) a partir desta rede — uma falha em HTML servida como sucesso, que não é interpretada nem guardada. Isso bloqueia a taxa de crédito às famílias e o índice de inadimplência, e também a inflação núcleo do MAS e a própria banda S$NEER. A nova tentativa é uma busca a partir de uma rede desbloqueada."
+    "term": "Taxa de crédito bancário",
+    "detail": "A API de estatísticas do MAS serve uma página HTML de manutenção sob HTTP 200 (ou um 404 com corpo HTML) a partir desta rede — uma falha em HTML servida como sucesso, que não é interpretada nem guardada. Isso bloqueia a taxa de crédito às famílias, e também a inflação núcleo do MAS e a própria banda S$NEER. A nova tentativa é uma busca a partir de uma rede desbloqueada. O painel de inadimplência não depende mais dela: traz o índice dos Indicadores de Solidez Financeira do FMI via Banco Mundial, que Singapura informou só para 2008–2019; os anos seguintes ficam em branco, não preenchidos."
    },
    {
     "term": "Índice Straits Times",
@@ -134,8 +134,8 @@
     "detail": "A planilha da Transparency International responde 403 (S3 AccessDenied) a esta rede, com e sem User-Agent de navegador e seguindo redirecionamentos. Nenhum substituto é usado para um índice de percepção."
    },
    {
-    "term": "Comparação do Gini do Banco Mundial",
-    "detail": "O SI.POV.GINI do Banco Mundial devolve série vazia para Singapura, então o painel de desigualdade não tem linha internacional de comparação. A série nacional imprime seis coeficientes; os dois desenhados são antes e depois de impostos e transferências entre famílias residentes ocupadas, e a diferença de 6,7 pontos entre eles é o efeito das transferências."
+    "term": "Desigualdade pelo padrão comum (Gini)",
+    "detail": "O atlas compara a desigualdade pelo Gini de um único editor, o coeficiente do PIP do Banco Mundial lido nas mesmas linhas de pesquisa do painel de pobreza. Singapura não é coberta pelo PIP: a API responde 404 para SGP (verificado em 7 de dezembro de 2026) e o SI.POV.GINI devolve série vazia, então a vaga canônica do Gini fica pendente. Os coeficientes do próprio SingStat são outra medida — renda do trabalho por membro entre famílias residentes ocupadas, que deixa de fora a renda de investimentos e as famílias sem ocupados —, então não são colocados no lugar; a lente de pessoas os desenha, 42,6 antes e 35,9 depois de impostos e transferências em 2025."
    },
    {
     "term": "Pobreza por uma linha comum",
@@ -143,7 +143,7 @@
    },
    {
     "term": "Salário mínimo legal",
-    "detail": "Não se aplica: Singapura não tem salário mínimo nacional. O Modelo de Salário Progressivo fixa pisos setoriais para limpeza, segurança, paisagismo e manutenção de elevadores, e o Salário Local Qualificador rege as cotas de vistos de trabalho; nenhum dos dois é salário mínimo nacional e nenhum é convertido em um."
+    "detail": "Não se aplica: Singapura não tem salário mínimo nacional, então o salário mínimo em PPC não tem o que converter. O Modelo de Salário Progressivo fixa pisos obrigatórios por setor e ocupação — limpeza, segurança, paisagismo, manutenção de elevadores e escadas rolantes, varejo, alimentação, gestão de resíduos, e administrativos e motoristas, entre outros — e o Salário Local Qualificador vale para empresas que contratam estrangeiros; nenhum dos dois é salário mínimo nacional e nenhum é convertido em um."
    },
    {
     "term": "Mortes por COVID-19",

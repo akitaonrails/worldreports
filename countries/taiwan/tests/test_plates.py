@@ -41,6 +41,30 @@ def by_year(rel: str, key: str = "year") -> dict[int, dict]:
     return {int(r[key]): r for r in rows(rel)}
 
 
+def commented(rel: str) -> dict[int, dict]:
+    """{year: row} of a curated file that opens with '#' provenance lines."""
+    with (DATA / rel).open(encoding="utf-8") as fh:
+        return {int(r["year"]): r for r in csv.DictReader(
+            ln for ln in fh if not ln.startswith("#"))}
+
+
+def common(plate_name: str, key: str) -> dict[int, float]:
+    """{year: value} of a slot's common-yardstick line (gid '<key>.common'),
+    every segment, and assert nothing else in the slot carries a label."""
+    from core import spine
+    ax = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator).ax
+    out = {}
+    for ln in ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update(zip(map(int, ln.get_xdata()),
+                           map(float, ln.get_ydata())))
+        else:
+            assert ln.get_label().startswith("_"), \
+                f"{key}: a second labelled line {ln.get_label()!r}"
+    assert out, f"{key}: the common line is missing"
+    return out
+
+
 def texts(plate_name: str, panel: str) -> list[str]:
     return plate(SLUG, plate_name).panel(panel).texts()
 
@@ -49,7 +73,8 @@ def is_pending(plate_name: str, panel: str) -> None:
     """A parked slot shows the pending marker and draws no data line."""
     p = plate(SLUG, plate_name).panel(panel)
     joined = " ".join(p.texts()).lower()
-    assert "pending" in joined, f"{plate_name}/{panel} no longer says pending"
+    assert "data not available" in joined, \
+        f"{plate_name}/{panel} lost its pending marker"
     assert not p.lines(), f"{plate_name}/{panel} grew an un-sourced line"
 
 
@@ -81,10 +106,18 @@ def test_two_inflation_publishers_are_never_spliced():
     assert 2009 in d and 2009 in c and d[2009] != c[2009]
 
 
-def test_gdp_per_person_is_the_published_column():
-    g = by_year("economy/gdp.csv")
-    assert num(g[2025], "gdp_per_capita_usd") == 39515
-    assert "39,515" in " ".join(texts("plate_economy", "GDP per person"))
+def test_gdp_per_person_is_the_imf_ppp_common_line():
+    """Economy slot 2 draws the IMF WEO PPP figure, every year as staged,
+    and nothing after IMF_LAST_ACTUAL; DGBAS's US$ column stays for the
+    headline only."""
+    from core import spine
+    imf = commented("common/imf_ppp.csv")
+    drawn = common("plate_economy", "economy.gdp_per_person")
+    assert drawn == {y: num(r, "gdp_per_person_ppp_intl")
+                     for y, r in imf.items()}
+    assert max(drawn) == spine.IMF_LAST_ACTUAL == 2025
+    assert drawn[2006] == 29769 and drawn[2025] == 90256
+    assert num(by_year("economy/gdp.csv")[2025], "gdp_per_capita_usd") == 39515
 
 
 def test_unemployment_uses_dgbas_total_annual_rate():
@@ -106,11 +139,35 @@ def test_revenue_and_expenditure_endpoints():
 
 
 def test_debt_peak_and_descent():
+    """The central-government i0232 line is still drawn, as the second one."""
     d = by_year("fiscal/debt_central.csv")
     drawn = plate(SLUG, "plate_fiscal").panel("Gross debt").points("Central government")
     pk = max(drawn.items(), key=lambda t: t[1])
     assert pk == (2012.0, pytest.approx(34.0))
     assert drawn[2025.0] == pytest.approx(num(d[2025], "debt_central_pct_gdp"))
+
+
+def test_gross_debt_main_line_is_imf_general_government():
+    """fiscal.debt is canonical general-government debt (PLATE_SPINE.md):
+    the IMF WEO GGXWDG_NGDP line is drawn first and solid; the MOF central
+    perimeter rides beside it, dotted, and is never spliced into it."""
+    g = commented("fiscal/debt_gg.csv")
+    assert sorted(g) == list(range(2006, 2026))          # no projections
+    assert num(g[2012], "gg_gross_debt_pct_gdp") == pytest.approx(39.2)
+    assert num(g[2025], "gg_gross_debt_pct_gdp") == pytest.approx(23.6)
+    panel = plate(SLUG, "plate_fiscal").panel("Gross debt")
+    labelled = [ln for ln in panel.data_lines()
+                if not ln.get_label().startswith("_")]
+    assert "General government" in labelled[0].get_label()
+    assert labelled[0].get_linestyle() == "-"
+    central = next(ln for ln in labelled if "Central" in ln.get_label())
+    assert central.get_linestyle() != "-"
+    drawn = panel.points("General government")
+    assert drawn[2025.0] == pytest.approx(23.6)
+    assert max(drawn.items(), key=lambda t: t[1]) == (2012.0, pytest.approx(39.2))
+    c = by_year("fiscal/debt_central.csv")
+    for y in g:                       # a wider perimeter, every year
+        assert num(g[y], "gg_gross_debt_pct_gdp") > num(c[y], "debt_central_pct_gdp")
 
 
 def test_primary_balance_arithmetic():
@@ -273,6 +330,13 @@ def test_building_loans_are_developer_credit():
     assert "14.0% in 2023" in " ".join(texts("plate_credit", "developers"))
 
 
+def test_npl_slot_is_pending_not_the_cbc_ratio():
+    """The IMF FSI ratio has no Taiwan row; the CBC overdue ratio is a
+    national definition and must not stand in for it."""
+    is_pending("plate_credit", "Non-performing loans")
+    assert not (DATA / "common/wb_npl.csv").exists()
+
+
 def test_npl_and_policy_rate_points():
     npl = by_year("credit/npl.csv")
     pol = by_year("markets/policy_rate.csv")
@@ -380,14 +444,14 @@ def test_covid_cause_line_stays_parked():
 
 
 # ------------------------------------------------------------------ security
-def test_suicide_floor_and_current():
+def test_crude_certificate_suicide_rides_in_the_lens():
     mo = by_year("mortality/causes_of_death.csv")
     pop = by_year("demography/population.csv")
-    drawn = plate(SLUG, "plate_security").panel("Suicide rate").points("Certificates")
+    drawn = plate(SLUG, "plate_security").panel("death certificates").points("Suicide")
     lo = min(drawn.items(), key=lambda t: t[1])
     assert lo[0] == 2011.0 and lo[1] == pytest.approx(15.1, abs=0.05)
     assert drawn[2025.0] == pytest.approx(num(mo[2025], "deaths_suicide") / int(pop[2025]["population"]) * 1e5, abs=0.05)
-    assert "15.1 in 2011" in " ".join(texts("plate_security", "Suicide rate"))
+    assert drawn[2025.0] == pytest.approx(16.9, abs=0.05)
 
 
 def test_accident_lens_per_100k():
@@ -395,14 +459,18 @@ def test_accident_lens_per_100k():
     pop = by_year("demography/population.csv")
     want = num(mo[2009], "deaths_accidents") / int(pop[2009]["population"]) * 1e5
     assert want == pytest.approx(31.9, abs=0.1)
-    assert "31.9 in 2009" in " ".join(texts("plate_security", "accidental deaths"))
+    drawn = plate(SLUG, "plate_security").panel("death certificates").points("Accidents")
+    assert drawn[2009.0] == pytest.approx(want)
 
 
-def test_homicide_and_road_deaths_stay_parked():
-    """The NPA series is walled; road deaths stay out of a per-100k panel
-    rather than being divided by an unstated denominator."""
+def test_homicide_suicide_and_road_deaths_stay_parked():
+    """The NPA series is walled; the WHO publishes no age-standardised
+    suicide or road-death estimate for Taiwan, and the crude certificate
+    rate does not stand in for either."""
     is_pending("plate_security", "Homicide")
+    is_pending("plate_security", "Suicide rate, age-standardised")
     is_pending("plate_security", "Road traffic deaths")
+    assert not (DATA / "common/who_gho.csv").exists()
 
 
 # --------------------------------------------------------------------- world
@@ -450,9 +518,28 @@ def test_people_definitions_and_wage_conversion():
     assert num(w[2025], "monthly_usd_at_avg_fx") == pytest.approx(
         num(w[2025], "monthly_ntd_calendar_average")
         / num(fx[2025], "avg_fx_ntd_per_usd"), abs=0.01)
-    drawn = plate(SLUG, "plate_people")
-    assert drawn.panel("Gini").points("DGBAS")[2025.0] == pytest.approx(34.1)
-    assert drawn.panel("minimum wage").points("Calendar-average")[2025.0] == pytest.approx(916.64)
+
+
+def test_gini_is_the_pip_common_line():
+    pip = commented("people/poverty_pip.csv")
+    drawn = common("plate_people", "people.gini")
+    assert drawn == {y: num(r, "gini") for y, r in pip.items()}
+    assert drawn[2021] == 31.6 and min(drawn) == 2007
+
+
+def test_minimum_wage_at_ppp():
+    """12 statutory monthly payments a year (no statutory 13th) ÷ 12, over
+    the IMF PPPEX rate of the same year: NT$28,590 / 13.655 in 2025."""
+    w = by_year("people/minimum_wage.csv")
+    imf = commented("common/imf_ppp.csv")
+    drawn = common("plate_people", "people.minimum_wage")
+    for y in drawn:
+        assert drawn[y] == pytest.approx(
+            num(w[y], "monthly_ntd_calendar_average") * 12 / 12
+            / num(imf[y], "ppp_lcu_per_intl"))
+    assert drawn[2025] == pytest.approx(28590 / 13.655) == pytest.approx(2093.7, abs=0.05)
+    assert drawn[2006] == pytest.approx(858.0, abs=0.05)
+    assert max(drawn) == 2025 and 2026 not in drawn
 
 
 def test_pip_covers_taiwan_and_the_dgbas_measure_moved_to_the_lens():

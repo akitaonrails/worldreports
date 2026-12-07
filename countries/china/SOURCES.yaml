@@ -95,7 +95,7 @@ economy:
     url: "https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.PCAP.CD?date=2006:2025&format=json"
     refreshed_by: "fetch/fetch_harmonised.py → sidecar economy/gdp_pc_usd_from_wb.csv; curated staged from it, values unchanged (2026-10-22)"
     official: false
-    notes: "VERIFIED. 2025 = US$13,861.97 per person (current US$, harmonised)."
+    notes: "VERIFIED. 2025 = US$13,861.97 per person (current US$, harmonised). Since 2026-12-07 it feeds only the headline figure (labelled US$); economy slot 2 draws the IMF PPP yardstick in common/imf_ppp.csv."
   gdp_pc_usd_from_wb.csv:
     source: World Bank — NY.GDP.PCAP.CD
     url: "https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.PCAP.CD?format=json&per_page=200&date=2005:2026"
@@ -368,7 +368,9 @@ people:
       the nulls stay null (a hole is a hole). 2006-2007 and 2009 are holes in
       the WB series too. The NBS Gini (pending, 403-blocked; last published
       ~2022) is a different income definition on a different survey and would
-      join as its own labelled column; two columns, never spliced.
+      join as its own labelled column; two columns, never spliced. Since
+      2026-12-07 no longer drawn: people slot 1 draws the gini column of
+      poverty_pip.csv (the same PIP numbers, on the poverty panel's rows).
   gini_intl_from_wb.csv:
     source: World Bank — SI.POV.GINI
     url: "https://api.worldbank.org/v2/country/CHN/indicator/SI.POV.GINI?format=json&per_page=200&date=2005:2026"
@@ -412,7 +414,10 @@ people:
       comparability spell in 2013, so the panel breaks the line between
       2012 and 2013. Survey years 2008, 2010-2022; 2009 and 2023+ stay
       missing. VERIFIED: 2022 57.0% below US$15 and 21.3% below US$8.30
-      (the latter equal to poverty_intl.csv / SI.POV.UMIC).
+      (the latter equal to poverty_intl.csv / SI.POV.UMIC). The gini column
+      (PIP Gini × 100, consumption per person, same rows) feeds people slot
+      1, the common Gini yardstick, broken at the same 2013 spell: 2008
+      42.9, 2022 36.0.
   poverty_pip_from_wb.csv:
     source: World Bank PIP API, release 20260922_2021_01_02_PROD
     url: "https://api.worldbank.org/pip/v1/pip?country=CHN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
@@ -608,7 +613,9 @@ credit:
       crisis story reads it as an undercount, and the plate says so without
       adjusting the number. The CBIRC/CNFA national series is not in an
       accessible machine form (pending); BIS household credit for China is
-      is staged separately from BIS; it is not an arrears series.
+      is staged separately from BIS; it is not an arrears series. Since
+      2026-12-07 no longer drawn: credit slot 3 and the chapter card read the
+      same code from common/wb_npl.csv.
   npl_intl_from_wb.csv:
     source: World Bank — FB.AST.NPER.ZS
     url: "https://api.worldbank.org/v2/country/CHN/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2005:2026"
@@ -634,13 +641,83 @@ security:
       years. This replaces the Phase A expectation of "likely none": the
       UNODC/WHO estimates DO cover China, and they — not scraped police
       figures — are what the chapter draws (see the pending entry, amended
-      by observation).
+      by observation). Since 2026-12-07 only the homicide column is drawn;
+      the suicide and road-death slots read the WHO GHO directly
+      (common/who_gho.csv), which runs to 2023.
   security_intl_from_wb.csv:
     source: World Bank — VC.IHR.PSRC.P5, SH.STA.SUIC.P5, SH.STA.TRAF.P5
     url: "https://api.worldbank.org/v2/country/CHN/indicator/VC.IHR.PSRC.P5?format=json&per_page=200&date=2005:2026"
     refreshed_by: fetch/fetch_harmonised.py
     official: false
     notes: "Fetcher sidecar behind security_intl.csv; each series keeps its own end year."
+
+# --------------------------------------------------------------------------
+# common — the spine's common yardsticks (PLATE_SPINE.md "Common
+# yardsticks", core/spine.py COMMON): one publisher for every country, drawn
+# alone in its slot. Fetched 2026-12-07 and promoted unchanged.
+# --------------------------------------------------------------------------
+common:
+  imf_ppp.csv:
+    source: IMF — World Economic Outlook (October 2026) via DataMapper, PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, CNY per international $), CHN
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/CHN"
+    refreshed_by: "fetch/fetch_imf_ppp.py → sidecar common/imf_ppp_from_imf.csv; promoted with values unchanged (2026-12-07)"
+    official: false
+    notes: >-
+      Economy slot 2 draws gdp_per_person_ppp_intl as published: output per
+      person at purchasing-power parity, current international dollars,
+      mainland China. PPPEX endpoint:
+      https://www.imf.org/external/datamapper/api/v1/PPPEX/CHN. DataMapper
+      serves staff projections to 2031; the fetcher keeps years up to
+      spine.IMF_LAST_ACTUAL (2025) only, and 2025 can still be an IMF
+      estimate. VERIFIED: 2025 29,369 intl $ (2006 5,302); PPPEX 2025 3.398
+      CNY per intl $. ppp_lcu_per_intl is staged for the minimum-wage slot
+      but not used: China has no statutory national minimum wage to convert
+      (that slot is pending). The current-US$ reading (economy/gdp_pc_usd.csv)
+      is not substituted and is no longer drawn on the plate.
+  imf_ppp_from_imf.csv:
+    source: IMF DataMapper — PPPPC + PPPEX, CHN
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/CHN"
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: "Fetcher sidecar behind imf_ppp.csv; projections after 2025 are never written."
+  wb_npl.csv:
+    source: IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (non-performing loans, % of total gross loans, deposit takers), CHN
+    url: "https://api.worldbank.org/v2/country/CHN/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    refreshed_by: "fetch/fetch_wb_npl.py → sidecar common/wb_npl_from_wb.csv; promoted with values unchanged (2026-12-07)"
+    official: false
+    notes: >-
+      Credit slot 3. The FSI Guide's definition (90 days past due or
+      unlikely to be repaid), deposit takers, end-year. Annual 2010-2024;
+      VERIFIED 2019 1.86, 2024 1.50. These are the regulators' reported
+      ratios as the IMF collects them; the property-crisis literature reads
+      them as an undercount, and the atlas draws them unadjusted. Same code
+      as the older pull in credit/npl_intl.csv, which is no longer drawn.
+  wb_npl_from_wb.csv:
+    source: World Bank WDI — FB.AST.NPER.ZS, CHN
+    url: "https://api.worldbank.org/v2/country/CHN/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: "Fetcher sidecar behind wb_npl.csv; diff before adopting."
+  who_gho.csv:
+    source: WHO — Global Health Observatory, MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000, CHN
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'CHN'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: "fetch/fetch_who.py → sidecar common/who_gho_from_who.csv; promoted with values unchanged (2026-12-07)"
+    official: false
+    notes: >-
+      Security slots 2 and 3. Suicide: WHO Global Health Estimates,
+      age-standardised to the WHO world population. Road deaths: WHO
+      estimate, registered deaths corrected for under-reporting (RS_198,
+      same filter on https://ghoapi.azureedge.net/api/RS_198). Annual
+      2006-2023; VERIFIED 2023 suicide 8.0 and road deaths 17.5 per
+      100,000 (2006: 15.4 and 21.3). Replaces the WDI republication in
+      security/security_intl.csv (suicide to 2021, road deaths to 2019),
+      which is no longer drawn for these two slots.
+  who_gho_from_who.csv:
+    source: WHO GHO OData API — MH_12, RS_198, CHN, SEX_BTSX
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'CHN'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: "Fetcher sidecar behind who_gho.csv; diff before adopting."
 
 # --------------------------------------------------------------------------
 # PENDING — unreachable / not-yet-isolated publishers. Do not block; the lane

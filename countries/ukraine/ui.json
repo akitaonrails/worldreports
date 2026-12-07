@@ -23,7 +23,7 @@
    },
    {
     "term": "Credit",
-    "detail": "Tried and not usable: the IMF has no Ukraine household-debt series, the NBU's loan endpoint publishes monthly dimension slices whose mortgage and consumer components exceed their own total before 2016, its bank statistics carry provisions rather than a non-performing ratio, and data.gov.ua has no NPL dataset. The chapter stays unpublished rather than drawn from an inconsistent split."
+    "detail": "Tried and not usable: the IMF has no Ukraine household-debt series, the NBU's loan endpoint publishes monthly dimension slices whose mortgage and consumer components exceed their own total before 2016, its bank statistics carry provisions rather than a non-performing ratio, and data.gov.ua has no NPL dataset. The chapter stays unpublished rather than drawn from an inconsistent split. The IMF Financial Soundness non-performing-loan ratio (via the World Bank) is now staged for 2006–2025, but it is not drawn on its own: it reaches 54.8% in 2017, beyond the atlas's shared 0–20 scale, and its 2006–2007 values break from 2008 onward."
    },
    {
     "term": "Migration register flows",
@@ -34,8 +34,8 @@
     "detail": "Excess deaths need the registered-death count; Ukrstat's deaths dataflow is cached but its code list is not yet pinned. WHO's own API (checked 2026-10-25) carries no general COVID-19 death indicator — only in-prison statistics — and the covid19.who.int CSV endpoint now serves an HTML page, so no official series is drawn."
    },
    {
-    "term": "The minimum wage",
-    "detail": "The statutory minimum wage is set in hryvnia with no official monthly US$ series staged. Poverty is drawn at the atlas's common line from the World Bank PIP, whose last Ukrainian household survey is 2020; the war years stay missing."
+    "term": "Poverty and inequality after 2020",
+    "detail": "The World Bank PIP reads Ukraine's household living-conditions survey, and its last Ukrainian survey is 2020, so the common-line poverty panel and the Gini panel stop there; the war years stay missing rather than modelled."
    },
    {
     "term": "Corruption Perceptions Index",
@@ -89,7 +89,7 @@
    },
    {
     "term": "Кредит",
-    "detail": "Перевірено й непридатне: у МВФ немає ряду боргу домогосподарств України, кінцева точка кредитів НБУ публікує місячні зрізи, у яких іпотечна та споживча складові перевищують власний підсумок до 2016 року, банківська звітність містить резерви, а не частку непрацюючих кредитів, і на data.gov.ua набору NPL немає. Планка лишається неопублікованою, а не намальованою з неузгодженого поділу."
+    "detail": "Перевірено й непридатне: у МВФ немає ряду боргу домогосподарств України, кінцева точка кредитів НБУ публікує місячні зрізи, у яких іпотечна та споживча складові перевищують власний підсумок до 2016 року, банківська звітність містить резерви, а не частку непрацюючих кредитів, і на data.gov.ua набору NPL немає. Планка лишається неопублікованою, а не намальованою з неузгодженого поділу. Частку непрацюючих кредитів за показниками фінансової стійкості МВФ (через Світовий банк) уже зібрано за 2006–2025 роки, але окремо її не показано: у 2017 році вона сягає 54,8%, понад спільну шкалу атласу 0–20, а значення 2006–2007 років не стикуються з рядом від 2008-го."
    },
    {
     "term": "Потоки міграційного реєстру",
@@ -100,8 +100,8 @@
     "detail": "Надлишкова смертність потребує кількості зареєстрованих смертей; набір смертей Укрстату є в кеші, але його перелік кодів ще не закріплено. Власний API ВООЗ (перевірено 2026-10-25) не має загального показника смертей від COVID-19 — лише тюремну статистику, — а кінцева точка covid19.who.int тепер віддає HTML-сторінку, тож офіційного ряду не малюємо."
    },
    {
-    "term": "Мінімальна зарплата",
-    "detail": "Мінімальна зарплата встановлюється в гривні без офіційного місячного ряду в доларах. Бідність показано за єдиною межею атласу з PIP Світового банку, останнє українське обстеження домогосподарств у якому — 2020 рік; воєнні роки лишаються порожніми."
+    "term": "Бідність і нерівність після 2020 року",
+    "detail": "PIP Світового банку спирається на обстеження умов життя домогосподарств України, останнє з яких — 2020 року, тож панелі бідності за єдиною межею та коефіцієнта Джині на ньому й закінчуються; воєнні роки лишаються пропущеними, а не змодельованими."
    },
    {
     "term": "Індекс сприйняття корупції",
@@ -155,7 +155,7 @@
    },
    {
     "term": "Crédito",
-    "detail": "Testado e inutilizável: o FMI não tem série de dívida das famílias da Ucrânia, o endpoint de crédito do NBU publica fatias mensais cujos componentes de hipoteca e consumo excedem o próprio total antes de 2016, as estatísticas bancárias trazem provisões e não um índice de inadimplência, e o data.gov.ua não tem conjunto de NPL. O capítulo fica não publicado em vez de desenhado a partir de uma divisão inconsistente."
+    "detail": "Testado e inutilizável: o FMI não tem série de dívida das famílias da Ucrânia, o endpoint de crédito do NBU publica fatias mensais cujos componentes de hipoteca e consumo excedem o próprio total antes de 2016, as estatísticas bancárias trazem provisões e não um índice de inadimplência, e o data.gov.ua não tem conjunto de NPL. O capítulo fica não publicado em vez de desenhado a partir de uma divisão inconsistente. O índice de empréstimos inadimplentes dos Indicadores de Solidez Financeira do FMI (via Banco Mundial) já está preparado para 2006–2025, mas não é desenhado sozinho: chega a 54,8% em 2017, além da escala comum do atlas de 0–20, e os valores de 2006–2007 rompem com a série a partir de 2008."
    },
    {
     "term": "Fluxos do registro de migração",
@@ -166,8 +166,8 @@
     "detail": "O excesso de mortes exige a contagem de óbitos registrados; o conjunto de óbitos do Ukrstat está em cache, mas a sua lista de códigos ainda não está fixada. A própria API da OMS (verificada em 2026-10-25) não traz indicador geral de mortes por COVID-19 — apenas estatísticas prisionais — e o endpoint CSV covid19.who.int agora serve uma página HTML, então nenhuma série oficial é desenhada."
    },
    {
-    "term": "Salário mínimo",
-    "detail": "O salário mínimo legal é fixado em hryvnia sem série mensal oficial em dólares. A pobreza é desenhada pela linha comum do atlas a partir do PIP do Banco Mundial, cujo último inquérito domiciliar ucraniano é de 2020; os anos de guerra ficam em branco."
+    "term": "Pobreza e desigualdade depois de 2020",
+    "detail": "O PIP do Banco Mundial lê o inquérito de condições de vida dos domicílios da Ucrânia, cujo último levantamento é de 2020, então o painel de pobreza na linha comum e o painel do Gini param aí; os anos de guerra ficam em falta, não modelados."
    },
    {
     "term": "Índice de Percepção da Corrupção",

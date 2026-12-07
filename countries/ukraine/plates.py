@@ -31,6 +31,32 @@ def _yr(ctx, rel: str, col: str, since: int = W0):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+def _col(ctx, rel: str, col: str, since: int = W0) -> dict:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col, since)))
+
+
+def minimum_wage_year(ctx) -> dict:
+    """{year: UAH per month}: the statutory minimum in force on the first
+    of each month (every Ukrainian change takes effect on a 1st), averaged
+    over the year's twelve months, i.e. a full-time year's pay ÷ 12. Only
+    complete calendar years up to last_full_year."""
+    t = ctx.table("people/minimum_wage_schedule.csv")
+    steps = sorted(((int(d[:4]), int(d[5:7])), float(v))
+                   for d, v in zip(t["effective_from"], t["uah_per_month"]))
+    out = {}
+    for y in range(W0, ctx.LAST_FULL_YEAR + 1):
+        months = []
+        for m in range(1, 13):
+            rate = [v for ym, v in steps if ym <= (y, m)]
+            if not rate:
+                break
+            months.append(rate[-1])
+        if len(months) == 12:
+            out[y] = sum(months) / 12
+    return out
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -77,16 +103,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "World Bank national accounts; IMF WEO agrees "
           f"({_at(iy, iv, 2022):.1f}% in 2022)")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/gdp_per_person.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The dollar figure at
+    # market rates stays in world/gdp_per_person.csv (the page headline).
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _col(ctx, "common/imf_ppp.csv",
+                              "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.96, f"US$ at market rates: {_at(py, pv, 2022):,.0f} "
-          f"in 2022,\n{_at(py, pv, py[-1]):,.0f} in {py[-1]} — nominal, "
-          "not per person present")
-    _foot(p, ax, "World Bank, current US$. The UN population includes "
-          "refugees abroad")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -212,14 +238,12 @@ def plate_demography(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini")
-    ctx.line(ax, gy, gv, p.PURPLE)
-    ctx.endlabel(ax, gy, gv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.96, f"{_at(gy, gv, 2015):.1f} in 2015, "
-          f"{gv[-1]:.1f} in {gy[-1]} —\nthe household survey stopped with "
-          "the invasion", size=7.8)
-    _foot(p, ax, "World Bank (Ukrstat household survey). No 2022+ value")
+    # Common yardstick: PIP's Gini on the same HLCS rows as the poverty
+    # panel (consumption, per person); no survey after 2020.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
+    ig.add_recessions(ax, label=False)
 
     # The atlas's common absolute line (core/spine.py), from PIP's reading
     # of the Ukrstat household survey; PIP has no survey after 2020, and the
@@ -229,12 +253,18 @@ def plate_people(ctx, ig) -> None:
                             p.BLUE, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The statutory minimum is set in hryvnia (8,647 UAH\n"
-             "from 2026); no official monthly US$ series is staged, and\n"
-             "the law portal does not answer from here.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # Common yardstick: the statutory monthly minimum, averaged over the
+    # months of each year (the rate changes in steps; no 13th salary in
+    # Ukraine, so the year's pay ÷ 12 is that average), at the IMF's PPP
+    # rate for the year.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(minimum_wage_year(ctx),
+                                      _col(ctx, "common/imf_ppp.csv",
+                                           "ppp_lcu_per_intl")),
+                         p.GREEN, p, loc="upper left")
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.lens", "What the hryvnia buys — the price level "
                  "since 2006 (index 2006 = 100)")
@@ -433,24 +463,22 @@ def plate_security(ctx, ig) -> None:
           f"{hy[-1]} —\nthe UNODC series stops before the invasion")
     _foot(p, ax, "UNODC via the World Bank. No 2022+ value")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, "security/security.csv", "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The crude WDI republication stays in
+    # security/security.csv, no longer drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.96, f"{sv[0]:.1f} in {sy[0]} — one of the highest\n"
-          f"rates in the window; {sv[-1]:.1f} in {sy[-1]}")
-    _foot(p, ax, "WHO via the World Bank. No 2022+ value")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, "security/security.csv", "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD)
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _col(ctx, who, "road_deaths_per_100k"), p.GOLD, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.1f}", dy=8)
-    _note(p, ax, 0.02, 0.96, f"{rv[0]:.1f} in {ry[0]} to {rv[-1]:.1f} in "
-          f"{ry[-1]};\nthe WHO series stops there")
-    _foot(p, ax, "WHO via the World Bank")
     _finish(ctx, ig)
 
 

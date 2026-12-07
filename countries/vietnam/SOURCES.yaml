@@ -500,7 +500,9 @@ social:
       undocumented step and drawn as two segments, 2002–2019 and
       2020–2025, until the NSO's methodology note confirms the cause. The World Bank's SI.POV.GINI (2020 36.8, 2022 36.1)
       is a consumption-based Gini on its own welfare aggregate. It is a
-      different quantity on a 0–100 scale, kept in its own file.
+      different quantity on a 0–100 scale, kept in its own file. Since
+      2026-12-07 neither is drawn: people.gini is the common PIP Gini
+      (social/poverty_pip.csv, gini).
   poverty_from_gso.csv:
     source: Cục Thống kê (NSO) — PX-Web V14.46, Tỷ lệ hộ nghèo (household poverty rate on the national standard)
     url: https://pxweb.nso.gov.vn/pxweb/vi/Y tế, văn hóa và MSDC/Y tế, văn hóa và MSDC/V14.46.px/
@@ -536,7 +538,8 @@ social:
       a population share on the GSO–World Bank expenditure line, NOT the
       household share in V14.46) 2006 16.0, 2010 20.7, 2022 4.2. The 2010
       jump in NAHC is a new poverty line, not a rise in poverty. Survey
-      years only. Holes stay holes.
+      years only. Holes stay holes. NAHC is drawn in the people lens; the
+      gini column is no longer drawn (2026-12-07).
   poverty_pip_from_wb.csv:
     source: World Bank — Poverty and Inequality Platform (PIP) API, release 20260922_2021_01_02_PROD, VNM national
     url: https://api.worldbank.org/pip/v1/pip?country=VNM&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
@@ -551,7 +554,46 @@ social:
       comparability spell in 2010 (VHLSS redesign), so the panel breaks the
       line between 2008 and 2010. Verified 2022 = 58.0% below US$15 and
       21.5% below US$8.30; 2006 = 95.8% and 81.8%. Promoted unchanged to
-      social/poverty_pip.csv on 2026-12-07.
+      social/poverty_pip.csv on 2026-12-07. The `gini` column (PIP's Gini
+      x 100, per person, consumption, same survey rows) feeds the common
+      people.gini slot: 2006 35.8, 2010 39.2, 2022 36.1 (WDI SI.POV.GINI
+      reads 39.3 for 2010, an older PIP vintage).
+  minimum_wage_from_gazette.csv:
+    source: Chính phủ (Government of Vietnam) — regional minimum-wage decrees 70/2011, 103/2012, 182/2013, 103/2014, 122/2015, 153/2016, 141/2017, 157/2018, 90/2019, 38/2022, 74/2024 and 293/2025/NĐ-CP, as gazetted in the Official Gazette (Công báo)
+    url: https://api-searchcongbao.chinhphu.vn/search/all
+    refreshed_by: fetch/fetch_gazette.py
+    official: true
+    notes: >-
+      VERIFIED 2026-12-07. The Gazette's search API (POST {"query":
+      "<number>/NĐ-CP"}) resolves each decree to its gazetted PDF on
+      congbaocdn.chinhphu.vn (e.g. 74/2024: .../CongBaoCP/VanBan/2024/6/
+      42170/50687-1-2024787-78874-2024-nd-cp.pdf); the fetcher checks the
+      %PDF signature, reads it with pdftotext and asserts the four monthly
+      rates (đồng/tháng) and the date from which they apply. Four regions,
+      one decree for the whole country (Labour Code 2019 Art. 91): region
+      IV, the lowest, is the floor in every district; region I covers the
+      main urban areas (Hanoi and Ho Chi Minh City among them). Annual columns are the
+      year's pay ÷ 12 with each decree weighted by months in force: 2022 =
+      6 months of 90/2019 and 6 of 38/2022 (from 1 July), 2024 = 6 months
+      of 38/2022 and 6 of 74/2024 (from 1 July); 90/2019 was frozen
+      through 2021 (COVID). No statutory 13th month (a Tết bonus is
+      discretionary, Labour Code 2019 Art. 104), so 12 payments. Known
+      values: region IV 2020 3,070,000; 2025 3,450,000; region I 2026
+      5,310,000. Starts in 2012: Decree 70/2011 (from 1 October 2011) was
+      the first single schedule for domestic and foreign-invested firms;
+      2011 and earlier mix two regimes and are not staged. Routes tried:
+      vanban.chinhphu.vn and vbpl.vn full text 403; the MoJ gateway
+      vbpl-bientap-gateway.moj.gov.vn and molisa.gov.vn/moha.gov.vn time
+      out. ILOSTAT DF_EAR_INEE_CUR_NB (VNM) answers but is a different
+      statistic: the median of the four regions to 2021 (e.g. 2020
+      3,675,000 = mean of regions II and III, which this file reproduces),
+      then region I (2023 4,680,000; 2024 4,960,000, the July rate), so it
+      is a cross-check only. A 2026 Ministry of Home Affairs submission
+      (datafiles.chinhphu.vn/cpp/files/duthaovbpl/2026/Thang7/
+      to-trinh-chinh-phu-17.7.pdf) confirms the 293/2025 rates and
+      proposes new ones; none adopted at review. Promoted unchanged to
+      social/minimum_wage.csv on 2026-12-07; region IV feeds the common
+      people.minimum_wage slot.
 
 international:
   gdp_usd_from_wb.csv:
@@ -565,7 +607,10 @@ international:
       514.7bn; per person 2024 4,716.7, 2025 5,066.0. CARRIES THE NSO
       SCALE SEAM: 2009 106.0 → 2010 147.2. The fetcher keeps the column
       and the plate draws 2006–2009 and 2010+ as separate segments, or
-      uses the IMF file below for a continuous level.
+      uses the IMF file below for a continuous level. Since 2026-12-07
+      the per-person columns are no longer drawn (economy slot 2 is the
+      IMF PPP series, common/imf_ppp.csv); they feed only the headline
+      figures.
   gdp_usd_from_imf.csv:
     source: IMF — World Economic Outlook via DataMapper API (NGDPD, NGDP_RPCH, PCPIPCH, BCA_NGDPD, LUR)
     url: https://www.imf.org/external/datamapper/api/v1/NGDPD/VNM
@@ -746,7 +791,8 @@ security:
       narrow basis), its 2023–2024 mode sums match V14.86 within 3%
       (asserted), and its own 2024 CẢ NƯỚC row (3,855) does not equal its
       modes (11,101). Use the mode rows, never tngt_*_all for 2024, and
-      never compare 2022 with 2023 inside V14.87.
+      never compare 2022 with 2023 inside V14.87. No longer drawn since
+      2026-12-07 (the road-death slot is the WHO common yardstick).
   road_deaths_from_who.csv:
     source: WHO — Global Health Observatory RS_198 (estimated road traffic death rate per 100,000)
     url: https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim eq 'VNM'
@@ -758,7 +804,9 @@ security:
       (2019: ~23,000 modelled deaths against 7,624 recorded). After the
       2022 redefinition the two converge (2023: ~13,000 against 11,885).
       Two publishers, one idea, and the gap is the finding. Filter
-      Dim1=SEX_BTSX.
+      Dim1=SEX_BTSX. Since 2026-12-07 this copy and the police count
+      (traffic_fire) are no longer drawn: security.road_deaths reads the
+      same RS_198 from common/who_gho.csv (identical values).
   homicide_from_who.csv:
     source: WHO — Global Health Observatory VIOLENCE_HOMICIDERATE (Global Health Estimates, modelled)
     url: https://ghoapi.azureedge.net/api/VIOLENCE_HOMICIDERATE?$filter=SpatialDim eq 'VNM' and Dim1 eq 'SEX_BTSX'
@@ -828,6 +876,9 @@ mortality:
       own level-3 cause (code 395, zero before 2020), and self-harm,
       interpersonal violence and road injury are level-3 rows too: the
       modelled sources for the spine's COVID, suicide and homicide slots.
+      Since 2026-12-07 the suicide slot reads the WHO's AGE-STANDARDISED
+      rate (common/who_gho.csv, MH_12) instead of this crude self-harm
+      rate; this file still feeds the mortality plate.
 
 credit:
   credit_from_gso.csv:
@@ -858,6 +909,9 @@ credit:
       not a file of its own: its NPL ratio is the npl_ratio_pct column
       here (https://kidb.adb.org/api/v5/sdmx/data/ADB,DF_MF_FIN/A..VIE?format=sdmx-csv&startPeriod=2005).
       No observation is flagged, so there is no break_flags column.
+      Since 2026-12-07 npl_ratio_pct is no longer drawn: credit.npl reads
+      the same IMF FSI ratio as the World Bank serves it
+      (common/wb_npl.csv; equal to two decimals, 2024 4.85).
       Cross-check: claims on the private sector 2024 15,705.6 tn VND
       against the NSO's credit to the economy (V03.19) 15,619.5 tn.
   private_credit_from_wb.csv:
@@ -938,13 +992,56 @@ migration:
       care. The 2025 merger to 34 provinces will re-key every provincial
       table. In this chapter only as the internal half of the story,
       labelled as such.
+common:
+  imf_ppp_from_imf.csv:
+    source: IMF — World Economic Outlook (October 2026) via DataMapper API, PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, đồng per international $)
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/VNM
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      VERIFIED 2026-12-07. The spine's common yardstick for
+      economy.gdp_per_person, and the PPP rate for people.minimum_wage
+      (core/spine.py COMMON, PLATE_SPINE.md "Common yardsticks"). Years
+      after spine.IMF_LAST_ACTUAL (2025) are WEO projections and are
+      dropped. The IMF back-casts across the NSO's 2010 GDP revaluation,
+      so the series is continuous (2009 5,417, 2010 5,776). Known values:
+      GDP per person 2006 4,436, 2025 17,962; PPPEX 2025 6,991.79 đồng
+      per international $ (2012 6,868.55). PPPEX second endpoint:
+      https://www.imf.org/external/datamapper/api/v1/PPPEX/VNM. Promoted
+      unchanged to common/imf_ppp.csv.
+  wb_npl_from_wb.csv:
+    source: IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)
+    url: https://api.worldbank.org/v2/country/VNM/indicator/FB.AST.NPER.ZS?format=json
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      VERIFIED 2026-12-07. The common yardstick for credit.npl: deposit
+      takers, IMF FSI Guide definition, 2008–2024: 2022 2.32, 2023 5.41,
+      2024 4.85. Equal to ADB's FSANL_PT copy (credit/credit_adb.csv) to
+      two decimals. Not the SBV's own "nợ xấu" ratio. Promoted unchanged
+      to common/wb_npl.csv.
+  who_gho_from_who.csv:
+    source: WHO — Global Health Observatory OData API, MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes
+    url: https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim eq 'VNM' and Dim1 eq 'SEX_BTSX'
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      VERIFIED 2026-12-07. The common yardsticks for security.suicide and
+      security.road_deaths, per 100,000, 2006–2023. Suicide is
+      age-standardised to the WHO world population (2019 10.2, 2023
+      10.0); road deaths are registered deaths corrected for
+      under-registration (2019 23.5, 2023 12.9; same values as
+      security/road_deaths.csv). RS_198 endpoint:
+      https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim eq 'VNM'
+      and Dim1 eq 'SEX_BTSX'. Promoted unchanged to common/who_gho.csv.
+
 # Reviewed publication copies used by the plates. The detailed fetch-sidecar
 # records below remain the audit trail; this compact map is what the site and
 # provenance checker publish.
 files:
   macro/gdp.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Reviewed national accounts publication copy"}
   macro/cpi.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Reviewed annual CPI publication copy"}
-  international/gdp_usd_wb.csv: {publisher: "World Bank WDI", url: "https://api.worldbank.org/", title: "GDP and GDP per person, with the 2010 scale seam preserved", official: false}
+  international/gdp_usd_wb.csv: {publisher: "World Bank WDI", url: "https://api.worldbank.org/", title: "GDP and GDP per person, with the 2010 scale seam preserved (headline figures; per person no longer drawn on a plate since 2026-12-07)", official: false}
   international/gdp_usd_imf.csv: {publisher: "IMF WEO", url: "https://www.imf.org/external/datamapper/api/v1/", title: "Back-cast GDP and macro comparables", official: false}
   international/hdi_gso.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Vietnam national HDI publication copy"}
   international/hdi_undp.csv: {publisher: "UNDP", url: "https://hdr.undp.org/", title: "Human Development Index", official: false}
@@ -957,10 +1054,11 @@ files:
   spending/budget_spending.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "State-budget spending by national function"}
   social/labour.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Labour force, employment and unemployment"}
   social/unemployment_adb.csv: {publisher: "Asian Development Bank", url: "https://kidb.adb.org/", title: "Unemployment, population age 15+", official: false}
-  social/gini.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Income Gini with the 2020 survey seam preserved"}
+  social/gini.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Income Gini with the 2020 survey seam preserved (no longer drawn on a plate since 2026-12-07)"}
   social/poverty.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Household poverty under successive national standards"}
   social/inequality_wb.csv: {publisher: "World Bank WDI", url: "https://api.worldbank.org/", title: "Consumption Gini and poverty comparables", official: false}
-  social/poverty_pip.csv: {publisher: "World Bank PIP", url: "https://api.worldbank.org/pip/v1/pip?country=VNM&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json", title: "Poverty at the atlas's common line: US$15 and US$8.30 a day per person, 2021 PPP, VHLSS consumption, survey years only", official: false}
+  social/poverty_pip.csv: {publisher: "World Bank PIP", url: "https://api.worldbank.org/pip/v1/pip?country=VNM&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json", title: "Poverty at the atlas's common line (US$15 and US$8.30 a day per person, 2021 PPP) and the PIP Gini, VHLSS consumption, survey years only", official: false}
+  social/minimum_wage.csv: {publisher: "Chính phủ — Official Gazette (Công báo)", url: "https://api-searchcongbao.chinhphu.vn/search/all", title: "Regional statutory minimum wages, four regions, year's pay ÷ 12, from the gazetted decrees"}
   social/income_quintiles.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Household income quintiles (no longer drawn on a plate since 2026-12-07)"}
   trade/totals.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Customs-value merchandise trade totals"}
   trade/exports_by_partner.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Goods exports by destination"}
@@ -970,7 +1068,7 @@ files:
   markets/usdvnd.csv: {publisher: "World Bank / ADB", url: "https://api.worldbank.org/", title: "Annual average and end-period VND per US dollar", official: false}
   markets/usdvnd_monthly.csv: {publisher: "Yahoo Finance", url: "https://query1.finance.yahoo.com/", title: "Market VND per US dollar", official: false}
   markets/vnindex.csv: {publisher: "CafeF", url: "https://s.cafef.vn/", title: "VN-Index year-end close", official: false}
-  credit/credit_adb.csv: {publisher: "Asian Development Bank", url: "https://kidb.adb.org/", title: "Credit, money and NPL ratio", official: false}
+  credit/credit_adb.csv: {publisher: "Asian Development Bank", url: "https://kidb.adb.org/", title: "Credit, money and NPL ratio (the NPL column no longer drawn since 2026-12-07)", official: false}
   credit/credit_gso.csv: {publisher: "Cục Thống kê / State Bank of Vietnam", url: "https://pxweb.nso.gov.vn/", title: "Credit to the economy"}
   credit/private_credit.csv: {publisher: "World Bank WDI", url: "https://api.worldbank.org/", title: "Private-sector credit as a share of GDP", official: false}
   demography/population.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Average population"}
@@ -980,8 +1078,8 @@ files:
   security/homicide_wb.csv: {publisher: "World Bank / UNODC", url: "https://api.worldbank.org/", title: "Intentional homicide rate", official: false}
   security/homicide_who.csv: {publisher: "World Health Organization", url: "https://ghoapi.azureedge.net/", title: "Modelled homicide rate", official: false}
   security/justice.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Justice-system case counts"}
-  security/road_deaths.csv: {publisher: "World Health Organization", url: "https://ghoapi.azureedge.net/", title: "Modelled road-traffic death rate", official: false}
-  security/traffic_fire.csv: {publisher: "Cục Thống kê / Ministry of Public Security", url: "https://pxweb.nso.gov.vn/", title: "Police traffic and fire counts with the 2022 break preserved"}
+  security/road_deaths.csv: {publisher: "World Health Organization", url: "https://ghoapi.azureedge.net/", title: "Modelled road-traffic death rate (superseded by common/who_gho.csv; no longer drawn since 2026-12-07)", official: false}
+  security/traffic_fire.csv: {publisher: "Cục Thống kê / Ministry of Public Security", url: "https://pxweb.nso.gov.vn/", title: "Police traffic and fire counts with the 2022 break preserved (no longer drawn since 2026-12-07)"}
   mortality/causes.csv: {publisher: "World Health Organization GHE", url: "https://ghoapi.azureedge.net/", title: "Modelled causes of death", official: false}
   mortality/hiv.csv: {publisher: "Cục Thống kê / Ministry of Health", url: "https://pxweb.nso.gov.vn/", title: "Registered HIV indicators"}
   mortality/registered_deaths.csv: {publisher: "Cục Thống kê (NSO)", url: "https://pxweb.nso.gov.vn/", title: "Registered deaths, including late registrations"}
@@ -989,4 +1087,6 @@ files:
   migration/migrant_stock.csv: {publisher: "United Nations DESA", url: "https://www.un.org/development/desa/pd/", title: "International migrant stocks", official: false}
   migration/net_migration.csv: {publisher: "World Bank / United Nations WPP", url: "https://api.worldbank.org/", title: "Modelled net migration", official: false}
   migration/remittances_proxy.csv: {publisher: "Asian Development Bank", url: "https://kidb.adb.org/", title: "Secondary-income credits, a remittance superset", official: false}
-
+  common/imf_ppp.csv: {publisher: "IMF — World Economic Outlook", url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/VNM", title: "GDP per person at PPP and the PPP conversion rate (common yardstick)", official: false}
+  common/wb_npl.csv: {publisher: "IMF — Financial Soundness Indicators via World Bank WDI", url: "https://api.worldbank.org/v2/country/VNM/indicator/FB.AST.NPER.ZS?format=json", title: "Non-performing loans, % of gross loans (common yardstick)", official: false}
+  common/who_gho.csv: {publisher: "WHO — Global Health Observatory", url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim eq 'VNM' and Dim1 eq 'SEX_BTSX'", title: "Age-standardised suicide rate and estimated road-death rate (common yardsticks)", official: false}

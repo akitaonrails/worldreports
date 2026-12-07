@@ -28,6 +28,13 @@ def col(rel: str, field: str) -> dict[int, float]:
             if (row.get(field) or "").strip()}
 
 
+def common_points(panel, key: str) -> dict[int, float]:
+    """{year: value} of the slot's common-yardstick line (gid key.common)."""
+    return {int(x): float(y) for ln in panel.ax.get_lines()
+            if ln.get_gid() == f"{key}.common"
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
 def test_registry_is_the_twelve_plate_spine_in_order():
     loaded = load_plates(Country.load(SLUG))
     assert [item.filename for item in loaded] == [
@@ -115,10 +122,12 @@ def test_credit_slots_use_bis_q4_and_imf_fsi():
     assert 2026 not in debt
     panel = plate(SLUG, "plate_credit").panel("Household debt")
     assert panel.points("BIS, Q4")[2025] == pytest.approx(122.9)
-    npl = col("credit/npl_wb.csv", "npl_pct")
+    npl = col("common/wb_npl.csv", "npl_pct_of_loans")
+    assert npl == pytest.approx(col("credit/npl_wb.csv", "npl_pct"))
     panel = plate(SLUG, "plate_credit").panel("Non-performing")
-    assert panel.data_lines()[0].get_ydata()[-1] == pytest.approx(npl[2025])
-    assert any("IMF FSI" in text for text in panel.texts())
+    assert common_points(panel, "credit.npl") == pytest.approx(npl)
+    assert npl[2025] == pytest.approx(0.77)
+    assert any("IMF Financial Soundness" in text for text in panel.texts())
 
 
 def test_people_plate_keeps_three_poverty_concepts_and_no_fake_wage():
@@ -137,9 +146,13 @@ def test_people_plate_keeps_three_poverty_concepts_and_no_fake_wage():
     assert lens.points("BFS national poverty line") == pytest.approx(
         col("social/poverty_bfs.csv", "poverty_rate_pct"))
     assert lens.points("At risk")[2024] == pytest.approx(16.2)
-    gini = fig.panel("Income inequality")
-    assert gini.points("BFS HABE")[2023] == pytest.approx(30.5)
-    wage = fig.panel("Minimum wage")
+    gini = fig.panel("Inequality, Gini")
+    want = col("social/poverty_pip.csv", "gini")
+    assert common_points(gini, "people.gini") == pytest.approx(want)
+    assert want[2023] == pytest.approx(33.5)
+    assert gini.legend_labels() == ["World Bank PIP, Gini"]
+    wage = fig.panel("Minimum wage at PPP")
+    assert wage.ax.spine_pending
     assert not wage.data_lines()
     assert any("No statutory national minimum wage" in text
                for text in wage.texts())
@@ -166,6 +179,32 @@ def test_security_keeps_assisted_suicide_separate_across_2009_seam():
     panel = plate(SLUG, "plate_security").panel("firearms and assisted")
     assert panel.points("Assisted suicide")[2024] == pytest.approx(1774)
     assert panel.points("All firearm deaths")[2024] == pytest.approx(204)
+
+
+def test_security_common_slots_draw_the_who_estimates():
+    fig = plate(SLUG, "plate_security")
+    suicide = fig.panel("Suicide rate, age-standardised")
+    want = col("common/who_gho.csv", "suicide_age_std_per_100k")
+    assert common_points(suicide, "security.suicide") == pytest.approx(want)
+    # The WHO estimate inherits the register's 2009 seam, so it stays marked.
+    assert want[2008] == pytest.approx(16.9)
+    assert want[2009] == pytest.approx(14.3)
+    assert want[2023] == pytest.approx(11.6)
+    assert any("assisted-suicide coding" in t for t in suicide.texts())
+    road = fig.panel("Road traffic deaths")
+    want = col("common/who_gho.csv", "road_deaths_per_100k")
+    assert common_points(road, "security.road_deaths") == pytest.approx(want)
+    assert want[2023] == pytest.approx(2.7)
+    assert road.legend_labels() == ["WHO estimate"]
+
+
+def test_gdp_per_person_is_the_imf_ppp_series():
+    panel = plate(SLUG, "plate_economy").panel("GDP per person at PPP")
+    want = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert common_points(panel, "economy.gdp_per_person") == pytest.approx(
+        want)
+    assert max(want) == 2025 and want[2025] == pytest.approx(102_397)
+    assert panel.legend_labels() == ["IMF WEO, GDP per person at PPP"]
 
 
 def test_mortality_has_fixed_pre_pandemic_baseline():

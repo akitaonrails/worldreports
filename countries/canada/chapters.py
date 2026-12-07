@@ -23,9 +23,10 @@ def headline(ctx) -> list[dict]:
         ctx.stat({"en": "GDP", "fr": "PIB", "pt": "PIB"},
                  [(y, v / 1e9) for y, v in
                   ctx.col("international/gdp_usd.csv", "gdp_usd")], "usd_bn"),
-        ctx.stat({"en": "GDP per person, US$", "fr": "PIB par habitant, $US",
-                  "pt": "PIB por pessoa, US$"},
-                 ctx.col("international/gdp_pc.csv", "gdp_per_person_usd"),
+        ctx.stat({"en": "GDP per person, PPP (intl $)",
+                  "fr": "PIB par habitant, PPA ($ int.)",
+                  "pt": "PIB por pessoa, PPC (US$ int.)"},
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
                  "count"),
         ctx.stat({"en": "Population", "fr": "Population", "pt": "População"},
                  [(y, v / 1e6) for y, v in
@@ -59,22 +60,22 @@ def build(ctx) -> list[dict]:
                               pt="A Economia"),
             "blurb": ctx.text(
                 en="Real growth broke only twice in twenty years — 2009 and "
-                   "2020 — while the US-dollar readings bent with the oil "
-                   "price and the Canadian dollar.",
+                   "2020 — and GDP per person at purchasing-power parity "
+                   "fell only in those two years.",
                 fr="La croissance réelle ne s'est brisée que deux fois en "
-                   "vingt ans — 2009 et 2020 — pendant que les lectures en "
-                   "dollars américains pliaient avec le prix du pétrole et "
-                   "le dollar canadien.",
+                   "vingt ans — 2009 et 2020 — et le PIB par habitant en "
+                   "parité de pouvoir d'achat n'a reculé que ces deux "
+                   "années-là.",
                 pt="O crescimento real só quebrou duas vezes em vinte anos "
-                   "— 2009 e 2020 — enquanto as leituras em dólares "
-                   "americanos se curvavam com o preço do petróleo e o câmbio."),
+                   "— 2009 e 2020 — e o PIB por pessoa em paridade de poder "
+                   "de compra só caiu nesses dois anos."),
             "spark": ctx.col("macro/growth_prices.csv", "real_growth_pct"),
             "stats": [
-                ctx.stat({"en": "GDP per person, US$",
-                          "fr": "PIB par habitant, $US",
-                          "pt": "PIB por pessoa, US$"},
-                         ctx.col("international/gdp_pc.csv",
-                                 "gdp_per_person_usd"), "count"),
+                ctx.stat({"en": "GDP per person, PPP (intl $)",
+                          "fr": "PIB par habitant, PPA ($ int.)",
+                          "pt": "PIB por pessoa, PPC (US$ int.)"},
+                         ctx.col("common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), "count"),
                 ctx.stat({"en": "Real growth", "fr": "Croissance réelle",
                           "pt": "Crescimento real"},
                          ctx.col("macro/growth_prices.csv",
@@ -233,14 +234,13 @@ def build(ctx) -> list[dict]:
                 pt="Os benefícios da pandemia reduziram a desigualdade em "
                    "2020, e o benefício infantil levou a pobreza das crianças "
                    "de 17% a 7% — antes de ambos voltarem a subir."),
-            "spark": ctx.col("social/income.csv", "gini"),
+            "spark": ctx.col("social/poverty_pip.csv", "gini"),
             "spark_level": True,
             "stats": [
-                ctx.stat({"en": "Gini, disposable income",
-                          "fr": "Gini, revenu disponible",
-                          "pt": "Gini, renda disponível"},
-                         [(y, v * 100) for y, v in
-                          ctx.col("social/income.csv", "gini")], "dec2",
+                ctx.stat({"en": "Gini (World Bank PIP)",
+                          "fr": "Gini (Banque mondiale, PIP)",
+                          "pt": "Gini (Banco Mundial, PIP)"},
+                         ctx.col("social/poverty_pip.csv", "gini"), "dec1",
                          kind="level"),
                 ctx.stat({"en": "Poverty, below half the median",
                           "fr": "Pauvreté, sous la moitié du revenu médian",
@@ -352,7 +352,7 @@ def build(ctx) -> list[dict]:
                 ctx.stat({"en": "Road deaths",
                           "fr": "Morts sur la route",
                           "pt": "Mortes no trânsito"},
-                         ctx.col("social/security.csv",
+                         ctx.col("common/who_gho.csv",
                                  "road_deaths_per_100k"), "per100k",
                          kind="level"),
                 ctx.stat({"en": "Opioid deaths",

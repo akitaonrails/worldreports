@@ -32,6 +32,26 @@ def _note(ctx, ax, text, x=0.02, y=0.96, ha="left"):
             fontsize=7.5, color=ctx.p.MUTED, style="italic")
 
 
+def _common(ctx, name, col):
+    """{year: value} from a common-yardstick file under data/common/."""
+    t = ctx.table(f"common/{name}.csv")
+    return {int(y): float(v) for y, v in zip(t["year"], t[col]) if v == v}
+
+
+# Portugal's minimum wage (RMMG) is paid in fourteen monthly instalments;
+# Eurostat's earn_mw_cur already quotes it on a twelve-month basis (the
+# legal monthly amount x 14 / 12), so the column is the year's pay / 12
+# as the people.minimum_wage yardstick wants it, with no further factor.
+def minimum_wage_month(ctx):
+    """{year: EUR a month, year's pay / 12} from the reviewed Eurostat file.
+
+    S1 (1 January) is used: the RMMG changes on 1 January and holds all
+    year, so it is the rate the whole year is paid at (S2 is identical in
+    every year staged).
+    """
+    return _d(ctx, "minimum_wage_estat", "eur_month_jan")
+
+
 def _foot(ctx, ax, text):
     ax.text(0.5, -0.095, text, transform=ax.transAxes, ha="center",
             va="top", fontsize=7.0, color=ctx.p.FAINT, style="italic")
@@ -72,11 +92,15 @@ def plate_economy(ctx, ig):
     _bands(ig, ax, True)
     _foot(ctx, ax, "Eurostat national accounts; current vintage")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    y, v = _yr(ctx, "gdp_pc_wb", "gdp_per_person_usd")
-    ctx.line(ax, y, v, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): the IMF's PPP series, the
+    # same in every country. The World Bank current-US$ file stays staged
+    # (gdp_pc_wb.csv) and is no longer drawn.
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _common(ctx, "imf_ppp",
+                                          "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
     _bands(ig, ax)
-    ctx.endlabel(ax, y, v, p.BLUE, lambda n: f"US${n:,.0f}", dy=8)
 
     ax = ig.slot("economy.inflation", "Consumer prices (% per year)")
     iy, iv = _yr(ctx, "ipc_ine", "ipc_avg_rate")
@@ -254,9 +278,12 @@ def plate_credit(ctx, ig):
     ctx.line(ax, y, v, p.NAVY)
     _bands(ig, ax)
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    y, v = _yr(ctx, "npl_bpstat", "npl_ratio")
-    ctx.line(ax, y, v, p.RED)
+    # Common yardstick: the IMF FSI ratio via the World Bank. Banco de
+    # Portugal's own quarterly series (npl_bpstat.csv) is no longer drawn.
+    key = "credit.npl"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _common(ctx, "wb_npl", "npl_pct_of_loans"),
+                         p.RED, p, loc="upper left")
     _bands(ig, ax)
 
     ax = ig.slot("credit.lens", "Housing debt (% of GDP)")
@@ -268,13 +295,13 @@ def plate_credit(ctx, ig):
 
 def plate_people(ctx, ig):
     p = ctx.p
-    ax = ig.slot("people.gini", "Gini coefficient (0–100)")
-    y, v = _yr(ctx, "gini_estat", "silc")
-    ctx.line(ax, y, v, p.RED, label="Eurostat, survey year")
-    wy, wv = _yr(ctx, "gini_wb", "gini")
-    ctx.line(ax, wy, wv, p.NAVY, ls="--", label="World Bank")
+    # Common yardstick: PIP's Gini on the same EU-SILC rows as the poverty
+    # panel. The Eurostat, INE and World Bank WDI Gini files stay staged
+    # and are no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("published/poverty_pip.csv"), p.RED,
+                         p)
     _bands(ig, ax, True)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
 
     # The atlas's common absolute line (core/spine.py); Portugal's relative
     # at-risk-of-poverty rate is the lens below, never in this slot.
@@ -283,17 +310,14 @@ def plate_people(ctx, ig):
                             p.NAVY, p)
     _bands(ig, ax)
 
-    ax = ig.slot("people.minimum_wage",
-                 "Minimum wage (US$ per month, 12-month basis)")
-    wages = _d(ctx, "minimum_wage_estat", "eur_month_jul")
-    fx = _d(ctx, "eurusd_ecb", "avg")
-    years = [year for year in sorted(wages) if year in fx]
-    values = [wages[year] * fx[year] for year in years]
-    ctx.line(ax, years, values, p.RED)
-    ctx.endlabel(ax, years, values, p.RED, lambda n: f"US${n:,.0f}", dy=8)
+    # Common yardstick: the RMMG on a twelve-month basis (fourteen
+    # payments / 12) at the IMF's PPP rate for that year.
+    key = "people.minimum_wage"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, spine.to_ppp(
+        minimum_wage_month(ctx), _common(ctx, "imf_ppp", "ppp_lcu_per_intl")),
+        p.RED, p, loc="upper left")
     _bands(ig, ax)
-    _foot(ctx, ax, "Eurostat earn_mw_cur; 12-month basis, converted at the "
-          "ECB annual-average US$/EUR rate")
 
     ax = ig.slot("people.lens", "Poverty on the national definition (% of people)")
     y, v = _yr(ctx, "poverty_estat", "arop60")
@@ -381,15 +405,15 @@ def plate_security(ctx, ig):
     _bands(ig, ax, True)
     ax.legend(loc="upper right", fontsize=7.0, frameon=False)
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    y, v = ctx.per_100k(_cause(ctx, "63"), pop)
-    ctx.line(ax, y, v, p.PURPLE)
-    _bands(ig, ax)
-
-    ax = ig.slot("security.road_deaths", "Road deaths (per 100,000)")
-    y, v = ctx.per_100k(_cause(ctx, "60"), pop)
-    ctx.line(ax, y, v, p.BRONZE)
-    _bands(ig, ax)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The INE certificate counts (causes 63 and 60)
+    # stay in causes_of_death_ine.csv and are no longer drawn.
+    for key, col, color in (
+            ("security.suicide", "suicide_age_std_per_100k", p.PURPLE),
+            ("security.road_deaths", "road_deaths_per_100k", p.BRONZE)):
+        ax = ig.slot(key, spine.SLOTS[key].indicator)
+        plotting.common_line(ax, key, _common(ctx, "who_gho", col), color, p)
+        _bands(ig, ax)
 
     ax = ig.slot("security.lens", "Recorded crime rate (per 1,000 people)")
     y, v = _yr(ctx, "crime_ine", "total_nuts2024")
@@ -475,7 +499,7 @@ def plate_migration(ctx, ig):
 
 PLATES = (
     dict(id="01", slug="economy", topic="economy", builder=plate_economy,
-         title="The Economy — Growth, Prices and Work", subtitle="Current national accounts beside the national and harmonised price and labour series.", source="Sources: Eurostat · INE · World Bank", alt="Four panels on Portugal's economy: real growth, GDP per person, inflation and unemployment."),
+         title="The Economy — Growth, Prices and Work", subtitle="Current national accounts beside the national and harmonised price and labour series.", source="Sources: Eurostat · INE · IMF WEO", alt="Four panels on Portugal's economy: real growth, GDP per person at purchasing-power parity (IMF), inflation and unemployment."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
          title="Public Finances — Revenue, Balance, Debt and Interest", subtitle="General-government national accounts on one perimeter.", source="Source: Eurostat government finance statistics", alt="Four panels on Portugal's general-government revenue, expenditure, balances, debt and interest."),
     dict(id="03", slug="spending", topic="spending", builder=plate_spending,
@@ -485,15 +509,15 @@ PLATES = (
     dict(id="05", slug="markets", topic="markets", builder=plate_markets,
          title="Markets — Frankfurt's Rate, Portuguese Yields and the PSI", subtitle="The ECB rate, Portuguese benchmark yield and euro; the 2006-base equity slot remains pending.", source="Sources: ECB · Banco de Portugal · INE · Yahoo Finance", alt="Four panels on Portuguese markets. Interest rates, the euro and yields are drawn; the comparable 2006-base equity index remains pending because the reviewed PSI history begins in 2013."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
-         title="Credit — Household Deleveraging and Bank Repair", subtitle="Household debt, mortgage pricing and non-performing loans.", source="Source: Banco de Portugal BPstat", alt="Four panels on household debt, mortgage rates, non-performing loans and housing debt."),
+         title="Credit — Household Deleveraging and Bank Repair", subtitle="Household debt, mortgage pricing and non-performing loans.", source="Sources: Banco de Portugal BPstat · IMF FSI via the World Bank", alt="Four panels on household debt, mortgage rates, non-performing loans on the IMF definition and housing debt."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality, Poverty and the Minimum Wage", subtitle="EU-SILC measures: a common US$15-a-day line by income year; the national relative line by survey year.", source="Sources: Eurostat EU-SILC · World Bank · World Bank PIP · Eurostat earn_mw_cur · ECB", alt="Four panels on inequality, the share of people below US$15 and US$8.30 a day (World Bank PIP, 2021 PPP), Portugal's twelve-month-equivalent statutory minimum wage in US dollars, and, as a lens, the at-risk-of-poverty rate below 60% of the national median."),
+         title="People — Inequality, Poverty and the Minimum Wage", subtitle="EU-SILC measures: the Gini and a common US$15-a-day line by income year; the national relative line by survey year.", source="Sources: World Bank PIP · Eurostat EU-SILC · Eurostat earn_mw_cur · IMF WEO", alt="Four panels on the World Bank PIP Gini index, the share of people below US$15 and US$8.30 a day (World Bank PIP, 2021 PPP), Portugal's statutory minimum wage on a twelve-month basis at purchasing-power parity, and, as a lens, the at-risk-of-poverty rate below 60% of the national median."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Portugal in the World — Size, Development and Reserves", subtitle="Comparable international measures from one vintage each.", source="Sources: World Bank · UNDP · Transparency International", alt="Four panels on GDP, human development, Transparency International's comparable 2012–2025 corruption index, and international reserves."),
     dict(id="09", slug="demography", topic="demography", builder=plate_demography,
          title="Demography — A Revised Population and Migration-Led Growth", subtitle="The 2026 population revision is kept on the same denominator as the rates.", source="Sources: INE · Eurostat", alt="Four panels on population, fertility, births and deaths, and natural increase beside net migration."),
     dict(id="10", slug="security", topic="security", builder=plate_security,
-         title="Security — Police Records and Death Certificates", subtitle="Different systems remain different lines, converted on the revised population.", source="Sources: Eurostat · INE/DGPJ", alt="Four panels on homicide, suicide, road deaths and recorded crime rates."),
+         title="Security — Police Records and Death Certificates", subtitle="Homicide on two systems, converted on the revised population; suicide and road deaths on the WHO's comparable estimates.", source="Sources: Eurostat · INE/DGPJ · WHO", alt="Four panels on homicide, the WHO age-standardised suicide rate, the WHO road-traffic death estimate and recorded crime rates."),
     dict(id="11", slug="mortality", topic="mortality", builder=plate_mortality,
          title="Mortality — The Pandemic and the Two Largest Causes", subtitle="Registered deaths and a fixed pre-pandemic baseline.", source="Sources: INE · Eurostat", alt="Four panels on crude mortality, excess deaths, pending exact COVID deaths and major certified causes."),
     dict(id="12", slug="migration", topic="migration", builder=plate_migration,

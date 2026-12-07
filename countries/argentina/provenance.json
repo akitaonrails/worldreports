@@ -1,10 +1,10 @@
 {
  "01-output": [
+  "common/imf_ppp.csv",
   "macro/economy_intl.csv",
   "macro/gdp.csv",
   "macro/ipc.csv",
-  "macro/unemployment.csv",
-  "macro/world.csv"
+  "macro/unemployment.csv"
  ],
  "02-prices": [
   "macro/dollar.csv",
@@ -13,9 +13,8 @@
   "markets/parallel_fx.csv"
  ],
  "03-living": [
+  "common/imf_ppp.csv",
   "macro/minimum_wage.csv",
-  "social/gini.csv",
-  "social/gini_intl.csv",
   "social/poverty.csv",
   "social/poverty_pip.csv"
  ],
@@ -31,8 +30,8 @@
   "trade/trade_gns.csv"
  ],
  "06-credit": [
+  "common/wb_npl.csv",
   "macro/credit.csv",
-  "macro/credit_quality.csv",
   "macro/household_credit.csv",
   "macro/policy_rate.csv",
   "macro/rates.csv"
@@ -52,8 +51,7 @@
   "social/vitals.csv"
  ],
  "09-violence": [
-  "macro/gdp.csv",
-  "social/causes.csv",
+  "common/who_gho.csv",
   "social/femicides.csv",
   "social/homicides.csv",
   "social/security_intl.csv"

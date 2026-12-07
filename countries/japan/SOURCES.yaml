@@ -551,6 +551,25 @@ social:
       (old 15.4 / new OECD 2015 definition 15.7) — two columns, the seam
       annotated. A PDF table: the fetcher extracts and asserts the 2024
       value; hand-curation is acceptable.
+  minimum_wage_from_mhlw.csv:
+    source: MHLW — 地域別最低賃金 (regional minimum wages), workbook 「平成14年度から令和8年度までの地域別最低賃金改定状況」, 全国加重平均額
+    url: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/
+    refreshed_by: fetch/fetch_mhlw.py --minimum-wage
+    notes: >-
+      Added 2026-12-07. The workbook (001756130.xlsx in December 2026) is
+      found on the list page by its title. Statutory HOURLY minimums
+      under the Minimum Wages Act, one per prefecture, fixed by the
+      Directors of the Prefectural Labour Bureaus (national MHLW offices)
+      after the Central Minimum Wages Council's guideline; no single
+      national rate exists, and the ministry's headline is the national
+      weighted average (全国加重平均額) of the 47, which is kept. Keyed on
+      the FISCAL year (April start) of each revision; the rates take
+      effect from about 1 October (FY2025: 2025-10-01 to 2026-03-31).
+      weighted_avg_cy_jpy_hour is DERIVED by the fetcher: (9 × FY(y−1) +
+      3 × FY(y)) / 12, a 1 October change. Verified FY2006 673, FY2019
+      901, FY2023 1,004, FY2024 1,055, FY2025 1,121 (MHLW releases).
+      FY2017 is 847.72 in the workbook (848 in the release); FY2026
+      1,176.93.
   gini_from_oecd.csv:
     source: OECD Income Distribution Database (DF_IDD), REF_AREA=JPN
     url: https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/JPN.A.INC_DISP_GINI+PR_INC_DISP......?startPeriod=2006&format=csvfilewithlabels
@@ -587,7 +606,9 @@ social:
       below US$15 and 3.3% below US$8.30. US$15 is the atlas's common line
       (Argentina's national basket in 2021 PPP; calibration in
       PLATE_SPINE.md, people slot 2). Not the official relative-poverty
-      rate, which is poverty_mhlw.csv on the lens.
+      rate, which is poverty_mhlw.csv on the lens. The `gini` column
+      (PIP Gini × 100, same rows; 2020 = 32.3) feeds people slot 1, the
+      common Gini, since 2026-12-07.
 
 demography:
   population_from_stat.csv:
@@ -975,7 +996,7 @@ published:
   causes_mhlw.csv:
     source: "MHLW — Vital Statistics final, 第8表 死因簡単分類別にみた性別死亡数 (per-year editions)"
     refreshed_by: "reviewed publication copy of causes_from_mhlw.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 the registered suicides (20200) are no longer drawn: security slot 2 is the WHO age-standardised rate (common/who_gho.csv). Accidents (20100) were never a road-only series and are not drawn."
   census_stat.csv:
     source: "Statistics Bureau of Japan — 2020 and 2025 Population Census, basic tabulation table 2-3, imputed reference tables (不詳補完値)"
     refreshed_by: "reviewed publication copy of census_from_stat.csv"
@@ -1022,7 +1043,7 @@ published:
     source: "World Bank — NY.GDP.PCAP.CD"
     official: false
     refreshed_by: "reviewed publication copy of gdp_pc_from_wb.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Not drawn since 2026-12-07 (economy slot 2 is GDP per person at PPP, common/imf_ppp.csv); still the page's headline 'GDP per person, US$' figure."
   gdp_quarterly_esri.csv:
     source: "Cabinet Office ESRI — QE real seasonally adjusted series, gaku-jk"
     refreshed_by: "reviewed publication copy of gdp_quarterly_from_esri.csv"
@@ -1053,12 +1074,12 @@ published:
     source: "OECD Income Distribution Database (DF_IDD), REF_AREA=JPN"
     official: false
     refreshed_by: "reviewed publication copy of gini_from_oecd.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Not drawn since 2026-12-07: people slot 1 is the common PIP Gini (poverty_pip.csv); this two-method OECD series of the MHLW survey stays here for reference."
   gini_wb.csv:
     source: "World Bank — SI.POV.GINI"
     official: false
     refreshed_by: "reviewed publication copy of gini_from_wb.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Not drawn since 2026-12-07: the same PIP numbers are now read from poverty_pip.csv's gini column, which people slot 1 draws."
   hdi_undp.csv:
     source: "UNDP — Human Development Report 2025, composite indices complete time series"
     official: false
@@ -1126,6 +1147,11 @@ published:
     official: false
     refreshed_by: "reviewed publication copy of population_from_wb.csv"
     notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+  minimum_wage_mhlw.csv:
+    source: "MHLW — 地域別最低賃金 (regional minimum wages), national weighted average (全国加重平均額)"
+    url: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/"
+    refreshed_by: "reviewed publication copy of minimum_wage_from_mhlw.csv (fetch/fetch_mhlw.py --minimum-wage)"
+    notes: "Reviewed 2026-12-07; byte-identical to the staged sidecar (data/social/minimum_wage_from_mhlw.csv). Yen an hour; the fiscal-year national weighted average of the 47 prefectural statutory minimums, and the calendar-year value derived from it (a 1 October change: 9/12 previous FY + 3/12 this FY). People slot 3 draws the calendar-year column × 40 h (Labour Standards Act art. 32) × 52 ÷ 12, twelve payments (Japan has no statutory extra salary), ÷ IMF PPPEX: 2025 ¥1,071.5 → ¥185,727 a month → 1,960 international $. Actual effective dates lag the convention in FY2025 (1.8 of 3 months, unweighted mean of prefectures), so 2025 is overstated by under ¥7 an hour."
   poverty_mhlw.csv:
     source: "MHLW — Comprehensive Survey of Living Conditions 2025 (国民生活基礎調査), 表11 貧困率の年次推移 (09.xlsx)"
     refreshed_by: "reviewed publication copy of poverty_from_mhlw.csv"
@@ -1177,3 +1203,23 @@ published:
     source: "MHLW — Vital Statistics 2025 final (人口動態統計 確定数), 第2表/第3表 人口動態総覧の年次推移"
     refreshed_by: "reviewed publication copy of vital_from_mhlw.csv"
     notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX, JPN"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/JPN"
+    official: false
+    refreshed_by: "fetch/fetch_imf_ppp.py → common/imf_ppp_from_imf.csv, reviewed and copied"
+    notes: "Added 2026-12-07, a common yardstick (PLATE_SPINE.md). gdp_per_person_ppp_intl = PPPPC, GDP per person in current international dollars; ppp_lcu_per_intl = PPPEX (https://www.imf.org/external/datamapper/api/v1/PPPEX/JPN), yen per international dollar. Years after 2025 (spine.IMF_LAST_ACTUAL) are IMF projections and are dropped; 2025 itself can be an IMF estimate. Verified 2025: 57,043 international $; PPPEX 94.761. Economy slot 2 draws PPPPC; people slot 3 converts the minimum wage with PPPEX."
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS, JPN"
+    url: "https://api.worldbank.org/v2/country/JPN/indicator/FB.AST.NPER.ZS?format=json"
+    official: false
+    refreshed_by: "fetch/fetch_wb_npl.py → common/wb_npl_from_wb.csv, reviewed and copied"
+    notes: "Added 2026-12-07, a common yardstick. Non-performing loans, % of total gross loans, deposit takers (FSI Guide: 90 days past due or unlikely to be repaid), annual. Japan's FSI data run 2010–2022 only in this release: nothing before 2010 or after 2022, left missing. Verified 2019 1.11; latest 2022 1.23. The FSA's Financial Reconstruction Act disclosures are a different definition and are not staged. Credit slot 3 draws it."
+  who_gho.csv:
+    source: "WHO — Global Health Observatory, MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), JPN, both sexes"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'JPN'"
+    official: false
+    refreshed_by: "fetch/fetch_who.py → common/who_gho_from_who.csv, reviewed and copied"
+    notes: "Added 2026-12-07, a common yardstick. Per 100,000, both sexes, 2006–2023 (WHO Global Health Estimates; RS_198 at https://ghoapi.azureedge.net/api/RS_198). The suicide rate is age-standardised to the WHO world population, so it reads below MHLW's crude rate for Japan's old population (2023: 14.4); the road rate is WHO's estimate, registered deaths corrected for under-reporting (2023: 2.7; the 2006→2007 drop from 8.6 to 6.0 is WHO's own). Security slots 2 and 3 draw them; MHLW's registered suicides stay in causes_mhlw.csv, not drawn."

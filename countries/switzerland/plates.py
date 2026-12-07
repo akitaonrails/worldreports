@@ -103,12 +103,15 @@ def plate_economy(ctx, ig):
     ax.legend(loc="lower right", fontsize=7.2, frameon=False)
     _foot(p, ax, "BFS current vintage; Eurostat diverges from 2023")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    y, v = _yr(ctx, "international/gdp_pc_wb.csv", "gdp_per_person_usd")
-    ctx.line(ax, y, v, p.RED)
-    ctx.endlabel(ax, y, v, p.RED, lambda n: f"US${n:,.0f}", dy=8)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's current-US$ figure stays in international/gdp_pc_wb.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    y, v = _yr(ctx, "common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    plotting.common_line(ax, "economy.gdp_per_person", dict(zip(y, v)),
+                         p.RED, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     y, v = _yr(ctx, "macro/cpi_bfs.csv", "cpi_inflation_pct")
@@ -324,11 +327,12 @@ def plate_credit(ctx, ig):
     ig.add_recessions(ax, label=False)
     ax.legend(loc="upper left", fontsize=7.2, frameon=False)
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    y, v = _yr(ctx, "credit/npl_wb.csv", "npl_pct")
-    ctx.line(ax, y, v, p.PURPLE)
+    # Common yardstick: the IMF FSI ratio through the World Bank, the same
+    # series the slot drew before, now through the shared helper.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    y, v = _yr(ctx, "common/wb_npl.csv", "npl_pct_of_loans")
+    plotting.common_line(ax, "credit.npl", dict(zip(y, v)), p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    _foot(p, ax, "IMF FSI via World Bank; all bank loans")
 
     ax = ig.slot("credit.lens", "Lens — payment arrears (% of people)")
     y, any_arrears = _yr(ctx, "social/arrears_bfs.csv", "any_kind_pct")
@@ -342,12 +346,11 @@ def plate_credit(ctx, ig):
 
 def plate_people(ctx, ig):
     p = ctx.p
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    y, v = _yr(ctx, "social/gini_estat.csv", "gini")
-    ctx.line(ax, y, v, p.RED, label="Eurostat disposable income")
-    by, bv = _yr(ctx, "social/gini_bfs.csv", "gini_disposable")
-    ctx.line(ax, by, [x * 100 for x in bv], p.BLUE, ls="--", label="BFS HABE")
-    ax.legend(loc="upper left", fontsize=7.2, frameon=False)
+    # Common yardstick: PIP's Gini on the same SILC rows as the poverty
+    # panel. Eurostat's and the BFS's coefficients stay in their CSVs.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.RED, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
 
     # The atlas's common absolute line (core/spine.py); the BFS and
@@ -357,7 +360,10 @@ def plate_people(ctx, ig):
                             p.RED, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
+    # No statutory national minimum exists (a finding, not a gap), so the
+    # common yardstick has nothing to convert.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
     ctx.pending(ax)
     _foot(p, ax, "No statutory national minimum wage; several cantons set their own")
 
@@ -439,7 +445,6 @@ def plate_demography(ctx, ig):
 
 def plate_security(ctx, ig):
     p = ctx.p
-    pop = _pop(ctx)
     ax = ig.slot("security.homicide", "Homicide rate (per 100,000)")
     y, v = _yr(ctx, "security/homicide_police_bfs.csv", "homicide_completed_per_100k")
     ctx.line(ax, y, v, p.RED, label="BFS, police-recorded completed homicides")
@@ -448,20 +453,25 @@ def plate_security(ctx, ig):
     ax.legend(loc="upper right", fontsize=7.2, frameon=False)
     ig.add_recessions(ax, label=False)
 
-    suicide = _cause(ctx, "Suizid")
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    y, v = ctx.per_100k(suicide, pop)
-    ctx.line(ax, y, v, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The BFS cause-of-death counts stay in
+    # mortality/causes_of_death_bfs.csv; they are crude resident rates.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    y, v = _yr(ctx, who, "suicide_age_std_per_100k")
+    plotting.common_line(ax, "security.suicide", dict(zip(y, v)), p.PURPLE,
+                         p)
+    # The WHO estimate is built on the BFS register and inherits its seam:
+    # assisted suicide left the suicide count in 2009.
     _mark(ig, ax, "suicide_coding")
     ig.add_recessions(ax, label=False)
 
-    road = _cause(ctx, "Strassenverkehrsunfälle")
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    y, v = ctx.per_100k(road, pop)
-    ctx.line(ax, y, v, p.RED, label="BFS resident deaths")
-    wy, wv = _yr(ctx, "security/road_deaths_wb.csv", "road_deaths_per_100k")
-    ctx.line(ax, wy, wv, p.FAINT, ls="--", label="WHO via World Bank")
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    y, v = _yr(ctx, who, "road_deaths_per_100k")
+    plotting.common_line(ax, "security.road_deaths", dict(zip(y, v)), p.RED,
+                         p)
     ig.add_recessions(ax, label=False)
 
     ax = ig.slot("security.lens", "Lens — firearms and assisted suicide (deaths)")
@@ -571,7 +581,7 @@ PLATES = tuple(
     dict(id=f"{i:02d}", slug=topic, topic=topic, builder=builder,
          title=title,
          subtitle="Official Swiss series and harmonised comparisons, with definitions kept separate.",
-         source="Sources: BFS · SNB · EFV · BAZG · Eurostat · World Bank",
+         source="Sources: BFS · SNB · EFV · BAZG · Eurostat · IMF · World Bank · WHO",
          alt=f"Four panels on Switzerland: {topic}, 2006–2026.")
     for i, (topic, builder, title) in enumerate(zip(TOPICS, BUILDERS, TITLES), 1)
 )

@@ -56,7 +56,7 @@ def texts(plate_name: str, panel: str) -> str:
 
 def is_pending(plate_name: str, panel: str) -> None:
     p = plate(SLUG, plate_name).panel(panel)
-    assert any("pending" in t.lower() or "pendentes" in t.lower()
+    assert any("data not available" in t.lower() or "indisponíveis" in t.lower()
                for t in p.texts()), f"{panel}: no pending marker"
 
 
@@ -73,6 +73,9 @@ HH = by_year("credit/household.csv")
 IN = by_year("people/income.csv")
 W = by_year("world/world.csv")
 MI = by_year("migration/migration.csv")
+PPP = by_year("common/imf_ppp.csv")
+NPL = by_year("common/wb_npl.csv")
+WHO = by_year("common/who_gho.csv")
 
 
 # ------------------------------------------------------------------ economy
@@ -87,15 +90,27 @@ def test_growth_never_went_negative_for_a_year_but_twice():
     assert vals[2009] == pytest.approx(0.13, abs=0.01)
 
 
-def test_gdp_per_person_is_the_world_bank_series_over_everyone_present():
+def test_gdp_per_person_in_us_dollars_stays_on_the_headline_strip():
     assert num(W[2025], "gdp_per_person_usd") == pytest.approx(98_813.98,
                                                               abs=0.01)
     assert num(W[2006], "gdp_per_person_usd") == pytest.approx(33_768.45,
                                                               abs=0.01)
-    # The national line divides the same GDP by the same total population;
-    # the two agree to rounding, which is why one line is drawn.
+    # The national figure divides the same GDP by the same total population;
+    # the two agree to rounding.
     assert num(E[2025], "gdp_per_person_usd") == pytest.approx(
         num(W[2025], "gdp_per_person_usd"), abs=150)
+
+
+def test_gdp_per_person_slot_draws_only_the_imf_ppp_series():
+    assert num(PPP[2019], "gdp_per_person_ppp_intl") == 105_522
+    assert num(PPP[2025], "gdp_per_person_ppp_intl") == 164_244
+    panel = plate(SLUG, "plate_economy").panel("GDP per person at PPP")
+    drawn = panel.points("IMF WEO")
+    assert drawn == {float(y): num(r, "gdp_per_person_ppp_intl")
+                     for y, r in PPP.items()}
+    assert list(panel.lines()) == ["IMF WEO, GDP per person at PPP"]
+    # Nothing after the IMF's last actual year is drawn.
+    assert max(drawn) == 2025
 
 
 def test_inflation_is_a_complete_year_mean_of_one_vintage():
@@ -222,10 +237,18 @@ def test_household_debt_is_two_perimeters_and_they_differ():
                                                               abs=1)
 
 
-def test_the_mas_slots_are_pending_for_the_blocked_api():
-    for panel in ("Household lending rate vs policy rate",
-                  "Non-performing loans"):
-        is_pending("plate_credit", panel)
+def test_the_lending_rate_is_pending_for_the_blocked_mas_api():
+    is_pending("plate_credit", "Household lending rate vs policy rate")
+
+
+def test_npl_slot_draws_the_imf_fsi_ratio_and_keeps_its_end():
+    panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
+    drawn = panel.points("IMF FSI")
+    assert drawn == {float(y): num(r, "npl_pct_of_loans")
+                     for y, r in NPL.items()}
+    # Singapore's FSI reporting stops in 2019; nothing is carried forward.
+    assert max(drawn) == 2019 and drawn[2019] == pytest.approx(1.31)
+    assert list(panel.lines()) == ["IMF FSI, non-performing loans"]
 
 
 # ------------------------------------------------------------------- people
@@ -236,7 +259,8 @@ def test_the_gini_is_published_0_to_1_and_drawn_at_100():
     assert after == pytest.approx(0.359, abs=0.0005)
     # The plate's note quotes the gap in points, which is the ×100 form.
     assert (before - after) * 100 == pytest.approx(6.7, abs=0.05)
-    drawn = plate(SLUG, "plate_people").panel("Income inequality")
+    # SingStat's pair is the people lens; the canonical slot is PIP's.
+    drawn = plate(SLUG, "plate_people").panel("Lens — SingStat Gini")
     before_line = drawn.series("Before")
     assert before_line[-1] == pytest.approx(before * 100, abs=0.05)
     assert max(before_line) == pytest.approx(
@@ -245,8 +269,12 @@ def test_the_gini_is_published_0_to_1_and_drawn_at_100():
 
 
 def test_poverty_and_the_minimum_wage_are_findings_not_gaps():
-    for panel in ("Poverty at a common line", "Minimum wage"):
+    for panel in ("Inequality, Gini index", "Poverty at a common line",
+                  "Minimum wage at PPP"):
         is_pending("plate_people", panel)
+    gini = texts("plate_people", "Inequality, Gini index").replace("\n", " ")
+    assert "not covered by the World Bank PIP" in gini
+    assert "not substituted" in gini
     said = texts("plate_people", "Poverty at a common line").replace("\n", " ")
     assert "not covered by the World Bank PIP" in said
     assert "no official poverty" in said
@@ -344,12 +372,36 @@ def test_the_murder_rate_reproduces_the_unodc_series_exactly():
     assert num(S[2011], "murder_per_100k") == pytest.approx(0.309, abs=0.0005)
 
 
+def test_suicide_and_road_slots_draw_only_the_who_estimates():
+    plt_ = plate(SLUG, "plate_security")
+    for title, col, label in (
+            ("Suicide rate, age-standardised", "suicide_age_std_per_100k",
+             "WHO, age-standardised"),
+            ("Road traffic deaths", "road_deaths_per_100k", "WHO estimate")):
+        panel = plt_.panel(title)
+        assert list(panel.lines()) == [label]
+        assert panel.points(label) == {float(y): num(r, col)
+                                       for y, r in WHO.items()}
+    assert num(WHO[2023], "suicide_age_std_per_100k") == pytest.approx(7.3)
+    assert num(WHO[2023], "road_deaths_per_100k") == pytest.approx(1.4)
+
+
+def test_the_homicide_note_quotes_the_csv_count():
+    last = max(y for y, r in S.items()
+               if num(r, "murder_per_100k") == num(r, "murder_per_100k"))
+    count = int(num(S[last], "murder_count"))
+    assert f"{last}: {count} murders" in texts("plate_security",
+                                               "Homicide rate")
+
+
 def test_the_2025_suicide_collapse_is_preliminary_and_not_a_decline():
     assert num(S[2024], "suicide_count") == 441
     assert num(S[2025], "suicide_count") == 256
-    panel = texts("plate_security", "Suicide rate")
-    assert "preliminary" in panel.lower() or "preliminar" in panel.lower()
-    assert "not a decline" in panel.lower() or "não é declínio" in panel.lower()
+    # The register line is no longer drawn (the slot is the WHO's, which
+    # ends in 2023), so the 2025 count cannot be misread on the plate.
+    drawn = plate(SLUG, "plate_security").panel("Suicide rate").lines()
+    assert all(max(plate(SLUG, "plate_security").panel("Suicide rate")
+                   .points(k)) <= 2023 for k in drawn)
     # 2025's crude rate is one third below 2024's — the shape the note warns
     # against reading as a health outcome.
     assert num(S[2025], "suicide_per_100k") < num(S[2024],
@@ -456,7 +508,7 @@ def test_parked_slots_stay_parked():
         ("plate_markets", "Policy rate vs inflation"),
         ("plate_markets", "Main equity index in US$"),
         ("plate_credit", "Household lending rate vs policy rate"),
-        ("plate_credit", "Non-performing loans"),
+        ("plate_people", "Inequality, Gini index"),
         ("plate_people", "Poverty at a common line"),
         ("plate_people", "Minimum wage"),
         ("plate_world", "Corruption Perceptions Index"),

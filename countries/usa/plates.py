@@ -18,15 +18,41 @@ match the two series year by year. DATA_NOTES.md lists each conversion.
 """
 from __future__ import annotations
 
+import datetime as dt
+
 import numpy as np
 from matplotlib.patches import Patch
 
 from core import plotting, spine
 from countries.usa import events
 
-# 40 hours a week for 52 weeks, over 12 months: the convention that turns
-# an hourly wage floor into the spine's US$ per month.
+# 40 hours a week for 52 weeks, over 12 months: the FLSA standard week
+# (overtime is due past 40 hours) turns the hourly floor into a month.
 HOURS_PER_MONTH = 40 * 52 / 12
+
+
+def minimum_wage_month(ctx) -> dict[int, float]:
+    """The federal minimum as a month of full-time work, US$, year by year.
+
+    The year's pay ÷ 12: the hourly rate in force each day, weighted by
+    the days it was in force (three of the four rates began on 24 July),
+    × 40 hours × 52 weeks ÷ 12. The FLSA has no extra statutory salaries.
+    """
+    t = "social/minimum_wage.csv"
+    jan, dec = _d(ctx, t, "federal_min_jan1"), _d(ctx, t, "federal_min_dec31")
+    changed = _s(ctx, t, "changed_on")
+    out = {}
+    for y, a in jan.items():
+        if y in changed:
+            start = dt.date(y, 1, 1)
+            on = dt.date.fromisoformat(changed[y])
+            days = (dt.date(y + 1, 1, 1) - start).days
+            before = (on - start).days
+            hourly = (a * before + dec[y] * (days - before)) / days
+        else:
+            hourly = a
+        out[y] = hourly * HOURS_PER_MONTH
+    return out
 
 
 # ---------------------------------------------------------------- reading
@@ -162,19 +188,16 @@ def plate_economy(ctx, ig):
     _note(ctx, ax, "BEA, chained dollars. Hatched: 2026 so far,\n"
                    "against the same quarters of 2025.", y=0.96, va="top")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person, current US$")
-    wb = _d(ctx, "international/world.csv", "gdp_per_person_usd")
-    _line(ctx, ax, wb, ctx.p.NAVY, label="World Bank (NY.GDP.PCAP.CD)",
-          lw=2.6)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. BEA's and
+    # the World Bank's current-dollar figures stay in gdp.csv and world.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _d(ctx, "common/imf_ppp.csv",
+                            "gdp_per_person_ppp_intl"), ctx.p.NAVY, ctx.p,
+                         loc="lower right")
     _frame(ig, ax)
-    last = max(wb)
-    _label(ctx, ax, last, wb[last], f"US$ {wb[last]:,.0f}", ctx.p.NAVY,
-           offset=(-4, 7), ha="right")
-    bea = _d(ctx, gdp, "gdp_per_capita_usd")
-    if last in bea:
-        _note(ctx, ax, f"BEA's own figure for {last}: US$ {bea[last]:,.0f}\n"
-                       f"(a slightly different population).", y=0.05)
-    _legend(ctx, ax, loc="lower right")
 
     ax = ig.slot("economy.inflation", "Consumer prices, change on a year earlier")
     cpi = "macro/cpi.csv"
@@ -548,23 +571,14 @@ def plate_credit(ctx, ig):
     _note(ctx, ax, "The policy rate returned to about its 2006 level.\n"
                    "The credit card rate did not.", y=0.97, va="top")
 
-    ax = ig.slot("credit.npl", "Balances 90 days or more delinquent")
-    dq = "credit/delinquency.csv"
-    _line(ctx, ax, _d(ctx, dq, "all"), ctx.p.INK, label="all household debt, % of balances",
-          lw=2.8)
-    stu = _d(ctx, dq, "student")
-    for col, label, colour in (("credit_card", "credit card", "RED"),
-                               ("student", "student", "GOLD"),
-                               ("mortgage", "mortgage", "NAVY")):
-        _thin(ctx, ax, _d(ctx, dq, col), getattr(ctx.p, colour), label=label)
+    # Common yardstick: the IMF FSI non-performing-loan ratio of deposit
+    # takers. FRBNY's household delinquency by type stays in
+    # credit/delinquency.csv and is no longer drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _d(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         ctx.p.RED, ctx.p)
     _frame(ig, ax)
-    _legend(ctx, ax, loc="upper left", ncol=2, fontsize=8.0)
-    year, text = events.BREAKS["student_delinquency"]
-    ax.annotate(text.replace(" — ", "\n— "), xy=(year, stu[year]),
-                xytext=(2012.6, 16.2), fontsize=7.6, color=ctx.p.RED,
-                style="italic",
-                arrowprops=dict(arrowstyle="-", color=ctx.p.RED, lw=0.8,
-                                shrinkA=2, shrinkB=4))
 
     ax = ig.slot("credit.lens", "Household debt by type")
     parts = (("mortgage", "mortgage", "NAVY"), ("heloc", "home equity", "BLUE"),
@@ -601,19 +615,13 @@ def plate_credit(ctx, ig):
 
 # ================================================================= people
 def plate_people(ctx, ig):
-    ax = ig.slot("people.gini", "Income inequality, Gini index")
-    g = "social/gini.csv"
-    segs = (("gini_to_2013", "Census, household money income"),
-            ("gini_2013_2017", "_nolegend_"), ("gini_from_2017", "_nolegend_"))
-    for col, label in segs:
-        _line(ctx, ax, _d(ctx, g, col), ctx.p.NAVY, label=label, lw=2.6)
-    _thin(ctx, ax, _d(ctx, "international/worldbank.csv", "gini_wb"),
-          ctx.p.GOLD, label="World Bank, disposable income")
+    # Common yardstick: PIP's Gini on the same CPS-ASEC-LIS rows as the
+    # poverty panel. The Census H-4 money-income Gini stays in
+    # social/gini.csv and is no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"),
+                         ctx.p.PURPLE, ctx.p)
     _frame(ig, ax, slot1=True)
-    _legend(ctx, ax, loc="upper right")
-    _note(ctx, ax, "Census method breaks in 2013 (new income questions) and\n"
-                   "2017 (new processing): each year drawn on both bases.",
-          y=0.80, va="top")
 
     # The atlas's common line (core/spine.py): PIP on the CPS ASEC through
     # LIS, disposable income per person. The Census OPM and SPM are national
@@ -624,19 +632,17 @@ def plate_people(ctx, ig):
                             ctx.p.NAVY, ctx.p)
     _frame(ig, ax)
 
-    ax = ig.slot("people.minimum_wage", "The federal minimum wage, a month of full-time work")
-    mw = _d(ctx, "social/minimum_wage.csv", "federal_min_jan1")
-    month = _scale(mw, HOURS_PER_MONTH)
-    _line(ctx, ax, month, ctx.p.NAVY, label="in the dollars of the day",
-          lw=2.6)
+    # Common yardstick: the federal (FLSA) minimum a full-time worker is
+    # paid over the year (no statutory extra salaries), ÷ 12, at the IMF's
+    # PPP rate, which is 1 for the dollar by construction.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(minimum_wage_month(ctx),
+                                      _d(ctx, "common/imf_ppp.csv",
+                                         "ppp_lcu_per_intl")),
+                         ctx.p.TEAL, ctx.p)
     _frame(ig, ax)
-    _legend(ctx, ax, loc="upper right")
-    changed = _s(ctx, "social/minimum_wage.csv", "changed_on")
-    since = max(changed)
-    hourly = _d(ctx, "social/minimum_wage.csv", "federal_min_dec31")[since]
-    _note(ctx, ax, f"US$ {hourly:.2f} an hour since {changed[since]}, at 40 hours\n"
-                   f"a week. Most states set a higher floor of their own.",
-          y=0.60, x=0.985, ha="right")
 
     ax = ig.slot("people.lens", "Lens — poverty on the Census definitions")
     copm = _d(ctx, pov, "opm_under18")
@@ -884,30 +890,23 @@ def plate_violence(ctx, ig):
            offset=(0, 7))
     _legend(ctx, ax, loc="upper left")
 
-    ax = ig.slot("security.suicide", "Suicide rate")
-    dr = "social/death_rates.csv"
-    _line(ctx, ax, _d(ctx, dr, "suicide_rate"), ctx.p.NAVY,
-          label="CDC, crude rate", lw=2.6)
-    _thin(ctx, ax, _d(ctx, intl, "suicide_per_100k"), ctx.p.GOLD,
-          label="WHO, age-standardised")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The CDC crude rate (death_rates.csv) and NHTSA
+    # FARS counts (road_deaths.csv) stay committed and are no longer drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _d(ctx, who, "suicide_age_std_per_100k"),
+                         ctx.p.PURPLE, ctx.p, loc="lower right")
     _frame(ig, ax)
-    _legend(ctx, ax, loc="upper left")
-    _note(ctx, ax, "More Americans die by suicide than by homicide,\n"
-                   "and most of them with a firearm.", y=0.05, x=0.985,
-          ha="right")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths")
-    road = _rate(ctx.per_100k, _d(ctx, "social/road_deaths.csv",
-                                  "road_deaths"), pop)
-    _line(ctx, ax, road, ctx.p.NAVY, label="NHTSA FARS, within 30 days",
-          lw=2.6)
-    _thin(ctx, ax, _d(ctx, intl, "road_deaths_per_100k"), ctx.p.GOLD,
-          label="WHO, modelled")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _d(ctx, who, "road_deaths_per_100k"), ctx.p.GOLD,
+                         ctx.p)
     _frame(ig, ax)
-    _legend(ctx, ax, loc="upper right")
-    lo = min(road, key=road.get)
-    _label(ctx, ax, lo, road[lo], f"{road[lo]:.1f} in {lo}", ctx.p.NAVY,
-           offset=(0, -6), va="top")
 
     ax = ig.slot("security.lens", "Overdoses and firearms")
     fa, fah = _d(ctx, v, "firearm_deaths"), _d(ctx, v, "firearm_homicides")
@@ -983,11 +982,12 @@ PLATES = (
          title="The American economy",
          subtitle="Growth, income per person, prices and jobs",
          source=_src("BEA, NIPA tables 1.1.1 and 7.1",
-                     "World Bank, NY.GDP.PCAP.CD",
+                     "IMF, World Economic Outlook (GDP per person at PPP)",
                      "BLS, CPI-U and the Current Population Survey"),
          alt=("Four panels. Real GDP growth by year, with the 2020 fall and "
-              "the 2021 rebound labelled; GDP per person in current dollars "
-              "on a log scale; consumer-price inflation, headline and core, "
+              "the 2021 rebound labelled; GDP per person at purchasing-power "
+              "parity, in current international dollars from the IMF, on a "
+              "log scale; consumer-price inflation, headline and core, "
               "against the Fed's 2% goal, peaking in 2022; and the U-3 "
               "unemployment rate inside the broader U-6, with the October "
               "2025 month that was never collected marked.")),
@@ -1040,14 +1040,15 @@ PLATES = (
     dict(id="06", slug="people", topic="people", builder=plate_people,
          title="Households",
          subtitle="Inequality, poverty on three measures, the wage floor and the children",
-         source=_src("Census Bureau, CPS ASEC (tables H-4 and P60)",
-                     "World Bank, Poverty and Inequality Platform",
-                     "Department of Labor", "BLS CPI-U"),
-         alt=("Four panels. The Census Gini index in three segments split at "
-              "its 2013 and 2017 method breaks, with the World Bank Gini "
-              "beside it; the share of people below US$15 and US$8.30 a day "
-              "at 2021 PPP, from the World Bank PIP; the federal minimum "
-              "wage as a month of full-time work in current dollars; and "
+         source=_src("World Bank, Poverty and Inequality Platform",
+                     "Department of Labor",
+                     "IMF, World Economic Outlook (PPP rate)",
+                     "Census Bureau, CPS ASEC (P60)"),
+         alt=("Four panels. The Gini index from the World Bank PIP, on the "
+              "same survey rows as the poverty panel; the share of people "
+              "below US$15 and US$8.30 a day at 2021 PPP, from the World "
+              "Bank PIP; the federal minimum wage as a month of full-time "
+              "work in international dollars at purchasing-power parity; and "
               "the Census official and supplemental poverty rates for all "
               "people and for children, where the 2021 Child Tax Credit "
               "shows on one and not the other.")),
@@ -1088,11 +1089,13 @@ PLATES = (
          title="Violent and accidental death",
          subtitle="Homicide, suicide, the roads, overdoses and firearms, per 100,000 people",
          source=_src("CDC WONDER and NCHS provisional injury and overdose "
-                     "counts", "NHTSA FARS", "UNODC and WHO via the World "
-                     "Bank", "Census Bureau population"),
+                     "counts", "UNODC via the World Bank",
+                     "WHO Global Health Observatory",
+                     "Census Bureau population"),
          alt=("Four panels, all per 100,000 people. The homicide rate on a "
               "log scale, from death certificates and from police records; "
-              "the suicide rate; road traffic deaths; and drug overdose "
+              "the WHO's age-standardised suicide rate; the WHO's estimated "
+              "road traffic death rate; and drug overdose "
               "deaths with the synthetic opioids among them, beside all "
               "firearm deaths.")),
     dict(id="11", slug="credit", topic="credit", builder=plate_credit,
@@ -1100,11 +1103,13 @@ PLATES = (
          subtitle="Household debt, what it costs, who falls behind, and what it is made of",
          source=_src("BIS total credit statistics",
                      "Federal Reserve Bank of New York, Household Debt and "
-                     "Credit", "Freddie Mac PMMS", "Federal Reserve G.19"),
+                     "Credit", "Freddie Mac PMMS", "Federal Reserve G.19",
+                     "IMF Financial Soundness Indicators via the World Bank"),
          alt=("Four panels. Household debt as a share of GDP, peaking in "
               "2007; the 30-year mortgage rate and the credit card rate "
-              "against the policy rate; the share of balances 90 days or "
-              "more delinquent, by type; and household debt by type in US "
+              "against the policy rate; non-performing loans as a share of "
+              "deposit takers' gross loans, from the IMF; and household debt "
+              "by type in US "
               "dollars.")),
     dict(id="12", slug="migration", topic="migration", builder=plate_migration,
          title="Migration, without mixing unlike measures",

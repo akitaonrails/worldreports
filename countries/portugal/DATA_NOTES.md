@@ -176,6 +176,39 @@ and copied unchanged to `data/published/poverty_pip.csv` on 2026-12-07
   from the canonical slot to people.lens. The tax-burden lens it displaced
   is no longer drawn anywhere; `published/tax_burden_estat.csv` is kept.
 
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now read one harmonised publisher for every atlas
+country (PLATE_SPINE.md, "Common yardsticks") and draw nothing else; the
+national series stay in their CSVs and manifest entries.
+
+| Slot | Drawn now | File | Latest drawn | No longer drawn |
+|---|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 2025: 50,083 | World Bank current US$ (`gdp_pc_wb.csv`) |
+| people.gini | World Bank PIP Gini, EU-SILC income rows, break at 2020/2021 | `published/poverty_pip.csv` (`gini`) | 2023: 33.9 | Eurostat `ilc_di12` and World Bank WDI Gini |
+| people.minimum_wage | RMMG, year's pay ÷ 12, ÷ IMF PPPEX | `published/minimum_wage_estat.csv` + `common/imf_ppp.csv` | 2025: 1,790 intl $ a month | the US$ line at the ECB rate |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS | `common/wb_npl.csv` | 2025: 2.34% | Banco de Portugal 12504544 (`npl_bpstat.csv`) |
+| security.suicide | WHO MH_12, age-standardised | `common/who_gho.csv` | 2023: 8.6 per 100,000 | INE certificates, cause 63, crude on the revised population |
+| security.road_deaths | WHO RS_198 estimate | `common/who_gho.csv` | 2023: 6.6 per 100,000 | INE certificates, cause 60 (transport accidents) |
+
+**The minimum-wage conversion.** Portugal's *retribuição mínima mensal
+garantida* is paid fourteen times a year (holiday and Christmas
+subsidies). Eurostat `earn_mw_cur` already publishes it on a twelve-month
+basis, legal monthly amount × 14 / 12 (2025: €870 × 14 / 12 = €1,015), so
+the column is the year's pay ÷ 12 and no further factor is applied. The
+plate uses S1 (`eur_month_jan`): the RMMG changes on 1 January and holds
+all year (S2 is identical in every staged year). Each year is divided by
+the IMF WEO implied PPP rate for that year (`ppp_lcu_per_intl`, euro per
+international dollar): 2006 €450 / 0.594 = 758, 2025 €1,015 / 0.567 =
+1,790. Hours do not enter: the rate is monthly. 2026 (€1,073) has a
+statutory rate but no IMF actual PPP rate and is not drawn.
+
+No slot became pending: the IMF, World Bank PIP/FSI and WHO all cover
+Portugal. The lenses are unchanged (people.lens stays the relative
+at-risk-of-poverty rate, credit.lens housing debt, security.lens recorded
+crime). The page's "GDP per person, US$" headline stat still reads the
+World Bank current-US$ file and is labelled as such.
+
 ## Geography: "T" is not "PT"
 
 Every INE vital-statistics and cause-of-death cube has both a **T**
@@ -269,9 +302,11 @@ intra + extra is asserted month by month. 2026 has eight months.
 
 Household debt (BPstat) is a December stock: €173.6bn in 2025. The housing
 ratio fell from 70.2% of GDP (2010/2012) to 37.1% (2025). The ratios are
-quarterly and lag the monthly € stock in the running year. The NPL ratio
-(FSI) starts 2015Q4 at 17.5% and is 2.1% now. The older *crédito
-malparado* series is not spliced on.
+quarterly and lag the monthly € stock in the running year. Banco de Portugal's NPL
+ratio (FSI) starts 2015Q4 at 17.5% and is 2.1% now; since 2026-12-07 it is
+staged but not drawn (the canonical slot is the IMF FSI ratio via the World
+Bank, see "Common yardsticks"). The older *crédito malparado* series is not
+spliced on.
 
 ## Departures from the spine (for the build to confirm)
 

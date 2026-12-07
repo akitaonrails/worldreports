@@ -1,0 +1,10 @@
+# Statutory national minimum wage (salario mínimo nacional mensual obligatorio), adults, public and private sectors; bolívares digitales (VES, the unit since 1 Oct 2021).
+# Transcribed from the decrees, because the Gaceta Oficial's host does not resolve (2026-12-07): GO 6.622 Ext. (Decreto 4.602, 7,000,000 BsS, May 2021, in force until 14 Mar 2022 = 7 VES after the 1,000,000:1 redenomination of 1 Oct 2021, Decreto 4.553) and GO 6.691 Ext. (Decreto 4.653, 130 VES from 15 Mar 2022; daily wage = monthly / 30). No later decree through 2025.
+# Cross-check: ILOSTAT EAR_INEE_NOC_NB, statutory rows (I19:3444) = 130 at 31 Dec 2022, 2023, 2024 (people/minimum_wage_from_ilo.csv).
+# ves_year_avg = the year's statutory pay / 12, months of 30 days: 2022 = (2 x 7 + (14 x 7 + 16 x 130) / 30 + 9 x 130) / 12. Salary only: cestaticket (bono de alimentación) and the bonos (guerra económica, ingreso mínimo integral) are not salary and are excluded.
+# 2021 and earlier are not staged: the Jan-Apr 2021 level (1,800,000 BsS, announced) was never gazetted, and the IMF PPP rate is too coarse before 2021.
+year,ves_dec31,ves_year_avg,decree
+2022,130,104.716667,GO 6.691 Ext. (Decreto 4.653)
+2023,130,130,GO 6.691 Ext. (Decreto 4.653)
+2024,130,130,GO 6.691 Ext. (Decreto 4.653)
+2025,130,130,GO 6.691 Ext. (Decreto 4.653)

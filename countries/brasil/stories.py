@@ -34,8 +34,7 @@ def economy_stories(ctx) -> dict:
     at = lambda y: val(0, "count", year=y)      # a year, as a fact
 
     growth = dict(ctx.col("macro/gdp.csv", "real_growth"))
-    per_person = dict(ctx.col("international/world.csv", "gdp_per_person_usd"))
-    dollar = dict(ctx.col("macro/dollar.csv", "avg"))
+    per_person = dict(ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"))
     ipca = dict(ctx.col("macro/ipca.csv", "value"))
     target = dict(ctx.col("macro/inflation_target.csv", "target"))
     band = dict(ctx.col("macro/inflation_target.csv", "tolerance"))
@@ -71,19 +70,18 @@ def economy_stories(ctx) -> dict:
     need(len(ge) >= 2 and ge[-1] == 2021 and max(ge[:-1]) < 2012
          and len(ge[:-1]) == 5, "the 4%-or-more years changed shape")
 
-    # ---- income per person
-    peak = max((y for y in per_person if y <= full), key=per_person.get)
-    trough = min((y for y in per_person if peak < y <= full),
-                 key=per_person.get)
-    need(per_person[full] < per_person[peak],
-         "income per person is back at its peak")
-    jumps = {y: per_person[y] / per_person[y - 1] - 1
-             for y in per_person if first < y <= full}
-    big = min(jumps, key=jumps.get)
-    need(big == 2015 and growth[big] < 0, "the biggest yearly fall moved")
-    need(dollar[big] > dollar[big - 1], "the dollar did not rise that year")
-    need(abs(jumps[big] * 100) > 3 * abs(growth[big]),
-         "the dollar fall is no longer much larger than real GDP's")
+    # ---- income per person: the common IMF WEO series at PPP
+    pre, low = 2014, 2016
+    need(min(per_person) == first and max(per_person) == full,
+         "GDP per person at PPP no longer spans the first to the last full year")
+    need(min((y for y in per_person if y >= pre), key=per_person.get) == low
+         and all(per_person[y] < per_person[y - 1]
+                 for y in range(pre + 1, low + 1)),
+         "GDP per person at PPP no longer falls from 2014 to a 2016 low")
+    back = min(y for y in per_person
+               if y > low and per_person[y] > per_person[pre])
+    need(all(per_person[y] > per_person[pre] for y in per_person if y >= back),
+         "GDP per person at PPP fell back below its 2014 level")
 
     # ---- inflation
     ys = [y for y in sorted(ipca) if y <= full]
@@ -174,58 +172,50 @@ def economy_stories(ctx) -> dict:
                    "late": at(ge[-1])}),
         "economy.gdp_per_person": ctx.story(
             title=ctx.text(
-                en="In dollars, GDP per person is still {gap}% below its "
-                   "{peak_year} peak",
-                pt="Em dólar, o PIB por pessoa segue {gap}% abaixo do pico "
-                   "de {peak_year}"),
+                en="At PPP, GDP per person is {mult} times its {first_year} "
+                   "level",
+                pt="Em PPC, o PIB por pessoa vale {mult} vezes o de "
+                   "{first_year}"),
             beats=[
-                (ctx.text(en="More than doubled, then fell back",
-                          pt="Dobrou, depois voltou perto do início"),
+                (ctx.text(en="Measured by what it buys",
+                          pt="Medido pelo que compra"),
                  ctx.text(
-                    en="GDP per person in {peak_year} was {up} times that of "
-                       "{first_year}; in {low_year}, only {low} times. The "
-                       "axis counts proportions: equal steps are equal "
-                       "percentage changes.",
-                    pt="O PIB por pessoa de {peak_year} foi {up} vezes o de "
-                       "{first_year}; o de {low_year}, só {low} vez. O eixo "
-                       "conta proporções: degraus iguais são variações "
-                       "percentuais iguais.")),
-                (ctx.text(en="The biggest fall came in one year",
-                          pt="A maior queda veio num só ano"),
+                    en="The IMF converts output at purchasing-power parity, "
+                       "so a weaker or stronger real does not move the line. "
+                       "{g0} international dollars in {first_year}, {g1} in "
+                       "{last_year}.",
+                    pt="O FMI converte a produção pela paridade do poder de "
+                       "compra: um real mais fraco ou mais forte não move a "
+                       "linha. {g0} dólares internacionais em {first_year}, "
+                       "{g1} em {last_year}.")),
+                (ctx.text(en="The recession shows as a dip",
+                          pt="A recessão aparece como um vale"),
                  ctx.text(
-                    en="From {prev_year} to {d_year} it fell {drop} in "
-                       "dollars while real GDP fell only {g}: the dollar "
-                       "went from R$ {fx0} to R$ {fx1}. In dollars, income "
-                       "and exchange rate mix.",
-                    pt="De {prev_year} a {d_year} caiu {drop} em dólar, "
-                       "enquanto o PIB real caiu só {g}: o dólar foi de "
-                       "R$ {fx0} a R$ {fx1}. Em dólar, renda e "
-                       "câmbio se misturam.")),
-                (ctx.text(en="Back up, but not to the top",
-                          pt="Voltou a subir, sem chegar ao topo"),
+                    en="From {g14} in {pre_year} to {glow} in {low_year}, "
+                       "{drop}% less. It passed the {pre_year} level again in "
+                       "{back_year}.",
+                    pt="De {g14} em {pre_year} a {glow} em {low_year}, "
+                       "{drop}% a menos. Voltou a passar o nível de "
+                       "{pre_year} em {back_year}.")),
+                (ctx.text(en="Current prices",
+                          pt="Preços correntes"),
                  ctx.text(
-                    en="{last_year}: US${last}, {vs_first} times {first_year} "
-                       "and {gap}% under the peak. These are current "
-                       "dollars: US price rises are not removed.",
-                    pt="{last_year}: US$ {last}, {vs_first} vezes {first_year} "
-                       "e {gap}% abaixo do pico. São dólares correntes: a "
-                       "alta de preços nos EUA não é descontada.")),
+                    en="These are current international dollars: part of "
+                       "the rise is world inflation, not more output. The "
+                       "size in market-rate dollars is on the world plate.",
+                    pt="São dólares internacionais correntes: parte da alta "
+                       "é inflação mundial, não mais produção. O tamanho em "
+                       "dólares de mercado está na prancha do mundo.")),
             ],
-            facts={"peak": at(peak), "first": at(first), "low": val(
-                       per_person[trough] / per_person[first], "dec1",
-                       year=trough),
-                   "up": val(per_person[peak] / per_person[first], "dec1",
-                             year=peak),
-                   "prev": at(big - 1), "d": at(big),
-                   "drop": val(abs(jumps[big]) * 100, "pct", year=big),
-                   "g": val(abs(growth[big]), "pct", year=big),
-                   "fx0": val(dollar[big - 1], "dec2", year=big - 1),
-                   "fx1": val(dollar[big], "dec2", year=big),
-                   "last": val(per_person[full], "count"),
-                   "vs_first": val(per_person[full] / per_person[first],
-                                   "dec1"),
-                   "gap": val(round(100 * (1 - per_person[full]
-                                           / per_person[peak])), "count")}),
+            facts={"mult": val(per_person[full] / per_person[first], "dec1"),
+                   "first": at(first), "last": at(full),
+                   "g0": val(per_person[first], "count", year=first),
+                   "g1": val(per_person[full], "count"),
+                   "pre": at(pre), "low": at(low), "back": at(back),
+                   "g14": val(per_person[pre], "count", year=pre),
+                   "glow": val(per_person[low], "count", year=low),
+                   "drop": val(round((1 - per_person[low] / per_person[pre])
+                                     * 100, 1), "dec1", year=low)}),
         "economy.inflation": ctx.story(
             title=ctx.text(
                 en="Inflation within target in {inside} of {n} years; "
@@ -1805,8 +1795,7 @@ def credit_stories(ctx) -> dict:
     allc = dict(ctx.col("macro/credit.csv", "credit_gdp"))
     pf = dict(ctx.col("macro/credit.csv", "rate_pf"))
     selic = dict(ctx.col("macro/selic.csv", "value"))
-    npl_pf = dict(ctx.col("macro/credit.csv", "npl_pf"))
-    npl = dict(ctx.col("macro/credit.csv", "npl_total"))
+    npl = dict(ctx.col("common/wb_npl.csv", "npl_pct_of_loans"))
     di = dict(ctx.col("macro/household_debt.csv", "debt_income"))
     dx = dict(ctx.col("macro/household_debt.csv", "debt_income_ex_housing"))
     ds = dict(ctx.col("macro/household_debt.csv", "debt_service"))
@@ -1857,21 +1846,18 @@ def credit_stories(ctx) -> dict:
     need(pf[min(ry, key=pf.get)] > selic[s_high],
          "the lowest household rate no longer sits above the highest Selic")
 
-    # ---- arrears
-    ny = [y for y in sorted(npl_pf) if y <= full]
-    need(min(npl_pf) == start, "arrears no longer start with the household rate")
-    n_low = min(ny, key=npl_pf.get)
-    need(n_low == 2020, "the arrears low is no longer 2020")
-    need(all(npl_pf[y] > npl[y] for y in npl_pf if y in npl),
-         "household arrears are not above all-borrower arrears every year")
-    need(abs(npl_pf[full] - npl_pf[start]) < 0.3,
-         "household arrears are no longer close to where the series starts")
-    need(partial in npl_pf and npl_pf[partial] > max(npl_pf[y] for y in ny),
-         "the running year is no longer the arrears peak")
-    ngap = {y: npl_pf[y] - npl[y] for y in ny}
-    n_gmin = min(ngap, key=ngap.get)
-    need(ngap[n_gmin] < ngap[start] / 3,
-         "the household-vs-all gap no longer shrinks to a third")
+    # ---- non-performing loans: the common IMF FSI ratio
+    ny = [y for y in sorted(npl) if y <= full]
+    n_low, n_peak = min(ny, key=npl.get), max(ny, key=npl.get)
+    need(n_low == 2020, "the NPL low is no longer 2020")
+    need(ny[-1] == full and n_peak < 2014,
+         "the NPL peak is no longer before the 2014-16 recession")
+    since = max(y for y in ny if y < full and npl[y] > npl[full])
+    need(all(npl[y] < npl[full] for y in ny if since < y < full),
+         "the last NPL reading is no longer the highest since one year")
+    rec = max((y for y in ny if 2014 <= y <= 2017), key=npl.get)
+    need(npl[rec] < npl[full] < npl[n_peak],
+         "the recession high is no longer below the last reading")
 
     # ---- the lens
     ly = [y for y in sorted(di) if first <= y <= full]
@@ -2019,61 +2005,46 @@ def credit_stories(ctx) -> dict:
                    "partial": at(partial)}),
         "credit.npl": ctx.story(
             title=ctx.text(
-                en="Household arrears: {low} in {low_year}, {last} in "
-                   "{last_year}",
-                pt="Atraso das famílias: {low} em {low_year}, {last} em "
-                   "{last_year}"),
+                en="Bad loans: {last} of loans in {last_year}, the most "
+                   "since {since_year}",
+                pt="Inadimplência: {last} dos empréstimos em {last_year}, a "
+                   "maior desde {since_year}"),
             beats=[
-                (ctx.text(en="Nearly doubled in five years",
-                          pt="Quase dobrou em cinco anos"),
+                (ctx.text(en="One definition for every country",
+                          pt="Uma definição para todos os países"),
                  ctx.text(
-                    en="From {low_year} to {last_year} the late share went "
-                       "from {low} to {last}: {mult} times. In {first_year} "
-                       "it was {first}, close to where it ended.",
-                    pt="De {low_year} a {last_year} a fatia atrasada foi de "
-                       "{low} a {last}: {mult} vezes. Em {first_year} era "
-                       "{first}, perto de onde terminou.")),
-                (ctx.text(en="{partial_year}, to August: the series high",
-                          pt="{partial_year}, até agosto: máxima da série"),
+                    en="The IMF's Financial Soundness Indicators: loans 90 "
+                       "days or more overdue, or unlikely to be repaid, as a "
+                       "share of all loans held by deposit takers. The "
+                       "BCB's own arrears series is not drawn.",
+                    pt="Os Indicadores de Solidez Financeira do FMI: "
+                       "empréstimos com 90 dias ou mais de atraso, ou de "
+                       "pagamento improvável, como fatia de tudo o que as "
+                       "instituições captadoras de depósitos emprestaram. A "
+                       "série de atrasos do BCB não é desenhada.")),
+                (ctx.text(en="More than doubled from the {low_year} low",
+                          pt="Mais que dobrou desde a mínima de {low_year}"),
                  ctx.text(
-                    en="The dashed point is {aug}, above every full year, "
-                       "including {first} in {first_year}. The year is "
-                       "incomplete, so it is a reading, not a final figure.",
-                    pt="O ponto tracejado é {aug}, acima de todos os anos "
-                       "completos, inclusive {first} em {first_year}. O ano "
-                       "está incompleto: é uma leitura, não um número "
-                       "final.")),
-                (ctx.text(en="Households run late more, but less so",
-                          pt="Famílias atrasam mais, mas menos"),
+                    en="{low} in {low_year}, the pandemic year, and {last} "
+                       "in {last_year}: {mult} times.",
+                    pt="{low} em {low_year}, o ano da pandemia, e {last} em "
+                       "{last_year}: {mult} vezes.")),
+                (ctx.text(en="The high is {peak_year}",
+                          pt="A máxima é {peak_year}"),
                  ctx.text(
-                    en="The red line sits above the grey one every year. The "
-                       "gap went from {gap_first} points in {first_year} to "
-                       "{gap_min} in {gap_min_year}, and {gap_last} in "
-                       "{last_year}.",
-                    pt="A vermelha fica acima da cinza todo ano. A diferença "
-                       "foi de {gap_first} pontos em {first_year} a "
-                       "{gap_min} em {gap_min_year}, e {gap_last} em "
-                       "{last_year}.")),
-                (ctx.text(en="Counts money, not families",
-                          pt="Conta dinheiro, não famílias"),
-                 ctx.text(
-                    en="In {last_year}, of every 100 reais lent to "
-                       "households, {last_r} were more than 90 days late. "
-                       "It does not say how many families that is.",
-                    pt="Em {last_year}, de cada 100 reais emprestados às "
-                       "famílias, {last_r} estavam atrasados há mais de 90 "
-                       "dias. Não diz quantas famílias são.")),
+                    en="{peak} in {peak_year}, after the 2008 crisis. The "
+                       "2014–16 recession lifted it only to {rec} in "
+                       "{rec_year}.",
+                    pt="{peak} em {peak_year}, depois da crise de 2008. A "
+                       "recessão de 2014–16 a levou só a {rec} em "
+                       "{rec_year}.")),
             ],
-            facts={"low": val(npl_pf[n_low], "pct", year=n_low),
-                   "last": val(npl_pf[full], "pct"),
-                   "last_r": val(npl_pf[full], "dec1"),
-                   "first": val(npl_pf[start], "pct", year=start),
-                   "mult": val(npl_pf[full] / npl_pf[n_low], "dec1"),
-                   "aug": val(npl_pf[partial], "pct", year=partial),
-                   "partial": at(partial),
-                   "gap_first": val(ngap[start], "dec1", year=start),
-                   "gap_min": val(ngap[n_gmin], "dec1", year=n_gmin),
-                   "gap_last": val(ngap[full], "dec1")}),
+            facts={"low": val(npl[n_low], "pct", year=n_low),
+                   "last": val(npl[full], "pct"),
+                   "since": val(0, "count", year=since),
+                   "mult": val(npl[full] / npl[n_low], "dec1"),
+                   "peak": val(npl[n_peak], "pct", year=n_peak),
+                   "rec": val(npl[rec], "pct", year=rec)}),
         "credit.lens": ctx.story(
             title=ctx.text(
                 en="Debt more than doubled against income; the burden "
@@ -2462,30 +2433,19 @@ def people_stories(ctx) -> dict:
     r1 = lambda x: round(x, 1)
 
     # ------------------------------------------------------------ gini
-    wb = {y: r1(v * 100) for y, v in ctx.col("social/gini.csv", "wb")}
-    ib = {y: r1(v * 100) for y, v in ctx.col("social/gini.csv", "ibge")}
-    wb0 = min(wb)
-    ib0, ib1 = min(ib), max(ib)
-    d20 = r1(wb[2019] - wb[2020])
-    d06 = r1(wb[wb0] - wb[2019])
-    ibd = r1(ib[2019] - ib[2020])
-    floor = min(ib[y] for y in range(ib0, 2022))
-    ceil = max(ib[y] for y in range(2022, ib1 + 1))
-    rise = r1(ib[2018] - ib[2015])
-    need(wb0 == 2006 and ib1 == full and ib[ib1] < ib[ib0],
-         "the Gini series no longer start in 2006 / end in the last full year")
-    need(d20 > d06 > 0 and min(wb, key=wb.get) == 2020,
-         "the 2020 World Bank drop no longer exceeds the earlier fall")
-    need(ibd < d20 / 2 and ib[2021] == ib[2019] and ib[2020] < ib[2019],
-         "the official 2020 dip no longer reads as drawn")
-    need(ceil < floor and all(y in ib for y in range(ib0, ib1 + 1)),
-         "the official Gini no longer stays below its old floor after 2021")
-    need(ib[ib1] > ib[ib1 - 1], "the last official reading no longer rises")
-    need(ib[2015] == min(ib[y] for y in range(ib0, 2020)) and
-         ib[2018] == max(ib[y] for y in range(ib0, 2020)) and ib[2018] > ib[2015],
-         "the official rise from 2015 to 2018 no longer reads as drawn")
-    need(all(wb[y] < wb[2019] for y in (2020,)) and wb[2021] > wb[2020],
-         "the World Bank 2021 rebound is gone")
+    # The common panel: PIP's Gini on the same survey rows as poverty.
+    gini = dict(ctx.col("social/poverty_pip.csv", "gini"))
+    g0, g1 = min(gini), max(gini)
+    d20 = r1(gini[2019] - gini[2020])
+    d06 = r1(gini[g0] - gini[2019])
+    need(g0 == 2006 and g1 == full - 1 and gini[g1] < gini[g0],
+         "the PIP Gini no longer runs 2006 to the year before the last")
+    need(d20 > d06 > 0 and min(gini, key=gini.get) == 2020,
+         "the 2020 drop no longer exceeds the whole earlier fall")
+    need(gini[2021] > gini[2020] + d20 / 2,
+         "the 2021 rebound is gone")
+    need(2010 not in gini and 2011 in gini and 2012 in gini,
+         "the 2010 gap or the 2011/2012 survey seam moved")
 
     # --------------------------------------------------------- poverty
     # The common panel: PIP's US$15 (solid) and US$8.30 (dashed) lines,
@@ -2513,26 +2473,25 @@ def people_stories(ctx) -> dict:
     need(all(ext[y] < pov[y] for y in pov), "the dashed line leaves the solid one")
 
     # ----------------------------------------------------- minimum wage
+    # The common panel: the year's pay (13 payments) ÷ 12, at the IMF PPP
+    # rate, as plates.monthly_pay and spine.to_ppp draw it.
     mw = dict(ctx.col("macro/minimum_wage.csv", "value"))
-    fx = dict(ctx.col("macro/dollar.csv", "avg"))
     ipca = dict(ctx.col("macro/ipca.csv", "value"))
-    usd = {y: v / fx[y] for y, v in mw.items() if y in fx}
-    peak = max((y for y in usd if y <= full), key=usd.get)
-    need(peak < full and usd[full] < usd[peak], "the dollar wage is at its peak")
-    need(min((y for y in fx if 2006 <= y <= full), key=fx.get) == peak,
-         "the peak in dollars is no longer the cheapest dollar")
-    need(all(mw[y] < mw[y + 1] for y in mw if y + 1 in mw),
-         "the wage in reais no longer rises every year")
-    for a, b in ((2014, 2015), (2019, 2020)):
-        need(usd[b] < usd[a] and fx[b] > fx[a] and mw[b] > mw[a],
-             f"the fall in dollars {a}-{b} no longer comes from the dollar")
+    ppp = dict(ctx.col("common/imf_ppp.csv", "ppp_lcu_per_intl"))
+    gdp_pp = dict(ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"))
+    month = {y: v * 13 / 12 for y, v in mw.items()}
+    intl = {y: v / ppp[y] for y, v in month.items() if y in ppp}
+    need(max(intl) == full and min(intl) == 2006,
+         "the PPP wage no longer spans 2006 to the last full year")
+    need(all(intl[y] > intl[y - 1] for y in intl if y - 1 in intl),
+         "the PPP wage no longer rises every year")
+    slow = min((y for y in intl if y - 1 in intl),
+               key=lambda y: intl[y] / intl[y - 1])
+    need(slow == 2021, "the slowest PPP year is no longer 2021")
+    wshare = {y: intl[y] / (gdp_pp[y] / 12) * 100 for y in intl}
+    need(abs(wshare[full] - wshare[2006]) < 5,
+         "the wage no longer tracks GDP per person")
     mult_nom = mw[full] / mw[2006]
-    mult_fx = fx[full] / fx[2006]
-    mult_usd = usd[full] / usd[2006]
-    need(mult_nom > mult_fx > 1 and mult_usd > 1, "the wage-dollar contrast moved")
-    mw_ratio = mw[full] / mw[peak]
-    fx_ratio = fx[full] / fx[peak]
-    need(fx_ratio > mw_ratio > 1, "the dollar no longer outgrew the wage since the peak")
 
     real = {}
     for y, v in mw.items():
@@ -2560,66 +2519,53 @@ def people_stories(ctx) -> dict:
     return {
         "people.gini": ctx.story(
             title=ctx.text(
-                en="Official Gini fell {dt} points since {a_year}, in a zigzag",
-                pt="Gini oficial caiu {dt} pontos desde {a_year}, em zigue-zague"),
+                en="The Gini fell from {g0} in {g0_year} to {g1} in "
+                   "{g1_year}",
+                pt="O Gini caiu de {g0} em {g0_year} para {g1} em {g1_year}"),
             beats=[
                 (ctx.text(en="One year beat the whole earlier fall",
                           pt="Um ano superou toda a queda anterior"),
                  ctx.text(
-                    en="On the World Bank line, the Gini drops {d20} points in "
-                       "{wb20_year} ({wb19} to {wb20}). From {wb06_year} to "
-                       "{wb19_year}, the whole fall was {d06}. By "
-                       "{wb21_year} it is {wb21}.",
-                    pt="Na linha do Banco Mundial, o Gini cai {d20} pontos em "
-                       "{wb20_year} ({wb19} para {wb20}). De {wb06_year} a "
-                       "{wb19_year}, a queda toda foi de {d06}. Em "
-                       "{wb21_year}, já está em {wb21}.")),
-                (ctx.text(en="The dip's size depends on the source",
-                          pt="Quem mede muda o tamanho do tombo"),
+                    en="The Gini drops {d20} points in {g20_year} ({g19} to "
+                       "{g20}), the year of the emergency aid. From "
+                       "{g0_year} to {g19_year} the whole fall was {d06}. By "
+                       "{g21_year} it is back to {g21}.",
+                    pt="O Gini cai {d20} pontos em {g20_year} ({g19} para "
+                       "{g20}), o ano do auxílio emergencial. De {g0_year} a "
+                       "{g19_year}, a queda toda foi de {d06}. Em "
+                       "{g21_year}, já voltou a {g21}.")),
+                (ctx.text(en="Two surveys, two segments",
+                          pt="Duas pesquisas, dois trechos"),
                  ctx.text(
-                    en="The official Gini drops {ibd} in {ib20_year} ({ib19} "
-                       "to {ib20}), under half the World Bank's fall. In "
-                       "{ib21_year} it is {ib21}, the same as in {ib19_year}.",
-                    pt="O Gini oficial cai {ibd} em {ib20_year} ({ib19} para "
-                       "{ib20}), menos da metade da queda do Banco Mundial. "
-                       "Em {ib21_year}, volta a {ib21}, igual a {ib19_year}.")),
-                (ctx.text(en="A new floor only after 2021",
-                          pt="Um piso novo só depois de 2021"),
+                    en="The PNAD runs to {g11_year} ({g11}); the PNAD "
+                       "Contínua starts in {g12_year} ({g12}). The line "
+                       "breaks between them, and {y10_year}, a census year, "
+                       "has no survey.",
+                    pt="A PNAD vai até {g11_year} ({g11}); a PNAD Contínua "
+                       "começa em {g12_year} ({g12}). A linha se interrompe "
+                       "entre elas, e {y10_year}, ano de censo, não tem "
+                       "pesquisa.")),
+                (ctx.text(en="Income per person, for every country",
+                          pt="Renda por pessoa, para todos os países"),
                  ctx.text(
-                    en="From {a_year} to {ib21_year}, the official Gini never "
-                       "went below {floor}. From {ib22_year} on it never "
-                       "went above {ceil}. The last reading, {ib25}, is up "
-                       "from {ib24} in {ib24_year}.",
-                    pt="De {a_year} a {ib21_year}, o Gini oficial nunca ficou "
-                       "abaixo de {floor}. De {ib22_year} em diante, nunca "
-                       "passou de {ceil}. A última leitura, {ib25}, subiu "
-                       "frente a {ib24} de {ib24_year}.")),
-                (ctx.text(en="Up {rise} points after the {ib15_year} low",
-                          pt="Sobe {rise} pontos desde {ib15_year}"),
-                 ctx.text(
-                    en="The official Gini goes from {ib15} in {ib15_year} to "
-                       "{ib18} in {ib18_year}. The band marks the 2014–16 "
-                       "recession: it shows when, not why.",
-                    pt="O Gini oficial vai de {ib15} em {ib15_year} a {ib18} "
-                       "em {ib18_year}. A faixa marca a recessão de 2014–16: "
-                       "mostra quando, não por quê.")),
+                    en="The World Bank's PIP computes the Gini of income per "
+                       "person from IBGE's surveys, the same way for every "
+                       "country it covers. IBGE's own coefficient is a "
+                       "different calculation and is not drawn.",
+                    pt="O PIP do Banco Mundial calcula o Gini da renda por "
+                       "pessoa a partir das pesquisas do IBGE, do mesmo modo "
+                       "para todos os países que cobre. O coeficiente do "
+                       "próprio IBGE é outro cálculo e não é desenhado.")),
             ],
-            facts={"dt": val(r1(ib[ib0] - ib[ib1]), "dec1"),
-                   "a": at(ib0), "d20": val(d20, "dec1"), "d06": val(d06, "dec1"),
-                   "wb06": at(2006), "wb19": val(wb[2019], "dec1", year=2019),
-                   "wb20": val(wb[2020], "dec1", year=2020),
-                   "wb21": val(wb[2021], "dec1", year=2021),
-                   "ibd": val(ibd, "dec1"),
-                   "ib19": val(ib[2019], "dec1", year=2019),
-                   "ib20": val(ib[2020], "dec1", year=2020),
-                   "ib21": val(ib[2021], "dec1", year=2021),
-                   "floor": val(floor, "dec1"), "ceil": val(ceil, "dec1"),
-                   "ib22": at(2022),
-                   "ib24": val(ib[2024], "dec1", year=2024),
-                   "ib25": val(ib[ib1], "dec1", year=ib1),
-                   "rise": val(rise, "dec1"),
-                   "ib15": val(ib[2015], "dec1", year=2015),
-                   "ib18": val(ib[2018], "dec1", year=2018)}),
+            facts={"g0": val(gini[g0], "dec1", year=g0),
+                   "g1": val(gini[g1], "dec1", year=g1),
+                   "d20": val(d20, "dec1"), "d06": val(d06, "dec1"),
+                   "g19": val(gini[2019], "dec1", year=2019),
+                   "g20": val(gini[2020], "dec1", year=2020),
+                   "g21": val(gini[2021], "dec1", year=2021),
+                   "g11": val(gini[2011], "dec1", year=2011),
+                   "g12": val(gini[2012], "dec1", year=2012),
+                   "y10": at(2010)}),
         "people.poverty": ctx.story(
             title=ctx.text(
                 en="Poverty at US${hi} a day fell {rel_hi}% from {p0_year} "
@@ -2693,57 +2639,51 @@ def people_stories(ctx) -> dict:
                    "rel_lo": val(rel_lo, "count")}),
         "people.minimum_wage": ctx.story(
             title=ctx.text(
-                en="In dollars, the wage also swings with the exchange rate",
-                pt="Em dólares, o mínimo também oscila com o câmbio"),
+                en="In purchasing power, the minimum wage is {mult} times "
+                   "its {y0_year} level",
+                pt="Em poder de compra, o mínimo vale {mult} vezes o de "
+                   "{y0_year}"),
             beats=[
-                (ctx.text(en="Reais ×{m_nom}; dollars only ×{m_usd}",
-                          pt="Em reais, ×{m_nom}; em dólares, só ×{m_usd}"),
+                (ctx.text(en="What the line counts",
+                          pt="O que a linha conta"),
                  ctx.text(
-                    en="From {y0_year} to {n1_year}, the wage goes from R$ "
-                       "{n0} to R$ {n1}, but the dollar goes from R$ {fx0} to "
-                       "R$ {fx1} (×{m_fx}). So US${u0} become US${u1}.",
-                    pt="De {y0_year} a {n1_year}, o mínimo vai de R$ {n0} a R$ "
-                       "{n1}, mas o dólar vai de R$ {fx0} a R$ {fx1} "
-                       "(×{m_fx}). Assim, US$ {u0} viram US$ {u1}.")),
-                (ctx.text(en="The {peak_year} peak is the cheapest dollar",
-                          pt="Pico de {peak_year}: o dólar mais barato"),
+                    en="R$ {n1} a month in {n1_year}, paid 13 times a year: "
+                       "the 13th salary makes it R$ {m1} a month across the "
+                       "year. At the IMF's {ppp1} reais per international "
+                       "dollar, that is {i1}.",
+                    pt="R$ {n1} por mês em {n1_year}, pagos 13 vezes por ano: "
+                       "com o 13º salário, R$ {m1} por mês ao longo do ano. "
+                       "Aos {ppp1} reais por dólar internacional do FMI, "
+                       "são {i1}.")),
+                (ctx.text(en="Up every year, barely in {slow_year}",
+                          pt="Sobe todo ano, quase nada em {slow_year}"),
                  ctx.text(
-                    en="In {peak_year}, R$ {mw_peak} bought US${u_peak}, with "
-                       "the dollar at R$ {fx_peak}, the lowest in the series. "
-                       "Since then the wage grew ×{mw_ratio}; the dollar, "
-                       "×{fx_ratio}.",
-                    pt="Em {peak_year}, R$ {mw_peak} valiam US$ {u_peak}, com "
-                       "o dólar a R$ {fx_peak}, o menor da série. Desde "
-                       "então, o salário cresceu ×{mw_ratio}; o dólar, "
-                       "×{fx_ratio}.")),
-                (ctx.text(en="Down in dollars while up in reais",
-                          pt="Caiu em dólares enquanto subia em reais"),
+                    en="From {i0} in {y0_year} to {i1} in {n1_year}. The "
+                       "smallest step is {slow_year}: {i20} to {i21}.",
+                    pt="De {i0} em {y0_year} a {i1} em {n1_year}. O menor "
+                       "passo é {slow_year}: de {i20} a {i21}.")),
+                (ctx.text(en="In step with output per person",
+                          pt="No passo da produção por pessoa"),
                  ctx.text(
-                    en="In {y15_year}, R$ {mw14} to {mw15}, yet US${u14} to "
-                       "{u15}, as the dollar went from R$ {f14} to {f15}. In "
-                       "{y20_year}, the same: US${u19} to {u20}.",
-                    pt="Em {y15_year}, de R$ {mw14} a {mw15}, mas de US$ {u14} "
-                       "a {u15}, com o dólar de R$ {f14} a {f15}. Em "
-                       "{y20_year}, igual: de US$ {u19} a {u20}.")),
+                    en="GDP per person at PPP was {gm1} a month in "
+                       "{n1_year}; the minimum wage is {sh1}% of it, against "
+                       "{sh0}% in {y0_year}.",
+                    pt="O PIB por pessoa em PPC era {gm1} por mês em "
+                       "{n1_year}; o mínimo é {sh1}% disso, contra {sh0}% "
+                       "em {y0_year}.")),
             ],
-            facts={"m_nom": val(mult_nom, "dec1"), "m_usd": val(mult_usd, "dec1"),
-                   "m_fx": val(mult_fx, "dec1"), "y0": at(2006),
-                   "n0": val(mw[2006], "count", year=2006),
-                   "n1": val(mw[full], "count"),
-                   "fx0": val(fx[2006], "dec2", year=2006),
-                   "fx1": val(fx[full], "dec2"),
-                   "u0": val(usd[2006], "count", year=2006),
-                   "u1": val(usd[full], "count"),
-                   "peak": at(peak), "mw_peak": val(mw[peak], "count", year=peak),
-                   "u_peak": val(usd[peak], "count", year=peak),
-                   "fx_peak": val(fx[peak], "dec2", year=peak),
-                   "mw_ratio": val(mw_ratio, "dec1"),
-                   "fx_ratio": val(fx_ratio, "dec1"),
-                   "y15": at(2015), "y20": at(2020),
-                   "mw14": val(mw[2014], "count"), "mw15": val(mw[2015], "count"),
-                   "u14": val(usd[2014], "count"), "u15": val(usd[2015], "count"),
-                   "u19": val(usd[2019], "count"), "u20": val(usd[2020], "count"),
-                   "f14": val(fx[2014], "dec2"), "f15": val(fx[2015], "dec2")}),
+            facts={"mult": val(intl[full] / intl[2006], "dec1"),
+                   "y0": at(2006), "n1": val(mw[full], "count"),
+                   "m1": val(month[full], "count"),
+                   "ppp1": val(ppp[full], "dec2"),
+                   "i0": val(intl[2006], "count", year=2006),
+                   "i1": val(intl[full], "count"),
+                   "slow": at(slow),
+                   "i20": val(intl[slow - 1], "count", year=slow - 1),
+                   "i21": val(intl[slow], "count", year=slow),
+                   "gm1": val(gdp_pp[full] / 12, "count"),
+                   "sh1": val(wshare[full], "count"),
+                   "sh0": val(wshare[2006], "count", year=2006)}),
         "people.lens": ctx.story(
             title=ctx.text(
                 en="After inflation, the minimum wage rose {gain}% since "
@@ -3136,15 +3076,9 @@ def security_stories(ctx) -> dict:
            if y <= full}
     pop = {y: v * 1e6 for y, v in ctx.col("social/population.csv", "pop_mn")}
     fpop = dict(ctx.col("social/demography.csv", "population_female"))
-    suicide = {y: v for y, v in per(
-        dict(ctx.col("social/deaths.csv", "suicide")), pop).items()
-        if y >= 2006}
-    road = {y: v for y, v in per(
-        dict(ctx.col("social/deaths.csv", "road")), pop).items() if y >= 2006}
-    who_s = {y: v for y, v in ctx.col("social/security.csv",
-                                      "suicide_per_100k") if y >= 2006}
-    who_r = {y: v for y, v in ctx.col("social/security.csv",
-                                      "road_deaths_per_100k") if y >= 2006}
+    # The common panels: the WHO's own rates (common/who_gho.csv).
+    suicide = dict(ctx.col("common/who_gho.csv", "suicide_age_std_per_100k"))
+    road = dict(ctx.col("common/who_gho.csv", "road_deaths_per_100k"))
     police = per(dict(ctx.col("social/violence_fbsp.csv", "police_killings")),
                  pop)
     wom = per(dict(ctx.col("social/violence_fbsp.csv", "women_homicides")),
@@ -3185,51 +3119,30 @@ def security_stories(ctx) -> dict:
     # ----------------------------------------------------------- suicide
     s_first, s_last = min(suicide), max(suicide)
     s_peak = max(suicide, key=suicide.get)
-    need(s_first == 2006 and s_last == full and s_peak < s_last
-         and suicide[s_last] > suicide[s_first],
-         "suicide no longer rises to a peak before the last year")
+    turn = 2016
+    need(s_first == 2006 and s_last < full and turn in suicide,
+         "the WHO suicide series no longer runs 2006 to before the last year")
     rise = round(suicide[s_last] / suicide[s_first] * 100 - 100)
-    back = round((1 - suicide[s_last] / suicide[s_peak]) * 100)
-    need(back >= 1, "suicide has not receded from its peak")
-    steps = [y for y in sorted(suicide) if y > s_first]
-    ups = [y for y in steps if suicide[y] > suicide[y - 1]]
-    downs = [y for y in steps if y not in ups]
-    need(len(downs) == 4, "suicide no longer has exactly four years "
-         "without a rise")
-    jump = {y: suicide[y] / suicide[y - 1] - 1 for y in steps}
-    j_year = max(jump, key=jump.get)
-    need(j_year == 2021, "the largest suicide jump is no longer the year "
-         "after the 2020 band")
-    w_last = max(who_s)
-    need(w_last < s_last and min(who_s) == s_first and w_last in suicide,
-         "the WHO suicide line no longer starts in the first year and ends "
-         "before the SIM one")
-    raw_rise = round((suicide[w_last] / suicide[s_first] - 1) * 100)
-    who_rise = round((who_s[w_last] / who_s[s_first] - 1) * 100)
-    need(who_rise < raw_rise, "the age-adjusted rise is no longer smaller")
+    early = [suicide[y] for y in suicide if y <= turn]
+    need(max(early) - min(early) <= 0.5,
+         "the suicide rate is no longer flat up to 2016")
+    need(all(suicide[y] > suicide[y - 1] for y in range(turn + 1, s_peak + 1))
+         and s_peak >= 2021,
+         "the suicide rate no longer rises every year after 2016")
 
     # -------------------------------------------------------------- road
+    rd_first, rd_last = min(road), max(road)
     rd_peak = max(road, key=road.get)
-    rd_low = min((y for y in road if y > rd_peak), key=road.get)
-    rd_last = max(road)
-    need(rd_last == full and rd_peak < rd_low < rd_last
-         and road[rd_low] < road[rd_last] < road[rd_peak],
-         "road deaths are no longer peak, then low, then a partial return")
-    note_pct = round((1 - road[rd_last] / road[rd_peak]) * 100)
-    fall_pct = round((1 - road[rd_low] / road[rd_peak]) * 100)
-    rise_pct = round((road[rd_last] / road[rd_low] - 1) * 100)
-    regained = round((road[rd_last] - road[rd_low])
-                     / (road[rd_peak] - road[rd_low]) * 100)
-    match = min((y for y in road if rd_peak < y < rd_low),
-                key=lambda y: abs(road[y] - road[rd_last]))
-    need(abs(road[match] - road[rd_last]) < 0.3,
-         "no year of the fall matches the last road rate any more")
-    w_r_last = max(who_r)
-    need(all(who_r[y] > road[y] for y in who_r if y in road)
-         and w_r_last < rd_last and rd_low == w_r_last
-         and who_r[rd_peak] - road[rd_peak]
-         > who_r[rd_low] - road[rd_low],
-         "the WHO road line no longer closes in on the SIM one by the low")
+    need(rd_first == 2006 and rd_last == s_last and rd_peak < 2015
+         and road[rd_last] == min(road.values()),
+         "road deaths no longer peak early and end at the series low")
+    rd_fall = round((1 - road[rd_last] / road[rd_peak]) * 100)
+    below = min(y for y in road if road[y] < road[rd_first])
+    need(all(road[y] < road[rd_first] for y in road if y >= below),
+         "road deaths went back above their first level")
+    two = {y: road[y - 2] - road[y] for y in road if y - 2 in road}
+    need(max(two, key=two.get) == 2016,
+         "2014-16 is no longer the steepest two-year fall in road deaths")
 
     # -------------------------------------------------------------- lens
     both = set(police) & set(wom) & set(fem)
@@ -3326,110 +3239,88 @@ def security_stories(ctx) -> dict:
                 pt="A taxa de suicídio subiu {rise}% de {s_first_year} a "
                    "{s_last_year}"),
             beats=[
-                (ctx.text(en="Peak in {s_peak_year}, not at the end",
-                          pt="Pico em {s_peak_year}, não no fim"),
+                (ctx.text(en="Age-standardised: ageing is taken out",
+                          pt="Padronizada por idade: o envelhecimento sai"),
                  ctx.text(
-                    en="The top note compares the first and last years. The "
-                       "rate hit {s_peak} in {s_peak_year} and has since "
-                       "receded {back}%, to {s_last} in {s_last_year}.",
-                    pt="A nota do topo compara o primeiro e o último ano. A "
-                       "taxa chegou a {s_peak} em {s_peak_year} e recuou "
-                       "{back}% desde então, para {s_last} em "
-                       "{s_last_year}.")),
-                (ctx.text(en="It rose in {ups} of {steps} years",
-                          pt="Subiu em {ups} de {steps} anos"),
+                    en="The WHO applies Brazil's rates at each age to one "
+                       "world population, so a country growing older does "
+                       "not read as more suicidal. {s_first} per 100,000 in "
+                       "{s_first_year}, {s_last} in {s_last_year}.",
+                    pt="A OMS aplica as taxas do Brasil em cada idade a uma "
+                       "única população mundial, e um país que envelhece não "
+                       "aparece como mais suicida. {s_first} por 100 mil em "
+                       "{s_first_year}, {s_last} em {s_last_year}.")),
+                (ctx.text(en="Flat to {turn_year}, then up every year",
+                          pt="Estável até {turn_year}, depois sobe todo ano"),
                  ctx.text(
-                    en="Only {d1_year}, {d2_year}, {d3_year} and {d4_year} saw no rise. The "
-                       "climb is steady, not one isolated leap.",
-                    pt="Só {d1_year}, {d2_year}, {d3_year} e {d4_year} não tiveram alta. A "
-                       "subida é constante, não um salto isolado.")),
-                (ctx.text(en="The biggest leap came in {j_year}",
-                          pt="O maior salto foi em {j_year}"),
+                    en="Between {lo} and {hi} up to {turn_year}; then a "
+                       "rise each year to {s_peak} in {s_peak_year}.",
+                    pt="Entre {lo} e {hi} até {turn_year}; depois, alta a "
+                       "cada ano até {s_peak} em {s_peak_year}.")),
+                (ctx.text(en="The WHO series ends in {s_last_year}",
+                          pt="A série da OMS termina em {s_last_year}"),
                  ctx.text(
-                    en="The rate rose {jump}% in {j_year}, the largest "
-                       "one-year rise, right after the 2020 band. The chart "
-                       "shows the dates side by side, not a link.",
-                    pt="A taxa subiu {jump}% em {j_year}, a maior alta em "
-                       "um ano, logo depois da faixa de 2020. O gráfico "
-                       "mostra as datas lado a lado, não uma ligação.")),
-                (ctx.text(en="Age-adjusted, the rise is smaller",
-                          pt="Ajustada por idade, a alta é menor"),
-                 ctx.text(
-                    en="From {s_first_year} to {w_last_year}, the crude rate "
-                       "rose {raw_rise}%; the WHO one, age-adjusted and from "
-                       "another source, {who_rise}%. Grey stops in "
-                       "{w_last_year}.",
-                    pt="De {s_first_year} a {w_last_year}, a taxa bruta "
-                       "subiu {raw_rise}%; a da OMS, ajustada por idade e de "
-                       "outra fonte, {who_rise}%. A cinza para em "
-                       "{w_last_year}.")),
+                    en="Later years wait for the WHO's next estimates. The "
+                       "SIM death-certificate counts, a crude rate, are a "
+                       "different measure and are not drawn.",
+                    pt="Os anos seguintes esperam as próximas estimativas "
+                       "da OMS. As contagens das declarações de óbito do "
+                       "SIM, uma taxa bruta, são outra medida e não são "
+                       "desenhadas.")),
             ],
             facts={"rise": val(rise, "count"),
-                   "s_first": at(s_first),
+                   "s_first": val(suicide[s_first], "dec1", year=s_first),
                    "s_last": val(suicide[s_last], "dec1", year=s_last),
                    "s_peak": val(suicide[s_peak], "dec1", year=s_peak),
-                   "back": val(back, "count"),
-                   "ups": val(len(ups), "count"),
-                   "steps": val(len(steps), "count"),
-                   "d1": at(downs[0]), "d2": at(downs[1]),
-                   "d3": at(downs[2]), "d4": at(downs[3]),
-                   "j": at(j_year),
-                   "jump": val(round(jump[j_year] * 100), "count",
-                               year=j_year),
-                   "raw_rise": val(raw_rise, "count"),
-                   "who_rise": val(who_rise, "count"),
-                   "w_last": at(w_last)}),
+                   "turn": at(turn),
+                   "lo": val(min(early), "dec1"),
+                   "hi": val(max(early), "dec1")}),
         "security.road_deaths": ctx.story(
             title=ctx.text(
-                en="Road deaths fell until {rd_low_year} and then rose "
-                   "again",
-                pt="Mortes no trânsito caíram até {rd_low_year} e voltaram "
-                   "a subir"),
+                en="Road deaths fell {fall}% from their {peak_year} peak",
+                pt="As mortes no trânsito caíram {fall}% desde o pico de "
+                   "{peak_year}"),
             beats=[
-                (ctx.text(en="The fall exceeds the note's",
-                          pt="A queda supera a da nota"),
+                (ctx.text(en="Peak, then a long fall",
+                          pt="Pico, depois uma longa queda"),
                  ctx.text(
-                    en="The note shows {rd_peak} to {rd_last}, {note_pct}% "
-                       "lower. The low, {rd_low} in {rd_low_year}, is "
-                       "{fall_pct}% below the {rd_peak_year} peak.",
-                    pt="A nota mostra {rd_peak} para {rd_last}, {note_pct}% "
-                       "a menos. O fundo, {rd_low} em {rd_low_year}, fica "
-                       "{fall_pct}% abaixo do pico de {rd_peak_year}.")),
-                (ctx.text(en="Back to the {rd_match_year} level",
-                          pt="De volta ao nível de {rd_match_year}"),
+                    en="{peak} per 100,000 in {peak_year}; {last} in "
+                       "{last_year}, the lowest of the series. Below the "
+                       "{first_year} level ({first}) every year since "
+                       "{below_year}.",
+                    pt="{peak} por 100 mil em {peak_year}; {last} em "
+                       "{last_year}, o menor da série. Abaixo do nível de "
+                       "{first_year} ({first}) todo ano desde "
+                       "{below_year}.")),
+                (ctx.text(en="An estimate, not a count",
+                          pt="Uma estimativa, não uma contagem"),
                  ctx.text(
-                    en="At {rd_last} in {rd_last_year}, the rate is near the "
-                       "{rd_match} of {rd_match_year}. The rise from the low, "
-                       "{rise_pct}%, recovered {regained}% of the earlier "
-                       "fall.",
-                    pt="Com {rd_last} em {rd_last_year}, a taxa está perto "
-                       "dos {rd_match} de {rd_match_year}. A alta desde o "
-                       "fundo, {rise_pct}%, recuperou {regained}% da queda "
-                       "anterior.")),
-                (ctx.text(en="The WHO line closes in, then stops",
-                          pt="A OMS se aproxima e para"),
+                    en="The WHO corrects registered deaths for crash deaths "
+                       "coded as undetermined and for incomplete "
+                       "registration, the same way for every country. The "
+                       "SIM count is a different measure and is not drawn.",
+                    pt="A OMS corrige os óbitos registrados pelas mortes no "
+                       "trânsito codificadas como indeterminadas e pelo "
+                       "sub-registro, do mesmo modo para todos os países. A "
+                       "contagem do SIM é outra medida e não é desenhada.")),
+                (ctx.text(en="The steepest fall: {y14_year}–{y16_year}",
+                          pt="A queda mais forte: {y14_year}–{y16_year}"),
                  ctx.text(
-                    en="The gap between grey and yellow shrinks from "
-                       "{gap_peak} in {rd_peak_year} to {gap_low} in "
-                       "{rd_low_year}. Grey ends there, so it cannot check "
-                       "the recent rise.",
-                    pt="A distância entre a cinza e a amarela cai de "
-                       "{gap_peak} em {rd_peak_year} para {gap_low} em "
-                       "{rd_low_year}. A cinza termina aí, então não "
-                       "confere a alta recente.")),
+                    en="From {r14} in {y14_year} to {r16} in {y16_year}, the "
+                       "years of the recession band: no other two years "
+                       "fell as much. The band shows when, not why.",
+                    pt="De {r14} em {y14_year} a {r16} em {y16_year}, os anos "
+                       "da faixa de recessão: nenhum outro par de anos caiu "
+                       "tanto. A faixa mostra quando, não por quê.")),
             ],
-            facts={"rd_peak": val(road[rd_peak], "dec1", year=rd_peak),
-                   "rd_low": val(road[rd_low], "dec1", year=rd_low),
-                   "rd_last": val(road[rd_last], "dec1", year=rd_last),
-                   "note_pct": val(note_pct, "count"),
-                   "fall_pct": val(fall_pct, "count"),
-                   "rise_pct": val(rise_pct, "count"),
-                   "regained": val(regained, "count"),
-                   "rd_match": val(road[match], "dec1", year=match),
-                   "gap_peak": val(who_r[rd_peak] - road[rd_peak], "dec1",
-                                   year=rd_peak),
-                   "gap_low": val(who_r[rd_low] - road[rd_low], "dec1",
-                                  year=rd_low)}),
+            facts={"fall": val(rd_fall, "count"),
+                   "peak": val(road[rd_peak], "dec1", year=rd_peak),
+                   "last": val(road[rd_last], "dec1", year=rd_last),
+                   "first": val(road[rd_first], "dec1", year=rd_first),
+                   "below": at(below),
+                   "y14": at(2014), "y16": at(2016),
+                   "r14": val(road[2014], "dec1", year=2014),
+                   "r16": val(road[2016], "dec1", year=2016)}),
         "security.lens": ctx.story(
             title=ctx.text(
                 en="Women's homicides fall; police-intervention deaths "

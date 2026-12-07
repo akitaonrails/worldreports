@@ -72,13 +72,14 @@ line is the IMF WEO `NGDP_RPCH`, which is calendar: 2020 −2.07, 2022
 ## Two publishers, one idea: the fiscal chapter
 
 `data/fiscal/fiscal.csv` carries **eleven columns from three publishers**
+(the drawn interest line is in `net_interest.csv`, below)
 and the differences between them are the chapter's substance:
 
 | column | publisher | basis |
 |---|---|---|
 | revenue, expenditure, balance, primary balance, gross debt | IMF Fiscal Monitor (general government) | accrual, July–June, FY label |
 | `gfs_*` columns | ABS GFS 5512.0 (all levels of government) | accrual, July–June, FY label, FY2015/16+ |
-| `interest_pct_gdp` | **derived** | see below |
+| `interest_pct_gdp` | **derived**, no longer drawn | see below |
 
 For FY2024/25 the two publishers agree on revenue to 0.14 points (IMF
 36.67%, ABS 36.81% of GDP) and disagree on expenditure by 2.4 points (IMF
@@ -88,19 +89,35 @@ expenditure includes net acquisition of non-financial assets, the ABS's
 the comparable one. Both lines are drawn; neither is spliced into the
 other; the plate says which is which.
 
-**Interest paid** is the one slot neither publisher answers directly. The
-Fund's key-indicator set has no interest line, and the World Bank's
-`GC.XPN.INTP.RV.ZS` is interest as a share of *revenue*, not of GDP. The
-column is therefore a derivation, and the derivation is in the file:
+**Interest paid** (fiscal slot 4) is the Fund's general-government **net
+interest**, in its own file `data/fiscal/net_interest.csv`:
 
-    interest_pct_gdp = GC.XPN.INTP.RV.ZS ÷ 100 × revenue_pct_gdp
+    net_interest_pct_gdp = GGXONLB_G01_GDP_PT − GGXCNL_G01_GDP_PT
 
-both for the same fiscal-year label. It runs 2006–2022, because the World
-Bank series stops in 2022. From FY2015/16 the ABS's own interest row sits
-beside it (`gfs_interest_pct_gdp`, 1.47% of GDP in FY2015/16 rising to
-1.71% in FY2024/25); the derived line reads 0.5–0.9% over the same years
-on the Bank's narrower concept. A reader sees both; a chart shows the
-break rather than an average of two definitions.
+primary balance minus overall balance, both % of GDP from one IMF Fiscal
+Monitor vintage on DataMapper, fetched by `fetch/fetch_imf_fiscal.py`
+(sidecar `net_interest_from_imf.csv`, promoted unchanged), FY2005/06–
+FY2024/25, projections dropped. Brazil, Israel and China draw the same
+derivation. It is *net* — interest paid minus interest received — and the
+label says so: it is below zero in FY2005/06–FY2007/08 (−0.30, −0.19,
+−0.03% of GDP), when the general government earned more interest than it
+paid, then rises to 0.95% of GDP in FY2024/25. From FY2015/16 the ABS's
+own **gross** interest row sits beside it as a dotted, labelled second
+line (`gfs_interest_pct_gdp`, 1.47% of GDP in FY2015/16, 1.71% in
+FY2024/25); gross and net are different quantities and are never spliced.
+
+The earlier main line, `interest_pct_gdp` in `fiscal.csv` (World Bank
+`GC.XPN.INTP.RV.ZS` interest-to-revenue × the Fund's revenue-to-GDP,
+2006–2022), is **no longer drawn**: it multiplied a ratio of likely
+central-government perimeter by a general-government one. The column is
+kept, and its SOURCES.yaml entry says so.
+
+**Open issue for the shared scale:** the spine's fiscal.interest range is
+0 … 10 (`core/spine.py`), and Australia's net interest goes to −0.30.
+`spine.fit` refuses to draw data outside the shared range, so the fiscal
+plate cannot render until the atlas-wide range is widened below zero
+(and every country carrying the topic regenerated). The range is not
+changed from this country's code.
 
 ## The ABS's COFOG is ten years; the OECD's is nineteen
 
@@ -179,12 +196,16 @@ and are never joined.
   canonical line. The ABS's own suicide table starts in 2015 and reports
   age-specific and crude rates, so using it would truncate the panel by a
   decade. The WHO rate is the harmonised cut of the same underlying
-  registration data. 2024–25 are blank.
-- **Road deaths**: BITRE's individual fatality record (ARDD), count over
-  ERP. The BITRE host itself is unreachable and the data.gov.au mirror
-  stops at October 2023, so the line ends in **2022** — the last complete
-  calendar year in the mirror. WHO's modelled estimate would extend it and
-  is a different measurement (a model, not a count), so it is not drawn.
+  registration data. 2024–25 are blank. Since 2026-12-07 the panel reads it
+  from `common/who_gho.csv` (the atlas's common yardstick; identical values
+  to `security.csv`'s `suicide_per_100k`).
+- **Road deaths**: since 2026-12-07 the canonical panel is the WHO's
+  estimated rate (`RS_198`, `common/who_gho.csv`, 2006–2023), the common
+  yardstick every country draws. BITRE's individual fatality record (ARDD),
+  count over ERP (`security.csv` `road_deaths_per_100k`), is no longer drawn
+  as a rate; its count is drawn in the security lens. The BITRE host itself
+  is unreachable and the data.gov.au mirror stops at October 2023, so the
+  count ends in **2022** — the last complete calendar year in the mirror.
 - **COVID-19**: deaths where COVID-19 was the **underlying cause**
   (U07.1–U07.2), from one vintage of the Causes of Death release (2024),
   over the same year's ERP. "Deaths involving" COVID is a much larger
@@ -196,6 +217,10 @@ and are never joined.
   2023 +4.9%, 2024 +4.9%, 2025 +4.0%.
 
 ## Credit: two NPL definitions, and a panel that is not drawn
+
+Since 2026-12-07 the canonical NPL panel draws the IMF FSI ratio
+(`common/wb_npl.csv`, see "Common yardsticks" below). The APRA file below is
+kept and no longer drawn.
 
 APRA changed its asset-quality measure in 2022. The CSVs carry both:
 
@@ -223,8 +248,9 @@ panels and a pending entry that names the endpoint.
   current prices, reserves) are US$ because that is what the spine compares.
 - The currency index is **2006 = 100, rising = stronger**, built as
   2006 AUD/US$ ÷ year AUD/US$ from the World Bank's annual-average rate.
-  The same vintage converts the minimum wage, so a reader cannot get two
-  different dollars on one page.
+  The same vintage converts the US$ column of `people/minimum_wage.csv`,
+  which is no longer drawn: the canonical minimum-wage panel is at PPP (see
+  "Common yardsticks" below).
 - The equity panel is the ASX 200 **in US$**, annual mean of monthly
   closes divided by the same annual-average FX, rebased on its own 2006
   mean. Yahoo is a redistributor: `official: false`, said on the plate.
@@ -247,8 +273,9 @@ Each of these has a `meta.pending` entry with the endpoint and the failure:
    yields, F11 FX) — 403 on every path including `robots.txt`.
 2. **Household lending rate** — the chain of blocked/truncated routes
    above.
-3. **Road deaths 2023–2025** — BITRE host resets/times out; mirror stops
-   at October 2023.
+3. **Road deaths 2024–2025** — the WHO estimate (canonical) is published to
+   2023; BITRE's count (lens) stops in 2022: host resets/times out, mirror
+   stops at October 2023.
 4. **A national poverty rate** — the ABS publishes no official line, a true
    absence; the canonical panel draws the atlas's common US$15/US$8.30 line
    from the World Bank PIP instead; the domestic 50%-of-median estimate is
@@ -265,6 +292,7 @@ Each of these has a `meta.pending` entry with the endpoint and the failure:
 python3 -I fetch/fetch_abs.py          # ABS SDMX: accounts, CPI, LF, ERP, NOM, births, deaths, exports
 python3 -I fetch/fetch_abs_tables.py   # ABS xlsx: GFS/COFOG, recorded crime, causes of death, HIES Gini
 python3 -I fetch/fetch_comparables.py  # World Bank, IMF FM/WEO, UNDP, WHO, BIS credit, TI
+python3 -I fetch/fetch_imf_fiscal.py   # IMF DataMapper: general-government net interest
 python3 -I fetch/fetch_oecd.py         # OECD COFOG, long-term rate, minimum wage
 python3 -I fetch/fetch_markets.py      # BIS policy rate, Yahoo equity
 python3 -I fetch/fetch_financial.py    # APRA NPL, BITRE road deaths
@@ -319,8 +347,8 @@ Nothing calendar-year is ever drawn on that plate.
 - **Credit slot 2 (household lending rate)** is a pending panel: the RBA's F5
   table is blocked, IMF IFS ends in 2019, and APRA publishes no rate. The
   panel says which endpoint is missing; three other panels carry the chapter.
-- **Road deaths** stop in 2022 and the panel says so on its face. The rest of
-  the axis is a hole, not a zero.
+- **Road deaths**: the WHO rate stops in 2023 and BITRE's count in the lens
+  in 2022. The rest of the axis is a hole, not a zero.
 - **Poverty** is drawn at the atlas's common line, the same for every country
   (see "Poverty at the common line" below). Australia has no national poverty
   rate: the ABS publishes none and the domestic 50%-of-median figure is a
@@ -359,3 +387,54 @@ calibrated is in PLATE_SPINE.md, "people".
   drawn and labelled as the "US$4.20-a-day" line, which was a mislabel:
   SI.POV.UMIC is the US$8.30 line, and its values equal PIP's US$8.30
   column here. Kept as earlier evidence.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now draw one publisher for every atlas country, through the
+shared helpers in `core/plotting.py`, with nothing else in the slot
+(PLATE_SPINE.md, "Common yardsticks"). The curated files are copies of
+reviewed sidecars from `fetch/fetch_imf_ppp.py`, `fetch/fetch_wb_npl.py`,
+`fetch/fetch_who.py` and `fetch/fetch_pip.py`.
+
+- **economy.gdp_per_person** — IMF WEO (October 2026) PPPPC, current
+  international $, `common/imf_ppp.csv`, 2006–2025 (2025 an IMF estimate;
+  projections dropped): 37,010 in 2006, 72,108 in 2025. The current-US$
+  line from the World Bank (`world/gdp_and_reserves.csv`) is no longer
+  drawn on this slot; it still feeds the headline strip.
+- **people.gini** — World Bank PIP Gini × 100 on the same SIH-LIS survey
+  rows as the poverty panel (`people/poverty_pip.csv`, `gini` column,
+  income, national, one comparability spell): 35.4 in 2008, 33.8 in 2020.
+  The ABS's HIES coefficient (`people/gini.csv`, 32.0–33.6, equivalised
+  disposable household income) is a different welfare basis and is no
+  longer drawn.
+- **people.minimum_wage** — the federal national minimum wage, which the
+  Fair Work Commission sets in its Annual Wage Review effective 1 July. The
+  OECD (`people/minimum_wage.csv`, `minimum_wage_aud_week`) records it per
+  week for a full-time adult on the 38-hour ordinary week of the National
+  Employment Standards, as the **calendar-year average** of the two rates
+  in force (2025: (A$915.90 to June + A$948.00 from July) ÷ 2 = A$931.95;
+  2024: (882.80 + 915.90) ÷ 2 = 899.35). Australia pays no statutory extra
+  salaries, so the month is weekly × 52 ÷ 12 (no hourly conversion
+  needed: the weekly rate already embeds 38 hours). It is then divided by
+  the IMF WEO PPPEX for the same year (`common/imf_ppp.csv`,
+  `ppp_lcu_per_intl`, A$ per international $). 2025: 931.95 × 52 ÷ 12 =
+  A$4,038.45 ÷ 1.428 = 2,828 international $ a month; 2006: A$2,109.03 ÷
+  1.365 = 1,545. The maximum, 2,828 in 2025, sits under the shared 3,000
+  ceiling. No year is dropped (PPPEX covers 2006–2025). The US$ column at
+  the market rate (`minimum_wage_usd_month`) stays in the file and is not
+  drawn; the lens keeps the award in A$ a week.
+- **credit.npl** — IMF Financial Soundness Indicators via WDI
+  FB.AST.NPER.ZS, % of gross loans, deposit takers (`common/wb_npl.csv`,
+  2006–2025): 0.57% in 2006, a 2.15% peak in 2010, 1.00% in 2025. APRA's
+  two national measures (`credit/npl.csv`) are no longer drawn.
+- **security.suicide** — WHO GHO MH_12, age-standardised, both sexes
+  (`common/who_gho.csv`, 2006–2023): 10.8 to 12.6 per 100,000, peak 13.3 in
+  2017. Same values as before; only the file changed.
+- **security.road_deaths** — WHO GHO RS_198, estimated rate, both sexes
+  (2006–2023): 8.1 in 2006, 4.4 in 2020, 4.9 in 2023. BITRE's count over the
+  ABS population is no longer drawn as a rate; BITRE's count stays in the
+  lens.
+
+No slot is pending for these six. The plate footers now name the World Bank
+PIP, the IMF WEO, the IMF FSI via WDI and the WHO GHO where they are drawn;
+APRA is no longer named on the credit plate or in the page's source list.

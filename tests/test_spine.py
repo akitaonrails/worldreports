@@ -59,6 +59,14 @@ def drawn(country) -> list[tuple[render.Plate, style.Infographic, str]]:
     return out
 
 
+#: Slots drawn from one harmonised publisher for every country, and the
+#: line gids their helpers put there (core/spine.py COMMON, PLATE_SPINE.md).
+COMMON_GIDS = {
+    "people.poverty": {"poverty.common.15", "poverty.common.8_30"},
+    **{k: {f"{k}.common"} for k in spine.COMMON},
+}
+
+
 def check_plate(ig: style.Infographic, cells: bool = True) -> list[str]:
     """What is wrong with one composed spine plate, or nothing.
 
@@ -111,22 +119,21 @@ def check_plate(ig: style.Infographic, cells: bool = True) -> list[str]:
                        f"its shared comparison scale {s.ref}")
         if getattr(ax, "spine_extended", False):
             bad.append(f"{where}: {s.key} has a country-local extension")
-        if s.key == "people.poverty" and not getattr(ax, "spine_pending",
-                                                     False):
+        if s.key in COMMON_GIDS and not getattr(ax, "spine_pending", False):
+            want = COMMON_GIDS[s.key]
             gids = {ln.get_gid() for ln in ax.get_lines()}
-            want = {"poverty.common.15", "poverty.common.8_30"}
             if not want <= gids:
-                bad.append(f"{where}: people.poverty must be drawn by "
-                           f"plotting.common_poverty (the common US$15 and "
-                           f"US$8.30 lines) or be ctx.pending")
+                bad.append(f"{where}: {s.key} must be drawn by its common "
+                           f"helper in core.plotting (gids {sorted(want)}) "
+                           f"or be ctx.pending")
             others = [ln.get_label() for ln in ax.get_lines()
                       if ln.get_gid() not in want
                       and ln.get_transform() is ax.transData
                       and not ln.get_label().startswith("_")]
             if others:
-                bad.append(f"{where}: people.poverty carries non-canonical "
-                           f"series {others}; a national measure belongs "
-                           f"in people.lens")
+                bad.append(f"{where}: {s.key} carries non-canonical series "
+                           f"{others}; a national measure belongs in the "
+                           f"topic's lens")
 
     if cells:
         bad += cell_faults(ig)
@@ -349,7 +356,10 @@ YAML = dict(
 # A function plate (economy) and a declarative one (security), both on
 # the spine. GROWTH_2020 and the others are rewritten by the tests below.
 PLATES = '''
+from core import plotting
+
 Y = list(range(2006, 2027))
+COMMON_PLAIN = False
 GROWTH_2020 = -8.0
 HOMICIDE = 2.0
 TOPIC = "security"
@@ -365,7 +375,9 @@ def plate_economy(ctx):
     ctx.bars(ax, Y, g, lambda v: ctx.p.primary)
     ig.add_recessions(ax)
     ax = ig.slot("economy.gdp_per_person", "GDP per person")
-    ctx.line(ax, Y, [20_000 + 500 * i for i in range(len(Y))], ctx.p.ink)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         {y: 20_000 + 500 * i for i, y in enumerate(Y)},
+                         ctx.p.ink, ctx.p)
     ax = ig.slot("economy.inflation", "Inflation")
     ctx.pending(ax)
     ax = ig.slot("economy.unemployment", "Unemployment")
@@ -384,8 +396,11 @@ def plate_security(ctx, ig):
             ctx.line(ax, Y, list(range(len(Y))), ctx.p.ink)
             if INVERT:
                 ax.invert_yaxis()
+        elif COMMON_PLAIN:
+            ctx.line(ax, Y, [5.0] * len(Y), ctx.p.ink, label="national")
         else:
-            ctx.line(ax, Y, [5.0] * len(Y), ctx.p.ink)
+            plotting.common_line(ax, key, {y: 5.0 for y in Y}, ctx.p.ink,
+                                 ctx.p)
     for a in ig.axes_flat:
         ig.style_axis(a)
 
@@ -435,6 +450,16 @@ def test_a_synthetic_spine_country_passes(tmp_path):
     c = synthetic(tmp_path)
     assert c.spine
     assert check_country(c) == []
+
+
+def test_a_common_slot_without_its_yardstick_fails(tmp_path):
+    c = synthetic(tmp_path, "COMMON_PLAIN = True\n")
+    bad = check_country(c)
+    plt.close("all")
+    assert any("security.suicide must be drawn by its common helper" in b
+               for b in bad), bad
+    assert any("carries non-canonical series ['national']" in b
+               for b in bad), bad
 
 
 def test_data_past_the_shared_scale_fail_the_render(tmp_path):

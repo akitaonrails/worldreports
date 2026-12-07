@@ -339,8 +339,9 @@ social:
       years: the income questions were redesigned in 2013 and the
       processing system was replaced in 2017, and Census prints both
       years on both bases. Pre-tax money income, so not comparable in
-      level with the World Bank's consumption-and-income Gini, which is
-      drawn beside it.
+      level with the World Bank PIP Gini (disposable income per person).
+      No longer drawn (2026-12-07): the people.gini slot is the atlas's
+      common yardstick, the PIP Gini in poverty_pip.csv.
   death_rates.csv:
     source: CDC — WONDER Underlying Cause of Death 1999-2020 (D76); NCHS provisional injury series (t6u2-f84c); Monthly Provisional Counts of Deaths by Select Causes (9dzk-mvmi); VSRR quarterly provisional mortality indicators (489q-934x)
     url: https://wonder.cdc.gov/ucd-icd10.html
@@ -355,7 +356,10 @@ social:
       twelve months ending in Q4. `*_basis` says which. The provisional
       dashboards' rates for recent years appear to sit on an older
       population estimate than Vintage 2025 (2025's 14.7 implies about 334
-      million people), which DATA_NOTES.md records.
+      million people), which DATA_NOTES.md records. suicide_rate is no
+      longer drawn (2026-12-07): the security.suicide slot is the WHO's
+      age-standardised rate in common/who_gho.csv. The COVID-19 columns
+      still feed the mortality plate.
   road_deaths.csv:
     source: NHTSA — Fatality Analysis Reporting System, national data files
     url: https://static.nhtsa.gov/nhtsa/downloads/FARS/2024/National/FARS2024NationalCSV.zip
@@ -366,8 +370,9 @@ social:
       Report File and is replaced by a final file about a year later
       (2021 moved from 42,939 to 43,230). Not the CDC's death-certificate
       "motor vehicle accidents" count, which includes some non-traffic
-      deaths; the two are never joined. The rate per 100,000 is computed
-      on the plate with population_july1.csv.
+      deaths; the two are never joined. No longer drawn (2026-12-07): the
+      security.road_deaths slot is the WHO estimate in common/who_gho.csv;
+      a per-100,000 rate would divide by population_july1.csv.
   demography_wdi.csv:
     source: 'World Bank — World Development Indicators (SP.POP.TOTL, SP.POP.TOTL.FE.IN, SP.DYN.CBRT.IN, SP.DYN.CDRT.IN, SM.POP.NETM)'
     url: 'https://api.worldbank.org/v2/country/USA/indicator/SP.DYN.CBRT.IN?format=json'
@@ -387,10 +392,11 @@ social:
     refreshed_by: fetch/fetch_harmonised.py, fetch/curate.py
     official: false
     notes: >-
-      The curated copy of security_from_wb.csv, drawn as the harmonised
-      line beside each national series: UNODC homicide (police-recorded,
-      via the FBI), WHO suicide (AGE-STANDARDISED, so lower than the crude
-      national rate) and WHO road-traffic deaths (modelled).
+      The curated copy of security_from_wb.csv. homicide_per_100k (UNODC,
+      police-recorded, via the FBI) is drawn beside the CDC homicide rate.
+      The WDI copies of the WHO suicide and road-traffic estimates are no
+      longer drawn (2026-12-07): those slots read the WHO GHO directly
+      (common/who_gho.csv), a later release.
   poverty_intl.csv:
     source: 'World Bank — Poverty and Inequality Platform, SI.POV.UMIC'
     url: 'https://api.worldbank.org/v2/country/USA/indicator/SI.POV.UMIC?format=json'
@@ -416,6 +422,9 @@ social:
       PIP reads the CPS ASEC through LIS (CPS-ASEC-LIS), disposable
       household income per person, one comparability spell from 2002.
       Survey years 2006-2024, every year present; nothing interpolated.
+      gini is PIP's Gini index (x100) on the same rows, drawn as the
+      people.gini common yardstick (41.8 in 2024). It replaces the Census
+      H-4 money-income Gini on the plate.
       Not the Census OPM or SPM, which keep their own thresholds and are
       drawn in the lens. US$15 is Argentina's national basket in
       international dollars (calibration in PLATE_SPINE.md); for the
@@ -487,6 +496,12 @@ social:
       December of each year because three of the four changes took effect
       on 24 July, mid-year, and a single annual figure would have to pick
       one and hide the other. Unchanged at $7.25 since 24 July 2009.
+      Drawn (2026-12-07) as the common yardstick people.minimum_wage: the
+      year's pay ÷ 12, the rate day-weighted across the year (2007:
+      $5.15 to 23 July, $5.85 from 24 July), × 40 hours × 52 weeks ÷ 12
+      (the FLSA standard week; no statutory extra salaries), divided by
+      the IMF PPP rate in common/imf_ppp.csv (1 for the dollar). 2010-2025
+      read $1,256.67 a month; 2026 has no PPP rate and is not drawn.
   population.csv:
     source: Census Bureau — population estimates, vintages 2019 and 2025
     url: https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv
@@ -632,8 +647,10 @@ credit:
     notes: >-
       Student loan delinquency goes from 0.57% in 2024 to 9.21% in 2025.
       That is the end of the pandemic credit-reporting pause — a change in
-      what is reported, not in what borrowers did — and it is annotated on
-      the plate rather than smoothed.
+      what is reported, not in what borrowers did. Share of balances 90+
+      days delinquent, household credit reports: not a bank NPL ratio. No
+      longer drawn (2026-12-07): the credit.npl slot is the IMF FSI ratio
+      in common/wb_npl.csv.
   rates.csv:
     source: Federal Reserve Board — G.19 Consumer Credit, terms of credit
     url: https://www.federalreserve.gov/releases/g19/HIST/cc_hist_tc_levels.html
@@ -681,6 +698,9 @@ international:
       The curated copy of world_from_wb.csv. Reserves include gold, which
       the World Bank values at year-end London prices, so the line moves
       with the gold price as much as with policy.
+      gdp_per_person_usd (current US$) is no longer drawn (2026-12-07):
+      the economy.gdp_per_person slot is the IMF PPP series in
+      common/imf_ppp.csv.
   corruption.csv:
     source: Transparency International — Corruption Perceptions Index (CPI 2025 results workbook; CPI 2011 data package)
     url: https://images.transparencycdn.org/images/CPI2025_Results.xlsx
@@ -709,7 +729,8 @@ international:
       harmonised dollar-a-day lines, which say almost nothing about the
       United States. us_share_world_gdp is at MARKET EXCHANGE RATES; on a
       purchasing-power basis the share is markedly lower and the two are
-      not interchangeable.
+      not interchangeable. gini_wb (the WDI copy of the PIP Gini) is no longer
+      drawn; the people.gini slot reads poverty_pip.csv.
   world_from_wb.csv:
     source: 'World Bank — World Development Indicators (NY.GDP.PCAP.CD, FI.RES.TOTL.CD)'
     url: 'https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.PCAP.CD?format=json'
@@ -721,3 +742,48 @@ international:
       series for the world chapter, not the national accounts; spot-
       checked and cross-checked in the fetcher. Columns:
       gdp_per_person_usd, reserves_usd.
+
+common:
+  imf_ppp.csv:
+    source: 'IMF — World Economic Outlook (October 2026), via DataMapper: PPPPC, PPPEX'
+    url: 'https://www.imf.org/external/datamapper/api/v1/PPPPC/USA'
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar imf_ppp_from_imf.csv, promoted by hand)
+    official: false
+    notes: >-
+      gdp_per_person_ppp_intl is PPPPC, GDP per person in current
+      international dollars, drawn as the economy.gdp_per_person common
+      yardstick. ppp_lcu_per_intl is PPPEX, the implied PPP conversion
+      rate (US$ per international $), which is 1 for the United States by
+      construction; it converts the federal minimum wage for the
+      people.minimum_wage slot. Years after spine.IMF_LAST_ACTUAL (2025)
+      are WEO projections and are dropped by the fetcher; 2025 may itself
+      be an IMF estimate. Known value: 65,561 in 2019; 90,267 in 2025.
+      Not BEA's GDP per capita in current dollars (gdp.csv), which is at
+      market prices and is not drawn.
+  wb_npl.csv:
+    source: 'IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS'
+    url: 'https://api.worldbank.org/v2/country/USA/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100'
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar wb_npl_from_wb.csv, promoted by hand)
+    official: false
+    notes: >-
+      Non-performing loans as % of total gross loans of deposit takers,
+      FSI Guide definition (90 days past due or unlikely to be repaid),
+      annual. Drawn as the credit.npl common yardstick. Starts in 2009 in
+      the WDI; earlier years are missing, not zero. Known value: 0.86% in
+      2019; 0.96% in 2025. Not the FRBNY household delinquency series in
+      credit/delinquency.csv, which measures credit-report balances.
+  who_gho.csv:
+    source: 'WHO — Global Health Observatory: MH_12 (age-standardised suicide rate), RS_198 (estimated road traffic death rate)'
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'USA'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: fetch/fetch_who.py (sidecar who_gho_from_who.csv, promoted by hand)
+    official: false
+    notes: >-
+      Both sexes, per 100,000. suicide_age_std_per_100k is the WHO Global
+      Health Estimates suicide rate standardised to the WHO world
+      population; road_deaths_per_100k is the WHO estimate of road traffic
+      deaths (registered deaths corrected for under-reporting). Drawn as
+      the security.suicide and security.road_deaths common yardsticks.
+      Both end in 2023 in this release; later years are missing. Known
+      values: 14.0 and 11.9 in 2019; 13.3 and 18.4 in 2023. Not the CDC
+      crude suicide rate (death_rates.csv) or NHTSA FARS counts
+      (road_deaths.csv), which are national measures and are not drawn.

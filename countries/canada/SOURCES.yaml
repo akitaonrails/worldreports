@@ -325,7 +325,9 @@ international:
     official: false
     notes: >-
       Curated from the sidecar below, unchanged. Current US$ per person,
-      harmonised across countries.
+      harmonised across countries. No longer drawn (2026-12-07): the
+      economy.gdp_per_person slot now draws the IMF's GDP per person at
+      PPP from common/imf_ppp.csv, the atlas's common yardstick.
   gdp_pc_from_wb.csv:
     source: World Bank — NY.GDP.PCAP.CD
     refreshed_by: fetch/fetch_comparables.py
@@ -418,7 +420,9 @@ social:
       Curated from the sidecar below, unchanged. Derived from the
       Canadian Income Survey under the World Bank's own income
       definition; it lands in a different place from Statistics Canada's
-      own Gini and the two are not two readings of one quantity.
+      own Gini and the two are not two readings of one quantity. No
+      longer drawn (2026-12-07): the people.gini slot draws PIP's Gini
+      from social/poverty_pip.csv, the atlas's common yardstick.
   gini_from_wb.csv:
     source: World Bank — SI.POV.GINI
     refreshed_by: fetch/fetch_comparables.py
@@ -488,7 +492,10 @@ social:
       Curated from poverty_pip_from_wb.csv, unchanged (reviewed
       2026-12-07). The spine's common line: % of people living on less
       than US$15 a day (below_15_pct) and US$8.30 a day (below_830_pct,
-      the same API at povline=8.30), per person, 2021 PPP. Welfare type
+      the same API at povline=8.30), per person, 2021 PPP, and PIP's
+      Gini of the same survey rows (gini, 0-100; 34.1 in 2006, 29.8 in
+      2020, 31.5 in 2022), which the people.gini slot draws with the
+      same spell breaks. Welfare type
       income (disposable household income, Statistics Canada surveys as
       harmonised by LIS), reporting level national. Survey years
       2006–2022 only; 2023 on has no PIP survey yet and stays missing.
@@ -519,7 +526,11 @@ social:
       homicide is staged in social/security_from_statcan.csv (cube
       35-10-0068) and rides beside these as a labelled line — police
       counts and UNODC's intentional homicide disagree by definition,
-      in both directions, and are never spliced.
+      in both directions, and are never spliced. The suicide and
+      road-death columns are no longer drawn (2026-12-07): those slots
+      read common/who_gho.csv, the WHO's newer GHE vintage, which reads
+      lower (suicide 11.8 against 12.69 here in 2019; road 4.9 against
+      5.3).
   security_from_wb.csv:
     source: 'World Bank — World Development Indicators: VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO Global Health Estimates)'
     url: 'https://api.worldbank.org/v2/country/CAN/indicator/VC.IHR.PSRC.P5?format=json'
@@ -532,7 +543,9 @@ social:
       deaths are WHO modelled estimates (suicide age-standardised),
       ending 2021 and 2019 respectively in this release; later years are
       blank, not zero. Columns: homicide_per_100k, suicide_per_100k,
-      road_deaths_per_100k.
+      road_deaths_per_100k. Since 2026-12-07 only homicide_per_100k is
+      drawn; the suicide and road slots read the WHO's own GHO (a newer
+      GHE vintage) from common/who_gho.csv.
   income.csv:
     source: 'OECD — Income Distribution Database (DSD_WISE_IDD@DF_IDD), measure INC_DISP_GINI and PR_INC_DISP'
     url: https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/CAN.A........
@@ -548,7 +561,9 @@ social:
       Gini and the Market Basket Measure are the national lines,
       staged in gini_statcan.csv and poverty_statcan.csv. The plate
       now draws only child_poverty_50_pct (people lens); poverty_50_pct
-      and old_age_poverty_50_pct feed the chapter stats only.
+      and old_age_poverty_50_pct feed the chapter stats only. The gini
+      column is no longer drawn or quoted (2026-12-07): the people.gini
+      slot and the people card read PIP's Gini (social/poverty_pip.csv).
   income_from_oecd.csv:
     source: 'OECD — Income Distribution Database (DSD_WISE_IDD@DF_IDD), measure INC_DISP_GINI and PR_INC_DISP'
     url: https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/CAN.A........
@@ -578,9 +593,14 @@ social:
       Curated from the sidecar below, unchanged. Canada has no single
       statutory national minimum — each province and territory sets
       its own, and the OECD figure weights them by employment. C$:
-      hourly and the OECD's full-time annual equivalent; the plate
-      converts the annual figure to US$ per month at the H.10 annual
-      average rate.
+      hourly and the OECD's full-time annual equivalent. No longer drawn
+      (2026-12-07): the people.minimum_wage slot is ctx.pending with the
+      finding that Canada has no statutory national minimum wage (the
+      federal rate, in force since 29 December 2021, binds only
+      federally regulated private-sector employers), so there is no
+      statutory national rate to convert at PPP. An employment-weighted
+      average of provincial rates is a statistic, not a rate anyone is
+      paid, and is not substituted (DATA_NOTES.md, Common yardsticks).
   minimum_wage_from_oecd.csv:
     source: 'OECD — minimum wages at current prices (DSD_EARNINGS@MW_CURP), employment-weighted across provinces and territories'
     url: https://sdmx.oecd.org/public/rest/data/OECD.ELS.SAE,DSD_EARNINGS@MW_CURP,/CAN......
@@ -615,6 +635,10 @@ social:
       latest years can move as coroners' investigations close. The
       registrations straight from Statistics Canada (13-10-0394) are
       staged in social/mortality_statcan.csv as the national line.
+      self_harm_per_100k and transport_per_100k (crude registration
+      rates) are no longer drawn on the security plate (2026-12-07):
+      its suicide and road slots read the WHO's age-standardised and
+      estimated rates in common/who_gho.csv.
   causes_of_death_from_oecd.csv:
     source: 'OECD — Health Statistics, causes of mortality (DSD_HEALTH_STAT@DF_COM): Statistics Canada''s death registrations by underlying cause'
     url: https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_HEALTH_STAT@DF_COM,/CAN............
@@ -625,11 +649,13 @@ social:
     url: 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1110013401'
     refreshed_by: fetch/fetch_statcan.py (curated via fetch/_curate_statcan.py)
     notes: >-
-      Statistics Canada's own survey Gini, 0-1 as published (the plate
-      draws 0-100), three income concepts. It is NOT a second reading of
+      Statistics Canada's own survey Gini, 0-1 as published, three
+      income concepts. It is NOT a second reading of
       the World Bank figure in gini.csv: different income definition,
       different survey history. The candidate 11-10-0190 was verified
-      and dropped: it is the income-level table, not the Gini table.
+      and dropped: it is the income-level table, not the Gini table. No
+      longer drawn (2026-12-07): the people.gini slot carries only the
+      common yardstick, PIP's Gini (social/poverty_pip.csv).
   gini_from_statcan.csv:
     source: 'Statistics Canada — Gini coefficients of adjusted market, total and after-tax income (11-10-0134, CANSIM 206-0033)'
     url: 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1110013401'
@@ -861,8 +887,10 @@ credit:
     notes: >-
       Curated from the sidecar below, unchanged. Bank non-performing
       loans as % of gross loans, IMF FSI via the World Bank. The
-      definition is the IMF's, not a national one — the panel's legend
-      says so.
+      definition is the IMF's, not a national one. No longer drawn
+      (2026-12-07): the credit.npl slot reads the same WDI series from
+      common/wb_npl.csv, fetched by fetch/fetch_wb_npl.py for every
+      country alike; the two agree year by year from 2006.
   npl_from_wb.csv:
     source: World Bank — WDI FB.AST.NPER.ZS (IMF Financial Soundness Indicators)
     url: https://api.worldbank.org/v2/country/CAN/indicator/FB.AST.NPER.ZS?format=json
@@ -1060,3 +1088,72 @@ trade:
       imports" stored positive as the imports line) plus the % of GDP
       ratios the fetcher computes from the same cube and vintage in one
       pass, so the ratio can never mix two vintages.
+
+common:
+  imf_ppp.csv:
+    source: IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/CAN
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Curated from imf_ppp_from_imf.csv, unchanged (reviewed 2026-12-07).
+      The atlas's common yardstick for economy.gdp_per_person:
+      gdp_per_person_ppp_intl is GDP per person in current international
+      dollars at purchasing-power parity (PPPPC); ppp_lcu_per_intl is the
+      implied PPP conversion rate, C$ per international dollar (PPPEX,
+      same endpoint with PPPEX). DataMapper serves the WEO with
+      projections; the fetcher keeps years up to spine.IMF_LAST_ACTUAL
+      (2025), so the 2025 point can be an IMF estimate. PPPEX is not used
+      on the Canadian plates (no statutory national minimum wage to
+      convert). Known values: 50,584 and 1.218 in 2019; 67,054 in 2025.
+  imf_ppp_from_imf.csv:
+    source: IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX
+    url: https://www.imf.org/external/datamapper/api/v1/PPPEX/CAN
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Review sidecar. The fetcher checks JSON, both indicators for CAN,
+      coverage 2006-2025 and the known 2019 values.
+  wb_npl.csv:
+    source: IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS
+    url: https://api.worldbank.org/v2/country/CAN/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Curated from wb_npl_from_wb.csv, unchanged (reviewed 2026-12-07).
+      The common yardstick for credit.npl: non-performing loans as % of
+      total gross loans, deposit takers, on the IMF FSI Guide's definition
+      (90 days past due or unlikely to be repaid), annual. Identical year
+      by year to the older credit/npl.csv. Known values: 0.50% in 2019,
+      peak 1.27% in 2009, 0.71% in 2025.
+  wb_npl_from_wb.csv:
+    source: IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS
+    url: https://api.worldbank.org/v2/country/CAN/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Review sidecar. The fetcher checks JSON, the country and indicator
+      ids, coverage to 2025 and the known 2019 value.
+  who_gho.csv:
+    source: WHO — Global Health Observatory, MH_12 and RS_198
+    url: https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'CAN'%20and%20Dim1%20eq%20'SEX_BTSX'
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Curated from who_gho_from_who.csv, unchanged (reviewed 2026-12-07).
+      The common yardsticks for security.suicide and security.road_deaths,
+      both sexes, per 100,000: suicide_age_std_per_100k is the WHO Global
+      Health Estimates suicide rate age-standardised to the WHO world
+      population (MH_12); road_deaths_per_100k is the WHO's estimated road
+      traffic death rate (RS_198), registered deaths corrected for
+      under-reporting. 2006-2023. A newer GHE vintage than the WHO columns
+      of social/security.csv (World Bank release), which read higher.
+      Known values: 11.8 and 4.9 in 2019; 8.4 and 5.3 in 2023.
+  who_gho_from_who.csv:
+    source: WHO — Global Health Observatory, MH_12 and RS_198
+    url: https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'CAN'%20and%20Dim1%20eq%20'SEX_BTSX'
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Review sidecar. The fetcher checks JSON, country and sex filters,
+      coverage to 2023 and the known 2019 values.

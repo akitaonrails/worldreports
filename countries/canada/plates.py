@@ -68,6 +68,11 @@ def _fy(ctx, rel: str, col: str, since: int = W0):
     return [y for y, _ in out], [v for _, v in out]
 
 
+def _common(ctx, name: str, col: str) -> dict:
+    """{year: value} of a common-yardstick file (data/common/), from W0."""
+    return dict(zip(*_yr(ctx, f"common/{name}", col)))
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -150,15 +155,15 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "World Bank series of Statistics Canada's national accounts "
           "(bars); the line is StatCan cube 36-10-0699, never spliced into it")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "international/gdp_pc.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's current-US$ figure stays in international/gdp_pc.csv.
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _common(ctx, "imf_ppp.csv",
+                                          "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.30, f"US$ per person, 2014 to 2015: {_at(py, pv, 2014):,.0f} to "
-          f"{_at(py, pv, 2015):,.0f} — the oil price\ntaking the "
-          "Canadian dollar down with it, not output")
-    _foot(p, ax, "World Bank, current US$ at market exchange rates")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year) and the 2% target")
@@ -546,29 +551,12 @@ def plate_people(ctx, ig) -> None:
     p = ctx.p
     I = "social/income.csv"
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100, higher "
-                 "= more unequal)")
-    gy, gv = _yr(ctx, I, "gini")
-    gv = [v * 100 for v in gv]
-    wy, wv = _yr(ctx, "social/gini.csv", "gini")
-    sy, sv = _yr(ctx, "social/gini_statcan.csv", "gini_aftertax")
-    sv = [v * 100 for v in sv]
-    ctx.line(ax, gy, gv, p.NAVY, label="OECD, disposable income "
-             "(Canadian Income Survey)")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.6, ms=3.0, label="World Bank")
-    ctx.line(ax, sy, sv, p.GOLD, lw=1.8, ms=3.2,
-             label="StatCan, after-tax adjusted income")
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel. The OECD's, the World Bank WDI's and StatCan's own Ginis stay
+    # in income.csv, gini.csv and gini_statcan.csv, no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.NAVY, p)
     ig.add_recessions(ax, inside=True)
-    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    # The dip is the panel's lowest point and the axes bottom is the
-    # reference Gini floor: the label rides under the point, where the
-    # lines never follow it.
-    ax.annotate(f"{_at(gy, gv, 2020):.1f} in 2020: the pandemic "
-                "benefits", (2020, _at(gy, gv, 2020)),
-                textcoords="offset points", xytext=(0, -10), ha="center",
-                va="top", fontsize=8.2, fontweight="bold", color=p.NAVY)
-    _foot(p, ax, "three income definitions, three lines: the legend names "
-          "each; they measure adjacent things, never one series twice")
 
     # The atlas's common absolute line (core/spine.py); Canada's own
     # definitions, the MBM on its two bases, are the lens (slot 4).
@@ -577,21 +565,23 @@ def plate_people(ctx, ig) -> None:
                             p.RED, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    M = "social/minimum_wage.csv"
-    my, mv = _yr(ctx, M, "annual_cad")
-    fx = dict(zip(*_yr(ctx, "markets/usdcad_h10.csv", "cad_per_usd_avg")))
-    usd = [v / 12 / fx[y] for y, v in zip(my, mv)]
-    ctx.line(ax, my, usd, p.GREEN_D, label="employment-weighted average of "
-             "the provincial minimums")
-    ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, my, usd, p.GREEN_D, lambda v: f"US${v:,.0f}", dy=8)
-    hy, hv = _yr(ctx, M, "hourly_cad")
-    ax.legend(loc="upper left", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.98, 0.04, f"C${hv[-1]:.2f} an hour in {hy[-1]}; no single "
-          "national minimum —\neach province sets its own, converted at "
-          "the annual average rate", ha="right", va="bottom", size=7.6)
-    _foot(p, ax, "OECD minimum wages, at the Federal Reserve H.10 rate")
+    # A finding, not a gap: Canada has no statutory national minimum in the
+    # spine's sense (PLATE_SPINE.md, people). Each province and territory
+    # sets its own rate; the federal one, in force since 29 December 2021,
+    # binds only federally regulated private-sector employers. The OECD's
+    # employment-weighted average of the provincial rates stays in
+    # social/minimum_wage.csv, not drawn: it is a statistic, not a rate
+    # anyone is paid.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    ctx.pending(ax)
+    ax.text(0.5, 0.36, "Not applicable: Canada has no statutory national\n"
+            "minimum wage. Each province and territory sets its own;\n"
+            "the federal rate, since December 2021, binds only\n"
+            "federally regulated private-sector employers.",
+            transform=ax.transAxes, ha="center", va="top", fontsize=8.0,
+            style="italic", color=p.MUTED, linespacing=1.35)
+    _foot(p, ax, "A finding, not a fetch failure — see DATA_NOTES.md")
 
     ax = ig.slot("people.lens", "Lens — the national poverty line (MBM) "
                  "and child poverty (%)")
@@ -783,7 +773,6 @@ def plate_demography(ctx, ig) -> None:
 def plate_security(ctx, ig) -> None:
     p = ctx.p
     S = "social/security.csv"
-    C = "social/causes_of_death.csv"
 
     ax = ig.slot("security.homicide", "Homicide rate (per 100,000, log "
                  "scale)")
@@ -810,33 +799,17 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "UNODC via the World Bank, beside StatCan's police-reported "
           "table (35-10-0068); the coroner-registered count is a third")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    wy, wv = _yr(ctx, S, "suicide_per_100k")
-    oy, ov = _yr(ctx, C, "self_harm_per_100k")
-    ctx.line(ax, oy, ov, p.PURPLE, split_year=max(oy),
-             label="death registrations, crude (OECD)")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.6, ms=3.0, split_year=max(wy),
-             label="WHO estimate, age-standardised")
-    ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.10, "the latest registration years can rise as "
-          "coroners'\ninvestigations close", va="bottom", size=7.6)
-    _foot(p, ax, "OECD (Statistics Canada's registrations) and WHO")
-
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ty, tv = _yr(ctx, C, "transport_per_100k")
-    ctx.line(ax, ry, rv, p.NAVY, split_year=max(ry),
-             label="road traffic, WHO estimate")
-    ctx.line(ax, ty, tv, p.FAINT, lw=1.6, ms=3.0, split_year=max(ty),
-             label="all transport accidents, death registrations (OECD)")
-    ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.64, f"WHO's road series ends in {max(ry)}; the "
-          "registrations include\nrail, water and air, so they sit a "
-          "little above it", size=7.6)
-    _foot(p, ax, "WHO via the World Bank, and the OECD")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate, straight from the GHO. The OECD's crude
+    # registration rates stay in causes_of_death.csv, and the older WHO
+    # columns of security.csv (World Bank release) are no longer drawn.
+    for key, col, color in (
+            ("security.suicide", "suicide_age_std_per_100k", p.PURPLE),
+            ("security.road_deaths", "road_deaths_per_100k", p.NAVY)):
+        ax = ig.slot(key, spine.SLOTS[key].indicator)
+        plotting.common_line(ax, key, _common(ctx, "who_gho.csv", col),
+                             color, p)
+        ig.add_recessions(ax, label=False)
 
     ax = ig.slot("security.lens", "Lens — apparent opioid toxicity deaths "
                  "(per 100,000)")
@@ -984,20 +957,13 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, f"Bank of Canada; new-mortgage rates from {ny[0]}, weighted "
           "by the funds advanced")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of bank loans)")
-    qy, qv = _yr(ctx, "credit/npl.csv", "npl_pct")
-    ctx.line(ax, qy, qv, p.PURPLE, label="banks, IMF Financial Soundness "
-             "Indicators")
+    # Common yardstick: the IMF FSI ratio from common/wb_npl.csv. The same
+    # WDI series curated earlier as credit/npl.csv is no longer drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _common(ctx, "wb_npl.csv", "npl_pct_of_loans"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    pk = max(zip(qy, qv), key=lambda t: t[1])
-    ax.annotate(f"{pk[1]:.2f}% in {pk[0]}", pk, textcoords="offset points",
-                xytext=(0, 8), ha="center", fontsize=8.4, fontweight="bold",
-                color=p.PURPLE)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    lo = min(zip(qy, qv), key=lambda t: t[1])
-    _note(p, ax, 0.02, 0.96, f"never above {pk[1]:.1f}% of loans; {qv[-1]:.2f}% "
-          f"in {qy[-1]},\nup from a low of {lo[1]:.2f}% in {lo[0]}", size=7.8)
-    _foot(p, ax, "World Bank / IMF FSI")
 
     ax = ig.slot("credit.lens", "Lens — what servicing the debt costs "
                  "(% of disposable income)")
@@ -1103,16 +1069,15 @@ PLATES = (
     dict(id="01", slug="economy", topic="economy", builder=plate_economy,
          title="The Canadian Economy — Growth, Income, Prices and Jobs",
          subtitle="World Bank and ILO lines with Statistics Canada's own "
-                  "series beside them — growth, prices and the Labour "
-                  "Force Survey.",
-         source="Sources: World Bank WDI · ILO · Statistics Canada "
-                "36-10-0699, 18-10-0005, 14-10-0327",
+                  "series beside them, and the IMF's GDP per person at "
+                  "purchasing-power parity.",
+         source="Sources: World Bank WDI · ILO · IMF WEO · Statistics "
+                "Canada 36-10-0699, 18-10-0005, 14-10-0327",
          alt="Four panels on the Canadian economy, 2006–2025. Real GDP "
              "fell 2.9% in 2009 and 5.0% in 2020, on StatCan's own "
-             "chained-FCE2017 series 4.7% in 2022; GDP per person in US "
-             "dollars dropped from about 51,000 to 44,000 between 2014 and "
-             "2015 as the oil price took the Canadian dollar down, and "
-             "stands near 55,700 in 2025; consumer price inflation peaked "
+             "chained-FCE2017 series 4.7% in 2022; GDP per person at "
+             "purchasing-power parity rises from about 38,200 international "
+             "dollars in 2006 to 67,100 in 2025 (IMF); consumer price inflation peaked "
              "at 6.8% in 2022 against the Bank of Canada's 2% target; "
              "unemployment peaked at 9.7% in 2020, and the Labour Force "
              "Survey reads 5.7% in 2019."),
@@ -1173,19 +1138,19 @@ PLATES = (
              "the S&P 500 rises more than fivefold."),
     dict(id="06", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty and the Minimum Wage",
-         subtitle="Three Gini readings, poverty at the atlas's common "
-                  "US$15 line, and Statistics Canada's own MBM on its two "
-                  "bases in the lens.",
-         source="Sources: OECD income and minimum-wage tables · World "
-                "Bank PIP · Federal Reserve H.10 · Statistics Canada "
-                "11-10-0134, 11-10-0135",
-         alt="Four panels on living standards. The Gini of disposable "
-             "income falls from about 32 to 28 in 2020 and is near 31 in "
-             "2023, while StatCan's own after-tax Gini reads 28.1 in 2020 "
-             "and 30.1 in 2023; at the common line of US$15 a day (2021 "
-             "PPP) 1.5% of Canadians were poor in 2022 and 0.6% were below "
-             "US$8.30; the employment-weighted minimum wage reaches about "
-             "US$2,050 a month in 2025; the lens draws StatCan's Market "
+         subtitle="The World Bank's Gini and poverty at the common "
+                  "US$15 line, on the same surveys; no national minimum "
+                  "wage; Statistics Canada's MBM in the lens.",
+         source="Sources: World Bank PIP · OECD Income Distribution "
+                "Database · Statistics Canada 11-10-0135",
+         alt="Four panels on living standards. The World Bank PIP Gini of "
+             "disposable income per person falls from 34.1 in 2006 to 29.8 "
+             "in 2020, with the pandemic benefits, and is 31.5 in 2022; at "
+             "the common line of US$15 a day (2021 PPP) 1.5% of Canadians "
+             "were poor in 2022 and 0.6% were below US$8.30; the "
+             "minimum-wage panel is empty because Canada has no statutory "
+             "national minimum wage, each province and territory setting "
+             "its own; the lens draws StatCan's Market "
              "Basket Measure on two bases that are never joined, 11.0% in "
              "2024 on the 2023 base, beside child poverty, which falls "
              "from 17% in 2015 to 7% in 2020 after the Canada Child "
@@ -1222,14 +1187,16 @@ PLATES = (
     dict(id="09", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide, Suicide, the Roads and the Opioid "
                "Crisis",
-         subtitle="Deaths per 100,000 people from UNODC, the WHO, the "
-                  "OECD's cause-of-death tables and PHAC.",
-         source="Sources: UNODC and WHO via the World Bank · OECD Health "
-                "Statistics · Public Health Agency of Canada · Statistics "
+         subtitle="Deaths per 100,000 people from UNODC, the WHO's "
+                  "Global Health Observatory and PHAC.",
+         source="Sources: UNODC via the World Bank · WHO Global Health "
+                "Observatory · Public Health Agency of Canada · Statistics "
                 "Canada 35-10-0068",
          alt="Four panels on violent and accidental death. The homicide "
-             "rate runs between about 1.4 and 2.3 per 100,000; suicide "
-             "near 11 to 12; road deaths fall from 9 to about 5; apparent "
+             "rate runs between about 1.4 and 2.3 per 100,000; suicide, "
+             "age-standardised by the WHO, near 11 to 12 until 2019 and 8.4 "
+             "in 2023; the WHO's road-death estimate falls from 9.2 in 2006 "
+             "to 5.3 in 2023; apparent "
              "opioid toxicity deaths rise from 7.8 per 100,000 in 2016 to "
              "20.2 in 2023, then fall to 13.7 in 2025."),
     dict(id="10", slug="mortality", topic="mortality",
@@ -1249,15 +1216,16 @@ PLATES = (
          title="Credit — Household Debt and What It Costs",
          subtitle="Household debt from the BIS on the canonical GDP basis, "
                   "and servicing costs measured twice.",
-         source="Sources: BIS · Bank of Canada — Valet · World Bank / IMF "
-                "Financial Soundness Indicators · Statistics Canada "
+         source="Sources: BIS · Bank of Canada — Valet · IMF Financial "
+                "Soundness Indicators via the World Bank · Statistics Canada "
                 "38-10-0235, 11-10-0065",
          alt="Four panels on household credit. Household debt climbs from "
              "76% of GDP in 2006 to 113% in 2020 and is about 100% in 2025, "
              "with StatCan's differently denominated debt-to-income ratio "
              "kept in the source file rather than overlaid; "
              "the rate on new mortgages rises from about 2% in 2021 to 5.8% "
-             "in 2023; non-performing bank loans peak at 1.3% in 2009; the "
+             "in 2023; non-performing loans at deposit takers peak at 1.3% in 2009 "
+             "and are 0.7% in 2025; the "
              "debt service ratio reaches 14.6% of disposable income in "
              "2023, and StatCan's own payments measure shows mortgages as "
              "about half of it."),

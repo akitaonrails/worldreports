@@ -51,6 +51,24 @@ def _rows(ctx, rel):
     return ctx.rows(rel) or {}
 
 
+def _d(ctx, rel, col):
+    """{year: value} of one column, every year the file has."""
+    return dict(zip(*_yr(ctx, rel, col, since=0)))
+
+
+def _common(ctx, ig, key, rel, col, color, loc="upper right"):
+    """A common-yardstick slot (core/spine.py COMMON): that line only."""
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _d(ctx, rel, col), color, ctx.p, loc=loc)
+    return ax
+
+
+#: Vietnam's minimum wage is one Government decree with four regional
+#: rates; the spine's slot draws region IV, the floor that binds in every
+#: district. Region I to III stay in the CSV (DATA_NOTES.md).
+MINWAGE_REGION = "region_iv_vnd_month"
+
+
 def plate_economy(ctx, ig):
     p = ctx.p
     ax = ig.slot("economy.growth", "Real GDP growth (% per year)")
@@ -59,13 +77,11 @@ def plate_economy(ctx, ig):
     ax.axhline(0, color=p.FAINT, lw=.8)
     _foot(p, ax, "NSO national accounts; annual growth is within-scale")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    a, b = _yr(ctx, "international/gdp_usd_wb.csv", "gdp_per_person_usd_old_scale", until=2009)
-    c, d = _yr(ctx, "international/gdp_usd_wb.csv", "gdp_per_person_usd", since=2010)
-    ctx.line(ax, a, b, p.FAINT, label="World Bank, old GDP scale")
-    ctx.line(ax, c, d, p.BLUE, label="World Bank, revalued GDP scale")
-    _mark(ig, ax, "gdp_scale", dy=.56)
-    ax.legend(loc="upper left", fontsize=7.4, frameon=False)
+    # Common yardstick: the IMF's PPP series, back-cast across the 2010
+    # GDP revaluation. The World Bank's current-US$ figures, split at that
+    # seam, stay in international/gdp_usd_wb.csv.
+    _common(ctx, ig, "economy.gdp_per_person", "common/imf_ppp.csv",
+            "gdp_per_person_ppp_intl", p.BLUE, loc="lower right")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     y, idx = _yr(ctx, "macro/cpi.csv", "cpi")
@@ -248,9 +264,10 @@ def plate_credit(ctx, ig):
           "Medium/long-term VND lending")
     ax.legend(loc="upper right", fontsize=7.2, frameon=False)
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    _line(ctx, ax, "credit/credit_adb.csv", "npl_ratio_pct", p.RED)
-    _foot(p, ax, "ADB/IMF Financial Soundness Indicator")
+    # Common yardstick: the IMF FSI ratio as the World Bank serves it.
+    # ADB's copy (credit/credit_adb.csv npl_ratio_pct) is no longer drawn.
+    _common(ctx, ig, "credit.npl", "common/wb_npl.csv", "npl_pct_of_loans",
+            p.RED, loc="upper left")
 
     ax = ig.slot("credit.lens", "Lens — credit growth and money (% / % of GDP)")
     _line(ctx, ax, "credit/private_credit.csv", "private_credit_pct_gdp", p.NAVY,
@@ -263,22 +280,30 @@ def plate_credit(ctx, ig):
 
 def plate_people(ctx, ig):
     p = ctx.p
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    a, b = _yr(ctx, "social/gini.csv", "gini_national_2002_2019", until=2019)
-    c, d = _yr(ctx, "social/gini.csv", "gini_national_2020_on", since=2020)
-    ctx.line(ax, a, [n*100 for n in b], p.NAVY, label="NSO VHLSS, old segment")
-    ctx.line(ax, c, [n*100 for n in d], p.NAVY, ls="--", label="NSO VHLSS, 2020-on")
-    _line(ctx, ax, "social/inequality_wb.csv", "gini", p.GOLD,
-          "World Bank consumption Gini")
-    _mark(ig, ax, "gini_break"); ax.legend(loc="lower left", fontsize=6.8, frameon=False)
+    # Common yardstick: PIP's Gini on the same VHLSS rows as the poverty
+    # panel. The NSO's income Gini (two segments, social/gini.csv) is no
+    # longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.NAVY, p,
+                         loc="lower right")
 
     # The atlas's common line (core/spine.py), on VHLSS consumption. The
     # national GSO-World Bank line is not comparable across countries: lens.
     ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"), p.GOLD, p)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax); _foot(p, ax, "Four regional statutory rates; reviewed history not staged")
+    # Common yardstick: the region IV rate (the national floor) a
+    # full-time employee is paid over the year ÷ 12 — 12 payments, no
+    # statutory 13th month; 2022 and 2024 weight the July decrees by
+    # months in force — at the IMF's PPP rate for that year.
+    key = "people.minimum_wage"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(
+        ax, key, spine.to_ppp(_d(ctx, "social/minimum_wage.csv",
+                                 MINWAGE_REGION),
+                              _d(ctx, "common/imf_ppp.csv",
+                                 "ppp_lcu_per_intl")),
+        p.JADE, p, loc="upper left")
 
     # The national expenditure line was rebased in 2010 (the jump from
     # 14.5% to 20.7% is a new line, not more poverty): two segments.
@@ -350,19 +375,16 @@ def plate_security(ctx, ig):
     _line(ctx, ax, "security/homicide_wb.csv", "homicide_per_100k", p.FAINT, "UNODC via World Bank", ls="--")
     ax.legend(loc="upper right", fontsize=7.2, frameon=False)
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    t = ctx.table("mortality/causes.csv")
-    pts = [(int(y), float(r)) for y, code, r in zip(t["year"], t["cause_code"], t["rate_per_100k"]) if code == 1610 and int(y) >= W0 and r == r]
-    ctx.line(ax, *zip(*pts), p.PURPLE); _foot(p, ax, "WHO GHE modelled self-harm")
-
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    _line(ctx, ax, "security/road_deaths.csv", "road_deaths_per_100k", p.GOLD, "WHO model")
-    pop = {y: v*1000 for y, v in zip(*_yr(ctx, "demography/population.csv", "population_total_thousand"))}
-    a, b = _yr(ctx, "security/traffic_fire.csv", "traffic_deaths_to2021", until=2021)
-    c, d = _yr(ctx, "security/traffic_fire.csv", "traffic_deaths_from2022", since=2022)
-    ctx.line(ax, *zip(*[(y, n/pop[y]*1e5) for y,n in zip(a,b) if y in pop]), p.NAVY, label="Police, old series")
-    ctx.line(ax, *zip(*[(y, n/pop[y]*1e5) for y,n in zip(c,d) if y in pop]), p.NAVY, ls="--", label="Police, 2022-on")
-    _mark(ig, ax, "traffic_break"); ax.legend(loc="lower left", fontsize=6.8, frameon=False)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The GHE crude self-harm rate (mortality/
+    # causes.csv) and the police road-death count (security/
+    # traffic_fire.csv, about a third of the WHO estimate before its 2022
+    # break) are no longer drawn here.
+    who = "common/who_gho.csv"
+    _common(ctx, ig, "security.suicide", who, "suicide_age_std_per_100k",
+            p.PURPLE)
+    _common(ctx, ig, "security.road_deaths", who, "road_deaths_per_100k",
+            p.GOLD)
 
     ax = ig.slot("security.lens", "Lens — justice-system cases (thousands)")
     y, v = _yr(ctx, "security/justice.csv", "cases_prosecuted")
@@ -424,16 +446,16 @@ def plate_migration(ctx, ig):
 
 
 PLATES = (
-    dict(id="01", slug="economy", topic="economy", builder=plate_economy, title="Vietnam's Economy", subtitle="Growth, income, prices and work across the GDP revaluation.", source="Sources: NSO · World Bank · ADB", alt="Four panels on Vietnam's economy."),
+    dict(id="01", slug="economy", topic="economy", builder=plate_economy, title="Vietnam's Economy", subtitle="Growth, income at purchasing-power parity, prices and work.", source="Sources: NSO · IMF · ADB", alt="Four panels on Vietnam's economy."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal, title="Public Finances", subtitle="General-government accounts remain separate from the state budget.", source="Sources: ADB · IMF · NSO", alt="Four panels on Vietnam's public finances."),
     dict(id="03", slug="spending", topic="spending", builder=plate_spending, title="Public Spending and Investment", subtitle="National budget heads beside the whole economy's investment rate.", source="Sources: NSO · ADB", alt="Four panels on spending and investment in Vietnam."),
     dict(id="04", slug="trade", topic="trade", builder=plate_trade, title="Trade", subtitle="An export economy whose partner balances point in opposite directions.", source="Source: NSO", alt="Four panels on Vietnam's trade."),
     dict(id="05", slug="markets", topic="markets", builder=plate_markets, title="Markets", subtitle="The policy history stays pending; the đồng and VN-Index remain comparable.", source="Sources: NSO/SBV · World Bank · CafeF", alt="Four panels on Vietnam's markets, with policy rates visibly pending."),
-    dict(id="06", slug="credit", topic="credit", builder=plate_credit, title="Credit and Money", subtitle="Household debt stays pending; economy-wide credit remains in the country lens.", source="Sources: NSO/SBV · ADB · World Bank", alt="Four panels on credit and money in Vietnam, separating household debt from economy-wide credit."),
-    dict(id="07", slug="people", topic="people", builder=plate_people, title="People and Incomes", subtitle="Survey seams and changing poverty standards stay separate.", source="Sources: NSO · World Bank", alt="Four panels on inequality and poverty in Vietnam: the Gini, poverty at the common US$15-a-day line (58.0% in 2022), the pending minimum wage and poverty on the national line (4.2% in 2022)."),
+    dict(id="06", slug="credit", topic="credit", builder=plate_credit, title="Credit and Money", subtitle="Household debt stays pending; economy-wide credit remains in the country lens.", source="Sources: NSO/SBV · ADB · World Bank · IMF FSI", alt="Four panels on credit and money in Vietnam, separating household debt from economy-wide credit; non-performing loans on the IMF FSI ratio (4.85% in 2024)."),
+    dict(id="07", slug="people", topic="people", builder=plate_people, title="People and Incomes", subtitle="Survey seams and changing poverty standards stay separate.", source="Sources: World Bank PIP · Official Gazette · IMF WEO", alt="Four panels on inequality and poverty in Vietnam: the World Bank PIP Gini (36.1 in 2022), poverty at the common US$15-a-day line (58.0% in 2022), the region IV minimum wage at purchasing-power parity (493 international dollars a month in 2025) and poverty on the national line (4.2% in 2022)."),
     dict(id="08", slug="world", topic="world", builder=plate_world, title="Vietnam in the World", subtitle="International comparables beside Vietnam's national HDI.", source="Sources: IMF · UNDP · NSO · World Bank · Transparency International", alt="Four panels placing Vietnam in international context, including the comparable 2012-method Corruption Perceptions Index."),
     dict(id="09", slug="demography", topic="demography", builder=plate_demography, title="Demography", subtitle="Population growth slows as fertility falls below replacement.", source="Sources: NSO · World Bank · UN", alt="Four panels on Vietnam's demography."),
-    dict(id="10", slug="security", topic="security", builder=plate_security, title="Security and Road Safety", subtitle="Modelled violence rates beside police and justice-system counts.", source="Sources: WHO · World Bank/UNODC · NSO", alt="Four panels on security and road deaths in Vietnam."),
+    dict(id="10", slug="security", topic="security", builder=plate_security, title="Security and Road Safety", subtitle="WHO estimates of violent, self-inflicted and road deaths beside justice-system counts.", source="Sources: WHO · World Bank/UNODC · NSO", alt="Four panels on security in Vietnam: homicide, the WHO age-standardised suicide rate (10.0 per 100,000 in 2023), the WHO road-death estimate (12.9 per 100,000 in 2023) and justice-system cases."),
     dict(id="11", slug="mortality", topic="mortality", builder=plate_mortality, title="Mortality", subtitle="The short register cannot supply the shared 2015–2019 excess baseline; WHO causes remain separate.", source="Sources: NSO · WHO GHE", alt="Four panels on mortality in Vietnam, with comparable excess deaths pending."),
     dict(id="12", slug="migration", topic="migration", builder=plate_migration, title="Migration", subtitle="Stocks and modelled net migration, without invented international flows.", source="Sources: UN DESA · World Bank/WPP · ADB", alt="Four panels on migration related measures for Vietnam."),
 )

@@ -12,7 +12,22 @@ and are keyed fiscal_year — the starting year, labelled 2024 for 2024-25.
 """
 from __future__ import annotations
 
+from core import spine
+from core.sideload import sibling
+
+plates = sibling(__file__, "plates")
+
 MONEY, WORLD, PEOPLE = "money", "world", "people"
+
+
+def _min_wage_ppp(ctx) -> list[tuple[int, float]]:
+    """The statutory adult minimum as a full-time month at the LPC's
+    37.5-hour week, in international dollars, as the people plate draws
+    it."""
+    gbp = {y: plates.min_wage_gbp_month(v) for y, v in ctx.col(
+        "social/minimum_wage.csv", "adult_rate_gbp_hour_avg")}
+    return sorted(spine.to_ppp(gbp, dict(ctx.col(
+        "common/imf_ppp.csv", "ppp_lcu_per_intl"))).items())
 
 
 def headline(ctx) -> list[dict]:
@@ -21,8 +36,9 @@ def headline(ctx) -> list[dict]:
         ctx.stat({"en": "GDP", "pt": "PIB"},
                  [(y, v / 1e9) for y, v in
                   ctx.col("international/gdp_usd.csv", "gdp_usd")], "usd_bn"),
-        ctx.stat({"en": "GDP per person, US$", "pt": "PIB por pessoa, US$"},
-                 ctx.col("international/gdp_pc.csv", "gdp_per_person_usd"),
+        ctx.stat({"en": "GDP per person, international $ (PPP)",
+                  "pt": "PIB por pessoa, dólares internacionais (PPC)"},
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
                  "count"),
         ctx.stat({"en": "Population", "pt": "População"},
                  [(y, v / 1e6) for y, v in
@@ -52,19 +68,22 @@ def build(ctx) -> list[dict]:
             "title": ctx.text(en="The Economy", pt="A Economia"),
             "blurb": ctx.text(
                 en="Real GDP broke only twice in twenty years — 2009 and "
-                   "2020 — while the US-dollar readings bent with sterling: "
-                   "the 2016 and 2022 falls in GDP per person are exchange "
-                   "rates, not output.",
+                   "2020. At purchasing-power parity, on the IMF's series, "
+                   "GDP per person fell in 2009 and 2020 and otherwise "
+                   "climbed, from 36,133 international dollars in 2006 to "
+                   "65,758 in 2025.",
                 pt="O PIB real só quebrou duas vezes em vinte anos — 2009 e "
-                   "2020 — enquanto as leituras em dólares se curvavam com a "
-                   "libra: as quedas de 2016 e 2022 no PIB por pessoa são "
-                   "câmbio, não produção."),
+                   "2020. Em paridade de poder de compra, na série do FMI, o "
+                   "PIB por pessoa caiu em 2009 e 2020 e no resto subiu, de "
+                   "36.133 dólares internacionais em 2006 para 65.758 em "
+                   "2025."),
             "spark": _growth(ctx),
             "stats": [
-                ctx.stat({"en": "GDP per person, US$",
-                          "pt": "PIB por pessoa, US$"},
-                         ctx.col("international/gdp_pc.csv",
-                                 "gdp_per_person_usd"), "count"),
+                ctx.stat({"en": "GDP per person, international $ (PPP)",
+                          "pt": "PIB por pessoa, dólares internacionais "
+                                "(PPC)"},
+                         ctx.col("common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), "count"),
                 ctx.stat({"en": "Real growth", "pt": "Crescimento real"},
                          _growth(ctx), "pct_s"),
                 ctx.stat({"en": "Unemployment", "pt": "Desemprego"},
@@ -235,33 +254,35 @@ def build(ctx) -> list[dict]:
             "id": "07-people", "topic": "people", "n": "07", "family": PEOPLE,
             "title": ctx.text(en="People", pt="Pessoas"),
             "blurb": ctx.text(
-                en="The Gini ran down across the window on the ONS series, "
-                   "from 37 points in 2006-07 to 33 in 2024-25; housing "
-                   "costs move the relative-low-income rate by about four "
-                   "points, and the statutory wage floor has more than "
-                   "doubled in cash terms since 2007.",
-                pt="O Gini caiu ao longo da janela na série do ONS, de 37 "
-                   "pontos em 2006-07 para 33 em 2024-25; os custos de "
-                   "moradia movem a taxa de baixa renda em cerca de quatro "
-                   "pontos, e o piso legal de salário mais que dobrou em "
-                   "termos monetários desde 2007."),
-            "spark": ctx.col("social/gini.csv", "gini_pct",
-                             key="fiscal_year"),
+                en="On the World Bank's Gini for the household survey, "
+                   "inequality eased from 35.9 points in 2006 to 32.4 in "
+                   "2021; housing costs move the relative-low-income rate "
+                   "by about four points, and the full-time statutory adult "
+                   "wage, at purchasing-power parity, rose from about 1,240 "
+                   "to 2,930 international dollars a month between 2006 and "
+                   "2025.",
+                pt="No Gini do Banco Mundial para a pesquisa de domicílios, "
+                   "a desigualdade recuou de 35,9 pontos em 2006 para 32,4 "
+                   "em 2021; os custos de moradia movem a taxa de baixa "
+                   "renda em cerca de quatro pontos, e o piso legal para "
+                   "adultos em tempo integral, em paridade de poder de "
+                   "compra, subiu de cerca de 1.240 para 2.930 dólares "
+                   "internacionais por mês entre 2006 e 2025."),
+            "spark": ctx.col("social/poverty_pip.csv", "gini"),
             "spark_level": True,
             "stats": [
-                ctx.stat({"en": "Gini, disposable income",
-                          "pt": "Gini, renda disponível"},
-                         ctx.col("social/gini.csv", "gini_pct",
-                                 key="fiscal_year"), "pct", kind="level"),
+                ctx.stat({"en": "Gini, World Bank PIP",
+                          "pt": "Gini, PIP do Banco Mundial"},
+                         ctx.col("social/poverty_pip.csv", "gini"), "dec1",
+                         kind="level"),
                 ctx.stat({"en": "Low income, after housing",
                           "pt": "Baixa renda, após moradia"},
                          ctx.col("social/poverty.csv",
                                  "relative_low_income_ahc_pct",
                                  key="fiscal_year"), "pct", kind="level"),
-                ctx.stat({"en": "Minimum wage, US$/month",
-                          "pt": "Salário mínimo, US$/mês"},
-                         ctx.col("social/minimum_wage.csv",
-                                 "adult_rate_usd_month"), "count"),
+                ctx.stat({"en": "Minimum wage, intl $/month (PPP)",
+                          "pt": "Salário mínimo, dólares int./mês (PPC)"},
+                         _min_wage_ppp(ctx), "count"),
             ],
         },
         {
@@ -352,9 +373,9 @@ def build(ctx) -> list[dict]:
                          ctx.col("security/homicide_police.csv",
                                  "offences_currently_recorded",
                                  key="fiscal_year"), "count"),
-                ctx.stat({"en": "Road deaths (UK)",
-                          "pt": "Mortes no trânsito (RU)"},
-                         ctx.col("international/road_deaths.csv",
+                ctx.stat({"en": "Road deaths, WHO estimate (UK)",
+                          "pt": "Mortes no trânsito, estimativa da OMS (RU)"},
+                         ctx.col("common/who_gho.csv",
                                  "road_deaths_per_100k"), "per100k",
                          kind="level"),
             ],

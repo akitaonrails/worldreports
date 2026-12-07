@@ -66,17 +66,18 @@ Every rate in this directory therefore names its denominator:
   migration rate use **INE's** population (the national denominator).
 - `gdp_per_person_usd` is the World Bank's, which divides by the UN
   series. Dividing the same GDP by INE's population gives about 9% more.
-  The canonical slot uses the World Bank's so the comparison viewer
-  compares like with like across countries, and the alternative is stated
+  It feeds the headline strip only; the canonical slot draws the IMF's
+  PPP figure (§11), which divides by the IMF's own population. The
+  alternative is stated
   here rather than hidden.
 - Homicide, suicide and road deaths are published per 100,000 by
   UNODC/WHO, and their denominators are neither of the above; they are
   drawn as published rather than recomputed.
 
-**Currency conversion.** The only US$ conversion done in the data is the
-minimum wage: `minimum_wage_usd_month = minimum_wage_pyg_month ÷
-pyg_per_usd` for the same year, using the IMF's annual period average.
-Converting inside the plate instead would leave the convention implicit.
+**Currency conversion.** No US$ conversion is done in the data. The
+only conversion on a plate is the minimum wage at purchasing-power
+parity, documented in §11 (until 2026-12-07 it was the ILOSTAT level ÷
+the year's average US$ rate; those columns were removed).
 
 ## 3. Definitions kept apart
 
@@ -168,7 +169,7 @@ the refresh rather than changing a plate:
   in `DISCOVERY.md` as available work rather than drawn from three years.
 - **Inequality falls slowly**: Gini 53.0 (2006) to 44.2 (2024), with the
   poverty rate halving from 47.3% to 16.0%. Both are INE's survey; the
-  Gini line is the World Bank's harmonisation of it (see §6).
+  Gini line is the World Bank PIP's estimate on it (see §6, §11).
 
 ## 6. What is not drawn, and why
 
@@ -196,8 +197,8 @@ short version:
   page carries one year only.
 - **INE's own Gini.** Published only as a legacy `.xls`; the fetcher stack
   has `openpyxl` only. The values were read by hand and agree with the
-  World Bank's harmonised Gini within 0.4 points, which is why the
-  harmonised series is the staged one.
+  World Bank PIP Gini within 0.4 points; PIP's is the one drawn, as in
+  every country (§11).
 
 ## 7. Guaraní as a plate locale: not in this pass
 
@@ -221,16 +222,16 @@ by a proxy.
 
 | topic | 1 | 2 | 3 | 4 (lens) |
 |---|---|---|---|---|
-| economy | growth, bars | GDP per person, World Bank/UN | CPI | ILO modelled beside INE's EPHC |
+| economy | growth, bars | GDP per person at PPP, IMF WEO (common) | CPI | ILO modelled beside INE's EPHC |
 | fiscal | GG accrual + MEF cash, four lines | overall/primary balance + MEF net lending | gross debt | interest paid |
 | spending | **pending** (COFOG) | **pending** (COFOG) | whole-economy GFCF | central-government fixed assets |
 | trade | exports/imports, national accounts | balance | customs destinations, five shares | **Itaipú–Yacyretá treaty revenue** |
 | markets | **pending** (policy rate) | **pending** (10y yield) | guaraní index 2006 = 100 | **pending** (equity index) |
-| credit | **pending** (household debt) | **pending** (household lending rate) | NPL ratio | **private-sector credit**, labelled as not household debt |
-| people | Gini, World Bank harmonised | poverty at the common US$15 and US$8.30 lines, World Bank PIP | minimum wage in US$ | **poverty + extreme poverty on INE's national lines** |
+| credit | **pending** (household debt) | **pending** (household lending rate) | NPL ratio, IMF FSI (common) | **private-sector credit**, labelled as not household debt |
+| people | Gini, World Bank PIP (common) | poverty at the common US$15 and US$8.30 lines, World Bank PIP | minimum wage at PPP, MTESS decrees ÷ IMF PPPEX (common) | **poverty + extreme poverty on INE's national lines** |
 | world | GDP, US$ | HDI | **pending** (CPI) | reserves |
 | demography | population index, INE and UN | fertility + 2.1 line | crude birth and death rates | natural increase + net migration |
-| security | homicide | suicide | road deaths | **the three on one axis** |
+| security | homicide | suicide, WHO age-standardised (common) | road deaths, WHO estimate (common) | **the three on one axis** |
 | mortality | crude death rate | **pending** (excess) | **pending** (COVID-19) | **life expectancy** |
 | migration | **pending** (flows) | net migration, each publisher's denominator | foreign-born share | **the outflow in persons** |
 
@@ -249,13 +250,13 @@ The four lenses that needed a decision, and why:
   so they are drawn here, with the 2017 EPH/EPHC break marked, rather
   than beside the common line. This displaced the earlier lens, the
   statutory minimum in guaraníes chained against the CPI (it ended at 98
-  on 2006 = 100 in 2024); `minimum_wage_pyg_month` stays committed in
-  `people/income.csv` but no longer feeds the plate.
+  on 2006 = 100 in 2024, on the ILOSTAT level since removed, §11).
 - **security** — no extra source exists, so the lens puts the plate's own
-  three staged rates on one axis. It answers the question the three
-  separate panels leave open: road deaths exceed the homicide rate in
-  every year both series cover, from 1.2 times in 2006 to 2.6 times in
-  2019.
+  three rates on one axis: UNODC homicide and, since 2026-12-07, the
+  WHO GHO suicide and road-death rates the canonical panels draw. It
+  answers the question the three separate panels leave open: road deaths
+  exceed the homicide rate in every year both series cover, from 1.2
+  times in 2006 to 3.1 times in 2023.
 - **migration** — the UN's net migration in persons, as a level, so the
   size of the outflow is visible; the stock panels cannot show it.
 
@@ -263,7 +264,9 @@ Bands and events: the three downturn bands in `country.yaml` are drawn on
 every time-series panel and named on economy slot 1 only. 2022 (−0.03%)
 is annotated on the growth panel and deliberately not banded. The events
 drawn are in `events.py`: the 2017 EPH → EPHC redesign, fertility falling
-below replacement in 2022, the 2024 minimum-wage decree, and the 2025
+below replacement in 2022, the 2024 minimum-wage decree (+4.4%; the
+"+22%" label this file once carried compared ILOSTAT's stale 2023 value
+with 2024), and the 2025
 Annex C tariff revision on the hydro lens.
 
 Every pending panel is disclosed on the page through `ui.json`'s
@@ -322,3 +325,61 @@ sidecar differs from the curated file only in those five rows.
 No other sidecar changed: re-running the fetcher against the cache
 reproduced `fiscal_from_imf`, `growth_from_imf`, `cpi_from_imf` and
 `fx_from_imf` byte for byte.
+
+## 11. Common yardsticks (2026-12-07)
+
+Six canonical slots now draw one publisher's series for every atlas
+country (PLATE_SPINE.md, "Common yardsticks"; `core/spine.py` `COMMON`),
+through the shared helpers, and nothing else in the slot.
+
+| slot | drawn now | file | latest drawn |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 22,053 (2025); 8,177 in 2006 |
+| people.gini | World Bank PIP Gini × 100, survey years, broken at PIP's 2021/2022 spell change | `people/poverty_pip.csv` (`gini`) | 44.2 (2024); 53.0 in 2006 |
+| people.minimum_wage | statutory minimum, year's pay ÷ 12 with the aguinaldo, ÷ IMF PPPEX | `people/minimum_wage_decrees.csv` + `common/imf_ppp.csv` | 1,175 international $ (2025); 766 in 2006 |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS | `common/wb_npl.csv` | 2.22% (2025) |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 10.6 (2023); peak 11.7 in 2022 |
+| security.road_deaths | WHO GHO RS_198 estimate, both sexes | `common/who_gho.csv` | 21.3 (2023) |
+
+**The minimum-wage conversion, exactly.** Paraguay's general minimum
+(actividades diversas no especificadas) is set by decree and has changed
+mid-year in every adjustment year (April, May, July, October, December,
+March). A single annual level — December or July — is therefore not the
+year's pay. `people/minimum_wage_decrees.csv` holds every decree from
+April 2005 to July 2025 with its effective month (MTESS Observatorio
+Laboral, Tabla 1, from the Gaceta Oficial). `plates._minimum_wage_month`
+pays each month at the rate in force on its first day, sums the twelve,
+adds the aguinaldo (Código del Trabajo art. 243: one twelfth of the
+year's pay, i.e. ×13/12) and divides by 12; `spine.to_ppp` divides by the
+IMF PPPEX of the same year. No hours conversion: the rate is monthly for
+a full-time worker. Years drawn: 2006–2025 (2026 has no IMF rate before
+the projection cut; the July-2026 decree is not staged). Worked value:
+2024 = (6 × 2,680,373 + 6 × 2,798,309) / 12 × 13/12 = 2,967,619
+guaraníes a month ÷ 2,615.97 = **1,134** international dollars. The
+series rises from 766 (2006) to 1,175 (2025), well inside the shared
+0–3,000 scale.
+
+**Why ILOSTAT was dropped.** The earlier panel read ILOSTAT
+DF_EAR_INEE_CUR_NB (one level per year) at the year's average US$ rate.
+Against the decrees that series is the year-end level in most years but
+repeats the July-2021 rate (2,289,324) for 2022 and 2023, when Decretos
+7.270/2022 and 9.584/2023 had raised it to 2,550,307 and 2,680,373, then
+jumps to the July-2024 rate. The columns were removed from
+`people/income.csv`; `fetch/fetch_ilo.py` still writes its sidecar as a
+cross-check and is never promoted.
+
+**What moved.** The World Bank current-US$ GDP per person stays in
+`macro/economy.csv` for the headline strip and is no longer drawn on the
+economy plate. The `gini` column of `people/income.csv` (SI.POV.GINI, the
+same PIP estimate; it differs from the PIP release only in 2019, 45.7
+against 45.6) is no longer drawn. `credit/credit.csv` `npl_ratio` is the
+same WDI code as `common/wb_npl.csv` and is no longer drawn. The suicide
+and road-death columns of `security/security.csv` (the World Bank's
+copies of an older WHO vintage; its suicide rate is lower, 4.55 against
+7.0 in 2006, and road deaths stopped in 2019) are no longer drawn; the
+security lens now uses the WHO GHO series too. No national series became
+a new lens. The `Minimum wage 2025` unavailable entry was withdrawn: the
+decree table carries 2025.
+
+**Pending slots.** None of the six: PIP, the IMF WEO, the FSI and the WHO
+all cover Paraguay.

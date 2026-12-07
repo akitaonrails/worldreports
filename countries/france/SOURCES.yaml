@@ -77,7 +77,28 @@ macro:
       was brought forward to 1 November 2024 by décret 2024-951. An *arrêté*
       is the automatic in-year indexation triggered when first-quintile
       prices cumulate +2%; a *décret* is the scheduled or discretionary move.
+      Since 2026-12-07 not drawn on the plate: people.minimum_wage reads the
+      year's average (smic_avg.csv), not the rate in force; the people card
+      still quotes this rate.
     compiled: sub-agent research 2026-10-21
+  smic_avg.csv:
+    source: INSEE — Smic horaire brut en moyenne annuelle (Dares, enquêtes Acemo; Insee), France excluding Mayotte
+    url: https://www.insee.fr/fr/statistiques/fichier/1375188/marc-salair-smic.xlsx
+    refreshed_by: fetch/fetch_insee_smic.py
+    notes: >-
+      Promoted unchanged from the sidecar smic_avg_from_insee.csv on
+      2026-12-07. The annual average of the gross hourly SMIC, € (sheet
+      "Figure 4" of the workbook behind insee.fr/fr/statistiques/1375188),
+      2006–2025: the year's pay per hour, whatever the revaluation dates.
+      The fetcher cross-checks every year against the revaluation table
+      (sheet "Figure 1"), each rate weighted by the days in force: all
+      agree within 1.5 cents. Known value 2022 10.85 (three revaluations:
+      10.57 Jan, 10.85 May, 11.07 Aug). The spine's people.minimum_wage
+      is this × 35 × 52 / 12 = 151.67 h (the legal 35-hour week; INSEE's
+      own monthly basis), × 12 / 12 (no statutory 13th month), ÷ the IMF
+      PPPEX rate (common/imf_ppp.csv): 2025 11.88 × 151.67 = €1,801.80 ÷
+      0.654 = 2,755 international $ a month. The site answered
+      intermittent HTTP 500s on 2026-12-07; the fetcher retries.
   reserves.csv:
     source: IMF IRFCL — official reserve assets, France (line I.A, approximate market value)
     url: https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IRFCL/FRA.IRFCLDT1_IRFCL65_USD..M
@@ -327,6 +348,8 @@ social:
       ten. Spot values (suicides 2019, 8,861; road deaths 2019, 3,238)
       asserted by the fetcher. Columns: suicide_rate, suicide_count,
       transport_rate, transport_count, road_killed, road_per_million.
+      Since 2026-12-07 not drawn: security.suicide and road_deaths read
+      the WHO estimates (common/who_gho.csv).
     compiled: spine redraw 2026-10-22
   security_wb.csv:
     source: 'World Bank WDI — VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO)'
@@ -338,6 +361,8 @@ social:
       homicide, WHO suicide (age-standardised) and WHO road-traffic deaths
       (estimates, to 2021 and 2019). The harmonised lines beside the
       national ones. Columns: homicide_unodc, suicide_who, road_who.
+      Since 2026-12-07 only homicide_unodc is drawn; the security slots
+      read the WHO GHO directly (common/who_gho.csv), which runs to 2023.
     compiled: spine redraw 2026-10-22
   population_wb.csv:
     source: 'World Bank WDI — SP.POP.TOTL and SP.POP.TOTL.FE.IN (UN WPP / INSEE)'
@@ -380,7 +405,9 @@ social:
       comparability spells change at 2008, 2020 and 2022, drawn as
       breaks. US$15 is Argentina's national line in 2021 PPP, the common
       line chosen for the atlas (PLATE_SPINE.md, "people"). Known value:
-      2023, 1.5% below US$15.
+      2023, 1.5% below US$15. The gini column (PIP's Gini × 100, per
+      person, same rows; 2023 31.8) is the spine's people.gini slot since
+      2026-12-07.
   hdi.csv:
     source: UNDP — Human Development Report 2025, complete time series (single vintage)
     url: https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv
@@ -398,6 +425,8 @@ social:
       is built on the ERFS (tax and social records), Eurostat's on EU-SILC
       with its own harmonised income definition. Kept as separate columns and
       drawn as separate lines. Eurostat's France series starts in 2014.
+      Since 2026-12-07 neither is drawn: people.gini is the PIP Gini
+      (poverty_pip.csv).
     compiled: sub-agent research 2026-10-21
   poverty.csv:
     source: INSEE — taux de pauvreté monétaire (ERFS), 60% and 50% of median; Eurostat ilc_li02 as cross-check
@@ -630,6 +659,9 @@ credit:
       significant institutions, loans including cash balances at central
       banks, Q4 reading, from 2015. They agree to within 0.5 pt where both
       exist (2019: 2.51 against 2.49). Columns: npl_fsi_pct, npl_ssm_pct.
+      Since 2026-12-07 not drawn: credit.npl reads the same FSI series
+      through the shared fetcher (common/wb_npl.csv, identical values);
+      the SSM column is not drawn anywhere.
     compiled: spine redraw 2026-10-22
   lending_rates.csv:
     source: >-
@@ -758,6 +790,8 @@ international:
       on the spine draws (economy slot 2, world slot 1). GDP per person
       agrees with INSEE's GDP at the ECB average rate (gdp.csv) to within
       1%. Columns: gdp_usd_bn, gdp_per_person_usd, reserves_usd_bn.
+      Since 2026-12-07 gdp_per_person_usd is not drawn: economy slot 2 is
+      the IMF's PPP series (common/imf_ppp.csv).
     compiled: spine redraw 2026-10-22
   wef.csv:
     source: World Economic Forum — Global Competitiveness Report, editions 2006-07 to 2019
@@ -814,3 +848,49 @@ migration:
       pop_by_citizenship, asylum_first_time, first_permits,
       citizenship_acquired.
     compiled: spine redraw 2026-10-22
+common:
+  # The spine's common yardsticks (PLATE_SPINE.md, "Common yardsticks"),
+  # one publisher for every atlas country; added 2026-12-07.
+  imf_ppp.csv:
+    source: IMF — World Economic Outlook (October 2026) via DataMapper, PPPPC and PPPEX (FRA)
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/FRA
+    refreshed_by: fetch/fetch_imf_ppp.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar imf_ppp_from_imf.csv on
+      2026-12-07. gdp_per_person_ppp_intl is PPPPC, GDP per person in
+      current international dollars (economy.gdp_per_person; 2025 66,559).
+      ppp_lcu_per_intl is PPPEX (…/PPPEX/FRA), euros per international
+      dollar (2025 0.654), the rate people.minimum_wage divides the SMIC
+      by. Years after 2025 (core/spine.py IMF_LAST_ACTUAL) are WEO
+      projections and are dropped. The WEO's own national-accounts
+      vintage, not INSEE's. Checks: JSON content type, both indicators,
+      2006–2025 coverage, known values (2019) read by the fetcher.
+  wb_npl.csv:
+    source: IMF — Financial Soundness Indicators via World Bank WDI, FB.AST.NPER.ZS (FRA)
+    url: https://api.worldbank.org/v2/country/FRA/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    refreshed_by: fetch/fetch_wb_npl.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar wb_npl_from_wb.csv on
+      2026-12-07. Non-performing loans as % of total gross loans, deposit
+      takers, annual, FSI Guide definition (90 days past due or unlikely
+      to be repaid); credit.npl. 2008–2024, the same values as
+      credit/npl.csv npl_fsi_pct. Peak 4.89% in 2011; 2024 2.09%. Known
+      value 2019 2.51.
+  who_gho.csv:
+    source: WHO — Global Health Observatory, MH_12 and RS_198 (FRA, both sexes)
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'FRA'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    refreshed_by: fetch/fetch_who.py
+    official: false
+    notes: >-
+      Promoted unchanged from the sidecar who_gho_from_who.csv on
+      2026-12-07. suicide_age_std_per_100k is MH_12, age-standardised to
+      the WHO world population (security.suicide; 17.3 in 2006, 13.9 in
+      2023); road_deaths_per_100k is RS_198 (same endpoint with RS_198),
+      the WHO's estimated road-traffic death rate, registered deaths
+      corrected for under-reporting (security.road_deaths; 8.0 in 2006,
+      4.9 in 2023). Both per 100,000, both sexes, Global Health Estimates,
+      2006–2023. This GHE edition reads lower than the WDI copy in
+      social/security_wb.csv (suicide 2019 13.8 vs 15.05): a different
+      vintage, never mixed. Known values 2019 read by the fetcher.

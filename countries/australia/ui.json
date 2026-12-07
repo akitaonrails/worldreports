@@ -1,7 +1,7 @@
 {
   "en": {
     "line": "{n} plates of official data, {window}",
-    "dek": "Every figure on this page comes from a publisher that names its definition — the Australian Bureau of Statistics for the national accounts, prices, labour, population, births, deaths, crime and causes of death; APRA for bank asset quality; BITRE for the road toll — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. Australia publishes on two clocks: the national accounts, prices, labour and population are calendar-year series built from the ABS quarters, while the budget, the Government Finance Statistics and the IMF's fiscal rows are July–June years, and the two are never drawn on one axis. The Reserve Bank's own site answers 403 to this network, so the cash rate arrives through the BIS republication of the Reserve Bank's series and one credit panel is honestly empty rather than filled with a different rate.",
+    "dek": "Every figure on this page comes from a publisher that names its definition — the Australian Bureau of Statistics for the national accounts, prices, labour, population, births, deaths, crime and causes of death; BITRE for the road-death count; the IMF, the World Bank and the WHO for the yardsticks every country shares (GDP per person and the minimum wage at purchasing-power parity, inequality, bad loans, suicide and road deaths) — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. Australia publishes on two clocks: the national accounts, prices, labour and population are calendar-year series built from the ABS quarters, while the budget, the Government Finance Statistics and the IMF's fiscal rows are July–June years, and the two are never drawn on one axis. The Reserve Bank's own site answers 403 to this network, so the cash rate arrives through the BIS republication of the Reserve Bank's series and one credit panel is honestly empty rather than filled with a different rate.",
     "notes": [
       "2026 is a partial year: the plates stop at 2025 because a calendar year with fewer than four quarters is not an annual figure at all. Nothing is forward-filled.",
       "Calendar years are assembled from the ABS quarterly national accounts — flows summed over the four quarters, rates averaged, population the 30 June stock. The sum of original (not seasonally adjusted) quarters is the year; the seasonal adjustment is used only to date the downturn bands.",
@@ -9,7 +9,7 @@
       "The World Bank's Australian growth series is on a fiscal-year basis labelled by the year the year ends (its 2020 is −0.13%, which is FY2019/20). It is not used anywhere here; the calendar-year check is the IMF's WEO line, which agrees with the ABS to a tenth of a point.",
       "Rates use the publisher's own figure where one exists. Where only a count exists, it is divided by the ABS estimated resident population at 30 June of the same year — the population the ABS itself divides by, and the one named under each panel.",
       "Recession bands are dated from the seasonally adjusted quarterly series, and Australia has two: the COVID-19 quarters of 2020 and the Delta lockdown of 2021. The 2008–09 crisis is not banded because Australia never had two consecutive negative quarters — that absence is the fact, and it is annotated where it matters.",
-      "The currency index is 2006 AUD/US$ divided by the year's rate, so the line rises when the Australian dollar strengthens. The same single exchange-rate vintage converts the minimum wage, so the page never shows two different dollars.",
+      "The currency index is 2006 AUD/US$ divided by the year's rate, so the line rises when the Australian dollar strengthens. The minimum wage is not converted at that rate: the canonical panel is the Fair Work Commission's weekly award (38 ordinary hours, the calendar-year average the OECD records) × 52 ÷ 12, divided by the IMF's purchasing-power-parity rate for the same year, so it measures what the wage buys at home; the lens keeps it in Australian dollars a week.",
       "The housing-credit series come from the BIS's harmonised compilation, not the Reserve Bank's own credit aggregates, because the Reserve Bank's tables are blocked from this network. A fetch from an unblocked network should replace them where the Reserve Bank is the computing body."
     ],
     "unavailable": [
@@ -18,8 +18,8 @@
         "detail": "The credit chapter's second panel is drawn as pending, with the reason on it. The Reserve Bank's F5 indicator lending rates answer 403 on every path including robots.txt; IMF IFS answers but stops in 2019, seven years before the plate window ends; APRA publishes loan stocks, impaired and non-performing exposures and performance ratios, but no interest rate; the ABS publishes new loan commitments, not rates. A shorter or differently defined line would be worse than an honestly empty panel, so nothing is substituted."
       },
       {
-        "term": "Road deaths 2023–2025",
-        "detail": "The road-traffic panel ends in 2022 with a caption saying so. BITRE's host resets the connection or times out, and the data.gov.au mirror of the Australian Road Deaths Database carries complete calendar years only to 2022, with a partial 2023 (1,042 records to October) that is dropped rather than annualised. The WHO's modelled estimate would extend the line but is a model, not a count, and is not drawn."
+        "term": "Road deaths 2024–2025",
+        "detail": "The canonical road-death panel is the WHO's estimated rate (GHO RS_198), the yardstick every country shares; the WHO has published it through 2023 (4.9 per 100,000), so the line stops there and nothing is extended. BITRE's own police count, drawn as a count in the security lens, has complete calendar years only to 2022: BITRE's host resets the connection or times out, and the data.gov.au mirror of the Australian Road Deaths Database carries a partial 2023 (1,042 records to October) that is dropped rather than annualised. The police count over the ABS population is no longer drawn as a rate: it is a different measure from the WHO's and is not mixed with it."
       },
       {
         "term": "National poverty rate",
@@ -41,7 +41,7 @@
       },
       {
         "term": "Government finance",
-        "detail": "IMF Fiscal Monitor general government, accrual, July–June years labelled by the year they end; the ABS's Government Finance Statistics 5512.0 (all levels of government) from FY2015/16 beside it. Interest paid is derived from the World Bank's interest-to-revenue ratio times the Fund's revenue-to-GDP ratio."
+        "detail": "IMF Fiscal Monitor general government, accrual, July–June years labelled by the year they end; the ABS's Government Finance Statistics 5512.0 (all levels of government) from FY2015/16 beside it. Interest is the Fund's general-government NET interest, primary balance minus overall balance in one Fiscal Monitor vintage (DataMapper GGXONLB_G01_GDP_PT − GGXCNL_G01_GDP_PT); it was below zero, a net receipt, in FY2005/06–FY2007/08. The ABS's gross interest paid rides beside it from FY2015/16."
       },
       {
         "term": "Cash rate and the bond market",
@@ -57,13 +57,13 @@
       },
       {
         "term": "Credit and the road toll",
-        "detail": "BIS total credit for household debt and the debt-service ratio; APRA's quarterly ADI performance for asset quality, on two definitions; BITRE's Australian Road Deaths Database for road deaths, over the ABS population."
+        "detail": "BIS total credit for household debt and the debt-service ratio; the IMF's Financial Soundness Indicators, through the World Bank, for non-performing loans; the WHO's road-death estimate for the rate and BITRE's Australian Road Deaths Database for the count. APRA's two national asset-quality measures are kept in the data files and are no longer drawn."
       }
     ]
   },
   "pt": {
     "line": "{n} pranchas de dados oficiais, {window}",
-    "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o Australian Bureau of Statistics para as contas nacionais, os preços, o trabalho, a população, nascimentos, óbitos, criminalidade e causas de morte; a APRA para a qualidade dos ativos bancários; o BITRE para as mortes no trânsito — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. A Austrália publica em dois relógios: contas nacionais, preços, trabalho e população são séries de ano civil montadas a partir dos trimestres do ABS, enquanto o orçamento, as Estatísticas de Finanças Públicas e as linhas fiscais do FMI são anos julho–junho, e os dois nunca são desenhados no mesmo eixo. O site do próprio Reserve Bank responde 403 a esta rede, então a taxa básica chega pela republicação do BIS da série do banco central e um painel de crédito fica honestamente vazio, em vez de preenchido com outra taxa.",
+    "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o Australian Bureau of Statistics para as contas nacionais, os preços, o trabalho, a população, nascimentos, óbitos, criminalidade e causas de morte; o BITRE para a contagem de mortes no trânsito; o FMI, o Banco Mundial e a OMS para as réguas comuns a todos os países (PIB por pessoa e salário mínimo em paridade do poder de compra, desigualdade, crédito inadimplente, suicídio e mortes no trânsito) — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. A Austrália publica em dois relógios: contas nacionais, preços, trabalho e população são séries de ano civil montadas a partir dos trimestres do ABS, enquanto o orçamento, as Estatísticas de Finanças Públicas e as linhas fiscais do FMI são anos julho–junho, e os dois nunca são desenhados no mesmo eixo. O site do próprio Reserve Bank responde 403 a esta rede, então a taxa básica chega pela republicação do BIS da série do banco central e um painel de crédito fica honestamente vazio, em vez de preenchido com outra taxa.",
     "notes": [
       "2026 é um ano incompleto: as pranchas param em 2025 porque um ano civil com menos de quatro trimestres não é uma cifra anual. Nada é preenchido por extrapolação.",
       "Os anos civis são montados a partir das contas nacionais trimestrais do ABS — fluxos somados nos quatro trimestres, taxas com média, população como estoque de 30 de junho. A soma dos trimestres originais (não dessazonalizados) é o ano; o ajuste sazonal só é usado para datar as faixas de recessão.",
@@ -71,7 +71,7 @@
       "A série de crescimento do Banco Mundial para a Austrália está em base de ano fiscal rotulada pelo ano em que termina (o seu 2020 é −0,13%, ou seja, 2019/20). Ela não é usada em nenhum ponto desta página; a conferência em ano civil é a linha do WEO do FMI, que concorda com o ABS até um décimo.",
       "As taxas usam a cifra do próprio editor quando existe. Onde só existe uma contagem, ela é dividida pela população residente estimada pelo ABS em 30 de junho do mesmo ano — a população pela qual o próprio ABS divide, nomeada sob cada painel.",
       "As faixas de recessão são datadas pela série trimestral dessazonalizada, e a Austrália tem duas: os trimestres de COVID-19 em 2020 e o confinamento Delta de 2021. A crise de 2008–09 não é faixada porque a Austrália nunca teve dois trimestres negativos seguidos — essa ausência é o fato, e ela é anotada onde importa.",
-      "O índice cambial é o AUD/US$ de 2006 dividido pela taxa do ano, então a linha sobe quando o dólar australiano se fortalece. A mesma e única edição do câmbio converte o salário mínimo, para a página nunca mostrar dois dólares diferentes.",
+      "O índice cambial é o AUD/US$ de 2006 dividido pela taxa do ano, então a linha sobe quando o dólar australiano se fortalece. O salário mínimo não é convertido por essa taxa: o painel canônico é o piso semanal da Fair Work Commission (38 horas normais, a média do ano civil que a OCDE registra) × 52 ÷ 12, dividido pela taxa de paridade do poder de compra do FMI do mesmo ano, de modo que mede o que o salário compra no próprio país; a lente o mantém em dólares australianos por semana.",
       "As séries de crédito às famílias vêm da compilação harmonizada do BIS, não dos agregados de crédito do próprio Reserve Bank, porque as tabelas do banco central estão bloqueadas a esta rede. Uma coleta de uma rede desbloqueada deveria substituí-las onde o Reserve Bank é o órgão que calcula."
     ],
     "unavailable": [
@@ -80,8 +80,8 @@
         "detail": "O segundo painel do capítulo de crédito é desenhado como pendente, com o motivo nele. As taxas indicativas de empréstimo F5 do Reserve Bank respondem 403 em todos os caminhos, inclusive robots.txt; o IFS do FMI responde, mas termina em 2019, sete anos antes do fim da janela; a APRA publica estoques de crédito, exposições deterioradas e inadimplentes e índices de desempenho, mas nenhuma taxa de juros; o ABS publica novas contratações de crédito, não taxas. Uma linha mais curta ou de outra definição seria pior que um painel honestamente vazio, então nada é substituído."
       },
       {
-        "term": "Mortes no trânsito de 2023–2025",
-        "detail": "O painel de mortes no trânsito termina em 2022 com uma legenda dizendo isso. O servidor do BITRE reinicia a conexão ou expira, e o espelho do data.gov.au para a Base Australiana de Mortes no Trânsito traz anos civis completos só até 2022, com um 2023 parcial (1.042 registros até outubro) que é descartado em vez de anualizado. A estimativa modelada da OMS estenderia a linha, mas é modelo, não contagem, e não é desenhada."
+        "term": "Mortes no trânsito de 2024–2025",
+        "detail": "O painel canônico de mortes no trânsito é a taxa estimada pela OMS (GHO RS_198), a régua comum a todos os países; a OMS a publicou até 2023 (4,9 por 100 mil), então a linha para aí e nada é estendido. A contagem policial do próprio BITRE, desenhada como contagem na lente de segurança, tem anos civis completos só até 2022: o servidor do BITRE reinicia a conexão ou expira, e o espelho do data.gov.au para a Base Australiana de Mortes no Trânsito traz um 2023 parcial (1.042 registros até outubro) que é descartado em vez de anualizado. A contagem policial sobre a população do ABS não é mais desenhada como taxa: é uma medida diferente da da OMS e não é misturada com ela."
       },
       {
         "term": "Taxa nacional de pobreza",
@@ -103,7 +103,7 @@
       },
       {
         "term": "Finanças públicas",
-        "detail": "Monitor Fiscal do FMI, governo geral, por competência, anos julho–junho rotulados pelo ano em que terminam; ao lado, as Estatísticas de Finanças Públicas 5512.0 do ABS (todos os níveis de governo) desde 2015/16. Os juros pagos são derivados da razão juros/receita do Banco Mundial pela razão receita/PIB do Fundo."
+        "detail": "Monitor Fiscal do FMI, governo geral, por competência, anos julho–junho rotulados pelo ano em que terminam; ao lado, as Estatísticas de Finanças Públicas 5512.0 do ABS (todos os níveis de governo) desde 2015/16. Os juros são os juros LÍQUIDOS do governo geral segundo o Fundo, resultado primário menos resultado global numa mesma edição do Monitor Fiscal (DataMapper GGXONLB_G01_GDP_PT − GGXCNL_G01_GDP_PT); ficaram abaixo de zero, uma receita líquida, de 2005/06 a 2007/08. Os juros brutos pagos segundo o ABS aparecem ao lado desde 2015/16."
       },
       {
         "term": "Taxa básica e mercado de títulos",
@@ -119,7 +119,7 @@
       },
       {
         "term": "Crédito e mortes no trânsito",
-        "detail": "Crédito total do BIS para a dívida das famílias e o índice de serviço da dívida; desempenho trimestral das ADIs da APRA para a qualidade dos ativos, em duas definições; Base Australiana de Mortes no Trânsito do BITRE, sobre a população do ABS."
+        "detail": "Crédito total do BIS para a dívida das famílias e o índice de serviço da dívida; os Indicadores de Solidez Financeira do FMI, via Banco Mundial, para o crédito inadimplente; a estimativa da OMS para a taxa de mortes no trânsito e a Base Australiana de Mortes no Trânsito do BITRE para a contagem. As duas medidas nacionais de qualidade de ativos da APRA ficam nos arquivos de dados e não são mais desenhadas."
       }
     ]
   }

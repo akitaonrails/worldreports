@@ -140,8 +140,8 @@
   "ABS ERP by country of birth: total minus Australia-born, 30 June": {
     "pt": "ABS população por país de nascimento: total menos nascidos na Austrália, 30 de junho"
   },
-  "ABS GFS interest paid": {
-    "pt": "Juros pagos, GFS do ABS"
+  "ABS GFS interest paid (gross)": {
+    "pt": "Juros pagos (brutos), GFS do ABS"
   },
   "ABS GFS net operating balance": {
     "pt": "Saldo operacional líquido, GFS do ABS"
@@ -203,6 +203,9 @@
   "BIS household credit on the canonical GDP basis, APRA's two asset-quality measures, and the debt-service burden.": {
     "pt": "Crédito das famílias do BIS na base canônica do PIB, as duas medidas de qualidade de ativos da APRA e o peso do serviço da dívida."
   },
+  "BIS household credit on the canonical GDP basis, the IMF's non-performing-loan ratio, and the debt-service burden.": {
+    "pt": "Crédito das famílias do BIS na base canônica do PIB, o índice de crédito inadimplente do FMI e o peso do serviço da dívida."
+  },
   "BIS household debt-service ratio, fourth-quarter reading": {
     "pt": "Índice de serviço da dívida das famílias do BIS, leitura do quarto trimestre"
   },
@@ -211,6 +214,9 @@
   },
   "BITRE ARDD and ABS recorded crime, counts — the numerators of the panels above": {
     "pt": "ARDD do BITRE e crimes registrados do ABS, contagens — os numeradores dos painéis acima"
+  },
+  "BITRE ARDD police count (complete years to 2022) and ABS recorded crime, persons": {
+    "pt": "contagem policial do ARDD do BITRE (anos completos até 2022) e crimes registrados do ABS, pessoas"
   },
   "BITRE Australian Road Deaths Database ÷ ABS ERP; the mirror ends October 2023": {
     "pt": "Base de Mortes no Trânsito do BITRE ÷ população do ABS; o espelho termina em outubro de 2023"
@@ -242,6 +248,9 @@
   "Corruption Perceptions Index (0–100, higher = cleaner)": {
     "pt": "Índice de Percepção da Corrupção (0–100, maior = mais íntegro)"
   },
+  "Credit — Household Debt, Bad Loans and a Gap": {
+    "pt": "Crédito — Dívida das Famílias, Crédito Inadimplente e uma Lacuna"
+  },
   "Credit — Household Debt, Two Loan Definitions and a Gap": {
     "pt": "Crédito — Dívida das Famílias, Duas Definições e uma Lacuna"
   },
@@ -262,12 +271,6 @@
   },
   "Departures": {
     "pt": "Partidas"
-  },
-  "Derived from World Bank GC.XPN.INTP.RV.ZS × IMF revenue; the ABS's own interest row from FY2015/16": {
-    "pt": "Derivado de GC.XPN.INTP.RV.ZS do Banco Mundial × receita do FMI; a linha de juros do próprio ABS desde 2015/16"
-  },
-  "Derived: (interest ÷ revenue) × (revenue ÷ GDP)": {
-    "pt": "Derivado: (juros ÷ receita) × (receita ÷ PIB)"
   },
   "Economic affairs": {
     "pt": "Assuntos econômicos"
@@ -301,6 +304,9 @@
   },
   "GDP per person (US$, current)": {
     "pt": "PIB por pessoa (US$, corrente)"
+  },
+  "GDP per person at PPP": {
+    "pt": "PIB por pessoa em PPC"
   },
   "GFC: the cash rate cuts": {
     "pt": "crise de 2008: cortes da taxa"
@@ -350,11 +356,20 @@
   "Human Development Index (UNDP)": {
     "pt": "Índice de Desenvolvimento Humano (PNUD)"
   },
+  "IMF FSI, non-performing loans": {
+    "pt": "FMI, FSI: empréstimos inadimplentes"
+  },
+  "IMF Fiscal Monitor net interest = primary − overall balance, one vintage; the ABS's gross interest row from FY2015/16": {
+    "pt": "Juros líquidos do Monitor Fiscal do FMI = resultado primário − resultado global, uma só edição; a linha de juros brutos do próprio ABS desde 2015/16"
+  },
   "IMF Fiscal Monitor, general government gross debt": {
     "pt": "Monitor Fiscal do FMI, dívida bruta do governo geral"
   },
   "IMF Fiscal Monitor, general government, accrual": {
     "pt": "Monitor Fiscal do FMI, governo geral, por competência"
+  },
+  "IMF WEO, GDP per person at PPP": {
+    "pt": "FMI, WEO: PIB por pessoa em PPC"
   },
   "IMF general government and the ABS GFS 5512.0 all levels of government — two definitions, two lines": {
     "pt": "Governo geral do FMI e GFS 5512.0 do ABS, todos os níveis de governo — duas definições, duas linhas"
@@ -373,6 +388,9 @@
   },
   "India": {
     "pt": "Índia"
+  },
+  "Inequality, Gini index": {
+    "pt": "Desigualdade, índice de Gini"
   },
   "Interest paid (% of GDP, fiscal years)": {
     "pt": "Juros pagos (% do PIB, anos fiscais)"
@@ -413,6 +431,9 @@
   "Minimum wage (US$ per month)": {
     "pt": "Salário mínimo (US$ por mês)"
   },
+  "Minimum wage at PPP": {
+    "pt": "Salário mínimo em PPC"
+  },
   "Money & Markets — the Cash Rate, the Bond, the Dollar and the ASX": {
     "pt": "Moeda e Mercados — a Taxa Básica, o Título, o Dólar e o ASX"
   },
@@ -427,6 +448,9 @@
   },
   "Natural increase and net migration (per 1,000 people)": {
     "pt": "Crescimento natural e migração líquida (por 1.000 pessoas)"
+  },
+  "Net interest, general government (IMF: primary − overall)": {
+    "pt": "Juros líquidos, governo geral (FMI: primário − global)"
   },
   "Net migration (per 1,000 people)": {
     "pt": "Migração líquida (por 1.000 pessoas)"
@@ -445,6 +469,9 @@
   },
   "Non-performing (2022 measure)": {
     "pt": "Inadimplentes (medida de 2022)"
+  },
+  "Non-performing loans": {
+    "pt": "Empréstimos inadimplentes"
   },
   "Non-performing loans (% of loans)": {
     "pt": "Empréstimos inadimplentes (% dos empréstimos)"
@@ -476,6 +503,12 @@
   "Overseas-born share of the population (% of population)": {
     "pt": "Parcela de nascidos no exterior (% da população)"
   },
+  "People — Inequality, Poverty at a Common Line, and the Award Wage": {
+    "pt": "Pessoas — Desigualdade, Pobreza por uma Linha Comum e o Salário da Award"
+  },
+  "Police-recorded homicide, the WHO's suicide and road-death rates, and BITRE's road-death count.": {
+    "pt": "Homicídio registrado pela polícia, as taxas de suicídio e de mortes no trânsito da OMS e a contagem de mortes no trânsito do BITRE."
+  },
   "Police-recorded homicide, the WHO's suicide rate and BITRE's road-death count, each on its own definition.": {
     "pt": "Homicídio registrado pela polícia, a taxa de suicídio da OMS e a contagem de mortes no trânsito do BITRE, cada um na sua definição."
   },
@@ -487,6 +520,9 @@
   },
   "Population, fertility, births, deaths and the two components of growth, from the ABS's own estimates.": {
     "pt": "População, fecundidade, nascimentos, mortes e os dois componentes do crescimento, pelas estimativas do próprio ABS."
+  },
+  "Poverty at a common line": {
+    "pt": "Pobreza por uma linha comum"
   },
   "Primary balance": {
     "pt": "Saldo primário"
@@ -510,6 +546,9 @@
     "pt": "Receita e despesa (% do PIB, anos fiscais)"
   },
   "Road deaths": {
+    "pt": "Mortes no trânsito"
+  },
+  "Road traffic deaths": {
     "pt": "Mortes no trânsito"
   },
   "Road traffic deaths (per 100,000)": {
@@ -560,11 +599,17 @@
   "Sources: BIS total credit · APRA quarterly ADI performance": {
     "pt": "Fontes: crédito total do BIS · desempenho trimestral das ADIs da APRA"
   },
-  "Sources: IMF Fiscal Monitor · ABS Government Finance Statistics 5512.0 · World Bank": {
-    "pt": "Fontes: Monitor Fiscal do FMI · Estatísticas de Finanças Públicas do ABS 5512.0 · Banco Mundial"
+  "Sources: BIS total credit · IMF FSI via World Bank WDI": {
+    "pt": "Fontes: crédito total do BIS · FSI do FMI via WDI do Banco Mundial"
+  },
+  "Sources: IMF Fiscal Monitor · ABS Government Finance Statistics 5512.0": {
+    "pt": "Fontes: Monitor Fiscal do FMI · Estatísticas de Finanças Públicas do ABS 5512.0"
   },
   "Sources: OECD COFOG · ABS ANA": {
     "pt": "Fontes: COFOG da OCDE · ABS ANA"
+  },
+  "Sources: World Bank PIP · OECD · IMF WEO": {
+    "pt": "Fontes: PIP do Banco Mundial · OCDE · WEO do FMI"
   },
   "Sources: World Bank WDI · UNDP HDR 2025 · Transparency International CPI 2025": {
     "pt": "Fontes: Banco Mundial WDI · PNUD RDH 2025 · Transparency International CPI 2025"
@@ -575,8 +620,14 @@
   "Suicide rate (per 100,000)": {
     "pt": "Taxa de suicídio (por 100 mil)"
   },
+  "Suicide rate, age-standardised": {
+    "pt": "Taxa de suicídio, padronizada por idade"
+  },
   "Taiwan": {
     "pt": "Taiwan"
+  },
+  "The ABS's biennial Gini beside the World Bank's, poverty at the atlas's common line, and the minimum wage in two currencies.": {
+    "pt": "O Gini bienal do ABS ao lado do do Banco Mundial, a pobreza pela linha comum do atlas e o salário mínimo em duas moedas."
   },
   "The Australian Economy — Growth Without a Recession": {
     "pt": "A Economia Australiana — Crescimento Sem Recessão"
@@ -586,6 +637,9 @@
   },
   "The Reserve Bank's cash rate as the BIS republishes it, the OECD's bond series and the ASX 200 in US dollars.": {
     "pt": "A taxa básica do Reserve Bank como o BIS a republica, a série de títulos da OCDE e o ASX 200 em dólares."
+  },
+  "The World Bank's Gini and poverty at the atlas's common line, and the minimum wage at purchasing-power parity and in Australian dollars.": {
+    "pt": "O Gini do Banco Mundial e a pobreza pela linha comum do atlas, e o salário mínimo em paridade de poder de compra e em dólares australianos."
   },
   "Top export destinations (% of goods exports)": {
     "pt": "Principais destinos das exportações (% das exportações de bens)"
@@ -638,14 +692,35 @@
   "United States of America": {
     "pt": "Estados Unidos da América"
   },
+  "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS"
+  },
+  "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro"
+  },
   "WHO Global Health Observatory MH_12, age-standardised": {
     "pt": "OMS Global Health Observatory MH_12, padronizado por idade"
+  },
+  "WHO estimate": {
+    "pt": "estimativa da OMS"
+  },
+  "WHO, age-standardised": {
+    "pt": "OMS, padronizada por idade"
   },
   "Where the Money Goes — Social Protection and the Rest": {
     "pt": "Para Onde Vai o Dinheiro — a Proteção Social e o Resto"
   },
   "World Bank PA.NUS.FCRF, annual average; 2006 = 100": {
     "pt": "Banco Mundial PA.NUS.FCRF, média anual; 2006 = 100"
+  },
+  "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+  },
+  "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+  },
+  "World Bank PIP, Gini": {
+    "pt": "Banco Mundial, PIP: Gini"
   },
   "World Bank SP.DYN.TFRT.IN; the ABS's own rate agrees to about 0.02": {
     "pt": "Banco Mundial SP.DYN.TFRT.IN; a taxa do próprio ABS concorda até cerca de 0,02"
@@ -658,9 +733,6 @@
   },
   "World Bank WDI, current US$; the real story is on slot 1": {
     "pt": "Banco Mundial WDI, US$ correntes; a história real está na posição 1"
-  },
-  "World Bank's revenue ratio stops": {
-    "pt": "a razão receita/PIB do Banco Mundial termina"
   },
   "World Bank, same survey": {
     "pt": "Banco Mundial, mesmo inquérito"
@@ -701,6 +773,12 @@
   "are not comparable and are not drawn": {
     "pt": "não são comparáveis e não são desenhadas"
   },
+  "below US$15 a day (common line)": {
+    "pt": "abaixo de US$ 15 por dia (linha comum)"
+  },
+  "below US$8.30 a day (World Bank)": {
+    "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"
+  },
   "borders close": {
     "pt": "fronteiras fecham"
   },
@@ -710,11 +788,20 @@
   "children per woman": {
     "pt": "filhos por mulher"
   },
+  "consumption surveys": {
+    "pt": "pesquisas de consumo"
+  },
   "currency it is paid in — it rises every year": {
     "pt": "moeda em que é pago — sobe todos os anos"
   },
-  "data pending — run fetchers / add CSV": {
-    "pt": "dados pendentes — rode os fetchers / adicione o CSV"
+  "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+    "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio"
+  },
+  "data not available": {
+    "pt": "dados indisponíveis"
+  },
+  "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+    "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial"
   },
   "derived from the ABS crude death rate, one vintage, no population adjustment": {
     "pt": "derivado da taxa bruta de mortalidade do ABS, uma edição, sem ajuste populacional"
@@ -736,6 +823,9 @@
   },
   "from 10% of GDP in FY2005/06, when the Commonwealth": {
     "pt": "de 10% do PIB em 2005/06, quando a Commonwealth"
+  },
+  "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+    "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI"
   },
   "general government only: most infrastructure sits in": {
     "pt": "só governo geral: a maior parte da infraestrutura está em"
@@ -761,6 +851,15 @@
   "in US dollars at market rates: the 2015 dip is the currency,": {
     "pt": "em dólares a preços de mercado: a queda de 2015 é a moeda,"
   },
+  "income and consumption surveys": {
+    "pt": "pesquisas de renda e de consumo"
+  },
+  "income surveys": {
+    "pt": "pesquisas de renda"
+  },
+  "income surveys, urban areas only": {
+    "pt": "pesquisas de renda, só áreas urbanas"
+  },
   "index 2006 = 100": {
     "pt": "índice 2006 = 100"
   },
@@ -769,6 +868,12 @@
   },
   "index 2006 = 100, up = stronger": {
     "pt": "índice 2006 = 100, subir = mais forte"
+  },
+  "international $ per month": {
+    "pt": "dólares internacionais por mês"
+  },
+  "international $, current PPP": {
+    "pt": "dólares internacionais, PPC corrente"
   },
   "is the measurement, and this one is unadjusted for age": {
     "pt": "é a própria medição, e esta não é ajustada por idade"
@@ -781,6 +886,9 @@
   },
   "monthly Labour Force figures, averaged over the twelve months": {
     "pt": "dados mensais da Força de Trabalho, com média dos doze meses"
+  },
+  "net = paid minus received: below zero in FY2005/06–FY2007/08,": {
+    "pt": "líquidos = pagos menos recebidos: abaixo de zero de 2005/06 a 2007/08,"
   },
   "net overseas migration did most of the growth": {
     "pt": "a migração líquida fez a maior parte do crescimento"
@@ -851,6 +959,9 @@
   "state-owned corporations outside this perimeter": {
     "pt": "estatais fora deste perímetro"
   },
+  "statutory minimum at PPP": {
+    "pt": "mínimo legal em PPC"
+  },
   "table answers 403 on every path, IMF IFS stops in 2019": {
     "pt": "tabela responde 403 em todos os caminhos, o IFS do FMI termina em 2019"
   },
@@ -877,9 +988,6 @@
   },
   "the count of people killed on the road, over the 30 June": {
     "pt": "a contagem de pessoas mortas na estrada, sobre a população de 30 de junho"
-  },
-  "the derived line stops in FY2021/22, where the": {
-    "pt": "a linha derivada para em 2021/22, onde a"
   },
   "the exchange rate moves this line as much as output": {
     "pt": "o câmbio move esta linha tanto quanto o produto"
@@ -929,37 +1037,10 @@
   "was net debt-free, to 55% in the pandemic; 51.9% in FY2024/25": {
     "pt": "era líquida devedora zero, a 55% na pandemia; 51,9% em 2024/25"
   },
+  "when the government earned more interest than it paid": {
+    "pt": "quando o governo recebia mais juros do que pagava"
+  },
   "whole window and is 1.48 in 2024": {
     "pt": "toda a janela e é 1,48 em 2024"
-  },
-  "Poverty at a common line": {
-    "pt": "Pobreza por uma linha comum"
-  },
-  "below US$15 a day (common line)": {
-    "pt": "abaixo de US$ 15 por dia (linha comum)"
-  },
-  "below US$8.30 a day (World Bank)": {
-    "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"
-  },
-  "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
-    "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
-  },
-  "income surveys": {
-    "pt": "pesquisas de renda"
-  },
-  "consumption surveys": {
-    "pt": "pesquisas de consumo"
-  },
-  "income and consumption surveys": {
-    "pt": "pesquisas de renda e de consumo"
-  },
-  "income surveys, urban areas only": {
-    "pt": "pesquisas de renda, só áreas urbanas"
-  },
-  "People — Inequality, Poverty at a Common Line, and the Award Wage": {
-    "pt": "Pessoas — Desigualdade, Pobreza por uma Linha Comum e o Salário da Award"
-  },
-  "The ABS's biennial Gini beside the World Bank's, poverty at the atlas's common line, and the minimum wage in two currencies.": {
-    "pt": "O Gini bienal do ABS ao lado do do Banco Mundial, a pobreza pela linha comum do atlas e o salário mínimo em duas moedas."
   }
 }

@@ -339,10 +339,6 @@
     "he": "מקורות: הנתונים הפתוחים של משרד העלייה והקליטה · רשות האוכלוסין וההגירה · WB WDI (UN WPP) · CBS ישראל אינו נגיש (SOURCES.yaml meta.pending)",
     "pt": "Fontes: Ministério da Aliyah · PIBA · Banco Mundial WDI/ONU WPP · CBS pendente"
   },
-  "Sources: UNODC and WHO via the World Bank · Israel Police open data · CBS Israel unreachable (SOURCES.yaml meta.pending)": {
-    "he": "מקורות: UNODC ו-WHO דרך הבנק העולמי · הנתונים הפתוחים של משטרת ישראל · CBS ישראל אינו נגיש (SOURCES.yaml meta.pending)",
-    "pt": "Fontes: UNODC e OMS via Banco Mundial · dados abertos da Polícia de Israel · CBS de Israel fora do ar (SOURCES.yaml meta.pending)"
-  },
   "Sources: World Bank WDI (PA.NUS.FCRF) · Bank of Israel PublicApi (FX snapshot only) · Yahoo Finance (index, not official) · Bank of Israel parked beyond FX": {
     "he": "מקורות: WB WDI (PA.NUS.FCRF) · PublicApi של בנק ישראל (תמונת מט\"ח בלבד) · Yahoo Finance (מדד, לא רשמי) · בנק ישראל ממתין מעבר למט\"ח",
     "pt": "Fontes: Banco Mundial WDI (PA.NUS.FCRF) · PublicApi do Banco de Israel (só retrato de câmbio) · Yahoo Finance (índice, não oficial) · Banco de Israel em espera além do câmbio"
@@ -515,9 +511,9 @@
     "he": "והסיוגים הנושאים שם עלייה מודרים לפי שם;",
     "pt": "e as classes com nome de aliyah são excluídas pelo nome;"
   },
-  "data pending — run fetchers / add CSV": {
-    "he": "הנתונים ממתנים — הריצו את האוספים / הוסיפו CSV",
-    "pt": "dados pendentes — rodar os fetchers / incluir o CSV"
+  "data not available": {
+    "he": "אין נתונים",
+    "pt": "dados indisponíveis"
   },
   "emigration is CBS-only: pending. The portal flow starts in 2015": {
     "he": "היציאה היא רק CBS: ממתינה. זרם הפורטל מתחילה ב-2015",
@@ -858,7 +854,6 @@
   "Health": {"he": "בריאות", "pt": "Saúde"},
   "Household Credit — Debt, Mortgage Rates and Loan Quality": {"he": "אשראי למשקי בית — חוב, ריבית משכנתאות ואיכות הלוואות", "pt": "Crédito às Famílias — Dívida, Taxas Hipotecárias e Qualidade dos Empréstimos"},
   "Household debt (% of GDP, year-end)": {"he": "חוב משקי הבית (% מהתמ״ג, סוף שנה)", "pt": "Dívida das famílias (% do PIB, fim de ano)"},
-  "Household debt and new-mortgage rates from the Bank of Israel; the banking-system NPL guide change stays visible.": {"he": "חוב משקי הבית וריבית משכנתאות חדשות מבנק ישראל; שינוי מדריך ההלוואות הלא־מתפקדות נשאר גלוי.", "pt": "Dívida familiar e taxas de novas hipotecas do Banco de Israel; a mudança de guia da inadimplência bancária permanece visível."},
   "IMF FSI 2006 Guide": {"he": "מדריך IMF FSI משנת 2006", "pt": "Guia FSI/FMI de 2006"},
   "IMF FSI 2019 Guide transition": {"he": "מעבר למדריך IMF FSI משנת 2019", "pt": "Transição para o Guia FSI/FMI de 2019"},
   "Income inequality, Gini (0–100, higher = more unequal)": {"he": "אי־שוויון בהכנסה, ג׳יני (0–100, גבוה יותר = פחות שוויוני)", "pt": "Desigualdade de renda, Gini (0–100)"},
@@ -878,7 +873,6 @@
   "OECD Income Distribution Database; household disposable income, 50% relative threshold; definitions never spliced": {"he": "מאגר חלוקת ההכנסות של OECD; הכנסה פנויה של משקי בית, סף יחסי של 50%; ההגדרות אינן מחוברות", "pt": "Base de Distribuição de Renda da OCDE; renda disponível familiar, limiar relativo de 50%; definições nunca unidas"},
   "OECD National Accounts at a Glance, general government": {"he": "OECD National Accounts at a Glance, ממשלה כללית", "pt": "OECD National Accounts at a Glance, governo geral"},
   "OECD general-government COFOG and public investment, beside whole-economy investment from the national accounts.": {"he": "COFOG והשקעה ציבורית של הממשלה הכללית ב־OECD, לצד השקעת כלל המשק מהחשבונות הלאומיים.", "pt": "COFOG e investimento público do governo geral na OCDE, ao lado do investimento da economia nas contas nacionais."},
-  "OECD income definitions remain separate; the statutory minimum is converted at the committed annual-average FX.": {"he": "הגדרות ההכנסה של OECD נשארות נפרדות; שכר המינימום מומר לפי שער חליפין שנתי ממוצע מחויב.", "pt": "As definições de renda da OCDE ficam separadas; o mínimo legal é convertido pelo câmbio médio anual versionado."},
   "OECD vital-registration series; crude, not age-standardised": {"he": "סדרת מרשם פטירות של OECD; גולמית, ללא תקנון לגיל", "pt": "Série de registro vital da OCDE; bruta, não padronizada por idade"},
   "Other": {"he": "אחר", "pt": "Outros"},
   "People — Inequality, Relative Poverty and the Minimum Wage": {"he": "אנשים — אי־שוויון, עוני יחסי ושכר המינימום", "pt": "Pessoas — Desigualdade, Pobreza Relativa e Salário Mínimo"},
@@ -911,7 +905,6 @@
   "underlying-cause, crude rates; changes mix mortality risk with the population's age structure": {"he": "שיעורים גולמיים לפי סיבה בסיסית; השינויים מערבים סיכון תמותה עם מבנה הגילים", "pt": "taxas brutas por causa básica; incluem a estrutura etária"},
   "Bank of Israel household debt at Q4 over nominal GDP; peak 43.9% in 2022": {"he": "חוב משקי הבית של בנק ישראל ברבעון הרביעי חלקי התמ״ג הנומינלי; שיא 43.9% ב־2022", "pt": "Dívida familiar do Banco de Israel no quarto trimestre sobre o PIB nominal; pico de 43,9% em 2022"},
   "Sources: Bank of Israel · World Bank WDI (PA.NUS.FCRF) · Yahoo Finance (index, not official)": {"he": "מקורות: בנק ישראל · WDI של הבנק העולמי (PA.NUS.FCRF) · Yahoo Finance (מדד, לא רשמי)", "pt": "Fontes: Banco de Israel · WDI do Banco Mundial (PA.NUS.FCRF) · Yahoo Finance (índice, não oficial)"},
-  "Sources: Bank of Israel · World Bank WDI (nominal GDP)": {"he": "מקורות: בנק ישראל · WDI של הבנק העולמי (תמ״ג נומינלי)", "pt": "Fontes: Banco de Israel · WDI do Banco Mundial (PIB nominal)"},
   "Sources: OECD Income Distribution Database · National Insurance Institute · World Bank WDI": {"he": "מקורות: מאגר חלוקת ההכנסות של OECD · המוסד לביטוח לאומי · WDI של הבנק העולמי", "pt": "Fontes: Base de Distribuição de Renda da OCDE · Instituto Nacional de Seguros · WDI do Banco Mundial"},
   "Sources: OECD National Accounts at a Glance · World Bank WDI": {"he": "מקורות: OECD National Accounts at a Glance · WDI של הבנק העולמי", "pt": "Fontes: OECD National Accounts at a Glance · WDI do Banco Mundial"},
   "Sources: OECD vital statistics · WHO Mortality Database": {"he": "מקורות: סטטיסטיקה חיונית של OECD · מאגר התמותה של WHO", "pt": "Fontes: estatísticas vitais da OCDE · Base de Mortalidade da OMS"},
@@ -942,5 +935,29 @@
  "Age 65+": {"he": "בני 65+", "pt": "65+"},
  "2023, current definition": {"he": "2023, הגדרה שוטפת", "pt": "2023, definição corrente"},
  "lines: 2012 method, previous definition; the lone 2023 current-definition squares stay separate": {"he": "קווים: שיטת 2012, הגדרה קודמת; ריבועי 2023 היחידים בהגדרה השוטפת נשארים נפרדים", "pt": "linhas: método de 2012, definição anterior; os quadrados isolados de 2023 na definição corrente ficam separados"},
- "Sources: OECD Income Distribution Database · National Insurance Institute · World Bank PIP and WDI": {"he": "מקורות: מאגר חלוקת ההכנסות של OECD · המוסד לביטוח לאומי · PIP ו־WDI של הבנק העולמי", "pt": "Fontes: Base de Distribuição de Renda da OCDE · Instituto Nacional de Seguros · PIP e WDI do Banco Mundial"}
+  "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "he": "תוצר לנפש לפי שווי כוח קנייה"},
+  "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "he": "קרן המטבע, FSI: הלוואות בכשל"},
+  "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "he": "קרן המטבע, WEO: תוצר לנפש לפי PPP"},
+  "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "he": "אי־שוויון, מדד ג'יני"},
+  "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "he": "שכר מינימום לפי שווי כוח קנייה"},
+  "Non-performing loans": {"pt": "Empréstimos inadimplentes", "he": "הלוואות בכשל"},
+  "Road traffic deaths": {"pt": "Mortes no trânsito", "he": "הרוגים בתאונות דרכים"},
+  "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "he": "שיעור התאבדות, מתוקנן לגיל"},
+  "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "he": "אומדני הבריאות של ארגון הבריאות העולמי · שני המינים\nמתוקנן לגיל לפי אוכלוסיית העולם של הארגון"},
+  "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "he": "אומדני הבריאות של ארגון הבריאות העולמי · שני המינים\nמקרי מוות רשומים מתוקנים לתת־דיווח"},
+  "WHO estimate": {"pt": "estimativa da OMS", "he": "אומדן ארגון הבריאות העולמי"},
+  "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "he": "ארגון הבריאות העולמי, מתוקנן לגיל"},
+  "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"he": "הבנק העולמי, PIP · לנפש\nהנקודות הן שנות סקר; קטיעה היא החלפת סקר", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+  "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "he": "הבנק העולמי, PIP: ג'יני"},
+  "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "he": "דולרים בינלאומיים שוטפים, לפי שווי כוח קנייה:\nמה שהתוצר קונה בבית, לא לפי שער החליפין"},
+  "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "he": "גופים מקבלי פיקדונות, פיגור של 90 יום או החזר לא סביר\nמדדי האיתנות הפיננסית של קרן המטבע, דרך הבנק העולמי"},
+  "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "he": "מבוגר במשרה מלאה, שכר השנה לפי החוק ÷ 12\nלפי שווי כוח הקנייה של WEO של קרן המטבע"},
+  "international $ per month": {"pt": "dólares internacionais por mês", "he": "דולר בינלאומי לחודש"},
+  "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "he": "דולר בינלאומי, PPP שוטף"},
+  "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "he": "שכר המינימום החוקי לפי PPP"},
+  "Household debt and new-mortgage rates from the Bank of Israel; non-performing loans on the IMF's common definition.": {"he": "חוב משקי הבית וריבית משכנתאות חדשות מבנק ישראל; הלוואות לא־מתפקדות לפי ההגדרה האחידה של קרן המטבע.", "pt": "Dívida familiar e taxas de novas hipotecas do Banco de Israel; a inadimplência na definição comum do FMI."},
+  "Inequality and poverty on the World Bank's PIP rows; the statutory minimum at the IMF's purchasing-power parity.": {"he": "אי־שוויון ועוני לפי שורות PIP של הבנק העולמי; שכר המינימום הסטטוטורי לפי שווי כוח הקנייה של קרן המטבע.", "pt": "Desigualdade e pobreza nas linhas do PIP do Banco Mundial; o mínimo legal pela paridade de poder de compra do FMI."},
+  "Sources: Bank of Israel · World Bank WDI (nominal GDP) · IMF FSI via the World Bank": {"he": "מקורות: בנק ישראל · WDI של הבנק העולמי (תמ״ג נומינלי) · FSI של קרן המטבע דרך הבנק העולמי", "pt": "Fontes: Banco de Israel · WDI do Banco Mundial (PIB nominal) · FSI do FMI via Banco Mundial"},
+  "Sources: UNODC via the World Bank · WHO Global Health Observatory · Israel Police open data · CBS Israel unreachable (SOURCES.yaml meta.pending)": {"he": "מקורות: UNODC דרך הבנק העולמי · מצפה הבריאות העולמי של WHO · הנתונים הפתוחים של משטרת ישראל · CBS ישראל אינו נגיש (SOURCES.yaml meta.pending)", "pt": "Fontes: UNODC via Banco Mundial · Observatório Global de Saúde da OMS · dados abertos da Polícia de Israel · CBS de Israel fora do ar (SOURCES.yaml meta.pending)"},
+  "Sources: World Bank PIP · National Insurance Institute · IMF WEO (PPP) · OECD Income Distribution Database": {"he": "מקורות: PIP של הבנק העולמי · המוסד לביטוח לאומי · WEO של קרן המטבע (שווי כוח קנייה) · מאגר חלוקת ההכנסות של OECD", "pt": "Fontes: PIP do Banco Mundial · Instituto Nacional de Seguros · WEO do FMI (PPC) · Base de Distribuição de Renda da OCDE"}
 }

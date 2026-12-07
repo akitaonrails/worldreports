@@ -293,8 +293,9 @@ this is the classification the repo requires.
 **Published but not reachable from this network:**
 
 - **MAS's statistics API** serves an HTML maintenance page under HTTP 200 (or
-  404 with an HTML body). That blocks the bank lending rate, the NPL ratio and
-  MAS core inflation — credit slots 2 and 3 have no staged data. Retry is one
+  404 with an HTML body). That blocks the bank lending rate, MAS's own NPL
+  ratio and MAS core inflation — credit slot 2 has no staged data (slot 3
+  now draws the IMF FSI ratio; see "Common yardsticks" below). Retry is one
   fetch from an unblocked network.
 - **Transparency International's CPI workbook** — S3 AccessDenied (403). World
   slot 3 stays pending.
@@ -313,7 +314,8 @@ this is the classification the repo requires.
   identical query returns 903 KB for France. Singapore is not an OECD member.
   The national ministry classification is staged and drawn in the lens; it is
   not relabelled as COFOG.
-- **World Bank Gini**: no Singapore row.
+- **World Bank Gini**: no Singapore row, in WDI or PIP — so the canonical
+  Gini slot (the PIP coefficient) is pending; see "Common yardsticks".
 
 **Obtainable but not staged in this phase:**
 
@@ -380,10 +382,10 @@ Written with the plates, 2026-10-25. Every panel below reads a committed
 CSV; `provenance.json` records which file each plate opened, and
 `tests/test_plates.py` recomputes each quoted figure from those files.
 
-### The three slots that do not fit the shared scales
+### The two slots that do not fit the shared scales
 
 `PLATE_SPINE.md` rule 6 puts one atlas-wide range per canonical slot in
-`core/spine.py`, and a country may not extend it. Three staged series
+`core/spine.py`, and a country may not extend it. Two staged series
 leave it. Each is reported here rather than clipped, rescaled or silently
 dropped, and each stays visibly pending with the extent on the panel and
 the reason in `ui.json`:
@@ -391,8 +393,11 @@ the reason in `ui.json`:
 | slot | shared range | Singapore extent | what the plate does |
 |---|---|---|---|
 | `trade.exports_imports` | 0–100% of GDP | exports 228.99%, imports 208.33% (2008) | pending; both lines in the trade lens, own axis |
-| `security.homicide` | log 0.1–100 | 0.068 per 100,000 (2023) | pending; count annotated, floor request noted |
 | `migration.net` | −10 … +40 per 1,000 | +41.9 (2007), −25.6 (2020) | pending; drawn in the migration lens, own axis |
+
+`security.homicide` used to be a third: its 2023 low of 0.068 per 100,000
+was under the old log floor of 0.1. The shared floor is now 0.05, so the
+whole 2011–2025 series is drawn on the canonical panel.
 
 `mortality.excess_deaths` is a fourth, smaller case: the derived series
 starts at −20.8% in 2006 against a floor of −20. The slot is drawn, but
@@ -480,9 +485,9 @@ manifest's `meta.pending` note with the endpoint and the failure mode:
 
 fiscal 1 and 4 (IMF revenue and interest coverage), spending 1, 2 and 4
 (no COFOG; no clean two-way social split; no government GFCF), trade 1
-(scale), markets 1 and 4 (no policy rate; STI not staged), credit 2 and 3
-(MAS HTML-200), people 2 and 3 (no official poverty line; no statutory
-minimum wage), world 3 (TI 403), security 1 (log floor), mortality 3 (no
+(scale), markets 1 and 4 (no policy rate; STI not staged), credit 2
+(MAS HTML-200), people 1, 2 and 3 (PIP does not cover Singapore; no
+statutory minimum wage), world 3 (TI 403), mortality 3 (no
 COVID line), migration 1 and 2 (no flow series; scale).
 
 ### Currency and number forms
@@ -492,3 +497,58 @@ en `S$3,297bn`, pt `S$ 3.297 bi` — and the price/income series stay in
 S$ with the unit in the panel title. No S$ figure is converted to US$
 anywhere in the plates except the reserves, where the World Bank's own
 US$ series is drawn (one publisher, no cross-rate invented here).
+
+---
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every country and draw nothing
+else (PLATE_SPINE.md, "Common yardsticks"; `core/spine.py` `COMMON`). For
+Singapore:
+
+| slot | now draws | latest value drawn |
+|---|---|---|
+| economy 2, GDP per person at PPP | IMF WEO PPPPC, `common/imf_ppp.csv` | 164,244 international $ in 2025 (59,942 in 2006) |
+| people 1, Gini | **pending** — PIP does not cover Singapore (API 404 for SGP, checked 2026-12-07) | — |
+| people 3, minimum wage at PPP | **pending** — no statutory national minimum wage | — |
+| credit 3, non-performing loans | IMF FSI via WDI FB.AST.NPER.ZS, `common/wb_npl.csv` | 1.31% of gross loans in 2019, the last year Singapore reported (2008–2019; peak 2.03% in 2009) |
+| security 2, suicide | WHO GHO MH_12, age-standardised, `common/who_gho.csv` | 7.3 per 100,000 in 2023 (11.9 in 2006) |
+| security 3, road deaths | WHO GHO RS_198, estimated rate, `common/who_gho.csv` | 1.4 per 100,000 in 2023 (5.2 in 2006) |
+
+**Minimum wage conversion: none.** Singapore has no statutory national
+minimum, so there is no series, payment count, hours basis or PPP rate to
+apply. The Progressive Wage Model sets mandatory floors by sector and
+occupation (cleaning, security, landscaping, lift and escalator
+maintenance, retail, food services, waste management, administrators and
+drivers, among others) and the Local Qualifying Salary applies to firms
+hiring foreign workers. Neither is a national rate, so neither is converted
+at the IMF PPPEX (which is staged in `imf_ppp.csv` but not read here).
+
+**What moved or stopped being drawn:**
+
+- The World Bank's current-US$ GDP per person (`world/world.csv`) is no
+  longer on a plate; it stays on the page's headline strip, labelled US$.
+  The economy card's stat now reads the PPP figure, as the plate does.
+- SingStat's Gini pair (before and after taxes and transfers, employment
+  income per household member, `people/income.csv`) moved from people slot 1
+  to the **people lens**. It is a different measure from the PIP Gini and is
+  not substituted for it. The median income per household member, the lens
+  before, is staged but no longer drawn.
+- SingStat's crude suicide and road-death rates over everyone present
+  (`security/security.csv`) are no longer drawn. They differ from the WHO's
+  in method (age standardisation; under-reporting correction) and
+  denominator. The 2025 preliminary-suicide caveat now lives only in the
+  mortality chapter, where the cause table is drawn.
+- Credit slot 3 was pending on the blocked MAS API; it now draws the IMF FSI
+  ratio. Its coverage ends in 2019 and later years stay blank.
+
+**Also fixed while reviewing these plates:** the homicide note quoted "four
+murders" for 2025 against a CSV count of 7; it now reads the count from
+`murder_count`. Notes are drawn with `parse_math=False`, because the credit
+lens's "S$770bn … S$3,297bn" was being typeset as mathtext.
+
+**Fiscal perimeter (audit):** balance and gross debt are the IMF WEO
+general-government series (canonical); the debt slot carries the national
+gross stock ÷ calendar GDP as a labelled second line. Revenue/expenditure
+and interest are pending because the IMF publishes no Singapore revenue or
+interest series; no central-government series stands in for them.

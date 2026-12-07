@@ -135,9 +135,9 @@
   "es": "Blue a fin de año sobre el oficial",
   "pt": "Blue no fim do ano sobre o oficial"
  },
- "Both at the official rate, which under the cepos most": {
-  "es": "Ambos al tipo de cambio oficial, al que bajo los cepos",
-  "pt": "Ambos ao câmbio oficial, ao qual, sob os cepos, a maioria"
+ "Bolivia": {
+  "es": "Bolivia",
+  "pt": "Bolívia"
  },
  "Brazil": {
   "es": "Brasil",
@@ -199,6 +199,10 @@
   "es": "Índice de Percepción de la Corrupción",
   "pt": "Índice de Percepção da Corrupção"
  },
+ "Country of birth, not citizenship. Census snapshots only.": {
+  "es": "País de nacimiento, no ciudadanía. Solo cortes censales.",
+  "pt": "País de nascimento, não cidadania. Apenas cortes censitários."
+ },
  "Country risk, EMBI+ Argentina, basis points": {
   "es": "Riesgo país, EMBI+ Argentina, puntos básicos",
   "pt": "Risco-país, EMBI+ Argentina, pontos-base"
@@ -219,17 +223,13 @@
   "es": "Tasa bruta de mortalidad",
   "pt": "Taxa bruta de mortalidade"
  },
- "DEIS deaths V{0}–V{1} all land transport": {
-  "es": "muertes DEIS V{0}–V{1} todo el transporte terrestre",
-  "pt": "óbitos DEIS V{0}–V{1} todo o transporte terrestre"
- },
- "DEIS deaths X{0}–X{1} crude": {
-  "es": "muertes DEIS X{0}–X{1} tasa bruta",
-  "pt": "óbitos DEIS X{0}–X{1} taxa bruta"
- },
  "DEIS deaths over INDEC population": {
   "es": "muertes DEIS sobre población INDEC",
   "pt": "óbitos DEIS sobre a população do INDEC"
+ },
+ "DNM movements count trips; residence grants count decisions.": {
+  "es": "Los movimientos de la DNM cuentan viajes; las residencias cuentan decisiones.",
+  "pt": "Movimentos da DNM contam viagens; residências contam decisões."
  },
  "Death rate, excess deaths, COVID{0} pneumonia": {
   "es": "Mortalidad, exceso de muertes, COVID{0} neumonía",
@@ -323,41 +323,9 @@
   "es": "Plana durante una década en torno a una víctima cada\n100.000 mujeres, y en baja en 2024 y 2025.",
   "pt": "Estável por uma década em torno de uma vítima a cada\n100.000 mulheres, e em queda em 2024 e 2025."
  },
- "Four panels on Argentine credit. Credit to the private sector stays between 9% and 15% of GDP across twenty years, against 50-70% in Chile or Brazil; households account for roughly half of it. Mortgage lending collapses from 1.56% of GDP in 2008 to 0.28% in 2024, recovering only to 0.74% in 2025. Real interest rates show saving punished every year from 2017 to 2024, the real deposit rate reaching -37% in 2023, then turning positive in 2025 while real borrowing costs rise above 30%. Non-performing loans jump from 1.54% in 2024 to 5.54% in 2025, the worst reading since 2006.": {
-  "es": "Cuatro paneles sobre el crédito en la Argentina. El crédito al sector privado se mantiene entre 9% y 15% del PIB a lo largo de veinte años, contra 50-70% en Chile o Brasil; las familias explican aproximadamente la mitad. El crédito hipotecario se derrumba de 1,56% del PIB en 2008 a 0,28% en 2024 y apenas se recupera a 0,74% en 2025. Las tasas reales muestran que ahorrar fue castigado todos los años entre 2017 y 2024, con una tasa real de plazo fijo de -37% en 2023, y que desde 2025 la tasa pasa a ser positiva mientras el costo real de endeudarse supera el 30%. La irregularidad de la cartera salta de 1,54% en 2024 a 5,54% en 2025, el peor registro desde 2006.",
-  "pt": "Quatro painéis sobre o crédito na Argentina. O crédito ao setor privado fica entre 9% e 15% do PIB ao longo de vinte anos, contra 50-70% no Chile ou no Brasil; as famílias respondem por cerca de metade. O crédito imobiliário despenca de 1,56% do PIB em 2008 para 0,28% em 2024 e mal se recupera para 0,74% em 2025. As taxas reais mostram que poupar foi punido todos os anos entre 2017 e 2024, com taxa real de depósito de -37% em 2023, e que a partir de 2025 ela fica positiva enquanto o custo real de tomar emprestado passa de 30%. A inadimplência da carteira salta de 1,54% em 2024 para 5,54% em 2025, o pior registro desde 2006."
- },
- "Four panels on Argentine demography. Births fall from 777,012 in 2014 to 413,135 in 2024, down 46.8% in ten years, while deaths rise; the two lines converge without crossing. Natural increase collapses from 451,000 a year to 36,700. COVID-19 deaths are 53,222 in 2020 and 84,695 in 2021, against 15,000 to 40,000 pneumonia deaths a year; influenza is excluded because Argentina codes only 9 to 358 influenza deaths a year. Total deaths peak at 436,799 in 2021, with COVID-19 shown as a stacked share; the registry records 164,785 COVID-19 deaths in all, confirmed and probable together.": {
-  "es": "Cuatro paneles sobre la demografía argentina. Los nacimientos caen de 777.012 en 2014 a 413.135 en 2024, 46,8% menos en diez años, mientras las defunciones suben; las dos líneas convergen sin cruzarse. El crecimiento vegetativo se desploma de 451.000 por año a 36.700. Las muertes por COVID-19 son 53.222 en 2020 y 84.695 en 2021, frente a entre 15.000 y 40.000 muertes anuales por neumonía; la gripe queda fuera porque la Argentina codifica apenas entre 9 y 358 muertes por gripe al año. Las defunciones totales llegan a su máximo de 436.799 en 2021, con el COVID-19 apilado como parte del total; el registro contabiliza 164.785 muertes por COVID-19 en total, confirmadas y probables juntas.",
-  "pt": "Quatro painéis sobre a demografia argentina. Os nascimentos caem de 777.012 em 2014 para 413.135 em 2024, 46,8% a menos em dez anos, enquanto os óbitos sobem; as duas linhas convergem sem se cruzar. O crescimento vegetativo despenca de 451.000 por ano para 36.700. As mortes por COVID-19 são 53.222 em 2020 e 84.695 em 2021, frente a entre 15.000 e 40.000 mortes anuais por pneumonia; a gripe fica de fora porque a Argentina codifica apenas de 9 a 358 mortes por gripe ao ano. Os óbitos totais atingem o pico de 436.799 em 2021, com a COVID-19 empilhada como parcela do total; o registro contabiliza 164.785 mortes por COVID-19 no total, confirmadas e prováveis juntas."
- },
- "Four panels on Argentine living standards. Unemployment falls from 10.1% in 2006 to 6.1% in 2023, rising to about 7% after. The minimum wage in dollars peaks above US$600 around 2013-15 and is US$269 in 2025, lower than in 2006. Poverty is drawn as two lines, one per half year, with the intervened decade left blank: it reaches 52.9% in the first half of 2024 — the half after the December 2023 devaluation — and 38.1% in the second. The Gini coefficient moves in a narrow band around 0.42-0.44.": {
-  "es": "Cuatro paneles sobre el nivel de vida en la Argentina. El desempleo baja de 10,1% en 2006 a 6,1% en 2023 y vuelve a alrededor de 7%. El salario mínimo en dólares supera los US$600 entre 2013 y 2015 y es de US$269 en 2025, por debajo del nivel de 2006. La pobreza se dibuja con dos líneas, una por semestre, con la década intervenida en blanco: llega a 52,9% en el primer semestre de 2024, el posterior a la devaluación de diciembre de 2023, y a 38,1% en el segundo. El coeficiente de Gini se mueve en una franja estrecha entre 0,42 y 0,44.",
-  "pt": "Quatro painéis sobre o padrão de vida na Argentina. O desemprego cai de 10,1% em 2006 para 6,1% em 2023 e volta a cerca de 7%. O salário mínimo em dólares passa de US$600 entre 2013 e 2015 e é de US$269 em 2025, abaixo do nível de 2006. A pobreza é desenhada em duas linhas, uma por semestre, com a década intervinda em branco: chega a 52,9% no primeiro semestre de 2024, o seguinte à desvalorização de dezembro de 2023, e a 38,1% no segundo. O coeficiente de Gini se move numa faixa estreita entre 0,42 e 0,44."
- },
- "Four panels on Argentine markets. The Merval converted to dollars is indexed against the S&P 500 at 2006 equals 100 on a log scale; it outruns the American index in some periods and gives it all back in others. Country risk, the EMBI+ spread, sits near 400 basis points in 2017 and above 2,200 in 2022, falling to about 570 by 2025. The last panel sets reserves against country risk on twin axes: they move against each other almost throughout.": {
-  "es": "Cuatro paneles sobre los mercados argentinos. El Merval convertido a dólares se compara con el S&P 500 con base 100 en 2006 y en escala logarítmica; le gana al índice estadounidense en algunos tramos y devuelve todo en otros. El riesgo país, el spread EMBI+, ronda los 400 puntos básicos en 2017 y supera los 2.200 en 2022, hasta bajar a unos 570 en 2025. El último panel enfrenta las reservas con el riesgo país en ejes gemelos: se mueven en sentido contrario casi todo el período.",
-  "pt": "Quatro painéis sobre os mercados argentinos. O Merval convertido em dólares é comparado ao S&P 500 com base 100 em 2006 e escala logarítmica; supera o índice americano em alguns trechos e devolve tudo em outros. O risco-país, o spread EMBI+, fica perto de 400 pontos-base em 2017 e passa de 2.200 em 2022, caindo para cerca de 570 em 2025. O último painel confronta reservas e risco-país em eixos gêmeos: movem-se em sentidos opostos quase todo o período."
- },
- "Four panels on Argentine output from 2006 to 2026. Dollar GDP rises from US$233 billion to a peak of US$656 billion in 2023 and ends near US$683 billion, but moves with the exchange rate as much as with output. Real growth alternates sharply: -5.9% in 2009, -9.9% in 2020, +10.4% in 2021, averaging close to 1% a year. GDP per capita peaks at US$14,901 in 2015 and is US$14,730 in 2025. An index of real output set to 100 in 2006 ends the window only modestly above where it began.": {
-  "es": "Cuatro paneles sobre el producto argentino entre 2006 y 2026. El PIB en dólares sube de US$233.000 millones a un máximo de US$656.000 millones en 2023 y termina cerca de US$683.000 millones, pero se mueve tanto con el tipo de cambio como con el producto. El crecimiento real alterna con fuerza: -5,9% en 2009, -9,9% en 2020, +10,4% en 2021, con un promedio cercano al 1% anual. El PIB per cápita alcanza US$14.901 en 2015 y es de US$14.730 en 2025. Un índice de producto real con base 100 en 2006 termina el período apenas por encima de donde empezó.",
-  "pt": "Quatro painéis sobre o produto argentino entre 2006 e 2026. O PIB em dólares sobe de US$233 bilhões para um pico de US$656 bilhões em 2023 e termina perto de US$683 bilhões, mas se move tanto com o câmbio quanto com o produto. O crescimento real alterna com força: -5,9% em 2009, -9,9% em 2020, +10,4% em 2021, com média próxima de 1% ao ano. O PIB per capita chega a US$14.901 em 2015 e é de US$14.730 em 2025. Um índice de produto real com base 100 em 2006 termina o período apenas um pouco acima de onde começou."
- },
- "Four panels on Argentine prices. Annual inflation is shown in two colours because no usable official national index exists between 2007 and 2016, the decade INDEC was intervened: the provincial San Luis index stands in, running 18% to 39% a year. The national index resumes in 2017 and peaks at 211% in 2023 before falling to 31.5% in 2025 and 21.3% in 2026. The peso goes from about 3 to the dollar to roughly 1,500, drawn on a log scale against the parallel rate. The gap between the two reaches nearly 100% during the second currency control period. Central bank reserves swing between US$56 billion and US$21.9 billion in 2023, recovering to US$49.7 billion.": {
-  "es": "Cuatro paneles sobre los precios en la Argentina. La inflación anual aparece en dos colores porque entre 2007 y 2016, la década de la intervención del INDEC, no existe un índice nacional utilizable: en su lugar se usa el IPC provincial de San Luis, entre 18% y 39% anual. El índice nacional vuelve en 2017, llega a 211% en 2023 y baja a 31,5% en 2025 y 21,3% en 2026. El peso pasa de unos 3 por dólar a alrededor de 1.500, en escala logarítmica y junto al dólar paralelo. La brecha entre ambos llega a casi 100% durante el segundo cepo. Las reservas del banco central oscilan entre US$56.000 millones y US$21.900 millones en 2023, y se recuperan hasta US$49.700 millones.",
-  "pt": "Quatro painéis sobre os preços na Argentina. A inflação anual aparece em duas cores porque entre 2007 e 2016, a década da intervenção no INDEC, não existe índice nacional utilizável: em seu lugar entra o IPC provincial de San Luis, entre 18% e 39% ao ano. O índice nacional volta em 2017, chega a 211% em 2023 e cai para 31,5% em 2025 e 21,3% em 2026. O peso vai de cerca de 3 por dólar para aproximadamente 1.500, em escala logarítmica e ao lado do dólar paralelo. O spread entre os dois chega a quase 100% durante o segundo cepo. As reservas do banco central oscilam entre US$56 bilhões e US$21,9 bilhões em 2023, recuperando-se até US$49,7 bilhões."
- },
- "Four panels on Argentine public finances. The primary balance is drawn as three separate segments because three incompatible methodologies cover the window; the last reaches -6.4% of GDP in 2020 and turns to a surplus of +1.78% in 2024, the first since 2010. Tax revenue runs between 21% and 26% of GDP, with export duties and income tax shown as components. Primary spending by function is stacked, dominated by pensions at 7.6% to 9.7% of GDP; the consolidated series ends in 2023. The last panel sets pensions against debt service, which peaks at 4.35% of GDP in 2019.": {
-  "es": "Cuatro paneles sobre las cuentas públicas argentinas. El resultado primario se dibuja en tres tramos separados porque tres metodologías incompatibles cubren el período; el último llega a -6,4% del PIB en 2020 y se da vuelta a un superávit de +1,78% en 2024, el primero desde 2010. Los recursos tributarios se ubican entre 21% y 26% del PIB, con los derechos de exportación y el impuesto a las ganancias mostrados como componentes. El gasto primario por finalidad se apila y lo domina la previsión social, entre 7,6% y 9,7% del PIB; la serie consolidada termina en 2023. El último panel enfrenta la previsión social con los servicios de la deuda, que llegan a 4,35% del PIB en 2019.",
-  "pt": "Quatro painéis sobre as contas públicas argentinas. O resultado primário é desenhado em três trechos separados porque três metodologias incompatíveis cobrem o período; o último chega a -6,4% do PIB em 2020 e vira um superávit de +1,78% em 2024, o primeiro desde 2010. A receita tributária fica entre 21% e 26% do PIB, com os direitos de exportação e o imposto de renda mostrados como componentes. O gasto primário por finalidade é empilhado e dominado pela previdência, entre 7,6% e 9,7% do PIB; a série consolidada termina em 2023. O último painel confronta a previdência com o serviço da dívida, que chega a 4,35% do PIB em 2019."
- },
- "Four panels on Argentine trade. Exports and imports both peak near US$88 billion and US$81 billion in 2022; the trade balance swings from a deficit of US$8.3 billion in 2017 to a surplus of US$18.9 billion in 2024. Exports by category are stacked: primary products, agricultural manufactures, industrial manufactures and fuel. Industrial manufactures are computed as the residual because that category's own series is served empty by the source. Fuel and energy rise as a share of exports in the most recent years.": {
-  "es": "Cuatro paneles sobre el comercio exterior argentino. Las exportaciones y las importaciones llegan a máximos cercanos a US$88.000 y US$81.000 millones en 2022; el saldo comercial pasa de un déficit de US$8.300 millones en 2017 a un superávit de US$18.900 millones en 2024. Las exportaciones por rubro se apilan: productos primarios, manufacturas de origen agropecuario, manufacturas de origen industrial y combustibles. Las manufacturas industriales se calculan como residuo porque la fuente sirve vacía la serie propia de ese rubro. Los combustibles y la energía ganan participación en los años más recientes.",
-  "pt": "Quatro painéis sobre o comércio exterior argentino. Exportações e importações atingem picos próximos de US$88 bilhões e US$81 bilhões em 2022; o saldo comercial vai de um déficit de US$8,3 bilhões em 2017 a um superávit de US$18,9 bilhões em 2024. As exportações por categoria são empilhadas: produtos primários, manufaturas de origem agropecuária, manufaturas de origem industrial e combustíveis. As manufaturas industriais são calculadas como resíduo porque a fonte serve vazia a série própria dessa categoria. Combustíveis e energia ganham participação nos anos mais recentes."
- },
- "Four panels on lethal violence in Argentina. The intentional homicide rate peaks at 7.62 per 100,000 in 2014 and falls to 3.61 by 2025, roughly halving, among the lowest rates in South America; the victim count falls from 3,253 to 1,676. The femicide rate per 100,000 women is flat near 1.0 from 2014 to 2023, then falls to 0.95 in 2024 and 0.85 in 2025; a marker at 2017 notes that the registry changed its method there and readings either side are not strictly comparable. The final panel shows counted victims for only the three years the reports state them — 2023, 2024 and 2025 — with linked victims stacked above direct victims as further people killed rather than as part of the same count.": {
-  "es": "Cuatro paneles sobre la violencia letal en la Argentina. La tasa de homicidios dolosos llega a 7,62 cada 100.000 habitantes en 2014 y baja a 3,61 en 2025, prácticamente a la mitad, y está entre las más bajas de Sudamérica; la cantidad de víctimas cae de 3.253 a 1.676. La tasa de femicidios cada 100.000 mujeres se mantiene cerca de 1,0 entre 2014 y 2023 y después baja a 0,95 en 2024 y 0,85 en 2025; una marca en 2017 advierte que el registro cambió de metodología y que los valores de uno y otro lado no son estrictamente comparables. El último panel muestra las víctimas contadas solo para los tres años en que los informes las declaran —2023, 2024 y 2025— con las víctimas vinculadas apiladas sobre las directas como personas adicionales, no como parte del mismo total.",
-  "pt": "Quatro painéis sobre a violência letal na Argentina. A taxa de homicídios dolosos chega a 7,62 por 100.000 habitantes em 2014 e cai para 3,61 em 2025, praticamente pela metade, e está entre as mais baixas da América do Sul; o número de vítimas cai de 3.253 para 1.676. A taxa de feminicídios por 100.000 mulheres fica perto de 1,0 entre 2014 e 2023 e depois cai para 0,95 em 2024 e 0,85 em 2025; uma marca em 2017 avisa que o registro mudou de metodologia e que os valores de um lado e do outro não são estritamente comparáveis. O último painel mostra as vítimas contadas apenas nos três anos em que os relatórios as declaram — 2023, 2024 e 2025 — com as vítimas vinculadas empilhadas sobre as diretas como pessoas adicionais, não como parte do mesmo total."
+ "Foreign-born share — census": {
+  "es": "Proporción nacida en otro país — censo",
+  "pt": "Proporção nascida no exterior — censo"
  },
  "Fuel and energy, share of exports, %": {
   "es": "Combustibles y energía, participación en las exportaciones, %",
@@ -378,6 +346,10 @@
  "GDP per person": {
   "es": "PIB por habitante",
   "pt": "PIB per capita"
+ },
+ "GDP per person at PPP": {
+  "pt": "PIB por pessoa em PPC",
+  "es": "PIB por persona en PPA"
  },
  "General government revenue, balance, debt and interest": {
   "es": "Ingresos, resultado, deuda e intereses del gobierno general",
@@ -467,9 +439,17 @@
   "es": "estimación modelada de la OIT",
   "pt": "estimativa modelada da OIT"
  },
+ "IMF FSI, non-performing loans": {
+  "pt": "FMI, FSI: empréstimos inadimplentes",
+  "es": "FMI, FSI: préstamos morosos"
+ },
  "IMF WEO": {
   "es": "FMI, WEO",
   "pt": "FMI, WEO"
+ },
+ "IMF WEO, GDP per person at PPP": {
+  "pt": "FMI, WEO: PIB por pessoa em PPC",
+  "es": "FMI, WEO: PIB por persona en PPA"
  },
  "IMF primary surplus +{0}% of GDP in {1} the": {
   "es": "Superávit primario FMI de +{0}% del PIB en {1} el",
@@ -491,10 +471,6 @@
   "es": "Coeficiente del INDEC ({0}–{1}) × {2} Solo EPH urbana.",
   "pt": "Coeficiente do INDEC ({0}–{1}) × {2} Só a EPH urbana."
  },
- "INDEC, current US$": {
-  "es": "INDEC, US$ corrientes",
-  "pt": "INDEC, US$ correntes"
- },
  "INDEC, national CPI": {
   "es": "INDEC, IPC nacional",
   "pt": "INDEC, IPC nacional"
@@ -507,9 +483,9 @@
   "es": "INDEC, índice nacional",
   "pt": "INDEC, índice nacional"
  },
- "INDEC, per-capita family income": {
-  "es": "INDEC, ingreso per cápita familiar",
-  "pt": "INDEC, renda familiar per capita"
+ "INDEC, private dwellings": {
+  "es": "INDEC, viviendas particulares",
+  "pt": "INDEC, domicílios particulares"
  },
  "IPC San Luis (official, provincial)": {
   "es": "IPC San Luis (oficial, provincial)",
@@ -523,13 +499,13 @@
   "es": "En pesos el salario mínimo sube todos los años. Los\nprecios se multiplicaron unas 1.200 veces en el mismo\nperíodo: la cifra en pesos no es una serie, la de dólares sí.",
   "pt": "Em pesos o salário mínimo sobe todos os anos. Os preços\nse multiplicaram cerca de 1.200 vezes no mesmo período:\no número em pesos não é uma série, o em dólares é."
  },
- "Income inequality, Gini (higher = less equal)": {
-  "es": "Desigualdad del ingreso, Gini (más alto = menos igual)",
-  "pt": "Desigualdade de renda, Gini (mais alto = menos igual)"
- },
  "Industrial manufactures are the residual of the other\nthree: the category's own series is served empty.": {
   "es": "Las manufacturas de origen industrial son el residuo de los\notros tres rubros: su propia serie se sirve vacía.",
   "pt": "As manufaturas de origem industrial são o resíduo das outras\ntrês categorias: a série própria delas é servida vazia."
+ },
+ "Inequality, Gini index": {
+  "pt": "Desigualdade, índice de Gini",
+  "es": "Desigualdad, índice de Gini"
  },
  "Inequality, poverty and the minimum wage": {
   "es": "Desigualdad, pobreza y salario mínimo",
@@ -570,6 +546,10 @@
  "Lens: exports by category, US$ bn": {
   "es": "Lente: exportaciones por rubro, US$ bn",
   "pt": "Lente: exportações por categoria, US$ bi"
+ },
+ "Lens: largest countries of birth, 2022": {
+  "es": "Lente: principales países de nacimiento, 2022",
+  "pt": "Lente: principais países de nascimento, 2022"
  },
  "Lens: pneumonia and influenza": {
   "es": "Lente: neumonía y gripe",
@@ -623,17 +603,21 @@
   "es": "Merval, en US$",
   "pt": "Merval, em US$"
  },
+ "Migration on the definitions that survive scrutiny": {
+  "es": "Migración en las definiciones que resisten el examen",
+  "pt": "Migração nas definições que resistem ao exame"
+ },
+ "Minimum wage at PPP": {
+  "pt": "Salário mínimo em PPC",
+  "es": "Salario mínimo en PPA"
+ },
  "Minimum wage, US$ per month at the official rate": {
   "es": "Salario mínimo, US$ por mes al tipo de cambio oficial",
   "pt": "Salário mínimo, US$ por mês ao câmbio oficial"
  },
- "Minimum wage, at the official rate": {
-  "es": "Salario mínimo, al tipo de cambio oficial",
-  "pt": "Salário mínimo, ao câmbio oficial"
- },
- "Monthly SMVM at the year's average official rate,": {
-  "es": "SMVM mensual al oficial promedio del año,",
-  "pt": "SMVM mensal ao câmbio oficial médio do ano,"
+ "Modelled net movement, census birthplace and origins": {
+  "es": "Movimiento neto modelado, lugar de nacimiento censal y orígenes",
+  "pt": "Movimento líquido modelado, local de nascimento censitário e origens"
  },
  "Mortgage lending did not shrink, it stopped:\n1.56% of GDP in 2008, 0.28% in 2024.": {
   "es": "El crédito hipotecario no se achicó, se detuvo:\n1,56% del PIB en 2008, 0,28% en 2024.",
@@ -663,9 +647,17 @@
   "es": "Ninguno de los dos índices es una estadística oficial: BYMA no\npublica una serie abierta de su propio índice, así que los dos\ncierres vienen de un proveedor privado.",
   "pt": "Nenhum dos dois índices é estatística oficial: a BYMA não publica\nsérie aberta do próprio índice, então os dois fechamentos vêm de\num fornecedor privado."
  },
+ "Neither is a comparable resident-flow pair.": {
+  "es": "Ninguno forma un par comparable de flujos de residentes.",
+  "pt": "Nenhum forma um par comparável de fluxos de residentes."
+ },
  "Net interest: the IMF's primary balance less its": {
   "es": "Intereses netos: el resultado primario del FMI menos su",
   "pt": "Juros líquidos: o resultado primário do FMI menos o seu"
+ },
+ "Net migration — UN WPP estimate": {
+  "es": "Migración neta — estimación WPP de la ONU",
+  "pt": "Migração líquida — estimativa WPP da ONU"
  },
  "No inflation target since {0}": {
   "es": "Sin meta de inflación desde {0}",
@@ -707,6 +699,10 @@
   "es": "Resultado total y primario",
   "pt": "Resultado total e primário"
  },
+ "Paraguay": {
+  "es": "Paraguay",
+  "pt": "Paraguai"
+ },
  "Pensions against debt interest, % of GDP": {
   "es": "Previsión social frente a intereses de la deuda, % del PIB",
   "pt": "Previdência frente aos juros da dívida, % do PIB"
@@ -746,6 +742,10 @@
  "Population, fertility, birth and death rates": {
   "es": "Población, fecundidad, natalidad y mortalidad",
   "pt": "População, fecundidade, natalidade e mortalidade"
+ },
+ "Poverty at a common line": {
+  "pt": "Pobreza por uma linha comum",
+  "es": "Pobreza con una línea común"
  },
  "Poverty rate": {
   "es": "Tasa de pobreza",
@@ -795,10 +795,6 @@
   "es": "Nacimientos registrados: {0} en {1} {2}",
   "pt": "Nascimentos registrados: {0} em {1} {2}"
  },
- "Registered deaths over INDEC's population:": {
-  "es": "Muertes registradas sobre la población del INDEC:",
-  "pt": "Óbitos registrados sobre a população do INDEC:"
- },
  "Registro Nacional de Femicidios (CSJN)": {
   "es": "Registro Nacional de Femicidios (CSJN)",
   "pt": "Registro Nacional de Femicidios (CSJN)"
@@ -806,6 +802,10 @@
  "Reserves against country risk": {
   "es": "Reservas frente al riesgo país",
   "pt": "Reservas frente ao risco-país"
+ },
+ "Resident immigration and emigration — not verified": {
+  "es": "Inmigración y emigración de residentes — no verificadas",
+  "pt": "Imigração e emigração de residentes — não verificadas"
  },
  "Revenue and expenditure": {
   "es": "Ingresos y gastos",
@@ -855,9 +855,9 @@
   "es": "Fuentes: BCRA; Tesoro de EE. UU.; EMBI+ de J.P. Morgan vía Ámbito Financiero; cierres del Merval y del S&P {0} vía Yahoo Finance (referencias de mercado, no estadísticas oficiales)",
   "pt": "Fontes: BCRA; Tesouro dos EUA; EMBI+ do J.P. Morgan via Ámbito Financiero; fechamentos do Merval e do S&P {0} via Yahoo Finance (referências de mercado, não estatísticas oficiais)"
  },
- "Sources: BIS total credit statistics; BCRA, api.bcra.gob.ar and Principales Indicadores del Sistema Financiero": {
-  "es": "Fuentes: BIS, estadísticas de crédito total; BCRA, api.bcra.gob.ar y Principales Indicadores del Sistema Financiero",
-  "pt": "Fontes: BIS, estatísticas de crédito total; BCRA, api.bcra.gob.ar e Principales Indicadores del Sistema Financiero"
+ "Sources: BIS total credit statistics; BCRA, api.bcra.gob.ar; IMF Financial Soundness Indicators via the World Bank": {
+  "es": "Fuentes: BIS, estadísticas de crédito total; BCRA, api.bcra.gob.ar; FMI, Indicadores de Solidez Financiera vía Banco Mundial",
+  "pt": "Fontes: BIS, estatísticas de crédito total; BCRA, api.bcra.gob.ar; FMI, Indicadores de Solidez Financeira via Banco Mundial"
  },
  "Sources: IMF, World Economic Outlook and Fiscal Monitor; Secretaría de Hacienda, Esquema AIF and recursos tributarios": {
   "es": "Fuentes: FMI, World Economic Outlook y Fiscal Monitor; Secretaría de Hacienda, Esquema AIF y recursos tributarios",
@@ -871,13 +871,21 @@
   "es": "Fuentes: INDEC (IPC nacional, desde dic. {0}); DPEyC San Luis ({1}–{2}); BCRA; dólar paralelo vía Ámbito Financiero",
   "pt": "Fontes: INDEC (IPC nacional, desde dez. {0}); DPEyC San Luis ({1}–{2}); BCRA; dólar paralelo via Ámbito Financiero"
  },
- "Sources: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); World Bank PIP": {
-  "es": "Fuentes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); Banco Mundial PIP",
-  "pt": "Fontes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); Banco Mundial PIP"
+ "Sources: INDEC, Censo 2022; UN World Population Prospects via World Bank WDI": {
+  "es": "Fuentes: INDEC, Censo 2022; Perspectivas de la Población Mundial de la ONU vía WDI del Banco Mundial",
+  "pt": "Fontes: INDEC, Censo 2022; Perspectivas da População Mundial da ONU via WDI do Banco Mundial"
+ },
+ "Sources: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); World Bank PIP; IMF World Economic Outlook (PPP)": {
+  "es": "Fuentes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); Banco Mundial PIP; FMI, Perspectivas de la Economía Mundial (PPA)",
+  "pt": "Fontes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); Banco Mundial PIP; FMI, Panorama Econômico Mundial (PPC)"
  },
  "Sources: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); via apis.datos.gob.ar": {
   "es": "Fuentes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); vía apis.datos.gob.ar",
   "pt": "Fontes: INDEC, Encuesta Permanente de Hogares; Ministerio de Trabajo (SMVM); via apis.datos.gob.ar"
+ },
+ "Sources: INDEC, national accounts (base 2004), IPC and EPH; DPEyC San Luis; IMF World Economic Outlook (PPP); World Bank WDI (ILO)": {
+  "es": "Fuentes: INDEC, cuentas nacionales (base 2004), IPC y EPH; DPEyC San Luis; FMI, Perspectivas de la Economía Mundial (PPA); Banco Mundial WDI (OIT)",
+  "pt": "Fontes: INDEC, contas nacionais (base 2004), IPC e EPH; DPEyC San Luis; FMI, Panorama Econômico Mundial (PPC); Banco Mundial WDI (OIT)"
  },
  "Sources: INDEC, national accounts (base {0}), IPC and EPH; DPEyC San Luis; World Bank WDI": {
   "es": "Fuentes: INDEC, cuentas nacionales (base {0}), IPC y EPH; DPEyC San Luis; Banco Mundial WDI",
@@ -895,9 +903,9 @@
   "es": "Fuentes: Ministerio de Seguridad, SNIC (homicidios); Corte Suprema de Justicia, Oficina de la Mujer — Registro Nacional de Femicidios (femicidios)",
   "pt": "Fontes: Ministerio de Seguridad, SNIC (homicídios); Corte Suprema de Justicia, Oficina de la Mujer — Registro Nacional de Femicidios (feminicídios)"
  },
- "Sources: Ministerio de Seguridad, SNIC; Ministerio de Salud, DEIS; UNODC and WHO via the World Bank; CSJN, Registro Nacional de Femicidios": {
-  "es": "Fuentes: Ministerio de Seguridad, SNIC; Ministerio de Salud, DEIS; UNODC y OMS vía Banco Mundial; CSJN, Registro Nacional de Femicidios",
-  "pt": "Fontes: Ministerio de Seguridad, SNIC; Ministerio de Salud, DEIS; UNODC e OMS via Banco Mundial; CSJN, Registro Nacional de Femicidios"
+ "Sources: Ministerio de Seguridad, SNIC; UNODC via the World Bank; WHO Global Health Observatory; CSJN, Registro Nacional de Femicidios": {
+  "es": "Fuentes: Ministerio de Seguridad, SNIC; UNODC vía Banco Mundial; OMS, Observatorio Mundial de la Salud; CSJN, Registro Nacional de Femicidios",
+  "pt": "Fontes: Ministerio de Seguridad, SNIC; UNODC via Banco Mundial; OMS, Observatório Global da Saúde; CSJN, Registro Nacional de Femicidios"
  },
  "Sources: Secretaría de Hacienda, Esquema Ahorro-Inversión-Financiamiento; Gasto Público Consolidado; via apis.datos.gob.ar": {
   "es": "Fuentes: Secretaría de Hacienda, Esquema Ahorro-Inversión-Financiamiento; Gasto Público Consolidado; vía apis.datos.gob.ar",
@@ -926,6 +934,10 @@
  "Suicide rate": {
   "es": "Tasa de suicidios",
   "pt": "Taxa de suicídios"
+ },
+ "Suicide rate, age-standardised": {
+  "pt": "Taxa de suicídio, padronizada por idade",
+  "es": "Tasa de suicidio, estandarizada por edad"
  },
  "Tax revenue, % of GDP": {
   "es": "Recursos tributarios, % del PIB",
@@ -962,10 +974,6 @@
  "The policy rate, the price of dollar debt, the peso and the Merval": {
   "es": "La tasa de política, el costo de la deuda en dólares, el peso y el Merval",
   "pt": "A taxa básica, o custo da dívida em dólares, o peso e o Merval"
- },
- "The register codes many crash deaths as undetermined;": {
-  "es": "El registro codifica muchas muertes viales como indeterminadas;",
-  "pt": "O registro codifica muitas mortes no trânsito como indeterminadas;"
  },
  "The three segments are not one series. The treatment of\ncentral-bank transfers and pension income changes at each\nbreak by more than the deficit moves in a normal year.": {
   "es": "Los tres tramos no son una sola serie. El tratamiento de las\ntransferencias del banco central y de los ingresos de ANSES\ncambia en cada corte más de lo que el déficit se mueve en un año.",
@@ -1014,6 +1022,10 @@
  "UN WPP via the World Bank": {
   "es": "ONU WPP vía Banco Mundial",
   "pt": "ONU WPP via Banco Mundial"
+ },
+ "UN WPP, modelled": {
+  "es": "WPP de la ONU, modelado",
+  "pt": "WPP da ONU, modelado"
  },
  "UNDP": {
   "es": "PNUD",
@@ -1067,6 +1079,10 @@
   "es": "Estados Unidos",
   "pt": "Estados Unidos"
  },
+ "Venezuela": {
+  "es": "Venezuela",
+  "pt": "Venezuela"
+ },
  "Victims counted, where a report states them —": {
   "es": "Víctimas contadas, cuando un informe las declara:",
   "pt": "Vítimas contadas, quando um relatório as declara:"
@@ -1075,17 +1091,21 @@
   "es": "Estadísticas vitales y causas de muerte, 2006-2024",
   "pt": "Estatísticas vitais e causas de morte, 2006-2024"
  },
- "WHO estimate, road traffic": {
-  "es": "estimación OMS, tránsito",
-  "pt": "estimativa OMS, trânsito"
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS",
+  "es": "Estimaciones Mundiales de Salud de la OMS · ambos sexos\nestandarizada con la población mundial de la OMS"
  },
- "WHO models them back in. The two do not measure alike.": {
-  "es": "la OMS las reincorpora con un modelo. No miden lo mismo.",
-  "pt": "a OMS as reincorpora por modelo. As duas não medem igual."
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro",
+  "es": "Estimaciones Mundiales de Salud de la OMS · ambos sexos\nmuertes registradas corregidas por subregistro"
  },
- "WHO, age-standardised estimate": {
-  "es": "OMS, estimación estandarizada por edad",
-  "pt": "OMS, estimativa padronizada por idade"
+ "WHO estimate": {
+  "pt": "estimativa da OMS",
+  "es": "estimación de la OMS"
+ },
+ "WHO, age-standardised": {
+  "pt": "OMS, padronizada por idade",
+  "es": "OMS, estandarizada por edad"
  },
  "What Argentina sells to the world": {
   "es": "Lo que la Argentina le vende al mundo",
@@ -1111,13 +1131,21 @@
   "es": "Trabajo, salarios y quién es pobre",
   "pt": "Trabalho, salários e quem é pobre"
  },
- "World Bank (PIP), from the EPH": {
-  "es": "Banco Mundial (PIP), a partir de la EPH",
-  "pt": "Banco Mundial (PIP), a partir da EPH"
- },
  "World Bank / UN WPP": {
   "es": "Banco Mundial / ONU WPP",
   "pt": "Banco Mundial / ONU WPP"
+ },
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+  "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa",
+  "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"
+ },
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+  "es": "Banco Mundial, PIP · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta",
+  "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "World Bank PIP, Gini": {
+  "pt": "Banco Mundial, PIP: Gini",
+  "es": "Banco Mundial, PIP: Gini"
  },
  "World Bank, at the official rate": {
   "es": "Banco Mundial, al tipo de cambio oficial",
@@ -1126,10 +1154,6 @@
  "World Bank, below US${0} a day": {
   "es": "Banco Mundial, bajo US${0} por día",
   "pt": "Banco Mundial, abaixo de US${0} por dia"
- },
- "World Bank, current US$": {
-  "es": "Banco Mundial, US$ corrientes",
-  "pt": "Banco Mundial, US$ correntes"
  },
  "World Bank, total incl. gold": {
   "es": "Banco Mundial, total con oro",
@@ -1167,6 +1191,14 @@
   "es": "como la neumonía en que terminó.",
   "pt": "como a pneumonia em que se tornou."
  },
+ "below US$15 a day (common line)": {
+  "pt": "abaixo de US$ 15 por dia (linha comum)",
+  "es": "bajo 15 US$ al día (línea común)"
+ },
+ "below US$8.30 a day (World Bank)": {
+  "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)",
+  "es": "bajo 8,30 US$ al día (Banco Mundial)"
+ },
  "between the lines is country risk: {0}bp": {
   "es": "entre las líneas es el riesgo país: {0} pb",
   "pt": "entre as linhas é o risco-país: {0} pb"
@@ -1178,10 +1210,6 @@
  "births (DEIS)": {
   "es": "nacimientos (DEIS)",
   "pt": "nascimentos (DEIS)"
- },
- "boom and its bad loans, a year apart.": {
-  "es": "del crédito y su mora, con un año de distancia.",
-  "pt": "do crédito e sua inadimplência, com um ano de distância."
  },
  "cepo I": {
   "es": "cepo I",
@@ -1199,6 +1227,10 @@
   "es": "hijos por mujer",
   "pt": "filhos por mulher"
  },
+ "consumption surveys": {
+  "pt": "pesquisas de consumo",
+  "es": "encuestas de consumo"
+ },
  "country risk, bp (right)": {
   "es": "riesgo país, p.b. (der.)",
   "pt": "risco-país, p.b. (dir.)"
@@ -1206,6 +1238,14 @@
  "credit cards": {
   "es": "tarjetas de crédito",
   "pt": "cartões de crédito"
+ },
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+  "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio",
+  "es": "dólares internacionales corrientes, convertidos por paridad de poder adquisitivo:\nlo que la producción compra en el país, no al tipo de cambio"
+ },
+ "data not available": {
+  "es": "datos no disponibles",
+  "pt": "dados indisponíveis"
  },
  "deaths": {
   "es": "defunciones",
@@ -1226,6 +1266,10 @@
  "defence and public order": {
   "es": "defensa y seguridad",
   "pt": "defesa e ordem pública"
+ },
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+  "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial",
+  "es": "entidades de depósito, 90 días de mora o cobro improbable\nIndicadores de Solidez Financiera del FMI, vía el Banco Mundial"
  },
  "devaluation: {0}%. Second half: {1}%.": {
   "es": "{0}%. Segundo semestre: {1}%.",
@@ -1283,6 +1327,10 @@
   "es": "combustibles y energía",
   "pt": "combustíveis e energia"
  },
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+  "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI",
+  "es": "adulto a tiempo completo, pago legal del año ÷ 12\nconvertido por la paridad de poder adquisitivo del WEO del FMI"
+ },
  "general government, primary − overall (IMF)": {
   "es": "gobierno general, primario − total (FMI)",
   "pt": "governo geral, primário − total (FMI)"
@@ -1327,13 +1375,21 @@
   "es": "importaciones (Banco Mundial)",
   "pt": "importações (Banco Mundial)"
  },
- "in US$: {0} in {1} {2} in {3} In pesos it": {
-  "es": "en US$: {0} en {1} {2} en {3} En pesos",
-  "pt": "em US$: {0} em {1} {2} em {3} Em pesos"
- },
  "in {0} down {1}%.": {
   "es": "en {0} {1}% menos.",
   "pt": "em {0} {1}% a menos."
+ },
+ "income and consumption surveys": {
+  "pt": "pesquisas de renda e de consumo",
+  "es": "encuestas de ingresos y de consumo"
+ },
+ "income surveys": {
+  "pt": "pesquisas de renda",
+  "es": "encuestas de ingresos"
+ },
+ "income surveys, urban areas only": {
+  "pt": "pesquisas de renda, só áreas urbanas",
+  "es": "encuestas de ingresos, solo áreas urbanas"
  },
  "index 2006 = 100": {
   "es": "índice 2006 = 100",
@@ -1374,6 +1430,14 @@
  "influenza, J{0}–J{1}": {
   "es": "gripe, J{0}–J{1}",
   "pt": "gripe, J{0}–J{1}"
+ },
+ "international $ per month": {
+  "pt": "dólares internacionais por mês",
+  "es": "dólares internacionales al mes"
+ },
+ "international $, current PPP": {
+  "pt": "dólares internacionais, PPC corrente",
+  "es": "dólares internacionales, PPA corriente"
  },
  "linked victims, killed alongside them": {
   "es": "víctimas vinculadas, asesinadas junto a ellas",
@@ -1479,10 +1543,6 @@
   "es": "previsión social",
   "pt": "previdência"
  },
- "people could not buy at. INDEC's is {0}% higher in {1}": {
-  "es": "la mayoría no podía comprar. El del INDEC es {0}% mayor en {1}",
-  "pt": "não podia comprar. O do INDEC é {0}% maior em {1}"
- },
  "per 1,000 people": {
   "es": "cada 1.000 habitantes",
   "pt": "por 1.000 habitantes"
@@ -1531,10 +1591,6 @@
   "es": "primario, sector público nacional ({0} métodos)",
   "pt": "primário, setor público nacional ({0} métodos)"
  },
- "private-sector loans, BCRA, December": {
-  "es": "préstamos al sector privado, BCRA, diciembre",
-  "pt": "empréstimos ao setor privado, BCRA, dezembro"
- },
  "provinces. {0}% of GDP in {1}": {
   "es": "provincias. {0}% del PIB en {1}",
   "pt": "províncias. {0}% do PIB em {1}"
@@ -1562,10 +1618,6 @@
  "revenue, general government (IMF)": {
   "es": "ingresos, gobierno general (FMI)",
   "pt": "receita, governo geral (FMI)"
- },
- "rises every year; prices rose faster.": {
-  "es": "sube todos los años; los precios, más.",
-  "pt": "sobe todo ano; os preços, mais."
  },
  "scale and method, and are not drawn.": {
   "es": "escala y otro método, y no se dibujan.",
@@ -1599,6 +1651,10 @@
   "es": "protección social: jubilaciones y transferencias",
   "pt": "proteção social: aposentadorias e transferências"
  },
+ "statutory minimum at PPP": {
+  "pt": "mínimo legal em PPC",
+  "es": "mínimo legal en PPA"
+ },
  "the BCRA dropped it in July {0}": {
   "es": "el BCRA la abandonó en julio de {0}",
   "pt": "o BCRA a abandonou em julho de {0}"
@@ -1614,6 +1670,10 @@
  "thirds of the population. Peak {0}% in {1}": {
   "es": "tercios de la población. Máximo: {0}% en {1}",
   "pt": "terços da população. Pico: {0}% em {1}"
+ },
+ "thousand residents": {
+  "es": "miles de residentes",
+  "pt": "mil residentes"
  },
  "transport": {
   "es": "transporte",
@@ -1719,10 +1779,6 @@
   "es": "{0}% en {1} Las manufacturas industriales",
   "pt": "{0}% em {1} As manufaturas industriais"
  },
- "{0}% in {1} {2}% in {3}: the lending": {
-  "es": "{0}% en {1} {2}% en {3}: el auge",
-  "pt": "{0}% em {1} {2}% em {3}: o boom"
- },
  "{0}% in {1}: debt mostly in dollars, measured": {
   "es": "{0}% en {1}: deuda mayormente en dólares, medida",
   "pt": "{0}% em {1}: dívida majoritariamente em dólares, medida"
@@ -1750,30 +1806,5 @@
  "{0}k": {
   "es": "{0} mil",
   "pt": "{0} mil"
- },
- "Country of birth, not citizenship. Census snapshots only.": {"es": "País de nacimiento, no ciudadanía. Solo cortes censales.", "pt": "País de nascimento, não cidadania. Apenas cortes censitários."},
- "DNM movements count trips; residence grants count decisions.": {"es": "Los movimientos de la DNM cuentan viajes; las residencias cuentan decisiones.", "pt": "Movimentos da DNM contam viagens; residências contam decisões."},
- "Foreign-born share — census": {"es": "Proporción nacida en otro país — censo", "pt": "Proporção nascida no exterior — censo"},
- "INDEC, private dwellings": {"es": "INDEC, viviendas particulares", "pt": "INDEC, domicílios particulares"},
- "Lens: largest countries of birth, 2022": {"es": "Lente: principales países de nacimiento, 2022", "pt": "Lente: principais países de nascimento, 2022"},
- "Migration on the definitions that survive scrutiny": {"es": "Migración en las definiciones que resisten el examen", "pt": "Migração nas definições que resistem ao exame"},
- "Modelled net movement, census birthplace and origins": {"es": "Movimiento neto modelado, lugar de nacimiento censal y orígenes", "pt": "Movimento líquido modelado, local de nascimento censitário e origens"},
- "Neither is a comparable resident-flow pair.": {"es": "Ninguno forma un par comparable de flujos de residentes.", "pt": "Nenhum forma um par comparável de fluxos de residentes."},
- "Net migration — UN WPP estimate": {"es": "Migración neta — estimación WPP de la ONU", "pt": "Migração líquida — estimativa WPP da ONU"},
- "Resident immigration and emigration — not verified": {"es": "Inmigración y emigración de residentes — no verificadas", "pt": "Imigração e emigração de residentes — não verificadas"},
- "Sources: INDEC, Censo 2022; UN World Population Prospects via World Bank WDI": {"es": "Fuentes: INDEC, Censo 2022; Perspectivas de la Población Mundial de la ONU vía WDI del Banco Mundial", "pt": "Fontes: INDEC, Censo 2022; Perspectivas da População Mundial da ONU via WDI do Banco Mundial"},
- "UN WPP, modelled": {"es": "WPP de la ONU, modelado", "pt": "WPP da ONU, modelado"},
- "data pending — run fetchers / add CSV": {"es": "datos pendientes — ejecutar recolectores / agregar CSV", "pt": "dados pendentes — executar coletores / adicionar CSV"},
- "thousand residents": {"es": "miles de residentes", "pt": "mil residentes"},
- "Paraguay": {"es": "Paraguay", "pt": "Paraguai"},
- "Bolivia": {"es": "Bolivia", "pt": "Bolívia"},
- "Venezuela": {"es": "Venezuela", "pt": "Venezuela"},
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "es": "Pobreza con una línea común"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "es": "bajo 15 US$ al día (línea común)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "es": "bajo 8,30 US$ al día (Banco Mundial)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"},
- "income surveys": {"pt": "pesquisas de renda", "es": "encuestas de ingresos"},
- "consumption surveys": {"pt": "pesquisas de consumo", "es": "encuestas de consumo"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "es": "encuestas de ingresos y de consumo"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "es": "encuestas de ingresos, solo áreas urbanas"}
+ }
 }

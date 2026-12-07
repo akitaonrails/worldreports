@@ -18,9 +18,11 @@ def headline(ctx) -> list[dict]:
     return [
         ctx.stat({"en": "GDP", "es": "PIB", "pt": "PIB"},
                  ctx.col("macro/gdp.csv", "nominal_eurbn"), "money_bn"),
-        ctx.stat({"en": "GDP per person, US$", "es": "PIB por persona, US$",
-                  "pt": "PIB por pessoa, US$"},
-                 ctx.col("macro/gdp.csv", "gdp_per_capita_usd"), "count"),
+        ctx.stat({"en": "GDP per person, international $ (PPP)",
+                  "es": "PIB por persona, $ internacionales (PPA)",
+                  "pt": "PIB por pessoa, $ internacionais (PPC)"},
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
+                 "count"),
         ctx.stat({"en": "Population", "es": "Población", "pt": "População"},
                  [(y, v / 1e6) for y, v in
                   ctx.col("social/population.csv", "population")],
@@ -230,23 +232,26 @@ def build(ctx) -> list[dict]:
                 en="Poverty at a common US$15-a-day line that nearly "
                    "doubled in the slump and fell back, one person in five below the "
                    "relative line through boom and bust, and a minimum "
-                   "wage that doubled in euros.",
+                   "wage that more than doubled at purchasing-power parity.",
                 es="Una pobreza, medida con un umbral común de 15 US$ al "
                    "día, que casi se duplicó en la crisis y volvió a bajar, una "
                    "persona de cada cinco bajo el umbral relativo en la "
-                   "bonanza y en la crisis, y un salario mínimo que se "
-                   "duplicó en euros.",
+                   "bonanza y en la crisis, y un salario mínimo que "
+                   "más que se duplicó en paridad de poder adquisitivo.",
                 pt="Uma pobreza, medida por uma linha comum de US$ 15 por "
                    "dia, que quase dobrou na crise e voltou a cair, uma pessoa em "
                    "cada cinco abaixo da linha relativa na bonança e na "
-                   "crise, e um salário mínimo que dobrou em euros."),
+                   "crise, e um salário mínimo que mais que dobrou em paridade de "
+                   "poder de compra."),
             "spark": ctx.col("social/poverty.csv", "arop60"),
             "stats": [
-                ctx.stat({"en": "Minimum wage, € a month (×12)",
-                          "es": "Salario mínimo, € al mes (×12)",
-                          "pt": "Salário mínimo, € por mês (×12)"},
-                         ctx.col("social/minimum_wage.csv", "eur_month_jul"),
-                         "count", kind="level"),
+                ctx.stat({"en": "Minimum wage, international $ a month "
+                                "(PPP)",
+                          "es": "Salario mínimo, $ internacionales al mes "
+                                "(PPA)",
+                          "pt": "Salário mínimo, $ internacionais por mês "
+                                "(PPC)"},
+                         _min_wage_ppp(ctx), "count"),
                 ctx.stat({"en": "Employment", "es": "Ocupación",
                           "pt": "Emprego"},
                          [(y, v / 1000) for y, v in
@@ -433,11 +438,11 @@ def build(ctx) -> list[dict]:
                           "pt": "Dívida das famílias / renda"},
                          ctx.col("credit/household_debt.csv",
                                  "debt_pct_income_avg"), "pct"),
-                ctx.stat({"en": "Doubtful loans (Dec)",
-                          "es": "Créditos dudosos (dic.)",
-                          "pt": "Créditos duvidosos (dez.)"},
-                         ctx.col("credit/npl.csv", "npl_ratio"), "pct",
-                         kind="level"),
+                ctx.stat({"en": "Non-performing loans (IMF FSI)",
+                          "es": "Préstamos dudosos (FMI, FSI)",
+                          "pt": "Empréstimos inadimplentes (FMI, FSI)"},
+                         ctx.col("common/wb_npl.csv", "npl_pct_of_loans"),
+                         "pct"),
                 ctx.stat({"en": "Euribor 12m", "es": "Euríbor 12m",
                           "pt": "Euribor 12m"},
                          ctx.col("credit/lending_rates.csv", "euribor_12m"),
@@ -481,6 +486,17 @@ def build(ctx) -> list[dict]:
         },
     ]
     return chapters
+
+
+def _min_wage_ppp(ctx):
+    """(year, international $ a month) for the SMI, as the people plate
+    draws it: Eurostat's twelve-month-basis rate in force on 1 July (the
+    BOE's fourteen payments × 14 / 12) over the IMF WEO PPP rate. Years
+    without a PPP rate (IMF projections) are left out."""
+    ppp = dict(ctx.col("common/imf_ppp.csv", "ppp_lcu_per_intl"))
+    return [(y, v / ppp[y])
+            for y, v in ctx.col("social/minimum_wage.csv", "eur_month_jul")
+            if ppp.get(y)]
 
 
 def _cause_col(ctx, cause: str):

@@ -415,13 +415,13 @@
   "ru": "Проценты общего госуправления по МВФ WEO. Обслуживание федерального долга Минфина — другой периметр, и оно заканчивается в 2021",
   "pt": "Juros da administração pública geral pelo FMI WEO. O serviço da dívida federal do Minfin é outro perímetro e para em 2021"
  },
- "IMF WEO general government; gold: Minfin's non-oil-and-gas balance ÷ Rosstat GDP.": {
-  "ru": "МВФ WEO, общее управление; золотая линия — баланс Минфина без нефти и газа ÷ ВВП Росстата.",
-  "pt": "FMI WEO, administração geral; dourada: saldo do Minfin sem petróleo e gás ÷ PIB do Rosstat."
+ "IMF WEO general government: bars overall, navy line primary balance.": {
+  "ru": "МВФ WEO, общее управление: столбцы — общий баланс, тёмно-синяя линия — первичный.",
+  "pt": "FMI WEO, administração geral: barras para o saldo total, linha azul-marinho para o primário."
  },
- "IMF WEO general government; the gold line is Minfin ÷ Rosstat GDP. The primary balance peaks at +8.5% in 2006, above the shared +8 ceiling, and is stated rather than clipped": {
-  "ru": "МВФ WEO, общее управление; золотая линия — Минфин ÷ ВВП Росстата. Первичный баланс достигает +8,5% в 2006 году, выше общей планки +8, и приведён текстом, а не обрезан",
-  "pt": "FMI WEO, administração geral; a linha dourada é Minfin ÷ PIB do Rosstat. O saldo primário chega a +8,5% em 2006, acima do teto comum de +8, e é declarado em vez de cortado"
+ "Primary balance (IMF, general government)": {
+  "ru": "Первичный баланс (МВФ, общее управление)",
+  "pt": "Saldo primário (FMI, administração geral)"
  },
  "Immigration and emigration (per 1,000 people)": {
   "ru": "Иммиграция и эмиграция (на 1 000 человек)",
@@ -534,10 +534,6 @@
  "Overall and primary balance (% of GDP)": {
   "ru": "Общий и первичный баланс (% ВВП)",
   "pt": "Saldo total e primário (% do PIB)"
- },
- "Overall balance (% of GDP)": {
-  "ru": "Общий баланс (% ВВП)",
-  "pt": "Saldo total (% do PIB)"
  },
  "People — Inequality Falling, Poverty Measured Twice": {
   "ru": "Люди — неравенство падает, бедность измерена дважды",
@@ -711,9 +707,9 @@
   "ru": "Таможенная служба приостановила подробный выпуск в",
   "pt": "O serviço aduaneiro suspendeu a divulgação detalhada em"
  },
- "The primary balance peaks at +8.5% in 2006, above the shared +8 ceiling, and is stated, not clipped": {
-  "ru": "Первичный баланс достигает +8,5% в 2006 году — выше общей планки +8 — и приведён текстом, а не обрезан",
-  "pt": "O saldo primário chega a +8,5% em 2006, acima do teto comum de +8, e é declarado, não cortado"
+ "Gold: Minfin's federal non-oil-and-gas balance ÷ Rosstat GDP, a different perimeter": {
+  "ru": "Золотая линия: баланс федерального бюджета Минфина без нефти и газа ÷ ВВП Росстата — другой периметр",
+  "pt": "Dourada: saldo federal do Minfin sem petróleo e gás ÷ PIB do Rosstat, outro perímetro"
  },
  "The surplus in dollars — net exports of goods and services (US$ bn)": {
   "ru": "Профицит в долларах — чистый экспорт товаров и услуг (млрд долл.)",
@@ -903,9 +899,9 @@
   "ru": "а дефицит без нефти и газа -6,6%",
   "pt": "e o déficit sem petróleo e gás -6,6%"
  },
- "by the last year each is published — Homicide 2021, Suicide 2021, Road deaths 2019 —": {
-  "ru": "на последний опубликованный год — убийства 2021, самоубийства 2021, дорога 2019 —",
-  "pt": "pelo último ano publicado — homicídios 2021, suicídios 2021, trânsito 2019 —"
+ "by the last year each is published — Homicide 2021, Suicide 2023, Road deaths 2023 —": {
+  "ru": "на последний опубликованный год — убийства 2021, самоубийства 2023, дорога 2023 —",
+  "pt": "pelo último ano publicado — homicídios 2021, suicídios 2023, trânsito 2023 —"
  },
  "chained from the annual headline, one definition throughout": {
   "ru": "сцеплено по годовому головному ИПЦ, одно определение на всём ряду",
@@ -919,9 +915,9 @@
   "ru": "детей на женщину",
   "pt": "filhos por mulher"
  },
- "data pending — run fetchers / add CSV": {
-  "ru": "данные не собраны — запустите сборщики / добавьте CSV",
-  "pt": "dados pendentes — rode os coletores / adicione o CSV"
+ "data not available": {
+  "ru": "данные недоступны",
+  "pt": "dados indisponíveis"
  },
  "deaths 16.7 per 1,000 in 2021 against births 9.6:": {
   "ru": "смерти 16,7 на 1 000 в 2021 против рождений 9,6:",
@@ -1159,17 +1155,140 @@
   "ru": "лет",
   "pt": "anos"
  },
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "ru": "Бедность по единой черте"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "ru": "менее 15 долл. США в день (единая черта)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "ru": "менее 8,30 долл. США в день (Всемирный банк)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "ru": "Всемирный банк, PIP · ППС 2021 · на человека\nточки — годы обследований; разрыв — смена обследования"},
- "income surveys": {"pt": "pesquisas de renda", "ru": "обследования доходов"},
- "consumption surveys": {"pt": "pesquisas de consumo", "ru": "обследования потребления"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "ru": "обследования доходов и потребления"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "ru": "обследования доходов, только городские районы"},
- "Lens — poverty on the national definition (% of people)": {"ru": "Линза — бедность по национальному определению (% населения)", "pt": "Lente — pobreza pela definição nacional (% da população)"},
- "15.2% below the national line in 2006,": {"ru": "15,2% ниже национальной черты в 2006 году,", "pt": "15,2% abaixo da linha nacional em 2006,"},
- "7.2% in 2024": {"ru": "7,2% в 2024 году", "pt": "7,2% em 2024"},
- "Rosstat's national line via the World Bank (SI.POV.NAHC) — a national definition, not the common line": {"ru": "Национальная черта Росстата по данным Всемирного банка (SI.POV.NAHC) — национальное определение, а не единая черта", "pt": "A linha nacional do Rosstat via Banco Mundial (SI.POV.NAHC) — uma definição nacional, não a linha comum"},
- "Poverty at the atlas's common line and on Russia's own definition, beside the Gini.": {"ru": "Бедность по единой черте атласа и по собственному определению России рядом с коэффициентом Джини.", "pt": "A pobreza pela linha comum do atlas e pela definição da própria Rússia, ao lado do Gini."}
+ "Poverty at a common line": {
+  "pt": "Pobreza por uma linha comum",
+  "ru": "Бедность по единой черте"
+ },
+ "below US$15 a day (common line)": {
+  "pt": "abaixo de US$ 15 por dia (linha comum)",
+  "ru": "менее 15 долл. США в день (единая черта)"
+ },
+ "below US$8.30 a day (World Bank)": {
+  "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)",
+  "ru": "менее 8,30 долл. США в день (Всемирный банк)"
+ },
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+  "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa",
+  "ru": "Всемирный банк, PIP · ППС 2021 · на человека\nточки — годы обследований; разрыв — смена обследования"
+ },
+ "income surveys": {
+  "pt": "pesquisas de renda",
+  "ru": "обследования доходов"
+ },
+ "consumption surveys": {
+  "pt": "pesquisas de consumo",
+  "ru": "обследования потребления"
+ },
+ "income and consumption surveys": {
+  "pt": "pesquisas de renda e de consumo",
+  "ru": "обследования доходов и потребления"
+ },
+ "income surveys, urban areas only": {
+  "pt": "pesquisas de renda, só áreas urbanas",
+  "ru": "обследования доходов, только городские районы"
+ },
+ "Lens — poverty on the national definition (% of people)": {
+  "ru": "Линза — бедность по национальному определению (% населения)",
+  "pt": "Lente — pobreza pela definição nacional (% da população)"
+ },
+ "15.2% below the national line in 2006,": {
+  "ru": "15,2% ниже национальной черты в 2006 году,",
+  "pt": "15,2% abaixo da linha nacional em 2006,"
+ },
+ "7.2% in 2024": {
+  "ru": "7,2% в 2024 году",
+  "pt": "7,2% em 2024"
+ },
+ "Rosstat's national line via the World Bank (SI.POV.NAHC) — a national definition, not the common line": {
+  "ru": "Национальная черта Росстата по данным Всемирного банка (SI.POV.NAHC) — национальное определение, а не единая черта",
+  "pt": "A linha nacional do Rosstat via Banco Mundial (SI.POV.NAHC) — uma definição nacional, não a linha comum"
+ },
+ "Poverty at the atlas's common line and on Russia's own definition, beside the Gini.": {
+  "ru": "Бедность по единой черте атласа и по собственному определению России рядом с коэффициентом Джини.",
+  "pt": "A pobreza pela linha comum do atlas e pela definição da própria Rússia, ao lado do Gini."
+ },
+ "GDP per person at PPP": {
+  "pt": "PIB por pessoa em PPC",
+  "ru": "ВВП на душу населения по ППС"
+ },
+ "IMF FSI, non-performing loans": {
+  "pt": "FMI, FSI: empréstimos inadimplentes",
+  "ru": "МВФ, FSI: проблемные кредиты"
+ },
+ "IMF WEO, GDP per person at PPP": {
+  "pt": "FMI, WEO: PIB por pessoa em PPC",
+  "ru": "МВФ, WEO: ВВП на душу по ППС"
+ },
+ "Inequality, Gini index": {
+  "pt": "Desigualdade, índice de Gini",
+  "ru": "Неравенство, индекс Джини"
+ },
+ "Minimum wage at PPP": {
+  "pt": "Salário mínimo em PPC",
+  "ru": "Минимальная зарплата по ППС"
+ },
+ "Non-performing loans": {
+  "pt": "Empréstimos inadimplentes",
+  "ru": "Проблемные кредиты"
+ },
+ "Road traffic deaths": {
+  "pt": "Mortes no trânsito",
+  "ru": "Смерти в ДТП"
+ },
+ "Suicide rate, age-standardised": {
+  "pt": "Taxa de suicídio, padronizada por idade",
+  "ru": "Уровень самоубийств, стандартизованный по возрасту"
+ },
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS",
+  "ru": "Глобальные оценки здоровья ВОЗ · оба пола\nстандартизовано по мировому населению ВОЗ"
+ },
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro",
+  "ru": "Глобальные оценки здоровья ВОЗ · оба пола\nзарегистрированные смерти с поправкой на недоучёт"
+ },
+ "WHO estimate": {
+  "pt": "estimativa da OMS",
+  "ru": "оценка ВОЗ"
+ },
+ "WHO, age-standardised": {
+  "pt": "OMS, padronizada por idade",
+  "ru": "ВОЗ, стандартизованный по возрасту"
+ },
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+  "ru": "Всемирный банк, PIP · на человека\nточки — годы обследований; разрыв — смена обследования",
+  "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "World Bank PIP, Gini": {
+  "pt": "Banco Mundial, PIP: Gini",
+  "ru": "Всемирный банк, PIP: Джини"
+ },
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+  "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio",
+  "ru": "текущие международные доллары по паритету покупательной способности:\nчто продукция покупает внутри страны, а не по обменному курсу"
+ },
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+  "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial",
+  "ru": "депозитные организации, просрочка 90 дней или маловероятное погашение\nпоказатели финансовой устойчивости МВФ, через Всемирный банк"
+ },
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+  "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI",
+  "ru": "взрослый, полная занятость, установленная законом годовая оплата ÷ 12\nпо паритету покупательной способности WEO МВФ"
+ },
+ "international $ per month": {
+  "pt": "dólares internacionais por mês",
+  "ru": "международных долларов в месяц"
+ },
+ "international $, current PPP": {
+  "pt": "dólares internacionais, PPC corrente",
+  "ru": "международные доллары, текущий ППС"
+ },
+ "statutory minimum at PPP": {
+  "pt": "mínimo legal em PPC",
+  "ru": "установленный законом минимум по ППС"
+ },
+ "UNODC via the World Bank; WHO Global Health Observatory; one bar pair per cause": {
+  "ru": "УНП ООН через Всемирный банк; Глобальная обсерватория здравоохранения ВОЗ; по паре столбцов на причину",
+  "pt": "UNODC via Banco Mundial; Observatório Global da Saúde da OMS; um par de barras por causa"
+ }
 }

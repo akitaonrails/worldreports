@@ -82,7 +82,7 @@ def main() -> None:
                 f"reproduces it, PIP {spine.POVERTY_PIP_VERSION}, ARG urban\n")
         f.write(f"# median 2016-2023 implied line: {med:.2f} US$/day 2021 PPP; "
                 f"atlas line {spine.POVERTY_LINE}\n")
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["year", "indec_poverty_pct", "implied_line_usd_ppp2021"])
         w.writerows(out)
     if round(med) != spine.POVERTY_LINE:

@@ -57,6 +57,7 @@ def build(ctx) -> list[dict]:
     D = "demography/demography.csv"
     S = "security/security.csv"
     M = "mortality/mortality.csv"
+    WHO = "common/who_gho.csv"
 
     return [
         {
@@ -72,9 +73,10 @@ def build(ctx) -> list[dict]:
                    "de 7% em vinte anos, e o banco central atua pelo câmbio."),
             "spark": ctx.col(E, "real_growth_pct"),
             "stats": [
-                ctx.stat(T(en="GDP per person, US$", pt="PIB por pessoa, US$"),
-                         ctx.col("world/world.csv", "gdp_per_person_usd"),
-                         "count"),
+                ctx.stat(T(en="GDP per person at PPP, intl $",
+                           pt="PIB por pessoa em PPC, $ intl"),
+                         ctx.col("common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), "count"),
                 ctx.stat(T(en="Real growth", pt="Crescimento real"),
                          ctx.col(E, "real_growth_pct"), "pct_s"),
                 ctx.stat(T(en="CPI inflation", pt="Inflação (IPC)"),
@@ -181,12 +183,14 @@ def build(ctx) -> list[dict]:
             "blurb": T(
                 en="Household debt is 52% of GDP on the national balance "
                    "sheet and 44% on the BIS aggregate, against net worth "
-                   "of S$3.3 trillion. The MAS lending and NPL series are "
-                   "blocked.",
+                   "of S$3.3 trillion. Non-performing loans were 1.3% "
+                   "of loans in 2019, the IMF's last reading; the MAS "
+                   "lending-rate series is blocked.",
                 pt="A dívida das famílias é 52% do PIB no balanço nacional "
                    "e 44% no agregado do BIS, contra um patrimônio líquido "
-                   "de S$ 3,3 trilhões. As séries de crédito e "
-                   "inadimplência do MAS estão bloqueadas."),
+                   "de S$ 3,3 trilhões. A inadimplência era 1,3% dos "
+                   "empréstimos em 2019, a última leitura do FMI; a série "
+                   "de taxa de crédito do MAS está bloqueada."),
             "spark": ctx.col("credit/household.csv", "liabilities_pct_gdp"),
             "stats": [
                 ctx.stat(T(en="Household debt (national)",
@@ -212,19 +216,17 @@ def build(ctx) -> list[dict]:
             "family": PEOPLE,
             "title": T(en="People and Incomes", pt="Pessoas e Rendas"),
             "blurb": T(
-                en="One survey prints six coefficients; the two drawn are "
-                   "before and after taxes and transfers, on employment "
-                   "income of resident employed households. Poverty and the "
-                   "minimum wage have no national definition, and the World "
-                   "Bank's PIP does not cover Singapore, so the common "
-                   "poverty line has no reading either.",
-                pt="Um só inquérito imprime seis coeficientes; os dois "
-                   "traçados são antes e depois de impostos e "
+                en="The World Bank's PIP does not cover Singapore, so the "
+                   "common Gini and poverty line have no reading, and there "
+                   "is no statutory minimum wage. The lens draws SingStat's "
+                   "own Gini before and after taxes and transfers, on "
+                   "employment income of resident employed households.",
+                pt="O PIP do Banco Mundial não cobre Singapura, então o "
+                   "Gini comum e a linha comum de pobreza não têm leitura, "
+                   "e não há salário mínimo legal. A lente traça o Gini do "
+                   "próprio SingStat antes e depois de impostos e "
                    "transferências, sobre a renda do trabalho de famílias "
-                   "residentes ocupadas. Pobreza e salário mínimo não têm "
-                   "definição nacional, e o PIP do Banco Mundial não cobre "
-                   "Singapura, então a linha comum de pobreza também não "
-                   "tem leitura."),
+                   "residentes ocupadas."),
             "spark": ctx.col("people/income.csv", "gini_after_taxes_transfers"),
             "stats": [
                 ctx.stat(T(en="Gini after taxes and transfers",
@@ -237,10 +239,6 @@ def build(ctx) -> list[dict]:
                          [(y, v * 100) for y, v in
                           ctx.col("people/income.csv",
                                   "gini_before_taxes_transfers")], "dec2"),
-                ctx.stat(T(en="Median income per household member, S$",
-                           pt="Renda mediana por membro da família, S$"),
-                         ctx.col("people/income.csv",
-                                 "median_income_per_member_sgd"), "count"),
             ],
         },
         {
@@ -301,19 +299,20 @@ def build(ctx) -> list[dict]:
             "title": T(en="Security", pt="Segurança"),
             "blurb": T(
                 en="Murder is a Penal Code category and there were seven in "
-                   "2025; the suicide line's 2025 fall is coroner's cases "
-                   "still being assigned, not a decline.",
+                   "2025. On the WHO's estimates, suicide and road deaths "
+                   "both fell from 2006 to 2023.",
                 pt="Homicídio é uma categoria do Código Penal e houve sete "
-                   "em 2025; a queda de 2025 na linha de suicídios são "
-                   "casos do legista ainda em atribuição, não um declínio."),
-            "spark": ctx.col(S, "suicide_per_100k"),
+                   "em 2025. Nas estimativas da OMS, suicídio e mortes no "
+                   "trânsito caíram de 2006 a 2023."),
+            "spark": ctx.col(WHO, "suicide_age_std_per_100k"),
             "stats": [
-                ctx.stat(T(en="Suicide rate, preliminary year",
-                           pt="Taxa de suicídio, ano preliminar"),
-                         ctx.col(S, "suicide_per_100k"), "per100k",
-                         kind="level"),
-                ctx.stat(T(en="Road deaths", pt="Mortes no trânsito"),
-                         ctx.col(S, "road_death_per_100k"), "per100k"),
+                ctx.stat(T(en="Suicide rate, age-standardised (WHO)",
+                           pt="Taxa de suicídio, padronizada (OMS)"),
+                         ctx.col(WHO, "suicide_age_std_per_100k"),
+                         "per100k"),
+                ctx.stat(T(en="Road deaths (WHO estimate)",
+                           pt="Mortes no trânsito (estimativa da OMS)"),
+                         ctx.col(WHO, "road_deaths_per_100k"), "per100k"),
                 ctx.stat(T(en="Murder rate", pt="Taxa de homicídios"),
                          ctx.col(S, "murder_per_100k"), "per100k2",
                          kind="level"),

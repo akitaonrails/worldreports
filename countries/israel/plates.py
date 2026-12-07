@@ -46,6 +46,11 @@ def _yr(ctx, rel: str, col: str, since: int = W0, until: int | None = None):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+def _col(ctx, rel: str, col: str) -> dict:
+    """{year: value} from a calendar-year CSV, for the common yardsticks."""
+    return dict(zip(*_yr(ctx, rel, col)))
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -66,7 +71,7 @@ def _mark(ig, ax, key, dy=0.97):
 
 
 def _pending(ig, ax, why):
-    """The reason beside the "data pending" marker: ctx.pending marks the
+    """The reason beside the "data not available" marker: ctx.pending marks the
     slot (so the spine leaves its scale alone); this says why, and where
     the route to the data is recorded (SOURCES.yaml meta.pending)."""
     ax.text(0.5, 0.32, why, transform=ax.transAxes, ha="center", va="top",
@@ -106,15 +111,15 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "IMF WEO (the staged annual vintage). The CBS national "
           "accounts line when CBS returns")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "international/world.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): IMF WEO GDP per person at
+    # PPP, the same series in every country. The World Bank's current-US$
+    # figure stays in international/world.csv (the headline stat).
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, "common/imf_ppp.csv",
+                                          "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.30, f"US$ at market rates — the {_at(py, pv, 2023):,.0f} "
-          f"dip in {2023}\nis the shekel's move, not output falling")
-    _foot(p, ax, "World Bank, current US$. The CBS national line when CBS "
-          "returns")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year) and the target")
@@ -459,20 +464,14 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "Bank of Israel; fixed and variable new-loan rates, monthly "
           "weighted-average effective rates; series begins in 2014")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of gross loans)")
-    ny, nv = _yr(ctx, "credit/npl_ratio.csv",
-                 "npl_to_total_gross_loans_pct")
-    old = [(y, v) for y, v in zip(ny, nv) if y <= 2021]
-    new = [(y, v) for y, v in zip(ny, nv) if y >= 2022]
-    ctx.line(ax, [y for y, _ in old], [v for _, v in old], p.PURPLE,
-             label="IMF FSI 2006 Guide")
-    ctx.line(ax, [y for y, _ in new], [v for _, v in new], p.GOLD,
-             label="IMF FSI 2019 Guide transition")
+    # Common yardstick: the IMF FSI ratio as WDI republishes it. The Bank
+    # of Israel's own FSI workbook (credit/npl_ratio.csv, with its 2022
+    # guide seam and a 2025 point) is kept but no longer drawn.
+    key = "credit.npl"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, "common/wb_npl.csv",
+                                          "npl_pct_of_loans"), p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ax.axvline(2021.5, color=p.FAINT, lw=0.9, ls=":")
-    ax.legend(loc="upper right", fontsize=7.6, frameon=False)
-    _foot(p, ax, "Banking-system ratio reported to IMF FSI; November 2022 "
-          "guide transition; Q4 segments are not joined")
 
     # No credit.lens claim: BIS does not publish an Israeli household DSR,
     # and a locally defined substitute would not be the same indicator.
@@ -484,25 +483,11 @@ def plate_people(ctx, ig) -> None:
     p = ctx.p
     I = "social/income_distribution.csv"
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100, higher "
-                 "= more unequal)")
-    g1y, g1v = _yr(ctx, I, "gini_meth2011_current")
-    g2y, g2v = _yr(ctx, I, "gini_meth2012_previous")
-    g3y, g3v = _yr(ctx, I, "gini_meth2012_current")
-    g1v = [v * 100 for v in g1v]
-    g2v = [v * 100 for v in g2v]
-    g3v = [v * 100 for v in g3v]
-    ctx.line(ax, g1y, g1v, p.FAINT, lw=1.8, ms=3.0,
-             label="2011 method, current definition")
-    ctx.line(ax, g2y, g2v, p.NAVY,
-             label="2012 method, previous definition")
-    ax.scatter(g3y, g3v, s=34, color=p.GOLD, zorder=5,
-               label="2012 method, current definition (2023 only)")
-    ig.add_recessions(ax, inside=True)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _note(p, ax, 0.02, 0.16, "three OECD IDD definitions, three separate "
-          "segments; the 2023 current-definition value stands alone",
-          va="bottom", size=7.4)
+    # Common yardstick: PIP's Gini on the same HES-LIS rows as the poverty
+    # panel. The OECD IDD coefficients stay in income_distribution.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.NAVY, p)
+    ig.add_recessions(ax, label=False)
 
     # The atlas's common absolute line (core/spine.py). The OECD's relative
     # 50%-of-median rate is a different definition and lives in the lens.
@@ -511,18 +496,16 @@ def plate_people(ctx, ig) -> None:
                             p.ALERT, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Statutory minimum wage "
-                 "(US$ per month)")
-    wy, wv = _yr(ctx, "social/minimum_wage.csv", "monthly_usd_avg")
-    ctx.line(ax, wy, wv, p.GREEN, label="Statutory monthly minimum (US$)")
+    # Common yardstick: the statutory adult monthly minimum (month-weighted
+    # calendar-year mean, ILS) at the IMF's PPP rate. Israel pays no
+    # statutory 13th salary, so the year's pay ÷ 12 is the monthly rate.
+    key = "people.minimum_wage"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, spine.to_ppp(
+        _col(ctx, "social/minimum_wage.csv", "monthly_ils_avg"),
+        _col(ctx, "common/imf_ppp.csv", "ppp_lcu_per_intl")), p.GREEN, p,
+        loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, wy, wv, p.GREEN, lambda v: f"US${v:,.0f}", dy=8)
-    ax.legend(loc="upper left", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.98, 0.12, "adult monthly minimum, weighted by months at "
-          "each statutory level and converted at annual-average FX",
-          ha="right", va="bottom", size=7.5)
-    _foot(p, ax, "National Insurance Institute; committed annual-average "
-          "ILS/US$ conversion")
 
     ax = ig.slot("people.lens", "Lens — relative poverty by age "
                  "(% below half the median income)")
@@ -699,26 +682,21 @@ def plate_security(ctx, ig) -> None:
           "2021;\nnothing is spliced and nothing is extrapolated",
           ha="right", va="bottom", size=7.4)
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    wy, wv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, wy, wv, p.PURPLE, split_year=max(wy))
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The World Bank's republished WHO columns in
+    # security.csv are kept but no longer drawn.
+    who = "common/who_gho.csv"
+    key = "security.suicide"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, wy, wv, p.PURPLE, lambda v: f"{v:.1f}", dy=8)
-    lo = min(zip(wy, wv), key=lambda t: t[1])
-    _note(p, ax, 0.02, 0.96, f"one of the low-suicide-rate club among OECD "
-          f"countries:\na low of {lo[1]:.1f} in {lo[0]}; the WHO series stops "
-          f"in {max(wy)} —\nthe hole stays a hole (CBS causes of death: parked)",
-          size=7.8)
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.NAVY, split_year=max(ry))
+    key = "security.road_deaths"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, who, "road_deaths_per_100k"),
+                         p.NAVY, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.NAVY, lambda v: f"{v:.1f}", dy=8)
-    pk = max(zip(ry, rv), key=lambda t: t[1])
-    _note(p, ax, 0.02, 0.96, f"{pk[1]:.1f} per 100,000 in {pk[0]}, falling to "
-          f"{rv[-1]:.1f} in {ry[-1]};\nWHO's series stops there — the CBS road "
-          "safety file is parked", size=7.8)
 
     ax = ig.slot("security.lens", "Lens — homicide cases recorded by police")
     ctx.bars(ax, py_, pv_, lambda v: p.ALERT)
@@ -890,9 +868,10 @@ PLATES = (
                 + _PENDING_SRC,
          alt="Four panels on the Israeli economy, 2006–2025. Real GDP growth "
              "is positive every year except 2020 (-1.9%), and the world crisis "
-             "years of 2008 and 2009 grew +3.2 and +1.2; GDP per person in US "
-             "dollars rises from about 22,500 to 60,300, the mid-2020s wiggle "
-             "the shekel's; consumer price inflation touched deflation in the "
+             "years of 2008 and 2009 grew +3.2 and +1.2; GDP per person at "
+             "purchasing-power parity (IMF WEO, current international "
+             "dollars) rises from about 26,700 in 2006 to 56,700 in 2025; "
+             "consumer price inflation touched deflation in the "
              "mid-2010s, peaked at 4.4% in 2022 against the Bank of Israel's "
              "1–3% target band, and unemployment falls from 8.4% to about "
              "3%. All from the international vintages while CBS is down."),
@@ -949,29 +928,33 @@ PLATES = (
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Household Credit — Debt, Mortgage Rates and Loan Quality",
          subtitle="Household debt and new-mortgage rates from the Bank of "
-                  "Israel; the banking-system NPL guide change stays visible.",
-         source="Sources: Bank of Israel · World Bank WDI (nominal GDP)",
+                  "Israel; non-performing loans on the IMF's common "
+                  "definition.",
+         source="Sources: Bank of Israel · World Bank WDI (nominal GDP) · "
+                "IMF FSI via the World Bank",
          alt="Three canonical panels on Israeli credit. Household debt rises "
              "from 34.8% of GDP in 2006 to 42.9% in 2025; annual rates on new "
              "unindexed-shekel mortgages begin in 2014 and are shown beside "
-             "the policy rate; banking-system non-performing loans fall from "
-             "3.45% in 2012 to 0.64% in 2025, with the transition from the IMF "
-             "FSI 2006 Guide to the 2019 Guide split at 2022. The optional DSR "
+             "the policy rate; non-performing loans of deposit takers, on the "
+             "IMF Financial Soundness Indicators as the World Bank "
+             "republishes them, fall from 3.45% of gross loans in 2012 to "
+             "0.72% in 2024. The optional DSR "
              "lens is omitted because no comparable Israeli series is published."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Relative Poverty and the Minimum Wage",
-         subtitle="OECD income definitions remain separate; the statutory "
-                  "minimum is converted at the committed annual-average FX.",
-         source="Sources: OECD Income Distribution Database · National "
-                "Insurance Institute · World Bank PIP and WDI",
-         alt="Four panels on living standards in Israel. The Gini is split "
-             "by the OECD's METH2011 and METH2012 definitions, with the lone "
-             "2023 current-definition observation shown as a separate point. "
-             "At the atlas's common line, the share of people below US$15 a "
+         subtitle="Inequality and poverty on the World Bank's PIP rows; the "
+                  "statutory minimum at the IMF's purchasing-power parity.",
+         source="Sources: World Bank PIP · National Insurance Institute · "
+                "IMF WEO (PPP) · OECD Income Distribution Database",
+         alt="Four panels on living standards in Israel. The World Bank PIP "
+             "Gini of disposable income per person, from the same HES-LIS "
+             "survey rows as the poverty panel, runs from 41.5 in 2006 to "
+             "38.3 in 2022. At the atlas's common line, the share of people below US$15 a "
              "day (2021 PPP, income survey) falls from 28.9% in 2006 to "
              "14.2% in 2022, and below US$8.30 from 11.6% to 4.4%. The "
-             "adult statutory minimum wage rises from about US$786 a month "
-             "in 2006 to US$1,783 in 2025. The lens keeps the OECD's "
+             "adult statutory minimum wage, at the IMF's purchasing-power "
+             "parity, rises from about 935 international dollars a month in "
+             "2006 to 1,660 in 2025. The lens keeps the OECD's "
              "relative poverty, below half the median income, for all ages, "
              "children and those 65 and over, on the same separated "
              "definitions: 17.2% of all people in 2023."),
@@ -1004,14 +987,15 @@ PLATES = (
          title="Security — Two Homicide Records and the 7 October Cases",
          subtitle="UNODC rates fill 2006-2020; the Israel Police open-data "
                   "window opens in 2021. Two series, never one spliced line.",
-         source="Sources: UNODC and WHO via the World Bank · Israel Police "
-                "open data · " + _PENDING_SRC,
+         source="Sources: UNODC via the World Bank · WHO Global Health "
+                "Observatory · Israel Police open data · " + _PENDING_SRC,
          alt="Four panels on violent and accidental death in Israel. On the "
              "log homicide panel the UNODC rate runs near 1.3 to 2.2 per "
              "100,000 while police type-301 cases converted per 100,000 "
              "start only in 2021 (1.6) and spike to about 12.3 in 2023, the "
-             "October-7 year; suicide stays near 5 per 100,000 to 2021; road "
-             "deaths fall from 6.4 to 3.4 before WHO's series stops; the lens "
+             "October-7 year; the WHO's age-standardised suicide rate stays "
+             "between 5.3 and 7.7 per 100,000 (6.9 in 2023); its road-death "
+             "estimate falls from 6.3 in 2006 to 4.0 in 2023; the lens "
              "panel counts homicide cases recorded by Israel Police — 156 (2021), "
              "112 (2022), 1,209 (2023), 458 (2024), 345 (2025) — stating that "
              "the 2023 column includes 7 October cases under type 301."),

@@ -8,7 +8,9 @@
 # offline-from-cache are byte-identical.
 #
 # The World Bank (except its Poverty and Inequality Platform, which does
-# carry TWN: see people/poverty_pip.csv), IMF and UN do not carry Taiwan
+# carry TWN: see people/poverty_pip.csv), IMF (except the World Economic
+# Outlook, which does: common/imf_ppp.csv, fiscal/debt_gg.csv) and UN do
+# not carry Taiwan
 # (COUNTRIES.md row 8), so a
 # chapter whose usual supranational second series is missing names its
 # substitute instead — the two DPAS engines (DGBAS, MOF), the CBC PCAxis API,
@@ -67,7 +69,10 @@ economy:
       2025 GDP NT$28,715,120 mn and US$922,454 mn on the publisher's own USD
       column, per-capita US$39,515; 2024 GDP US$801.5bn. The USD column is the
       publisher's own NTD/avg-FX, asserted to within 1%. Substitute for the
-      World Bank NY.GDP series, which does not carry Taiwan.
+      World Bank NY.GDP series, which does not carry Taiwan. Since
+      2026-12-07 the per-capita US$ column is no longer drawn: economy slot 2
+      is the common yardstick, IMF WEO GDP per person at PPP
+      (common/imf_ppp.csv); the page headline still reads it, labelled US$.
   gdp_growth_quarterly.csv:
     source: DGBAS nstatdb DPAS table A018101010 — the same table's quarterly rows
     url: https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sys=220&kind=100&funid=A018101010&ym=9500&ymt=11400&cycle=42&outmode=8&fldlst=1111111111111111
@@ -156,6 +161,30 @@ fiscal:
       BEFORE caching, so a truncated body is never kept. Central perimeter only;
       the all-levels accrual balance (budget_from_mof.csv) is a different
       perimeter — both kept, never joined.
+      Since 2026-12-07 this is the SECOND, labelled line on the fiscal.debt
+      panel (dotted, "Central government gross debt (i0232)"); the canonical
+      line is the IMF general-government series in debt_gg.csv. The two are
+      different perimeters and are never spliced.
+  debt_gg.csv:
+    source: IMF World Economic Outlook (October 2026) via DataMapper — GGXWDG_NGDP, general government gross debt, Taiwan Province of China
+    url: https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP/TWN
+    official: true
+    refreshed_by: fetch/fetch_imf_fiscal.py
+    notes: >-
+      VERIFIED 2026-12-07. General-government gross debt, % of GDP, CALENDAR
+      years 2006-2025, as published (DataMapper's one decimal). The canonical
+      fiscal.debt line (PLATE_SPINE.md: IMF GGXWDG_NGDP). DataMapper serves
+      the latest WEO with staff projections to 2031; years after
+      core/spine.py IMF_LAST_ACTUAL (2025) are projections and are not
+      written, and 2025 itself may still be an IMF estimate. Known values
+      checked by the fetcher: 2012 39.2% (the window's peak), 2025 23.6%.
+      The fetcher validates a JSON content type, every year 2006-2025 and
+      the known values, and writes debt_gg_from_imf.csv; debt_gg.csv is the
+      reviewed promotion (byte-identical on 2026-12-07). It sits 2.5-5.2
+      points above the MOF's central-government i0232 ratio (debt_central.csv:
+      34.0% in 2012, 21.1% in 2025): the WEO's general-government
+      perimeter is wider than the central government's. MOF publishes no general-government stock of its own, so
+      the national layer for this slot is the central line, drawn beside it.
 
 spending:
   function.csv:
@@ -309,7 +338,10 @@ credit:
       VERIFIED, monthly since 1987. Dec period-end, % of loans (0.15 across
       2024-2025). Same table as reserves and CPI y/y — three chapters, one
       source, but split into separate sidecars so each plate cites one file.
-      The '-' missing sentinel is mapped to blank, never to 0.
+      The '-' missing sentinel is mapped to blank, never to 0. NOT DRAWN since
+      2026-12-07: credit slot 3 is the common yardstick (IMF FSI via WDI
+      FB.AST.NPER.ZS), which has no Taiwan row, so the slot is pending; this
+      national overdue-ratio definition does not stand in for it.
   household_credit.csv:
     source: Central Bank (CBC) cpx.cbc.gov.tw PCAxis EF99Y01 — consumer and building loans outstanding
     url: https://cpx.cbc.gov.tw/api/dataapi/Get?FileName=EF99Y01
@@ -323,6 +355,26 @@ credit:
       decision (EH45M01 five-bank new-housing-loan detail is the housing cut);
       recorded here so a splice is impossible. No BIS/IMF cross-country credit
       series for Taiwan — the CBC is both the national and the comparable source.
+
+common:
+  imf_ppp.csv: &imf_ppp_source
+    source: IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX, TWN
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/TWN
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py
+    notes: >-
+      Common yardstick (core/spine.py COMMON, PLATE_SPINE.md). Two DataMapper
+      endpoints, both TWN: PPPPC (…/PPPPC/TWN) GDP per person in current
+      international dollars, economy slot 2; PPPEX (…/PPPEX/TWN) the implied
+      PPP conversion rate, NTD per international dollar, which converts the
+      statutory minimum wage for people slot 3. IMF staff estimates for an
+      economy outside the IMF's membership, hence official: false (as for
+      World Bank PIP). DataMapper serves only the latest WEO with projections
+      to 2031; years after spine.IMF_LAST_ACTUAL (2025) are dropped, so 2025
+      can still be an IMF estimate. Verified 2006 29,769 and 2025 90,256
+      international $ per person; PPPEX 2025 13.655 NTD. Sidecar
+      common/imf_ppp_from_imf.csv, reviewed byte-identical on 2026-12-07.
+  imf_ppp_from_imf.csv: *imf_ppp_source
 
 demography:
   population.csv:
@@ -351,6 +403,10 @@ mortality:
       (also the security chapter's suicide rate). ICD follows the certifier
       (SOURCING §4); the HPA annual ICD-10 detail and the underlying-cause vs
       deaths-involving split are a second column, not a splice (HPA WAF-blocked).
+      Since 2026-12-07 the suicide and accident counts are drawn as crude
+      rates in the security LENS (slot 4), not in security slot 2: that slot
+      is the WHO age-standardised rate (MH_12), which the WHO does not
+      publish for Taiwan, so it is pending; road slot 3 (WHO RS_198) too.
 
 people:
   gini.csv: &gini_source
@@ -361,8 +417,9 @@ people:
     notes: >-
       Household disposable-income Gini and highest/lowest household-quintile
       income ratio. Gini is stored as 0–100 points (publisher coefficient ×100).
-      Since 2026-12-07 only the Gini is drawn; the quintile ratio feeds
-      nothing on the plate.
+      NOT DRAWN since 2026-12-07 (people slot 1 is the common yardstick, the
+      World Bank PIP Gini in poverty_pip.csv); kept for reference. The
+      quintile ratio feeds nothing on the plate either.
       Verified 2024 34.1 / 6.14 and 2025 34.1 / 6.17. The DGBAS download host
       omits an intermediate certificate; the fetcher completes the chain from
       TWCA's AIA certificate and still performs root and hostname validation.
@@ -392,7 +449,10 @@ people:
       harmonised by LIS (FIDES-LIS); one comparability spell; survey years
       2007, 2010, 2013, 2016–2021 inside the window. Verified 2021 = 1.8%
       below US$15 and 0.3% below US$8.30. PIP covers Taiwan even though
-      WDI does not.
+      WDI does not. Column `gini` (PIP Gini index, 0–100, same survey rows)
+      is people slot 1 since 2026-12-07: 32.1 in 2007, 31.6 in 2021. It runs
+      below DGBAS's household Gini (people/gini.csv, 34.1 in 2025) because
+      PIP measures per person, not per household.
   poverty_pip_from_wb.csv: *poverty_pip_source
   minimum_wage.csv: &wage_source
     source: Ministry of Labor — History of Enacting and Adjusting the Minimum Wage Policy
@@ -402,7 +462,14 @@ people:
     notes: >-
       Statutory monthly NTD level, day-weighted within calendar years when an
       effective date falls mid-year, then divided by DGBAS annual-average FX.
-      2025 is NT$28,590 / 31.19 = US$916.64. 2026 is not drawn without full-year FX.
+      2025 is NT$28,590 / 31.19 = US$916.64. Since 2026-12-07 the plate draws
+      monthly_ntd_calendar_average (not the US$ column) as the common
+      yardstick: × 12 payments ÷ 12 (Taiwan's minimum is a monthly wage paid
+      12 times; the year-end bonus is customary, profit-conditional under
+      Labor Standards Act art. 29 with no amount set) ÷ the IMF WEO PPPEX
+      rate (common/imf_ppp.csv). 2025: 28,590 / 13.655 = 2,093.7
+      international $ a month. 2026 has no IMF rate (projection) and is not
+      drawn.
   minimum_wage_from_mol.csv: *wage_source
   minimum_wage_levels_from_mol.csv: *wage_source
 

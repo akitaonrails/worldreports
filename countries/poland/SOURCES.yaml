@@ -52,6 +52,10 @@ macro:
       revised population, ~1.0 million below the unrevised register, so
       this is not comparable with a per-person figure divided by the old
       balance.
+      NOT DRAWN since 2026-12-07: economy.gdp_per_person reads the IMF's
+      PPP series (common/imf_ppp.csv). Both columns still feed the page's
+      headline strip and chapter text (GDP in US$ bn; GDP per person in
+      current US$, labelled as such).
 
 fiscal:
   fiscal.csv:
@@ -156,9 +160,15 @@ people:
       column equals Eurostat's arop60_pct in every year 2006-2025. The plate
       therefore draws one after-transfer line (arop60_pct) and the
       before-transfer rate beside it, in the people lens; the canonical
-      poverty slot is poverty_pip.csv. minimum_wage_pln_month no longer
-      feeds the plate (the lens it drew now carries the EU poverty rates);
-      it still feeds the people chapter text.
+      poverty slot is poverty_pip.csv. The PLN minimum-wage lens was
+      replaced by the EU poverty rates.
+      COMMON YARDSTICKS 2026-12-07: people.gini now draws PIP's Gini
+      (poverty_pip.csv); gini_eurostat and gini_wb are kept but NOT DRAWN.
+      people.minimum_wage draws minimum_wage_pln_month (12 payments a year,
+      no statutory extra salary, so the column is already the year's pay /
+      12) divided by the IMF's PPPEX rate (common/imf_ppp.csv): 540.6
+      international $ in 2006, 2,435.3 in 2025; 2026 has no IMF actual and
+      is left out. minimum_wage_usd_month is kept but NOT DRAWN.
 
   poverty_pip.csv:
     source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day, 2021 PPP, release 20260922_2021_01_02_PROD"
@@ -177,6 +187,9 @@ people:
       throughout. PIP's comparability spell changes between 2021 and 2022
       and the panel breaks the line there. The year is PIP's reporting
       (income) year. Known value: 4.5% below US$15 in 2023; 37.2% in 2006.
+      The gini column (added 2026-12-07) is PIP's Gini x 100 on the same
+      survey rows, per person, EU-SILC income: 34.7 in 2006, 28.5 in 2023.
+      It is the people.gini common yardstick.
       The World Bank is a redistributor here, hence official: false.
 
 world:
@@ -249,6 +262,11 @@ security:
       broad transport, not road-only: road_deaths_who is the WHO estimate
       and stops in 2019, the last year it published. Police coverage ends
       in 2023; the rest runs to 2024.
+      COMMON YARDSTICKS 2026-12-07: the suicide and road-death slots now
+      draw the WHO's own GHO series (common/who_gho.csv). suicides*,
+      transport_deaths*, suicide_who_per_100k and road_deaths_who_per_100k
+      are kept but NOT DRAWN; the homicide and assault-death columns still
+      feed the homicide slot and the lens.
 
 migration:
   migration.csv:
@@ -290,6 +308,60 @@ credit:
       is a supervisory sample; both are named in the page's source table.
       THE HOUSEHOLD LENDING RATE SLOT IS PENDING — see meta.pending — and
       the debt-service ratio is empty for the same reason.
+      COMMON YARDSTICKS 2026-12-07: credit.npl now draws the IMF FSI ratio
+      (common/wb_npl.csv). npl_ratio_pct_q4 (EBA) moved to the credit lens,
+      drawn beside that ratio. npl_pct_wb_crosscheck is an older WDI vintage
+      of the same FSI series (7.4% in 2006, ends 2020) and is kept but NOT
+      DRAWN: the current vintage starts in 2008 and revises 2008-2020.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026), DataMapper PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, PLN per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/POL"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX at https://www.imf.org/external/datamapper/api/v1/PPPEX/POL)
+    notes: >-
+      VERIFIED 2026-12-07. The economy.gdp_per_person common yardstick, and
+      the PPP rate the people.minimum_wage slot divides by. Current
+      international dollars per person, calendar years 2006-2025; the WEO's
+      projections after spine.IMF_LAST_ACTUAL (2025) are dropped by the
+      fetcher, and the last years may be IMF estimates rather than outturn.
+      Population is the IMF's, not GUS's revised residence series. Known
+      values: 35,875 international $ and 1.699 PLN per international $ in
+      2019; 16,915 in 2006 and 55,940 in 2025. official: false, like every
+      common-yardstick file in the atlas: an international body's
+      harmonised or modelled figure, not Poland's official statistic.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)"
+    url: "https://api.worldbank.org/v2/country/POL/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The credit.npl common yardstick: non-performing
+      loans as % of total gross loans, deposit takers, on the IMF FSI
+      Guide's definition (90 days past due or unlikely to be repaid), as
+      reported by Poland to the IMF; annual, 2008-2025. Known values: 3.81%
+      in 2019, 4.92% at the 2012 peak, 1.59% in 2025. Not comparable with
+      the EBA's large-bank ratio in credit.csv (3.59% in 2025), which is a
+      different reporting population and definition and is drawn only in
+      the lens. The World Bank redistributes the IMF's figure, hence
+      official: false.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'POL'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at the same filter)
+    notes: >-
+      VERIFIED 2026-12-07. The security.suicide and security.road_deaths
+      common yardsticks, 2006-2023. Suicide: WHO Global Health Estimates,
+      age-standardised to the WHO world population, so it is not GUS's or
+      Eurostat's crude rate (12.5 per 100,000 in 2023 in security.csv).
+      Road deaths: the WHO's estimate, registered deaths corrected for
+      under-reporting and road-only, so it is not Eurostat's all-transport
+      V-Y85 rate. Both are modelled estimates by the WHO itself, so official: false, like
+      every common-yardstick file. Known
+      values: suicide 12.6 and road deaths 9.7 per 100,000 in 2019; 13.4
+      and 7.2 in 2023.
 
 meta:
   pending:
@@ -373,6 +445,9 @@ meta:
         dataservices.imf.org no longer resolves in DNS (curl exit 6). The
         IMF therefore contributed nothing to this country; Eurostat's EDP
         layer covers the fiscal slots the IMF would have cross-checked.
+        RETRIED 2026-12-07: DataMapper answered JSON for PPPPC and PPPEX
+        (POL) and is now staged in common/imf_ppp.csv; the fiscal slots stay
+        on Eurostat's EDP layer.
     - name: Debt-service ratio (credit lens)
       publisher: BIS
       url: https://stats.bis.org/api/v1/data/WS_DSR

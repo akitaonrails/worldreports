@@ -1,9 +1,9 @@
 {
  "01-economy": [
+  "common/imf_ppp.csv",
   "macro/cpi.csv",
   "macro/economy.csv",
-  "macro/gdp.csv",
-  "world/gdp_per_person.csv"
+  "macro/gdp.csv"
  ],
  "02-fiscal": [
   "fiscal/federal_budget.csv",
@@ -27,13 +27,14 @@
   "markets/usd_rub.csv"
  ],
  "06-credit": [
+  "common/wb_npl.csv",
   "credit/household_debt.csv",
   "credit/household_lending_rate.csv",
-  "credit/npl.csv",
   "markets/key_rate.csv"
  ],
  "07-people": [
-  "people/gini.csv",
+  "common/imf_ppp.csv",
+  "people/minimum_wage.csv",
   "people/poverty.csv",
   "people/poverty_pip.csv"
  ],
@@ -50,6 +51,7 @@
   "demography/vitals.csv"
  ],
  "10-security": [
+  "common/who_gho.csv",
   "security/security.csv"
  ],
  "11-mortality": [

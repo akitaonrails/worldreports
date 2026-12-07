@@ -111,18 +111,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "Rosstat national accounts; the bands are dated on its "
           "quarterly index. The World Bank agrees to 0.05 pp")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/gdp_per_person.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): output per person at
+    # purchasing-power parity, the same IMF series in every country. The
+    # dollar figure at market rates stays in world/gdp_per_person.csv; the
+    # size in dollars is world slot 1.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    gy, gv = _yr(ctx, "common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    plotting.common_line(ax, "economy.gdp_per_person", dict(zip(gy, gv)),
+                         p.BLUE, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    peak = max(zip(py, pv), key=lambda t: t[1])
-    _note(p, ax, 0.02, 0.96,
-          f"US${_at(py, pv, 2013):,.0f} in 2013, "
-          f"US${_at(py, pv, 2015):,.0f} in 2015:\n"
-          "a dollar figure, so the rouble is half of it")
-    _foot(p, ax, "World Bank, current US$ over the UN population — a level "
-          "in dollars, not per person present")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -276,15 +274,13 @@ def plate_demography(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini")
-    ctx.line(ax, gy, gv, p.PURPLE)
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel (HBS consumption to 2013, VNDN income from 2014, drawn apart).
+    # The WDI copy in people/gini.csv is no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, gy, gv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.96,
-          f"{_at(gy, gv, 2008):.1f} in 2008, {_at(gy, gv, 2014):.1f} in "
-          f"2014,\n{gv[-1]:.1f} in {gy[-1]} — the survey stopped there")
-    _foot(p, ax, "World Bank (Rosstat household survey). No 2024+ value")
 
     # The atlas's common absolute line (core/spine.py): HBS consumption to
     # 2013 and VNDN income from 2014 are two PIP spells, drawn apart.
@@ -294,12 +290,18 @@ def plate_people(ctx, ig) -> None:
                             p.ALERT, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The МРОТ is statutory and set by federal law, but no\n"
-             "machine-readable official time series was located in this\n"
-             "pass. Incomplete research, not an absent statistic.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # Common yardstick: the МРОТ a full-time worker is paid over the year
+    # ÷ 12 (the month-weighted mean of the rates in force; Russian law has
+    # no 13th salary), at the IMF's PPP rate for that year. 2026 has no
+    # PPP rate yet and is not drawn.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    my, mv = _yr(ctx, "people/minimum_wage.csv", "mrot_rub_month_avg")
+    xy, xv = _yr(ctx, "common/imf_ppp.csv", "ppp_lcu_per_intl")
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(dict(zip(my, mv)), dict(zip(xy, xv))),
+                         p.GREEN, p, loc="upper left")
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.lens", "Lens — poverty on the national "
                  "definition (% of people)")
@@ -340,15 +342,17 @@ def plate_fiscal(ctx, ig) -> None:
     _foot(p, ax, "IMF WEO (October 2026 vintage). Revenue and expenditure "
           "stop at 2024; 2025 has only the balance and the debt")
 
-    ax = ig.slot("fiscal.balance", "Overall balance (% of GDP)")
+    ax = ig.slot("fiscal.balance", "Overall and primary balance (% of GDP)")
     by, bv = _yr(ctx, F, "balance_pct_gdp")
     ctx.bars(ax, by, bv, lambda v: p.ALERT if v < 0 else p.GREEN)
     # The spine pairs the overall balance (bars) with the primary balance
-    # (line). Russia's primary balance peaks at +8.49% of GDP in 2006, above
-    # the atlas-wide +8 ceiling, and the federal non-oil-and-gas deficit is
-    # the series Russian fiscal argument is actually about, so the labelled
-    # national line takes the line and the primary balance is stated in the
-    # foot. Nothing is clipped and nothing is rescaled here.
+    # (line), both IMF WEO general government. Russia's primary balance
+    # peaks at +8.49% of GDP in 2006, inside the shared −35 … +10 range.
+    # The federal non-oil-and-gas balance is a different perimeter (federal
+    # cash budget, Minfin) and stays a separately labelled second line.
+    py, pv = _yr(ctx, F, "primary_balance_pct_gdp")
+    ctx.line(ax, py, pv, p.NAVY,
+             label="Primary balance (IMF, general government)")
     fy, fv = _yr(ctx, "fiscal/federal_budget.csv", "non_oil_gas_balance_bn_rub")
     gdp = _nominal_gdp(ctx)
     nog = {y: v / gdp[y] * 100 for y, v in zip(fy, fv) if y in gdp}
@@ -364,9 +368,9 @@ def plate_fiscal(ctx, ig) -> None:
           f"2025: the federal deficit is {head[2025]:.1f}% of GDP\n"
           f"and the non-oil-and-gas deficit {nog[2025]:.1f}%",
           ha="right", size=7.6)
-    _foot(p, ax, "IMF WEO general government; gold: Minfin's non-oil-and-gas "
-          "balance ÷ Rosstat GDP.\nThe primary balance peaks at +8.5% in "
-          "2006, above the shared +8 ceiling, and is stated, not clipped")
+    _foot(p, ax, "IMF WEO general government: bars overall, navy line primary "
+          "balance.\nGold: Minfin's federal non-oil-and-gas balance ÷ Rosstat "
+          "GDP, a different perimeter")
 
     ax = ig.slot("fiscal.debt", "Gross debt (% of GDP)")
     dy, dv = _yr(ctx, F, "debt_pct_gdp")
@@ -660,16 +664,12 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "Bank of Russia weighted-average rate on new rouble loans "
           "to individuals; the workbook starts in January 2014")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, "credit/npl.csv", "npl_pct_loans")
-    ctx.line(ax, ny, nv, p.PURPLE)
+    # Common yardstick: the IMF FSI ratio via the WDI. credit/npl.csv is
+    # the same WDI series at an earlier fetch and is no longer drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    ny, nv = _yr(ctx, "common/wb_npl.csv", "npl_pct_of_loans")
+    plotting.common_line(ax, "credit.npl", dict(zip(ny, nv)), p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ny, nv, p.PURPLE, lambda v: f"{v:.1f}%", dy=-14)
-    _note(p, ax, 0.02, 0.96,
-          f"{_at(ny, nv, 2017):.1f}% in 2017, {nv[-1]:.1f}% in {ny[-1]} —\n"
-          "the World Bank's series stops there", size=7.6)
-    _foot(p, ax, "World Bank FS indicator (the Bank of Russia's own ratio is "
-          "not on a machine feed here)")
 
     ax = ig.slot("credit.lens", "What banks charge above the key rate "
                  "(percentage points)")
@@ -703,41 +703,32 @@ def plate_security(ctx, ig) -> None:
           "series stops before the war", size=7.6)
     _foot(p, ax, "UNODC via the World Bank; no 2022+ value")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy_all, sv_all = _yr(ctx, S, "suicide_per_100k")
-    # 2006 is 41.4 per 100,000; the shared ceiling is 45, so the whole
-    # series is drawn canonically (it was 40 when this chapter was first
-    # written, and the point lived in the lens).
-    sy = sy_all
-    sv = sv_all
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate, current GHO vintage. The World Bank copies of
+    # earlier WHO vintages in security.csv are no longer drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    sy, sv = _yr(ctx, who, "suicide_age_std_per_100k")
+    plotting.common_line(ax, "security.suicide", dict(zip(sy, sv)),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.06,
-          "41.4 in 2006 is above the shared 0–40 scale:\n"
-          f"the line starts in 2007 and the lens carries 2006; {sv[-1]:.1f} "
-          f"in {sy[-1]}", va="bottom", size=7.4)
-    _foot(p, ax, "WHO via the World Bank; no 2022+ value")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD)
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    ry, rv = _yr(ctx, who, "road_deaths_per_100k")
+    plotting.common_line(ax, "security.road_deaths", dict(zip(ry, rv)),
+                         p.GOLD, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.96,
-          f"{rv[0]:.1f} in {ry[0]} to {rv[-1]:.1f} in {ry[-1]};\n"
-          "the WHO series stops there", size=7.6)
-    _foot(p, ax, "WHO via the World Bank")
 
     ax = ig.slot("security.lens", "Violent and road deaths: 2006 and the "
                  "last year each is published (per 100,000)")
-    # Each series is read again here rather than reusing the slots' own
-    # reads: the suicide line above starts at 2007 on purpose, and the lens
-    # is the one panel that carries the 2006 reading.
+    # Homicide is UNODC's (via the World Bank); suicide and road deaths are
+    # the same WHO estimates the two slots draw, so the lens and the slots
+    # agree on every number.
     series = (("homicide",) + _yr(ctx, S, "homicide_per_100k"),
-              ("suicide",) + _yr(ctx, S, "suicide_per_100k"),
-              ("road deaths",) + _yr(ctx, S, "road_deaths_per_100k"))
+              ("suicide",) + _yr(ctx, who, "suicide_age_std_per_100k"),
+              ("road deaths",) + _yr(ctx, who, "road_deaths_per_100k"))
     names = {"homicide": "Homicide", "suicide": "Suicide",
              "road deaths": "Road deaths"}
     positions = list(range(len(series)))
@@ -758,7 +749,8 @@ def plate_security(ctx, ig) -> None:
     _note(p, ax, 0.02, 0.96,
           f"by the last year each is published — {endings} —\n"
           "the homicide rate fell by two thirds", size=7.2)
-    _foot(p, ax, "UNODC and WHO via the World Bank; one bar pair per cause")
+    _foot(p, ax, "UNODC via the World Bank; WHO Global Health Observatory; "
+          "one bar pair per cause")
     _finish(ctx, ig)
 
 

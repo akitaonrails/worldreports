@@ -63,6 +63,29 @@ def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
 
+def _cmap(ctx, rel: str, col: str) -> dict:
+    """{year: value} for a common-yardstick helper, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col)))
+
+
+#: Statutory payments a year: twelve months plus the 30 days of utilidades
+#: (or the bonificación de fin de año), the floor of LOTTT art. 131-132.
+MIN_WAGE_PAYMENTS = 13
+
+
+def _min_wage_ppp(ctx) -> dict:
+    """The statutory minimum in international $ a month (DATA_NOTES.md).
+
+    people/minimum_wage.csv holds the year's average monthly statutory
+    wage in bolívares digitales (VES), the unit the IMF's PPPEX is quoted
+    in for every year it carries; × 13/12, ÷ PPPEX.
+    """
+    ves = {y: v * MIN_WAGE_PAYMENTS / 12 for y, v in
+           _cmap(ctx, "people/minimum_wage.csv", "ves_year_avg").items()}
+    return spine.to_ppp(ves, _cmap(ctx, "common/imf_ppp.csv",
+                                   "ppp_lcu_per_intl"))
+
+
 def _note(p, ax, x, y, text, ha="left", va="top", size=8.0):
     ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va,
             fontsize=size, style="italic", color=p.MUTED, zorder=7)
@@ -119,15 +142,17 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "World Bank NY.GDP.MKTP.KD.ZG (bars) and IMF WEO NGDP_RPCH "
           "(line). Venezuela submits no national accounts: both are estimates")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/gdp_per_person.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE, label="GDP per person, World Bank")
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's current-US$ figure stays in world/gdp_per_person.csv for the
+    # headline; it is not drawn.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _cmap(ctx, "common/imf_ppp.csv",
+                               "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=-14)
-    _note(p, ax, 0.02, 0.96, f"US$ at market rates: {_at(py, pv, 2010):,.0f} "
-          f"in 2010,\n{_at(py, pv, 2025):,.0f} in 2025 — nominal, converted "
-          "at the official rate of each year")
-    _foot(p, ax, "World Bank, current US$, over the UN mid-year population")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -264,15 +289,13 @@ def plate_demography(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100 points)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini")
-    ctx.line(ax, gy, gv, p.PURPLE, label="Gini, INE survey")
-    ctx.endlabel(ax, gy, gv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14)
-    _note(p, ax, 0.02, 0.96, f"{_at(gy, gv, 2006):.1f} in 2006, {gv[-1]:.1f} "
-          f"in {gy[-1]} —\nflat through the collapse: the publisher's claim, "
-          "not this atlas's", size=7.8)
-    _foot(p, ax, "INE household-survey Gini (0–1 in the workbook, ×100 here). "
-          "Coverage and non-response are undocumented")
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel, so inside the window it is the single 2006 survey (44.7). The
+    # INE's own coefficient stays in people/gini.csv and is not drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
+    ig.add_recessions(ax, label=False)
 
     # The atlas's common line (core/spine.py). PIP holds no Venezuelan
     # survey after 2006, so inside the window this is one survey year: one
@@ -281,12 +304,17 @@ def plate_people(ctx, ig) -> None:
     plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
                             p.TEAL, p)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _pending(ig, ax, "Set in bolívares across three redenominations; the\n"
-             "official rate that would convert it to US$ stops in 2017,\n"
-             "and the Gaceta's publisher does not resolve in DNS.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # Common yardstick: the statutory salario mínimo a full-time adult is
+    # paid over a year, the 30 days of utilidades (LOTTT art. 131-132, a
+    # thirteenth month) included, ÷ 12, at the IMF's PPP rate for that year.
+    # Salary only: the cestaticket and the bonos are not salary and are not
+    # added. Years without a usable PPP rate (before 2021) or without a
+    # gazetted level (2021) are not drawn.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage", _min_wage_ppp(ctx),
+                         p.GOLD, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.lens", "Prices — consumer inflation on its own "
                  "scale (%, log axis)")
@@ -530,24 +558,23 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "UNODC via the World Bank (VC.IHR.PSRC.P5), 2012–2022. The "
           "last years are estimates, not police counts")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE, label="Suicide (WHO)")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate, from the GHO itself. The World Bank's
+    # republication of an older WHO vintage stays in security/security.csv
+    # and is not drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _cmap(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ax.annotate(f"{_at(sy, sv, 2016):.1f}", (2016, _at(sy, sv, 2016)),
-                textcoords="offset points", xytext=(0, 7), ha="center",
-                va="bottom", fontsize=8.4, fontweight="bold", color=p.PURPLE)
-    _note(p, ax, 0.98, 0.96, "the 2016 spike from 6.1 to 10.5 and back is a\n"
-          "change of WHO estimate vintage, not behaviour", ha="right")
-    _foot(p, ax, "WHO via the World Bank. The series stops in 2021")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD, label="Road deaths (WHO)")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _cmap(ctx, who, "road_deaths_per_100k"), p.GOLD, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.30, f"{rv[0]:.1f} in {ry[0]} to {rv[-1]:.1f} in "
-          f"{ry[-1]} —\nthe road got deadlier as the traffic got thinner")
-    _foot(p, ax, "WHO via the World Bank. The series stops in 2019")
     _finish(ctx, ig)
 
 
@@ -680,10 +707,12 @@ PLATES = (
          title="The Economy — A Collapse Measured From Outside",
          subtitle="Growth, income, jobs and the inflation that left the "
                   "comparable scale",
-         source="Sources: World Bank WDI · IMF WEO October 2026",
+         source="Sources: World Bank WDI · IMF WEO October 2026 (growth, "
+                "unemployment, GDP per person at PPP)",
          alt="Four panels: real GDP growth as World Bank bars with the IMF's "
              "line over them, collapsing to about −30% in 2020; GDP per "
-             "person on a log axis from US$13,646 in 2010 to US$3,495 in "
+             "person at purchasing-power parity on a log axis, from 17,679 "
+             "international dollars in 2013 to 5,121 in 2020 and 9,122 in "
              "2025; a pending inflation panel, because 65,374% cannot share "
              "the linear scale; and unemployment from the ILO model against "
              "the IMF series that ends in 2018.",
@@ -736,16 +765,20 @@ PLATES = (
              "series stops.",
          filename="05-markets"),
     dict(id="06", slug="people", topic="people", builder=plate_people,
-         title="People & Prices — A Flat Gini and a Hyperinflation",
-         subtitle="The one national series that runs the whole window, and the "
-                  "one that cannot share a linear scale",
-         source="Sources: INE household survey (Gini) · IMF WEO and the BCV's "
-                "INPC (prices)",
-         alt="Four panels: the INE's Gini moving between 44.2 and 37.7 points "
-             "without a break through the collapse; poverty at the atlas's "
+         title="People & Prices — A Frozen Wage and a Hyperinflation",
+         subtitle="The World Bank holds one survey, the minimum wage has not "
+                  "moved since 2022, and prices cannot share a linear scale",
+         source="Sources: World Bank PIP (Gini, poverty) · Gaceta Oficial "
+                "decrees and IMF WEO PPP (minimum wage) · IMF WEO and the "
+                "BCV's INPC (prices)",
+         alt="Four panels: the World Bank PIP Gini as its single 2006 survey "
+             "reading, 44.7 points; poverty at the atlas's "
              "common line as the single 2006 survey reading the World Bank "
-             "holds, 72.4% below US$15 a day and 43.4% below US$8.30; a "
-             "pending minimum-wage panel with its reasons; and a prices lens on a "
+             "holds, 72.4% below US$15 a day and 43.4% below US$8.30; the "
+             "statutory minimum wage at purchasing-power parity, 130 "
+             "bolívares a month since March 2022, falling from 38.8 "
+             "international dollars a month in 2022 to 2.2 in 2025; and a "
+             "prices lens on a "
              "log axis, where the IMF staff estimate runs from 13.7% in 2006 "
              "to 65,374% in 2018 and the BCV's INPC sits beside it to 2016.",
          filename="06-people"),
@@ -775,14 +808,16 @@ PLATES = (
          filename="08-demography"),
     dict(id="09", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide, Suicide and the Road",
-         subtitle="UNODC and WHO series, with the 2013 and 2018 holes left "
-                  "open",
-         source="Sources: UNODC and WHO via the World Bank",
+         subtitle="UNODC's homicide series, with the 2013 and 2018 holes "
+                  "left open, and the WHO's own estimates",
+         source="Sources: UNODC via the World Bank · WHO Global Health "
+                "Observatory",
          alt="Three panels: the homicide rate on a log axis, peaking at 62.9 "
              "per 100,000 in 2014 and falling to 12.7 in 2022 with holes in "
-             "2013 and 2018; the suicide rate with a 2016 estimate-vintage "
-             "spike from 6.1 to 10.5; and road deaths rising from 30.8 to 39.0 "
-             "per 100,000 by 2019.",
+             "2013 and 2018; the WHO's age-standardised suicide rate, between "
+             "7.5 and 9.9 per 100,000, 8.0 in 2023; and the WHO's road-death "
+             "estimate falling from 36.8 per 100,000 in 2008 to 9.6 in "
+             "2023.",
          filename="09-security"),
     dict(id="10", slug="mortality", topic="mortality",
          builder=plate_mortality,

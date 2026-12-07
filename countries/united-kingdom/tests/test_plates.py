@@ -103,7 +103,7 @@ def test_ftse_dollar_index_uses_year_end_sterling():
     assert points[2025] != pytest.approx(wrong, abs=0.1)
 
 
-def test_credit_slots_use_bis_q4_and_the_imf_fsi():
+def test_household_debt_slot_is_the_bis_q4_stock():
     debt = col("credit/household_credit.csv", "household_credit_pct_gdp_q4")
     assert debt[2009] == pytest.approx(97.4)
     assert debt[2025] == pytest.approx(73.5)
@@ -112,26 +112,60 @@ def test_credit_slots_use_bis_q4_and_the_imf_fsi():
     assert panel.data_lines()[0].get_xdata()[-1] == 2025
     assert panel.data_lines()[0].get_ydata()[-1] == pytest.approx(73.5)
 
-    npl = col("credit/npl.csv", "npl_pct")
-    panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
-    assert npl[2011] == pytest.approx(3.96)
-    assert panel.data_lines()[0].get_ydata()[-1] == pytest.approx(npl[2025])
-    assert any("IMF Financial Soundness" in text for text in panel.texts())
+
+def test_common_yardsticks_draw_the_common_files():
+    from core import spine
+    ppp = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert ppp[2019] == pytest.approx(50729)
+    panel = plate(SLUG, "plate_economy").panel(
+        spine.SLOTS["economy.gdp_per_person"].indicator)
+    assert panel.points(spine.COMMON["economy.gdp_per_person"].label) == \
+        pytest.approx(ppp)
+    assert max(ppp) == 2025 and ppp[2025] == pytest.approx(65758)
+
+    npl = col("common/wb_npl.csv", "npl_pct_of_loans")
+    assert npl == col("credit/npl.csv", "npl_pct")
+    panel = plate(SLUG, "plate_credit").panel(
+        spine.SLOTS["credit.npl"].indicator)
+    points = panel.points(spine.COMMON["credit.npl"].label)
+    assert points[2011] == pytest.approx(3.96)
+    assert points[2025] == pytest.approx(npl[2025]) == pytest.approx(0.95)
+
+    pip = col("social/poverty_pip.csv", "gini")
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.gini"].indicator)
+    gini = panel.points(spine.COMMON["people.gini"].label)
+    assert gini == pytest.approx(pip)
+    assert gini[2021] == pytest.approx(32.4)
+
+    who = "common/who_gho.csv"
+    panel = plate(SLUG, "plate_security").panel(
+        spine.SLOTS["security.suicide"].indicator)
+    sui = panel.points(spine.COMMON["security.suicide"].label)
+    assert sui == pytest.approx(col(who, "suicide_age_std_per_100k"))
+    assert max(sui) == 2023 and sui[2023] == pytest.approx(9.6)
+    panel = plate(SLUG, "plate_security").panel(
+        spine.SLOTS["security.road_deaths"].indicator)
+    road = panel.points(spine.COMMON["security.road_deaths"].label)
+    assert road == pytest.approx(col(who, "road_deaths_per_100k"))
+    assert road[2023] == pytest.approx(2.5)
 
 
-def test_people_plate_keeps_wage_conversion_and_poverty_concepts_explicit():
-    wage = by_year("social/minimum_wage.csv")[2024]
-    expected = (float(wage["adult_rate_gbp_hour_avg"])
-                * float(wage["hours_month"])
-                * float(wage["usd_per_gbp_avg"]))
-    assert float(wage["adult_rate_usd_month"]) == pytest.approx(expected,
-                                                                 abs=0.02)
-    panel = plate(SLUG, "plate_people").panel("Minimum wage")
-    assert panel.points("Statutory adult rate")[2024] == \
-        pytest.approx(expected, abs=0.02)
-    assert any("40 hours/week" in text and "annual-average" in text
-               for text in panel.texts())
-
+def test_minimum_wage_is_a_375_hour_month_at_ppp():
+    """LPC hourly rate x 37.5 h x 52 / 12 (no extra salaries) / IMF PPPEX."""
+    from core import spine
+    rate = col("social/minimum_wage.csv", "adult_rate_gbp_hour_avg")
+    pppex = col("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    want = rate[2024] * 37.5 * 52 / 12 / pppex[2024]
+    assert want == pytest.approx(2754.2, abs=0.1)  # 11.1864 x 162.5 / 0.66
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.minimum_wage"].indicator)
+    points = panel.points(spine.COMMON["people.minimum_wage"].label)
+    assert points[2024] == pytest.approx(want)
+    assert points[2025] == pytest.approx(
+        rate[2025] * 37.5 * 52 / 12 / pppex[2025])
+    assert 2026 in rate and 2026 not in points, "no PPP rate past 2025"
+    assert max(points.values()) <= 3000, "beyond the shared scale"
 
 
 def test_common_poverty_panel_draws_pip_and_hbai_lives_in_the_lens_unspliced():

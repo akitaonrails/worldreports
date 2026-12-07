@@ -173,13 +173,67 @@ def test_unavailable_disclosures_exist_in_every_published_language():
     assert all(locale["unavailable"] for locale in ui.values())
 
 
-def test_road_slot_rejects_the_broader_all_accidents_category():
-    panel = plate(SLUG, "plate_security").panel("Road traffic deaths")
-    assert not panel.lines()
-    text = " ".join(panel.texts()).lower()
-    assert "pending" in text
-    notes = (Country.load(SLUG).dir / "DATA_NOTES.md").read_text().lower()
-    assert "broader\naccident category" in notes
+def _yardstick(slug_plate, key):
+    """{year: value} of a slot's common-yardstick line, by its gid."""
+    fig = plate(SLUG, slug_plate)
+    for panel in fig.panels():
+        pts = {}
+        for ln in panel.ax.get_lines():
+            if ln.get_gid() == f"{key}.common":
+                pts.update({int(x): float(y) for x, y in
+                            zip(ln.get_xdata(), ln.get_ydata())})
+        if pts:
+            return pts
+    raise AssertionError(f"{slug_plate}: no {key}.common line")
+
+
+def _csv(rel, col):
+    path = Country.load(SLUG).data_dir / rel
+    with path.open(encoding="utf-8") as fh:
+        return {int(r["year"]): float(r[col]) for r in csv.DictReader(
+            line for line in fh if not line.startswith("#")) if r[col]}
+
+
+@pytest.mark.parametrize("plate_name,key,rel,col", [
+    ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+     "gdp_per_person_ppp_intl"),
+    ("plate_people", "people.gini", "published/poverty_pip.csv", "gini"),
+    ("plate_credit", "credit.npl", "common/wb_npl.csv", "npl_pct_of_loans"),
+    ("plate_security", "security.suicide", "common/who_gho.csv",
+     "suicide_age_std_per_100k"),
+    ("plate_security", "security.road_deaths", "common/who_gho.csv",
+     "road_deaths_per_100k"),
+])
+def test_common_yardsticks_draw_their_curated_file(plate_name, key, rel, col):
+    drawn, want = _yardstick(plate_name, key), _csv(rel, col)
+    assert drawn == pytest.approx(want)
+
+
+def test_common_yardstick_latest_readings():
+    assert _yardstick("plate_economy", "economy.gdp_per_person")[2025] == 57043
+    assert _yardstick("plate_credit", "credit.npl")[2022] == pytest.approx(1.23)
+    assert _yardstick("plate_security", "security.suicide")[2023] == \
+        pytest.approx(14.4)
+    assert _yardstick("plate_security", "security.road_deaths")[2023] == \
+        pytest.approx(2.7)
+    assert _yardstick("plate_people", "people.gini")[2020] == pytest.approx(32.3)
+
+
+def test_minimum_wage_is_the_weighted_average_on_a_40_hour_week_at_ppp():
+    fy = _csv("published/minimum_wage_mhlw.csv", "weighted_avg_fy_jpy_hour")
+    cy = _csv("published/minimum_wage_mhlw.csv", "weighted_avg_cy_jpy_hour")
+    ppp = _csv("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    # MHLW's headline national weighted averages, yen an hour.
+    assert fy[2024] == 1055 and fy[2025] == 1121
+    # Calendar 2025: nine months of FY2024's rates, three of FY2025's.
+    assert cy[2025] == pytest.approx((9 * 1055 + 3 * 1121) / 12)
+    drawn = _yardstick("plate_people", "people.minimum_wage")
+    # 12 payments (no statutory extra salary); 40 h × 52 weeks ÷ 12.
+    assert drawn[2025] == pytest.approx(cy[2025] * 40 * 52 / 12 / ppp[2025])
+    assert drawn[2025] == pytest.approx(1959.9, abs=0.1)   # by hand
+    assert drawn[2006] == pytest.approx(905.5, abs=0.1)
+    # No IMF PPP rate after 2025, so the partial 2026 is not drawn.
+    assert max(drawn) == 2025
 
 
 def test_the_cofog_stack_names_all_seven_groups():

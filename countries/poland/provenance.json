@@ -1,7 +1,7 @@
 {
  "01-economy": [
-  "macro/economy.csv",
-  "macro/gdp_per_person.csv"
+  "common/imf_ppp.csv",
+  "macro/economy.csv"
  ],
  "02-fiscal": [
   "fiscal/fiscal.csv"
@@ -18,9 +18,11 @@
   "markets/markets.csv"
  ],
  "06-credit": [
+  "common/wb_npl.csv",
   "credit/credit.csv"
  ],
  "07-people": [
+  "common/imf_ppp.csv",
   "people/people.csv",
   "people/poverty_pip.csv"
  ],
@@ -31,6 +33,7 @@
   "demography/demography.csv"
  ],
  "10-security": [
+  "common/who_gho.csv",
   "security/security.csv"
  ],
  "11-mortality": [

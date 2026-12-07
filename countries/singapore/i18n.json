@@ -41,9 +41,6 @@
   "+42 in 2007, -26 in 2020 —": {
     "pt": "+42 em 2007, -26 em 2020 —"
   },
-  "0.12 per 100,000 in 2025: four murders": {
-    "pt": "0,12 por 100.000 em 2025: quatro homicídios"
-  },
   "0.911 in 2006, 0.946 in 2023 —": {
     "pt": "0,911 em 2006, 0,946 em 2023 —"
   },
@@ -73,9 +70,6 @@
   },
   "3.76 in 2011 to 2.35 in 2024 —": {
     "pt": "3,76 em 2011 a 2,35 em 2024 —"
-  },
-  "4 murders in 2023 is 0.068 per 100,000, under the": {
-    "pt": "4 homicídios em 2023 são 0,068 por 100.000, sob o"
   },
   "4.2 in 2025 is not a decline: 256 deaths": {
     "pt": "4,2 em 2025 não é declínio: 256 mortes"
@@ -449,8 +443,8 @@
   "SOURCES.yaml records the scale request; the series is modelled by the UN, and labelled as an estimate": {
     "pt": "SOURCES.yaml registra o pedido de escala; a série é modelada pela ONU e rotulada como estimativa"
   },
-  "Security — A Homicide Rate Below the Atlas's Floor": {
-    "pt": "Segurança — uma Taxa de Homicídios Abaixo do Piso do Atlas"
+  "Security — A Homicide Rate Near the Floor of the Shared Scale": {
+    "pt": "Segurança — uma Taxa de Homicídios Perto do Piso da Escala Comum"
   },
   "Serious hurt": {
     "pt": "Lesão grave"
@@ -568,9 +562,6 @@
   },
   "Staged and correct, but outside the shared scale:": {
     "pt": "Preparadas e corretas, mas fora da escala compartilhada:"
-  },
-  "Staged and verified, but below the shared floor:": {
-    "pt": "Preparada e verificada, mas abaixo do piso compartilhado:"
   },
   "Staged, but outside the shared scale: the UN/WPP": {
     "pt": "Preparada, mas fora da escala compartilhada: a estimativa"
@@ -722,9 +713,6 @@
   "at 2006 = 100 needs the index history and each year's": {
     "pt": "com 2006 = 100 exige a história do índice e o câmbio"
   },
-  "atlas-wide log floor of 0.1. Moving that floor to 0.05 is": {
-    "pt": "piso logarítmico de 0,1 do atlas. Baixar esse piso para 0,05 é"
-  },
   "band (S$NEER). SORA is a money-market benchmark the": {
     "pt": "ponderada pelo comércio (S$NEER). A SORA é referência"
   },
@@ -761,8 +749,8 @@
   "dashed; the annual line ends in 2025": {
     "pt": "tracejada; a linha anual termina em 2025"
   },
-  "data pending — run fetchers / add CSV": {
-    "pt": "dados pendentes — rode os coletores / adicione o CSV"
+  "data not available": {
+    "pt": "dados indisponíveis"
   },
   "debt series is published on any route probed": {
     "pt": "série de dívida líquida é publicada em rota sondada"
@@ -959,14 +947,30 @@
   "under HTTP 200 from this network, which blocks the bank": {
     "pt": "manutenção sob HTTP 200 desta rede, o que bloqueia a"
   },
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
- "income surveys": {"pt": "pesquisas de renda"},
- "consumption surveys": {"pt": "pesquisas de consumo"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas"},
+  "Poverty at a common line": {
+    "pt": "Pobreza por uma linha comum"
+  },
+  "below US$15 a day (common line)": {
+    "pt": "abaixo de US$ 15 por dia (linha comum)"
+  },
+  "below US$8.30 a day (World Bank)": {
+    "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"
+  },
+  "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+  },
+  "income surveys": {
+    "pt": "pesquisas de renda"
+  },
+  "consumption surveys": {
+    "pt": "pesquisas de consumo"
+  },
+  "income and consumption surveys": {
+    "pt": "pesquisas de renda e de consumo"
+  },
+  "income surveys, urban areas only": {
+    "pt": "pesquisas de renda, só áreas urbanas"
+  },
   "Singapore is not covered by the World Bank PIP (its": {
     "pt": "Singapura não é coberta pelo PIP do Banco Mundial (a"
   },
@@ -984,5 +988,110 @@
   },
   "A coverage finding, not a fetch failure — SOURCES.yaml meta.pending": {
     "pt": "Um achado de cobertura, não uma falha de coleta — SOURCES.yaml meta.pending"
+  },
+  "GDP per person at PPP": {
+    "pt": "PIB por pessoa em PPC"
+  },
+  "IMF FSI, non-performing loans": {
+    "pt": "FMI, FSI: empréstimos inadimplentes"
+  },
+  "IMF WEO, GDP per person at PPP": {
+    "pt": "FMI, WEO: PIB por pessoa em PPC"
+  },
+  "Inequality, Gini index": {
+    "pt": "Desigualdade, índice de Gini"
+  },
+  "Minimum wage at PPP": {
+    "pt": "Salário mínimo em PPC"
+  },
+  "Non-performing loans": {
+    "pt": "Empréstimos inadimplentes"
+  },
+  "Road traffic deaths": {
+    "pt": "Mortes no trânsito"
+  },
+  "Suicide rate, age-standardised": {
+    "pt": "Taxa de suicídio, padronizada por idade"
+  },
+  "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS"
+  },
+  "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro"
+  },
+  "WHO estimate": {
+    "pt": "estimativa da OMS"
+  },
+  "WHO, age-standardised": {
+    "pt": "OMS, padronizada por idade"
+  },
+  "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+  },
+  "World Bank PIP, Gini": {
+    "pt": "Banco Mundial, PIP: Gini"
+  },
+  "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+    "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio"
+  },
+  "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+    "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial"
+  },
+  "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+    "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI"
+  },
+  "international $ per month": {
+    "pt": "dólares internacionais por mês"
+  },
+  "international $, current PPP": {
+    "pt": "dólares internacionais, PPC corrente"
+  },
+  "statutory minimum at PPP": {
+    "pt": "mínimo legal em PPC"
+  },
+  "Gini on the common basis exists. SingStat's own": {
+    "pt": "Gini na base comum. Os coeficientes próprios"
+  },
+  "coefficients cover employment income only; they are": {
+    "pt": "do SingStat cobrem só a renda do trabalho; são"
+  },
+  "drawn in the lens, not substituted here.": {
+    "pt": "desenhados na lente, não colocados aqui no lugar."
+  },
+  "Lens — SingStat Gini, employment income (0–100)": {
+    "pt": "Lente — Gini do SingStat, renda do trabalho (0–100)"
+  },
+  "SingStat M810361, resident employed households, employment income per member; published 0–1, ×100 here": {
+    "pt": "SingStat M810361, famílias residentes ocupadas, renda do trabalho por membro; publicado de 0 a 1, ×100 aqui"
+  },
+  "Sources: SingStat M700981 · BIS · IMF FSI via World Bank": {
+    "pt": "Fontes: SingStat M700981 · BIS · FMI FSI via Banco Mundial"
+  },
+  "Sources: SingStat · IMF WEO · World Bank": {
+    "pt": "Fontes: SingStat · FMI WEO · Banco Mundial"
+  },
+  "Sources: SingStat · Singapore Police Force · WHO GHO": {
+    "pt": "Fontes: SingStat · Polícia de Singapura · OMS GHO"
+  },
+  "national minimum wage. The Progressive Wage Model": {
+    "pt": "legal nacional. O Modelo de Salário Progressivo"
+  },
+  "sets floors by sector and occupation (cleaning,": {
+    "pt": "fixa pisos por setor e ocupação (limpeza,"
+  },
+  "security, landscaping, retail, food services and": {
+    "pt": "segurança, paisagismo, varejo, alimentação e"
+  },
+  "others); none is a national rate or converted into one.": {
+    "pt": "outros); nenhum é taxa nacional nem é convertido em uma."
+  },
+  "PIP does not cover Singapore and there is no minimum wage; SingStat's Gini before and after transfers is the lens.": {
+    "pt": "O PIP não cobre Singapura e não há salário mínimo; o Gini do SingStat antes e depois das transferências é a lente."
+  },
+  "Per 100,000 people, homicide on a log scale; suicide and road deaths are WHO estimates, as for every country.": {
+    "pt": "Por 100.000 pessoas, homicídio em escala log; suicídio e trânsito são estimativas da OMS, como em todo país."
+  },
+  "{0} per {1} in {2}: {3} murders": {
+    "pt": "{0} por 100.000 em {2}: {3} homicídios"
   }
 }

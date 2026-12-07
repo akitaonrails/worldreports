@@ -112,11 +112,18 @@ def test_homicide_per_100k_is_the_count_over_that_population(ctx):
     assert round(got[2024], 1) == 0.6
 
 
-def test_the_minimum_wage_is_209_hours_at_the_average_rate(ctx):
-    usd = plates.minimum_wage_usd(ctx)
+def test_the_minimum_wage_is_209_hours_at_the_imf_ppp_rate(ctx):
+    """Hourly rate × the Commission's 209 paid hours, twelve payments a
+    year, ÷ the IMF WEO PPP rate of the same year."""
+    ppp = plates.minimum_wage_ppp(ctx)
+    hourly = S(ctx, "macro/minimum_wage.csv", "value")
+    rate = S(ctx, "common/imf_ppp.csv", "ppp_lcu_per_intl")
     assert plates.MONTHLY_HOURS == 209
-    assert usd[2025] == pytest.approx(10030 * 209 / 1421.17)
-    assert 1400 < usd[2025] < 1550
+    for y in ppp:
+        assert ppp[y] == pytest.approx(hourly[y] * 209 * 12 / 12 / rate[y])
+    # by hand: ₩10,030 × 209 = ₩2,096,270 ÷ 788.445
+    assert ppp[2025] == pytest.approx(2658.7, abs=0.1)
+    assert 2026 in hourly and 2026 not in ppp  # no IMF rate yet: not drawn
 
 
 def test_net_migration_is_per_1000_of_the_total_population(ctx):
@@ -208,15 +215,16 @@ def test_the_demography_panel_names_both_rates_and_the_crossing(ctx):
     assert births[2019] > deaths[2019] and births[2020] < deaths[2020]
 
 
-def test_the_two_gini_surveys_are_never_joined(ctx):
-    panel = plate(SLUG, "plate_people").panel("Gini")
-    hfws = panel.points("Household Finance")
-    hies = panel.points("Household Income")
-    assert min(hfws) == 2011 and max(hies) == 2016
-    assert hfws[2011] == pytest.approx(
-        S(ctx, "social/gini.csv", "hfws")[2011] * 100)
-    assert hies[2011] == pytest.approx(
-        S(ctx, "social/gini.csv", "hies")[2011] * 100)
+def test_the_gini_is_pips_broken_at_the_survey_change(ctx):
+    from core import spine
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.gini"].indicator)
+    segs = _common(panel, "people.gini.common")
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2014), (2016, 2021)]
+    pip = ctx.table("social/poverty_pip.csv")
+    gini = dict(zip(pip["year"], pip["gini"]))
+    assert segs[-1][2021] == pytest.approx(gini[2021]) == 32.9
+    assert list(panel.lines()) == ["World Bank PIP, Gini"]
 
 
 def test_the_fiscal_seam_is_drawn_as_a_seam(ctx):
@@ -362,3 +370,36 @@ def test_relative_poverty_rides_on_the_lens_beside_the_elderly(ctx):
     assert min(allages) == 2011
     assert allages[2024] == pytest.approx(15.3)
     assert lens.points("After transfers")[2024] == pytest.approx(35.9)
+
+
+@pytest.mark.parametrize("plate_name, key, rel, col, year, value", [
+    ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+     "gdp_per_person_ppp_intl", 2025, 65685),
+    ("plate_credit", "credit.npl", "common/wb_npl.csv",
+     "npl_pct_of_loans", 2023, 0.26),
+    ("plate_safety", "security.suicide", "common/who_gho.csv",
+     "suicide_age_std_per_100k", 2023, 23.4),
+    ("plate_safety", "security.road_deaths", "common/who_gho.csv",
+     "road_deaths_per_100k", 2023, 5.9),
+])
+def test_common_yardsticks_draw_the_curated_file_and_nothing_else(
+        ctx, plate_name, key, rel, col, year, value):
+    from core import spine
+    panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+    drawn = {}
+    for seg in _common(panel, f"{key}.common"):
+        drawn.update(seg)
+    assert drawn == pytest.approx(S(ctx, rel, col))
+    assert max(drawn) == year and drawn[year] == pytest.approx(value)
+    assert list(panel.lines()) == [spine.COMMON[key].label]
+
+
+def test_the_minimum_wage_slot_draws_the_ppp_series(ctx):
+    from core import spine
+    key = "people.minimum_wage"
+    panel = plate(SLUG, "plate_people").panel(spine.SLOTS[key].indicator)
+    drawn = {}
+    for seg in _common(panel, f"{key}.common"):
+        drawn.update(seg)
+    assert drawn == pytest.approx(plates.minimum_wage_ppp(ctx))
+    assert list(panel.lines()) == [spine.COMMON[key].label]

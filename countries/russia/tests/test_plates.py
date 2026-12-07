@@ -206,10 +206,16 @@ def test_the_non_oil_and_gas_deficit_is_the_ministrys_own_number():
     assert share == pytest.approx(-6.58, abs=0.02)
 
 
-def test_the_fiscal_panel_draws_bars_and_a_labelled_federal_line():
-    p = plate(SLUG, "plate_fiscal").panel("Overall balance")
+def test_the_fiscal_panel_draws_bars_primary_line_and_federal_line():
+    p = plate(SLUG, "plate_fiscal").panel("Overall and primary balance")
     assert "Federal non-oil-and-gas balance (Minfin)" in p.lines()
     assert len(p.bars()) == 20
+    # The IMF general-government primary balance is the slot's line; its
+    # 2006 peak (+8.49% of GDP) sits inside the shared −35 … +10 range.
+    primary = p.points("Primary balance")
+    assert primary[2006] == pytest.approx(8.49)
+    assert primary[2024] == pytest.approx(-0.41)
+    assert max(primary.values()) <= p.ax.get_ylim()[1]
 
 
 # ---------------------------------------------------------------- spending
@@ -353,16 +359,21 @@ def test_the_credit_lens_is_the_spread_over_the_key_rate():
 
 
 def test_npl_stops_in_2023_and_keeps_the_hole():
-    n = by_year("credit/npl.csv")
+    n = by_year("common/wb_npl.csv")
     assert min(n) == 2008 and max(n) == 2023
-    assert num(n[2023], "npl_pct_loans") == pytest.approx(4.51, abs=0.01)
+    assert num(n[2023], "npl_pct_of_loans") == pytest.approx(4.51, abs=0.01)
+    # The older fetch of the same WDI indicator agrees row for row.
+    old = by_year("credit/npl.csv")
+    assert {y: num(old[y], "npl_pct_loans") for y in old} == \
+        {y: num(n[y], "npl_pct_of_loans") for y in n}
 
 
 # ------------------------------------------------------------------ people
 def test_gini_and_poverty_stop_where_the_survey_stopped():
-    g = by_year("people/gini.csv")
+    g = by_year("people/poverty_pip.csv")
     assert max(g) == 2023
     assert num(g[2007], "gini") == pytest.approx(42.3, abs=0.05)
+    assert num(g[2014], "gini") == pytest.approx(36.9, abs=0.05)
     assert num(g[2023], "gini") == pytest.approx(33.0, abs=0.05)
     pv = by_year("people/poverty.csv")
     assert num(pv[2024], "poverty_national_pct") == pytest.approx(7.2, abs=0.05)
@@ -379,7 +390,6 @@ def test_the_price_level_is_the_chained_national_cpi():
 
 def test_the_pending_slots_stay_pending():
     for name, panel in [
-            ("plate_people", "Minimum wage"),
             ("plate_spending", "Public investment"),
             ("plate_world", "Corruption Perceptions Index"),
             ("plate_trade", "Top export destinations"),
@@ -394,30 +404,26 @@ def test_security_rates_stop_where_the_carriers_stop():
     s = by_year("security/security.csv")
     assert num(s[2006], "homicide_per_100k") == pytest.approx(20.016, abs=0.001)
     assert num(s[2021], "homicide_per_100k") == pytest.approx(6.765, abs=0.001)
-    assert num(s[2006], "suicide_per_100k") == pytest.approx(41.44, abs=0.001)
-    assert max(y for y in s
-               if num(s[y], "road_deaths_per_100k") ==
-               num(s[y], "road_deaths_per_100k")) == 2019
     assert max(y for y in s if num(s[y], "homicide_per_100k") ==
                num(s[y], "homicide_per_100k")) == 2021
+    w = by_year("common/who_gho.csv")
+    assert min(w) == 2006 and max(w) == 2023
+    assert num(w[2006], "suicide_age_std_per_100k") == pytest.approx(38.5)
+    assert num(w[2023], "suicide_age_std_per_100k") == pytest.approx(19.8)
+    assert num(w[2006], "road_deaths_per_100k") == pytest.approx(30.2)
+    assert num(w[2023], "road_deaths_per_100k") == pytest.approx(8.1)
 
 
-def test_the_suicide_panel_draws_the_whole_series_inside_the_scale():
-    """41.4 per 100,000 now sits under the shared 45 ceiling."""
-    from core import spine
-    slot = spine.SLOTS["security.suicide"]
-    assert slot.ref == (0, 45)
-    s = by_year("security/security.csv")
-    assert num(s[2006], "suicide_per_100k") <= slot.ref[1]
-    p = plate(SLUG, "plate_security").panel("Suicide rate")
-    years = [float(x) for ln in p.data_lines()
-             for x in ln.get_xdata() if float(x) == float(x)]
-    assert min(years) == 2006
-    # And the lens draws 2006 for all three causes: six bars, the tallest
-    # of which is suicide's 41.4.
+def test_the_security_lens_reads_the_same_who_estimates_as_the_slots():
+    """Six bars: 2006 and the last year for homicide (UNODC), suicide and
+    road deaths (WHO GHO, the slots' own numbers); the tallest is the
+    2006 suicide rate, 38.5."""
     lens = plate(SLUG, "plate_security").panel("Violent and road deaths")
-    assert len(lens.bars()) == 6
-    assert max(lens.bars()) == pytest.approx(41.44, abs=0.01)
+    bars = lens.bars()
+    assert len(bars) == 6
+    assert max(bars) == pytest.approx(38.5, abs=0.01)
+    assert sorted(bars) == pytest.approx(
+        sorted([20.016, 6.765, 38.5, 19.8, 30.2, 8.1]), abs=0.001)
 
 
 # --------------------------------------------------------------- mortality
@@ -509,3 +515,74 @@ def test_the_common_poverty_panel_keeps_the_two_russian_surveys_apart():
     lens = plate(SLUG, "plate_people").panel("poverty on the national")
     pts = lens.points("National definition")
     assert pts[2024] == pytest.approx(7.2) and pts[2006] == pytest.approx(15.2)
+
+
+# ------------------------------------------------------ common yardsticks
+def _common(plate_name: str, key: str) -> dict[float, float]:
+    """{year: value} of the slot's common-yardstick line, as drawn."""
+    from core import spine
+    panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+    out = {}
+    for ln in panel.ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update({float(x): float(y) for x, y in
+                        zip(ln.get_xdata(), ln.get_ydata())})
+    assert out, f"{key}: no common line drawn"
+    return out
+
+
+def test_the_mrot_is_the_month_weighted_mean_of_the_acts():
+    """2018: 9,489 from January, 11,163 from 1 May (Law 41-FZ) -> 10,605;
+    2022: 13,890, and 15,279 from 1 June (decree 973) -> 14,700."""
+    m = by_year("people/minimum_wage.csv")
+    assert num(m[2018], "mrot_rub_month_avg") == pytest.approx(
+        (4 * 9489 + 8 * 11163) / 12)
+    assert num(m[2022], "mrot_rub_month_avg") == pytest.approx(
+        (5 * 13890 + 7 * 15279) / 12)
+    assert num(m[2022], "mrot_rub_month_dec") == 15279
+    assert num(m[2025], "mrot_rub_month_avg") == 22440
+    assert num(m[2026], "mrot_rub_month_dec") == 27093
+
+
+def test_the_minimum_wage_at_ppp_is_roubles_over_pppex():
+    """No 13th salary in Russian law: year's pay / 12 is the monthly mean,
+    divided by the IMF's PPPEX. 2025: 22,440 / 29.616 = 757.7."""
+    m = by_year("people/minimum_wage.csv")
+    x = by_year("common/imf_ppp.csv")
+    drawn = _common("plate_people", "people.minimum_wage")
+    for y in (2006, 2018, 2025):
+        want = (num(m[y], "mrot_rub_month_avg") * 12 / 12
+                / num(x[y], "ppp_lcu_per_intl"))
+        assert drawn[y] == pytest.approx(want)
+    assert drawn[2025] == pytest.approx(757.7, abs=0.05)
+    assert drawn[2006] == pytest.approx(90.9, abs=0.05)
+    assert max(drawn) == 2025  # 2026 has no PPP rate and is not drawn
+
+
+def test_the_latest_common_values_drawn_equal_the_csvs():
+    cases = [
+        ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+         "gdp_per_person_ppp_intl", 2025, 50241),
+        ("plate_people", "people.gini", "people/poverty_pip.csv", "gini",
+         2023, 33.0),
+        ("plate_credit", "credit.npl", "common/wb_npl.csv",
+         "npl_pct_of_loans", 2023, 4.51),
+        ("plate_security", "security.suicide", "common/who_gho.csv",
+         "suicide_age_std_per_100k", 2023, 19.8),
+        ("plate_security", "security.road_deaths", "common/who_gho.csv",
+         "road_deaths_per_100k", 2023, 8.1),
+    ]
+    for name, key, rel, col, year, known in cases:
+        drawn = _common(name, key)
+        assert max(drawn) == year, key
+        assert drawn[year] == pytest.approx(num(by_year(rel)[year], col))
+        assert drawn[year] == pytest.approx(known), key
+
+
+def test_the_common_gini_breaks_at_the_change_of_survey():
+    from core import spine
+    panel = plate(SLUG, "plate_people").panel(
+        spine.SLOTS["people.gini"].indicator)
+    segs = [list(ln.get_xdata()) for ln in panel.ax.get_lines()
+            if ln.get_gid() == "people.gini.common"]
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2013), (2014, 2023)]

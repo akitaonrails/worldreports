@@ -166,9 +166,10 @@ including non-residents, so it sits above BFS:
 | Suicide 2024 | 1,043 | 996 |
 | All causes 2022 | 75,199 | 74,425 |
 
-Suicide **rates** (security slot 2) are computed from the BFS resident
-counts over the BFS resident population (§9). The age-standardised rates
-BFS publishes by sex are not the spine's crude rate.
+Since 2026-12-07 security slot 2 draws the WHO's age-standardised rate
+(see "Common yardsticks" below), not a crude rate computed from these
+counts. The WHO estimate rests on this register and shows the same
+2008/09 drop, so the seam stays annotated on the WHO line.
 
 ## 5. Four debt figures, two tax ratios, and outturn against forecast
 
@@ -280,8 +281,9 @@ All of these are general government, 2024, % of GDP, and all are correct.
   - SILC 31.5 (Eurostat; the income year is the year before the label).
   - World Bank 33.5.
 
-  People slot 1 uses SILC as the harmonised line, with HABE beside it on
-  the same 0–100 scale (×100, labelled).
+  Since 2026-12-07 people slot 1 draws none of these three as published:
+  it is the PIP Gini of the poverty rows (33.5 in 2023, the "World Bank"
+  figure above). The SILC and HABE files stay committed and are not drawn.
 - **Poverty** has two definitions, so two lines:
   - The BFS absolute poverty rate against the SKOS social minimum: 2024
     8.4%.
@@ -393,3 +395,41 @@ from the World Bank Poverty and Inequality Platform at the pinned release
   WDI US$8.30 republication) is kept as a cross-check and feeds nothing.
 - **The earlier "throttled" note** about SI.POV.UMIC is superseded: PIP's
   own API answered for CHE on 2026-12-07.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every atlas country
+(PLATE_SPINE.md, "Common yardsticks") and draw nothing else.
+
+| slot | draws | file | latest |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 2025: 102,397 |
+| people.gini | World Bank PIP Gini × 100, SILC disposable income per person | `social/poverty_pip.csv` (`gini`) | 2023: 33.5 |
+| people.minimum_wage | pending: no statutory national minimum | — | — |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS, % of gross loans | `common/wb_npl.csv` | 2025: 0.77% |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 2023: 11.6 per 100,000 |
+| security.road_deaths | WHO GHO RS_198, estimated rate, both sexes | `common/who_gho.csv` | 2023: 2.7 per 100,000 |
+
+- **Minimum wage.** Switzerland has no statutory national minimum wage
+  (the 2014 initiative was rejected; Neuchâtel, Jura, Ticino, Geneva and
+  Basel-Stadt set cantonal ones). That is a finding, so the slot stays
+  `ctx.pending` with that sentence and the `unavailable` entry is
+  unchanged. `ppp_lcu_per_intl` (PPPEX, CHF per international $; 2025
+  0.951) is staged with the GDP series but converts nothing here.
+- **GDP per person.** The World Bank current-US$ line
+  (`international/gdp_pc_wb.csv`) is no longer drawn; the page's headline
+  card now shows the IMF PPP figure as well. The IMF uses its own GDP
+  vintage, not the revised BFS one (trap 1). WEO years after 2025 are
+  projections and are not staged.
+- **Gini.** The Eurostat SILC and BFS HABE lines are no longer drawn
+  (§8); the people card's spark reads the PIP Gini.
+- **NPL.** The ratio is the same WDI series the slot drew before
+  (`credit/npl_wb.csv`, identical values); it is now read through the
+  shared fetcher and helper. `npl_wb.csv` stays committed and undrawn.
+- **Suicide.** The crude BFS rate (Suizid ÷ mean population) is no
+  longer drawn. The WHO line shows the 2009 assisted-suicide seam (16.9
+  in 2008, 14.3 in 2009), so the `suicide_coding` mark stays on it.
+- **Road deaths.** The BFS crude rate and the World Bank's WHO
+  republication (`security/road_deaths_wb.csv`, stopping in 2019) are no
+  longer drawn; the WHO GHO series runs to 2023 (2.7 in 2023).
+- No lens changed. The plate footer now names the IMF and the WHO.

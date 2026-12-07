@@ -1,13 +1,13 @@
 {
   "zh-Hant": {
     "line": "{n} 張注明來源的數據圖板，{window}",
-    "dek": "國內序列來自行政院主計總處、中央銀行與財政部的官方統計；透明國際等國際比較來源另行標示。每張圖板都由版本庫中的 CSV 重新產生，因此圖表與頁面數字不會分離。臺灣不在世界銀行世界發展指標、國際貨幣基金與聯合國多數可比資料中（世界銀行貧窮與不平等平臺 PIP 例外，它收錄臺灣）；本頁不以代理值填補缺口。",
+    "dek": "國內序列來自行政院主計總處、中央銀行與財政部的官方統計；透明國際等國際比較來源另行標示。每張圖板都由版本庫中的 CSV 重新產生，因此圖表與頁面數字不會分離。臺灣不在世界銀行世界發展指標、國際貨幣基金與聯合國多數可比資料中（例外是世界銀行貧窮與不平等平臺 PIP 與 IMF 世界經濟展望 WEO，兩者都收錄臺灣）；本頁不以代理值填補缺口。",
     "notes": [
       "2026 年尚未完整。年度總量與平均值截至 2025 年；真正即時的讀值會標為最新。",
       "2008 年第 3 季至 2009 年第 2 季的底色來自主計總處實質 GDP 季增率；2020 年沒有衰退底色，因全年與各季實質成長皆為正。",
       "通膨、貿易與政府帳目若有兩個官方口徑，圖板會分別畫出並標示來源，不會拼接。",
-      "中央政府債務不是一般政府總債務；商品貿易是海關價值；外匯準備與政策利率是期末存量或讀值。",
-      "國際比較大多缺少世界銀行、IMF 與聯合國的臺灣列；例外是世界銀行貧窮與不平等平臺（PIP），它以經 LIS 調和的主計總處家庭收支調查計算臺灣，供統一貧窮線圖使用。其他缺口會明示為待補，不用鄰近經濟體或推算值代替。",
+      "債務圖的主線是 IMF 世界經濟展望的一般政府總債務，財政部中央政府債務是範圍較窄的第二條線，兩者不拼接；商品貿易是海關價值；外匯準備與政策利率是期末存量或讀值。",
+      "國際比較大多缺少世界銀行、IMF 與聯合國的臺灣列；例外是世界銀行貧窮與不平等平臺（PIP），它以經 LIS 調和的主計總處家庭收支調查計算臺灣，供統一貧窮線與吉尼係數圖使用；以及 IMF 世界經濟展望（WEO），提供按購買力平價計的每人 GDP、換算最低工資的購買力平價匯率，以及一般政府總債務。其他缺口會明示為待補，不用鄰近經濟體或推算值代替。",
       "人口比率均使用同年度官方人口；資料發布機關、分母、單位與斷點記錄於圖板及資料說明。",
       "圖板與本頁均以繁體中文、英文和葡萄牙文發布。"
     ],
@@ -16,7 +16,9 @@
       {"term": "利率、匯率、信用與準備資產", "detail": "中央銀行統計資料庫"},
       {"term": "中央政府財政與債務", "detail": "財政部及中央政府總決算官方表"},
       {"term": "商品貿易", "detail": "財政部關務署國際貿易統計"},
-      {"term": "所得、貧窮與最低工資", "detail": "主計總處家庭收支與福祉衡量指標；世界銀行 PIP 統一貧窮線（每天15美元與8.30美元，2021年購買力平價）；勞動部法定最低工資沿革"},
+      {"term": "所得、貧窮與最低工資", "detail": "世界銀行 PIP 吉尼係數與統一貧窮線（每天15美元與8.30美元，2021年購買力平價），以經 LIS 調和的主計總處調查計算；主計總處福祉衡量指標；勞動部法定最低工資沿革，以 IMF WEO 購買力平價匯率換算"},
+      {"term": "按購買力平價計的每人 GDP", "detail": "IMF 世界經濟展望（WEO）DataMapper PPPPC；只取 2025 年以前，不含預測"},
+      {"term": "一般政府總債務", "detail": "IMF 世界經濟展望（WEO）DataMapper GGXWDG_NGDP；曆年，只取 2025 年以前，不含預測"},
       {"term": "戶籍遷徙與外僑居留", "detail": "內政部戶政 ODRP011 登記事件；移民署有效居留證月底存量"},
       {"term": "清廉指數", "detail": "透明國際 CPI 2025 工作簿；2012 年方法，0–100"}
     ],
@@ -24,19 +26,21 @@
       {"term": "人類發展指數", "detail": "聯合國人類發展報告不收錄臺灣，國內亦沒有機關編製可比 HDI。"},
       {"term": "投資與公債殖利率", "detail": "尚未取得可比的政府固定資本形成序列與官方 10 年期公債殖利率序列。"},
       {"term": "生育與出生", "detail": "戶政 ODRP003 路徑在本次審核對歷史與目前月份皆回傳查無資料；不從其他口徑推算總生育率或出生數。"},
-      {"term": "治安、道路與 COVID 死因", "detail": "警政統計及國健署完整死因表無法由此環境擷取，未以現有事故或超額死亡序列代替。"},
+      {"term": "治安與 COVID 死因", "detail": "警政統計及國健署完整死因表無法由此環境擷取，未以現有事故或超額死亡序列代替。"},
+      {"term": "自殺率與道路交通死亡", "detail": "這兩格採世界衛生組織的估計（年齡標準化自殺率、道路交通死亡估計率），但世界衛生組織未發布臺灣的估計；國內死亡證明的粗率是不同的指標，不予代替，改畫在視野面板。"},
+      {"term": "不良放款", "detail": "這一格採國際貨幣基金金融穩健指標的不良放款比率，該指標沒有臺灣；央行的逾期放款比率是國內定義，不予代替。"},
       {"term": "商品與服務貿易", "detail": "目前僅收錄海關與國際收支的商品資料；標準出口、進口與餘額位置在取得可比的商品與服務序列前保持待補。"}
     ]
   },
   "en": {
     "line": "{n} plates of sourced data, {window}",
-    "dek": "National series come from official tables published by DGBAS, the Central Bank and the Ministry of Finance; international comparison sources such as Transparency International are identified separately. Every plate is regenerated from committed CSVs, so the charts and the figures on this page cannot drift apart. Taiwan is absent from the World Bank's development indicators and most IMF and UN comparison tables (the World Bank's Poverty and Inequality Platform is an exception and does carry it), and missing comparisons are not replaced with proxies.",
+    "dek": "National series come from official tables published by DGBAS, the Central Bank and the Ministry of Finance; international comparison sources such as Transparency International are identified separately. Every plate is regenerated from committed CSVs, so the charts and the figures on this page cannot drift apart. Taiwan is absent from the World Bank's development indicators and most IMF and UN comparison tables (the World Bank's Poverty and Inequality Platform and the IMF World Economic Outlook are exceptions and do carry it), and missing comparisons are not replaced with proxies.",
     "notes": [
       "2026 is incomplete. Annual totals and averages stop at 2025; readings that are genuinely current are marked <em>latest</em>.",
       "The shaded 2008 Q3–2009 Q2 episode follows DGBAS quarterly real GDP. There is no COVID recession band: real growth remained positive in 2020 as a whole and in every quarter.",
       "Where inflation, trade or the public accounts have two official readings, the plates draw and label both. They are never spliced into one series.",
-      "Central-government debt is not general-government gross debt; goods trade is customs value; reserves and the policy rate are end-period levels.",
-      "The international layer mostly has no Taiwan row in World Bank, IMF or UN tables. The exception is the World Bank's Poverty and Inequality Platform (PIP), which computes Taiwan from the LIS-harmonised DGBAS household survey and feeds the common-line poverty panel. Other missing comparisons remain visibly pending rather than being replaced with proxies or estimates.",
+      "The debt panel's main line is the IMF World Economic Outlook's general-government gross debt; the Ministry of Finance's central-government debt rides beside it as a narrower, labelled second line, never spliced; goods trade is customs value; reserves and the policy rate are end-period levels.",
+      "The international layer mostly has no Taiwan row in World Bank, IMF or UN tables. The exception is the World Bank's Poverty and Inequality Platform (PIP), which computes Taiwan from the LIS-harmonised DGBAS household survey and feeds the common-line poverty and Gini panels, and the IMF World Economic Outlook, which supplies GDP per person at purchasing-power parity, the PPP rate the minimum wage is converted at, and general-government gross debt. Other missing comparisons remain visibly pending rather than being replaced with proxies or estimates.",
       "Population rates use the official population for the same year. Publishers, denominators, units and breaks are recorded on the plates and in the data notes.",
       "The plates and this page are published in Traditional Chinese, English and Portuguese."
     ],
@@ -45,7 +49,9 @@
       {"term": "Rates, exchange, credit and reserves", "detail": "Central Bank of the Republic of China (Taiwan) statistical database"},
       {"term": "Central-government finance and debt", "detail": "Ministry of Finance and official central-government final accounts"},
       {"term": "Goods trade", "detail": "Ministry of Finance customs international-trade statistics"},
-      {"term": "Income, poverty and minimum wage", "detail": "DGBAS household survey and well-being indicators; World Bank PIP common poverty line (US$15 and US$8.30 a day, 2021 PPP); MOL statutory minimum-wage history"},
+      {"term": "Income, poverty and minimum wage", "detail": "World Bank PIP Gini and common poverty line (US$15 and US$8.30 a day, 2021 PPP) on the LIS-harmonised DGBAS survey; DGBAS well-being indicators; MOL statutory minimum-wage history, converted at the IMF WEO PPP rate"},
+      {"term": "GDP per person at PPP", "detail": "IMF World Economic Outlook DataMapper PPPPC; years to 2025 only, no projections"},
+      {"term": "General-government gross debt", "detail": "IMF World Economic Outlook DataMapper GGXWDG_NGDP; calendar years to 2025 only, no projections"},
       {"term": "Registered migration and ARC residents", "detail": "MOI/RIS ODRP011 registration events; NIA month-end valid-ARC stock"},
       {"term": "Corruption index", "detail": "Transparency International CPI 2025 workbook; 2012 method, 0–100"}
     ],
@@ -53,19 +59,21 @@
       {"term": "Human Development Index", "detail": "The UN Human Development Report does not carry Taiwan, and no national publisher computes a comparable HDI."},
       {"term": "Investment and bond yield", "detail": "No comparable government fixed-capital-formation series or official 10-year government-bond yield series was obtained."},
       {"term": "Fertility and births", "detail": "The audited RIS ODRP003 route returned no-data responses for historic and current months, so fertility and births are not inferred from another definition."},
-      {"term": "Crime, roads and COVID deaths", "detail": "Police statistics and the HPA full cause-of-death table could not be fetched from this environment; existing accident and excess-death series are not used as proxies."},
+      {"term": "Crime and COVID deaths", "detail": "Police statistics and the HPA full cause-of-death table could not be fetched from this environment; existing accident and excess-death series are not used as proxies."},
+      {"term": "Suicide and road traffic deaths", "detail": "These slots carry the WHO estimates (age-standardised suicide rate, estimated road traffic death rate), and the WHO publishes none for Taiwan. The national death-certificate crude rate is a different measure and is not substituted; it is drawn in the lens."},
+      {"term": "Non-performing loans", "detail": "This slot carries the IMF Financial Soundness Indicators ratio, which has no Taiwan row. The CBC's overdue-to-loan ratio is a national definition and is not substituted."},
       {"term": "Goods-and-services trade", "detail": "Only customs and balance-of-payments goods are staged. The canonical export/import and balance slots remain pending until a comparable goods-and-services series is obtained."}
     ]
   },
   "pt": {
     "line": "{n} pranchas de dados com fontes identificadas, {window}",
-    "dek": "As séries nacionais vêm de tabelas oficiais da DGBAS, do Banco Central e do Ministério das Finanças; fontes de comparação internacional, como a Transparência Internacional, são identificadas separadamente. Cada prancha é regenerada a partir de CSVs versionados, portanto os gráficos e os números desta página não podem divergir. Taiwan não aparece nos indicadores de desenvolvimento do Banco Mundial nem na maioria das tabelas comparáveis do FMI e da ONU (a Plataforma de Pobreza e Desigualdade do Banco Mundial é uma exceção e o inclui), e comparações ausentes não são substituídas por aproximações.",
+    "dek": "As séries nacionais vêm de tabelas oficiais da DGBAS, do Banco Central e do Ministério das Finanças; fontes de comparação internacional, como a Transparência Internacional, são identificadas separadamente. Cada prancha é regenerada a partir de CSVs versionados, portanto os gráficos e os números desta página não podem divergir. Taiwan não aparece nos indicadores de desenvolvimento do Banco Mundial nem na maioria das tabelas comparáveis do FMI e da ONU (a Plataforma de Pobreza e Desigualdade do Banco Mundial e o World Economic Outlook do FMI são exceções e o incluem), e comparações ausentes não são substituídas por aproximações.",
     "notes": [
       "2026 está incompleto. Totais e médias anuais param em 2025; leituras realmente correntes recebem a marca <em>mais recente</em>.",
       "A faixa sombreada de 2008 T3 a 2009 T2 segue o PIB real trimestral da DGBAS. Não há faixa de recessão na COVID: o crescimento real ficou positivo em 2020 e em cada trimestre.",
       "Quando inflação, comércio ou contas públicas têm duas leituras oficiais, as pranchas desenham e rotulam ambas; elas nunca são emendadas numa única série.",
-      "A dívida do governo central não é a dívida bruta do governo geral; o comércio de bens usa valor aduaneiro; reservas e taxa básica são níveis de fim de período.",
-      "A camada internacional quase nunca traz Taiwan nas tabelas do Banco Mundial, do FMI ou da ONU. A exceção é a Plataforma de Pobreza e Desigualdade (PIP) do Banco Mundial, que calcula Taiwan a partir da pesquisa domiciliar da DGBAS harmonizada pelo LIS e alimenta o painel de pobreza na linha comum. As demais comparações ausentes ficam explicitamente pendentes, sem aproximações ou estimativas substitutas.",
+      "A linha principal do painel de dívida é a dívida bruta do governo geral do World Economic Outlook do FMI; a dívida do governo central do Ministério das Finanças fica ao lado como segunda linha, de perímetro mais estreito e rotulada, nunca emendada; o comércio de bens usa valor aduaneiro; reservas e taxa básica são níveis de fim de período.",
+      "A camada internacional quase nunca traz Taiwan nas tabelas do Banco Mundial, do FMI ou da ONU. A exceção é a Plataforma de Pobreza e Desigualdade (PIP) do Banco Mundial, que calcula Taiwan a partir da pesquisa domiciliar da DGBAS harmonizada pelo LIS e alimenta os painéis de pobreza na linha comum e de Gini, e o World Economic Outlook do FMI, que fornece o PIB por pessoa em paridade de poder de compra, a taxa de PPC que converte o salário mínimo e a dívida bruta do governo geral. As demais comparações ausentes ficam explicitamente pendentes, sem aproximações ou estimativas substitutas.",
       "Taxas populacionais usam a população oficial do mesmo ano. Fontes, denominadores, unidades e rupturas estão registrados nas pranchas e nas notas de dados.",
       "As pranchas e esta página são publicadas em chinês tradicional, inglês e português."
     ],
@@ -74,7 +82,9 @@
       {"term": "Juros, câmbio, crédito e reservas", "detail": "Base estatística do Banco Central da República da China (Taiwan)"},
       {"term": "Finanças e dívida do governo central", "detail": "Ministério das Finanças e contas finais oficiais do governo central"},
       {"term": "Comércio de bens", "detail": "Estatísticas aduaneiras de comércio internacional do Ministério das Finanças"},
-      {"term": "Renda, pobreza e salário mínimo", "detail": "Pesquisa domiciliar e indicadores de bem-estar da DGBAS; linha comum de pobreza do PIP do Banco Mundial (US$ 15 e US$ 8,30 por dia, PPC de 2021); histórico do salário mínimo legal do MOL"},
+      {"term": "Renda, pobreza e salário mínimo", "detail": "Gini e linha comum de pobreza do PIP do Banco Mundial (US$ 15 e US$ 8,30 por dia, PPC de 2021) sobre a pesquisa da DGBAS harmonizada pelo LIS; indicadores de bem-estar da DGBAS; histórico do salário mínimo legal do MOL, convertido pela taxa de PPC do FMI WEO"},
+      {"term": "PIB por pessoa em PPC", "detail": "World Economic Outlook do FMI, DataMapper PPPPC; anos até 2025, sem projeções"},
+      {"term": "Dívida bruta do governo geral", "detail": "World Economic Outlook do FMI, DataMapper GGXWDG_NGDP; anos civis até 2025, sem projeções"},
       {"term": "Migração registrada e residentes ARC", "detail": "Eventos de registro MOI/RIS ODRP011; estoque mensal de ARC válidos da NIA"},
       {"term": "Índice de corrupção", "detail": "Planilha do IPC 2025 da Transparência Internacional; método de 2012, 0–100"}
     ],
@@ -82,7 +92,9 @@
       {"term": "Índice de Desenvolvimento Humano", "detail": "O Relatório de Desenvolvimento Humano da ONU não inclui Taiwan, e nenhum publicador nacional calcula um IDH comparável."},
       {"term": "Investimento e rendimento de títulos", "detail": "Não foi obtida uma série comparável de formação bruta de capital fixo do governo nem do rendimento oficial do título público de dez anos."},
       {"term": "Fecundidade e nascimentos", "detail": "A rota RIS ODRP003 auditada devolveu ausência de dados para meses históricos e atuais; fecundidade e nascimentos não são inferidos por outra definição."},
-      {"term": "Crime, estradas e mortes por COVID", "detail": "As estatísticas policiais e a tabela completa de causas de morte da HPA não puderam ser obtidas neste ambiente; acidentes e excesso de mortes existentes não são usados como substitutos."},
+      {"term": "Crime e mortes por COVID", "detail": "As estatísticas policiais e a tabela completa de causas de morte da HPA não puderam ser obtidas neste ambiente; acidentes e excesso de mortes existentes não são usados como substitutos."},
+      {"term": "Suicídio e mortes no trânsito", "detail": "Esses espaços trazem as estimativas da OMS (taxa de suicídio padronizada por idade, taxa estimada de mortes no trânsito), e a OMS não publica nenhuma para Taiwan. A taxa bruta das certidões de óbito nacionais é outra medida e não a substitui; ela aparece na lente."},
+      {"term": "Crédito inadimplente", "detail": "Esse espaço traz o índice dos Indicadores de Solidez Financeira do FMI, que não têm Taiwan. O índice de atraso do CBC é uma definição nacional e não o substitui."},
       {"term": "Comércio de bens e serviços", "detail": "Só estão versionados bens aduaneiros e do balanço de pagamentos. Os espaços canônicos de exportações/importações e saldo ficam pendentes até haver uma série comparável de bens e serviços."}
     ]
   }

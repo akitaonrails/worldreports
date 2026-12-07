@@ -21,7 +21,7 @@ EVENTS = {
     2019: "2019-20: two negative years",
     2020: "Pandemic",
     2022: "Fertility falls below replacement",
-    2024: "Minimum wage raised 22% in guaraníes",
+    2024: "Minimum wage raised 4.4% (Decreto 1.909/2024)",
     2025: "Annex C: Itaipú's tariff is revised",
 }
 

@@ -44,14 +44,15 @@ about 1,006, i.e. 10.1× the 2006 price level. The plate says it is derived.
   no value for 2022–2025 because no labour-force survey was run in the war
   years. The rows are blank, not zero, and the plate labels its last value
   as modelled.
-- **Gini** stops in 2020: the household survey behind it was suspended.
+- **Gini** stops in 2020: the household survey behind it was suspended
+  (the panel draws PIP's Gini since 2026-12-07; see "Common yardsticks").
 - **Births, deaths, fertility, migration**: Ukrstat publishes them to 2022,
   but the cached SDMX dataflow's dimension code list does not identify the
   total series unambiguously. That is incomplete definition research, and
   the panels stay pending rather than drawing a series that might be a
   sub-slice (for example, births to one citizenship group).
-- **Minimum wage**: the statutory minimum is set in hryvnia and no
-  official monthly US$ series is staged.
+- **Minimum wage** is no longer pending (2026-12-07): see "Common
+  yardsticks" below.
 - **Poverty** is no longer pending (2026-12-07): the canonical slot draws
   the atlas's common line, the share of people below US$15 a day (2021 PPP,
   per person, US$8.30 dashed beside it), from the World Bank PIP's reading
@@ -104,8 +105,9 @@ harmonised layer and the central bank answer.
   (`KEY_PolicyRate`, annual mean of the daily rate) and the official
   exchange rate (`rate_per_unit`, annual mean). The hryvnia index is
   2006 = 100, up = stronger, so the line falls as the currency weakens.
-- **Security** — UNODC and WHO rates via the World Bank. Homicide and
-  suicide stop in 2021 and road deaths in 2019; the holes are real.
+- **Security** — homicide is UNODC via the World Bank and stops in 2021;
+  the hole is real. Suicide and road deaths moved to the WHO's own
+  estimates on 2026-12-07 (see "Common yardsticks"), which run to 2023.
 - **Mortality** — crude death rate and life expectancy from the World
   Bank. The 2021 death-rate peak (17.1 per 1,000) is drawn at its size.
 - **Spending** — the NBU/Treasury monthly budget execution, consolidated
@@ -119,6 +121,55 @@ harmonised layer and the central bank answer.
   drawn in the lens on its own scale, labelled, because widening the
   comparison range to fit a war would flatten every other country.
   Migrant stock is a snapshot series (2010, 2015, 2020, 2024).
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every atlas country
+(PLATE_SPINE.md "Common yardsticks"), drawn by `plotting.common_line` /
+`common_gini` with nothing else in the slot:
+
+- **economy.gdp_per_person** — IMF WEO (October 2026) PPPPC, current
+  international $ (`common/imf_ppp.csv`): 10,213 in 2006, 16,514 in 2022,
+  21,007 in 2025 (the last year kept; later WEO years are projections and
+  are dropped). The World Bank current-US$ line (`world/gdp_per_person.csv`)
+  is no longer drawn; it stays the page-headline stat.
+- **people.gini** — World Bank PIP Gini × 100 from `people/poverty_pip.csv`,
+  the same HLCS consumption rows as the poverty panel, 2006–2020: 29.8 in
+  2006, 25.6 in 2020. The values equal the old WDI `people/gini.csv` line,
+  which is no longer drawn.
+- **people.minimum_wage** — newly filled. Series: the statutory monthly
+  minimum wage in UAH, step by step from each year's Law on the State
+  Budget (`people/minimum_wage_schedule.csv`). Every change takes effect
+  on the first of a month, so the year's pay is the sum of the twelve
+  monthly rates in force; Ukraine has no statutory 13th salary, so
+  payments a year = 12 and the year's pay ÷ 12 is their mean
+  (`plates.minimum_wage_year`). Hours do not enter: the rate is monthly.
+  Divided by IMF WEO PPPEX (UAH per international $, `common/imf_ppp.csv`,
+  `spine.to_ppp`). Example: 2024 = (3 × 7,100 + 9 × 8,000) / 12 = 7,775
+  UAH ÷ 11.599 = 670.3 international $. Readings: 306 in 2006, 287 in
+  2016 (the 2014–15 devaluation), 533 after the 2017 doubling, a peak of
+  827 in 2021, 618 in 2025. 2026 (8,647 UAH) is not drawn: no PPP rate
+  for a year after 2025 is kept. Evidence: the law portal
+  (zakon.rada.gov.ua) answers 405 "Human Verification" to automated
+  access, so the schedule is transcribed; `fetch/fetch_minimum_wage.py`
+  checks every 1 January and 1 July rate against Eurostat earn_mw_cur
+  (UA, national currency; `people/minimum_wage_eurostat.csv`) — all 42
+  match. The intermediate steps (April, September, October, December, in
+  2006–2016, 2020, 2021, 2022 and 2024) are not covered by that check.
+  ILOSTAT's annual series is the 1 July value despite its "31 December"
+  metadata and is not used.
+- **credit.npl** — IMF FSI via WDI (`common/wb_npl.csv`) is staged but not
+  drawn: Ukraine has no credit plate. Two findings for whoever builds it:
+  2006–2007 (59.8%, 48.1%) break sharply from 2008 (3.9%), a definitional
+  seam in the IMF's early Ukraine reporting; and the ratio peaks at 54.8%
+  (2017) and is 13.9% in 2025, far beyond the shared 0–20 range.
+- **security.suicide** — WHO GHO MH_12, age-standardised, both sexes
+  (`common/who_gho.csv`): 27.5 in 2006, 18.9 in 2023. Replaces the crude
+  WDI republication (21.2 in 2021), which stays in `security/security.csv`.
+- **security.road_deaths** — WHO GHO RS_198 estimate: 24.8 in 2006, 11.1 in
+  2023. Replaces the WDI line that stopped in 2019.
+
+No new pending slot. The lens slots are unchanged.
 
 ## Still not drawn
 

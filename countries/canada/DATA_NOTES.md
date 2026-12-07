@@ -208,9 +208,9 @@ marked `official: false`. While Statistics Canada is offline they stand in
 as the national readings for the seven chapters above — never spliced
 into a StatCan line when one arrives, and every panel names the publisher.
 The World Bank's Gini is derived from the Canadian Income Survey under the
-Bank's own income definition and is not Statistics Canada's own Gini; the
-people plate draws it beside the OECD's reading, two labelled lines, and
-neither is presented as Canada's official figure. The HDI is one vintage
+Bank's own income definition and is not Statistics Canada's own Gini;
+neither it nor the OECD's reading is drawn any more (see "Common
+yardsticks" below). The HDI is one vintage
 throughout — the Human Development Report recomputes the whole back-series
 at each methodology change, so a trend assembled from successive annual
 reports would be partly an artefact of the reports.
@@ -223,9 +223,8 @@ reports would be partly an artefact of the reports.
   because it is the one population vintage every numerator can share.
   Admissions are calendar-year counts; the panel's partial-year rule
   drops the running year rather than drawing it.
-- The minimum-wage panel converts the OECD employment-weighted average of
-  the provincial minimums: annual C$ ÷ 12, at the H.10 annual average
-  rate. Canada has no single national minimum; the panel says so.
+- The minimum-wage panel is pending as a finding: Canada has no statutory
+  national minimum wage (see "Common yardsticks" below).
 - Equities are converted monthly, not annually: each month's TSX close is
   turned into US$ at that month's H.10 average before the annual mean of
   month-end closes is taken, which is why the 2014–15 currency slide sits
@@ -282,3 +281,69 @@ they remain in `income.csv` for the chapter stats.
 - IRCC's admissions-by-principal-province file (ODP-PR-PT_IMMCAT) is
   declared in `fetch/fetch_ircc.py` but was never fetched; no plate asks
   for it.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now draw one publisher for every country and nothing else
+(PLATE_SPINE.md, "Common yardsticks"; `core/spine.py` `COMMON`). The
+fetchers are `fetch/fetch_imf_ppp.py`, `fetch_wb_npl.py`, `fetch_who.py`
+and `fetch_pip.py`; each sidecar was reviewed on 2026-12-07 and promoted
+unchanged.
+
+| slot | now draws | latest |
+|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ (`common/imf_ppp.csv`) | 67,054 in 2025 (an IMF estimate; 38,219 in 2006) |
+| people.gini | World Bank PIP Gini, income surveys, national, per person (`social/poverty_pip.csv`, `gini`), broken at SLID-LIS → CIS-LIS | 31.5 in 2022 (29.8 in 2020) |
+| people.minimum_wage | **pending — no statutory national minimum** | — |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS (`common/wb_npl.csv`) | 0.71% in 2025 (peak 1.27% in 2009) |
+| security.suicide | WHO GHO MH_12, age-standardised (`common/who_gho.csv`) | 8.4 per 100,000 in 2023 |
+| security.road_deaths | WHO GHO RS_198, estimate (`common/who_gho.csv`) | 5.3 per 100,000 in 2023 |
+
+**Minimum wage: why the slot is pending.** The spine's slot is a
+statutory national rate for a full-time adult, converted at the IMF PPP
+rate. Canada has none. Minimum wages are set by each province and
+territory under its employment-standards act. The federal minimum wage
+(Canada Labour Code, in force 29 December 2021, C$15.00 then, indexed each
+April) applies only to federally regulated private-sector employers —
+banks, interprovincial transport, telecommunications and the like, about
+6% of employees; before it, those employers paid the provincial rate
+where the work was done. Neither is a national rate in the spine's sense,
+the same finding as China's provincial minimums. The OECD's
+employment-weighted average of the provincial rates
+(`social/minimum_wage.csv`, C$16.57 an hour in 2025) is a statistic no one
+is paid; it was drawn here in US$ at the H.10 rate and is no longer drawn
+— converting it at PPP would present a constructed average as a statute.
+It stays in the CSV and the manifest. The slot carries `ctx.pending`, a
+note giving the finding in every locale, and an entry in each locale's
+`unavailable` list in `ui.json`. No IMF PPPEX value is used on the
+Canadian plates.
+
+**What moved or was dropped.**
+
+- GDP per person in current US$ (World Bank, `international/gdp_pc.csv`)
+  is no longer drawn; the economy card and the headline quote the PPP
+  figure instead. The US$ size of the economy stays on world slot 1.
+- The three national Ginis (OECD `income.csv` `gini`, World Bank WDI
+  `gini.csv`, StatCan after-tax `gini_statcan.csv`) are no longer drawn;
+  the people card quotes PIP's Gini. The PIP Gini tells the same 2020
+  story: 29.8, its lowest, the year of the pandemic benefits.
+- The OECD crude registration rates (`causes_of_death.csv`
+  `self_harm_per_100k`, `transport_per_100k`) and the World Bank copy of
+  the WHO rates (`security.csv` `suicide_per_100k`,
+  `road_deaths_per_100k`) are no longer drawn. The GHO's own series is a
+  newer Global Health Estimates vintage and reads lower than the World
+  Bank copy (2019: suicide 11.8 against 12.69, road 4.9 against 5.3); its
+  suicide rate falls to 8.4 by 2023. The security card's road-death
+  figure now reads the GHO.
+- `credit/npl.csv` (the same WDI series) is no longer drawn; the slot
+  reads `common/wb_npl.csv`, identical year by year from 2006.
+- No lens changed: the people lens stays the MBM and child poverty, the
+  topic's national story.
+
+**Fiscal perimeter (audit, 2026-12-07).** All four canonical fiscal slots
+draw general government as the main line, calendar years: revenue and
+expenditure and the overall and primary balance from the IMF
+(`fiscal/general_government.csv`), gross debt from the IMF (only line in
+the slot), interest payable from IMF GFS (`fiscal/gfs_operations.csv`).
+The federal fiscal-year series (FRT) ride beside them as labelled second
+lines, as PLATE_SPINE.md asks.

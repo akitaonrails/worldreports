@@ -295,8 +295,10 @@ def build(ctx) -> list[dict]:
             "stats": [
                 ctx.stat({"en": "Homicides per 100,000", "pt": "Homicídios por 100 mil"},
                          ctx.col("social/violence.csv", "homicide_rate"), "per100k"),
-                ctx.stat({"en": "Suicides per 100,000", "pt": "Suicídios por 100 mil"},
-                         ctx.col("social/death_rates.csv", "suicide_rate"), "per100k"),
+                ctx.stat({"en": "Suicides per 100,000, age-standardised (WHO)",
+                          "pt": "Suicídios por 100 mil, padronizado por idade (OMS)"},
+                         ctx.col("common/who_gho.csv", "suicide_age_std_per_100k"),
+                         "per100k"),
             ],
             "table": {
                 "csv": 'social/violence.csv', "key": 'year',
@@ -323,8 +325,9 @@ def build(ctx) -> list[dict]:
                 ctx.stat({"en": "Household debt", "pt": "Dívida das famílias"},
                          ctx.col("credit/household_credit.csv", "hh_credit_pct_gdp_q4"),
                          "pct_gdp", kind="level"),
-                ctx.stat({"en": "90+ days delinquent", "pt": "Atraso de 90+ dias"},
-                         ctx.col("credit/delinquency.csv", "all"), "pct"),
+                ctx.stat({"en": "Non-performing loans (IMF FSI)",
+                          "pt": "Empréstimos inadimplentes (FSI do FMI)"},
+                         ctx.col("common/wb_npl.csv", "npl_pct_of_loans"), "pct"),
             ],
             "table": {
                 "csv": 'credit/household_debt.csv', "key": 'year',

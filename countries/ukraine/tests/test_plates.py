@@ -29,7 +29,8 @@ DATA = Country.load(SLUG).data_dir
 
 def rows(rel: str) -> list[dict]:
     with (DATA / rel).open(encoding="utf-8-sig", newline="") as fh:
-        return [r for r in csv.DictReader(fh)
+        return [r for r in csv.DictReader(
+                    ln for ln in fh if not ln.startswith("#"))
                 if not r.get("year", "").startswith("#")]
 
 
@@ -307,7 +308,6 @@ def test_parked_slots_stay_parked():
                         ("plate_demography", "Total fertility rate"),
                         ("plate_demography", "Crude birth and death rates"),
                         ("plate_demography", "Natural increase and net migration"),
-                        ("plate_people", "Minimum wage"),
                         ("plate_trade", "Top export destinations"),
                         ("plate_markets", "10-year government bond yield"),
                         ("plate_markets", "Main equity index in US$"),
@@ -328,3 +328,63 @@ def test_poverty_is_drawn_at_the_common_line_to_2020_and_no_further():
     panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
     pts = panel.points(spine.POVERTY_LABEL)
     assert pts[2020] == pytest.approx(58.9) and max(pts) == 2020
+
+
+# ------------------------------------------------- the common yardsticks
+def _common(plate_name: str, key: str) -> dict:
+    from core import spine
+    panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+    return panel.points(spine.COMMON[key].label)
+
+
+def _csv(rel: str, col: str) -> dict:
+    return {y: num(r, col) for y, r in by_year(rel).items()
+            if num(r, col) == num(r, col)}
+
+
+def test_minimum_wage_is_the_year_mean_of_the_statutory_steps_at_ppp():
+    """2024: 7,100 UAH in January-March, 8,000 from 1 April (Law
+    3460-IX); no 13th salary, so the year's pay ÷ 12 is the mean of the
+    twelve monthly rates, divided by the IMF PPPEX."""
+    sched = rows("people/minimum_wage_schedule.csv")
+    assert {r["effective_from"]: float(r["uah_per_month"]) for r in sched}[
+        "2024-04-01"] == 8000
+    ppp = _csv("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    expected = (3 * 7100 + 9 * 8000) / 12 / ppp[2024]
+    assert expected == pytest.approx(670.3, abs=0.05)
+    drawn = _common("plate_people", "people.minimum_wage")
+    assert drawn[2024] == pytest.approx(expected, rel=1e-6)
+    assert drawn[2025] == pytest.approx(8000 / ppp[2025], rel=1e-6)
+    assert max(drawn) == 2025 and min(drawn) == 2006
+    # every value fits the shared 0-3,000 scale
+    assert max(drawn.values()) < 3000
+
+
+def test_the_schedule_matches_eurostat_on_every_half_year():
+    sched = sorted((r["effective_from"], float(r["uah_per_month"]))
+                   for r in rows("people/minimum_wage_schedule.csv"))
+    es = rows("people/minimum_wage_eurostat.csv")
+    assert len(es) == 42
+    for r in es:
+        y, h = r["half_year"].split("-S")
+        day = f"{y}-{'01' if h == '1' else '07'}-01"
+        in_force = [v for d, v in sched if d <= day][-1]
+        assert in_force == float(r["uah_per_month"]), r["half_year"]
+
+
+def test_common_lines_draw_the_committed_csvs():
+    cases = [
+        ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+         "gdp_per_person_ppp_intl", 2025, 21007),
+        ("plate_people", "people.gini", "people/poverty_pip.csv", "gini",
+         2020, 25.6),
+        ("plate_security", "security.suicide", "common/who_gho.csv",
+         "suicide_age_std_per_100k", 2023, 18.9),
+        ("plate_security", "security.road_deaths", "common/who_gho.csv",
+         "road_deaths_per_100k", 2023, 11.1),
+    ]
+    for name, key, rel, col, last, value in cases:
+        data = {y: v for y, v in _csv(rel, col).items() if y >= 2006}
+        drawn = _common(name, key)
+        assert max(drawn) == last and drawn[last] == pytest.approx(value)
+        assert drawn == pytest.approx(data), key

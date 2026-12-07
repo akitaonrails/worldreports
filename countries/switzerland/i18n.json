@@ -527,9 +527,9 @@
     "pt": "Proteção social contra todo o resto (% do PIB)",
     "de": "Soziale Sicherung und übrige Ausgaben (% des BIP)"
   },
-  "Sources: BFS · SNB · EFV · BAZG · Eurostat · World Bank": {
-    "de": "Quellen: BFS · SNB · EFV · BAZG · Eurostat · Weltbank",
-    "pt": "Fontes: BFS · SNB · EFV · BAZG · Eurostat · Banco Mundial"
+  "Sources: BFS · SNB · EFV · BAZG · Eurostat · IMF · World Bank · WHO": {
+    "de": "Quellen: BFS · SNB · EFV · BAZG · Eurostat · IWF · Weltbank · WHO",
+    "pt": "Fontes: BFS · SNB · EFV · BAZG · Eurostat · FMI · Banco Mundial · OMS"
   },
   "Spending by function, stacked (% of GDP)": {
     "de": "Ausgaben nach Funktion, gestapelt (% des BIP)",
@@ -627,9 +627,9 @@
     "pt": "filhos por mulher",
     "de": "Kinder je Frau"
   },
-  "data pending — run fetchers / add CSV": {
-    "pt": "dados pendentes — rodar os fetchers / incluir o CSV",
-    "de": "Daten ausstehend — Datenquelle ergänzen"
+  "data not available": {
+    "pt": "dados indisponíveis",
+    "de": "Daten nicht verfügbar"
   },
   "franc floor introduced": {
     "de": "Franken-Mindestkurs eingeführt",
@@ -688,5 +688,25 @@
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "de": "Einkommens- und Konsumerhebungen"},
  "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "de": "Einkommenserhebungen, nur städtische Gebiete"},
  "Lens — poverty on the national definitions (% of people)": {"de": "Fokus — Armut nach den nationalen Definitionen (% der Bevölkerung)", "pt": "Lente — pobreza pelas definições nacionais (% das pessoas)"},
- "BFS: absolute SKOS social minimum; Eurostat: relative; two definitions, never joined": {"de": "BFS: absolutes SKOS-Existenzminimum; Eurostat: relativ; zwei Definitionen, nie verbunden", "pt": "BFS: mínimo social absoluto da SKOS; Eurostat: relativa; duas definições, nunca unidas"}
+ "BFS: absolute SKOS social minimum; Eurostat: relative; two definitions, never joined": {"de": "BFS: absolutes SKOS-Existenzminimum; Eurostat: relativ; zwei Definitionen, nie verbunden", "pt": "BFS: mínimo social absoluto da SKOS; Eurostat: relativa; duas definições, nunca unidas"},
+ "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "de": "BIP pro Kopf in KKP"},
+ "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "de": "IWF, FSI: notleidende Kredite"},
+ "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "de": "IWF, WEO: BIP pro Kopf in KKP"},
+ "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "de": "Ungleichheit, Gini-Index"},
+ "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "de": "Mindestlohn in KKP"},
+ "Non-performing loans": {"pt": "Empréstimos inadimplentes", "de": "Notleidende Kredite"},
+ "Road traffic deaths": {"pt": "Mortes no trânsito", "de": "Verkehrstote"},
+ "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "de": "Suizidrate, altersstandardisiert"},
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "de": "WHO Global Health Estimates · beide Geschlechter\naltersstandardisiert auf die WHO-Weltbevölkerung"},
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "de": "WHO Global Health Estimates · beide Geschlechter\nregistrierte Todesfälle, um Untererfassung korrigiert"},
+ "WHO estimate": {"pt": "estimativa da OMS", "de": "WHO-Schätzung"},
+ "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "de": "WHO, altersstandardisiert"},
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"de": "Weltbank, PIP · pro Person\nPunkte sind Erhebungsjahre; eine Lücke ist ein Erhebungswechsel", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+ "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "de": "Weltbank, PIP: Gini"},
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "de": "laufende internationale Dollar, umgerechnet zur Kaufkraftparität:\nwas die Wirtschaftsleistung im Inland kauft, nicht zum Wechselkurs"},
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "de": "Einlageninstitute, 90 Tage überfällig oder Rückzahlung unwahrscheinlich\nIWF-Finanzstabilitätsindikatoren, über die Weltbank"},
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "de": "Vollzeit, Erwachsene, gesetzlicher Jahreslohn ÷ 12\numgerechnet zur Kaufkraftparität des IWF-WEO"},
+ "international $ per month": {"pt": "dólares internacionais por mês", "de": "internationale Dollar pro Monat"},
+ "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "de": "internationale Dollar, laufende KKP"},
+ "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "de": "gesetzlicher Mindestlohn in KKP"}
 }

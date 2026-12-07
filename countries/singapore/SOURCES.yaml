@@ -23,6 +23,58 @@
 #     while the IMF's general-government series is calendar. They are staged
 #     in separate files on separate keys and are never joined on "year".
 
+common:
+  # The atlas's common yardsticks (core/spine.py COMMON, PLATE_SPINE.md
+  # "Common yardsticks"): one publisher for every country, drawn alone in
+  # its canonical slot. Reviewed and promoted 2026-12-07.
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, S$ per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/SGP"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX at https://www.imf.org/external/datamapper/api/v1/PPPEX/SGP)
+    notes: >-
+      VERIFIED 2026-12-07: GDP per person at PPP 105,522 international $ in
+      2019 (the fetcher's known value) and 164,244 in 2025; PPPEX 0.854 S$
+      per international $ in 2019, 0.791 in 2025. Drawn in economy slot 2,
+      alone. DataMapper serves the WEO with projections to 2031; years after
+      spine.IMF_LAST_ACTUAL (2025) are dropped, so 2025 can be an IMF
+      estimate rather than an outturn. The IMF divides by its own population
+      series, which for Singapore is the TOTAL population (everyone
+      present), the same denominator as the World Bank's current-US$ figure.
+      PPPEX is staged for the minimum-wage slot but unused here: Singapore
+      has no statutory minimum wage (meta.pending). The World Bank's
+      current-US$ GDP per person stays in world/world.csv for the headline
+      strip and is no longer drawn on a plate.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)"
+    url: "https://api.worldbank.org/v2/country/SGP/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07: 1.31% in 2019 (known value), peak 2.03% in 2009,
+      low 0.76% in 2014. Deposit takers, loans 90 days past due or unlikely
+      to be repaid, on the IMF FSI Guide's definition. COVERAGE: 2008-2019
+      only — Singapore's FSI reporting in WDI stops at 2019, and later
+      years are left missing, never filled. Drawn in credit slot 3, alone.
+      It replaces the earlier pending state of that slot, which waited on
+      MAS's blocked statistics API (meta.pending); MAS's own NPL ratio is
+      still not staged.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'SGP'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 on the same endpoint pattern)
+    notes: >-
+      VERIFIED 2026-12-07: suicide 8.1 per 100,000 in 2019 (known value),
+      11.9 in 2006, 7.3 in 2023; road deaths 2.1 in 2019 (known value), 5.2
+      in 2006, 1.4 in 2023. WHO Global Health Estimates: the suicide rate is
+      standardised to the WHO world population; the road-death rate is the
+      WHO's model of registered deaths corrected for under-reporting. Both
+      end in 2023. Drawn in security slots 2 and 3, alone. They replace
+      SingStat's crude register rates over everyone present
+      (security/security.csv), which differ in denominator and method and
+      are no longer drawn.
+
 macro:
   economy.csv:
     source: "Singapore Department of Statistics (SingStat) Table Builder — M015021 (GDP at current prices), M015951 (GDP in chained 2015 dollars), M015121 (per-capita GDP), M213751 (CPI, 2024 = 100), M182332 (unemployment, end-June, seasonally adjusted); comparators from IMF WEO (NGDP_RPCH) and World Bank (FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, NE.GDI.FTOT.ZS)"
@@ -196,8 +248,9 @@ credit:
       DIFFERENT country (the first probe returned Australia), so the fetcher
       asserts the country name in the payload's TITLE_TS before parsing. The
       national lending rate and the NPL ratio are MAS series and MAS is
-      unreachable (meta.pending), so those two credit panels have no staged
-      data.
+      unreachable (meta.pending), so the lending-rate panel has no staged
+      data; the NPL panel draws the IMF FSI ratio from common/wb_npl.csv
+      (2026-12-07).
 
 people:
   income.csv:
@@ -216,8 +269,10 @@ people:
       never spliced. Income includes employer CPF contributions and is
       EMPLOYMENT income: investment income and transfers are outside it.
       There is NO World Bank Gini for Singapore (SI.POV.GINI returns an empty
-      series, verified 2026-10-25), so this panel has no harmonised
-      comparison line. Singapore publishes no official poverty line and has
+      series, verified 2026-10-25; PIP answers 404 for SGP, 2026-12-07), so
+      the canonical Gini slot is pending and these coefficients are drawn
+      in the people LENS since 2026-12-07, not in the canonical slot. The
+      median income per household member is staged but no longer drawn. Singapore publishes no official poverty line and has
       no statutory minimum wage; both are findings about the country, recorded
       in DATA_NOTES.md, not gaps in this lane.
 
@@ -229,7 +284,8 @@ world:
     refreshed_by: fetch/fetch_comparables.py and fetch/fetch_singstat.py
     notes: >-
       VERIFIED 2026-10-25: GDP 2024 US$572.88bn; GDP per person 2025
-      US$98,813.98; reserves 2025 US$432.11bn; HDI 2023 = 0.946 (HDR 2025,
+      US$98,813.98 (since 2026-12-07 on the headline strip only — the
+      economy plate draws the IMF's PPP figure, common/imf_ppp.csv); reserves 2025 US$432.11bn; HDI 2023 = 0.946 (HDR 2025,
       one vintage throughout — the HDR recomputes its whole back-series, so a
       mixed vintage would be a splice). The SGD reserves line (SingStat
       M700031, December observation: S$526.3bn at end-2025, S$553.6bn by
@@ -283,6 +339,11 @@ security:
       decline, and it must never be described as one. M890891 starts in 2011,
       so the national homicide line does; earlier years are blank, not zero.
       No UNODC homicide figure exists for Singapore after 2023 on this route.
+      Since 2026-12-07 the suicide and road-death columns (national and
+      the World Bank's WHO copies) are NOT DRAWN: security slots 2 and 3
+      carry the WHO's own GHO estimates from common/who_gho.csv. The
+      murder, robbery, housebreaking and serious-hurt columns are still
+      drawn.
 
 mortality:
   mortality.csv:
@@ -339,9 +400,10 @@ meta:
         which is exactly the failure mode SOURCING_A_COUNTRY.md §5 warns
         about, so nothing from this host is parsed or cached. This is an
         access condition on the discovery network, not evidence that the data
-        are unpublished. Blocks: the household lending rate and the
-        non-performing-loan ratio (credit slots 2 and 3), MAS core inflation,
-        and the S$NEER policy band itself. Retry is one fetch from an
+        are unpublished. Blocks: the household lending rate (credit slot 2),
+        MAS core inflation, and the S$NEER policy band itself. MAS's own
+        non-performing-loan ratio is blocked too, but credit slot 3 now
+        draws the IMF FSI ratio (common/wb_npl.csv, 2008-2019). Retry is one fetch from an
         unblocked network.
     - name: A policy interest rate (markets slot 1)
       publisher: none — the instrument does not exist
@@ -454,10 +516,11 @@ meta:
         Probed 2026-10-25: the indicator returns an EMPTY series for Singapore
         — the World Bank's poverty and inequality database has no Singapore
         row at all, and PIP does not cover it either. This is a coverage gap
-        in the harmonised layer, not an access failure, and it means the Gini
-        panel has no international comparison line. The national series
-        (SingStat M810361) is the only one and is drawn alone, which the plate
-        must say.
+        in the harmonised layer, not an access failure. Re-checked 2026-12-07:
+        the PIP API answers 404 for SGP at the pinned release, so the
+        canonical Gini slot (the PIP coefficient) is pending. The national
+        series (SingStat M810361) is a different measure and is drawn in the
+        people lens, not substituted.
     - name: Poverty at the common line (people slot 2)
       publisher: none — not covered by the World Bank PIP; Singapore publishes no official poverty line
       url: https://api.worldbank.org/pip/v1/pip?country=SGP&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
@@ -479,13 +542,16 @@ meta:
       url: ''
       official: true
       notes: >-
-        NOT A GAP AND NOT AN ACCESS FAILURE. Singapore has no national minimum
-        wage. It uses the Progressive Wage Model — sectoral wage floors set
-        administratively for cleaning, security, landscaping and lift
-        maintenance, plus the Local Qualifying Salary threshold that governs
-        work-pass quotas. Neither is a national minimum wage and neither is
-        converted into one here; the panel says exactly this, as the spine
-        requires for countries without the instrument.
+        NOT A GAP AND NOT AN ACCESS FAILURE (re-checked 2026-12-07, when the
+        slot became "minimum wage at PPP"). Singapore has no national minimum
+        wage. It uses the Progressive Wage Model — mandatory wage floors set
+        by sector and occupation (cleaning, security, landscaping, lift and
+        escalator maintenance, retail, food services, waste management,
+        administrators and drivers, among others) — plus the Local
+        Qualifying Salary threshold that governs work-pass quotas. Neither is
+        a national minimum wage and neither is converted into one at the IMF
+        PPP rate; the panel says exactly this, as the spine requires for
+        countries without the instrument.
     - name: General Government Finance, cash-basis receipts/payments (M130601)
       publisher: Singapore Department of Statistics
       url: https://tablebuilder.singstat.gov.sg/api/table/tabledata/M130601

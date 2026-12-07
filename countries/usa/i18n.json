@@ -1001,23 +1001,14 @@
  "Source: OMB Historical Tables 3.2, outlays by function and subfunction (FY2027 edition). Dashed segments are OMB estimates, not actuals.": {
   "pt": "Fonte: OMB Historical Tables 3.2, gastos por função e subfunção (edição AF2027). Os trechos tracejados são estimativas do OMB, não realizados."
  },
- "Sources: BEA, NIPA tables 1.1.1 and 7.1 · World Bank, NY.GDP.PCAP.CD · BLS, CPI-U and the Current Population Survey": {
-  "pt": "Fontes: BEA, tabelas NIPA 1.1.1 e 7.1 · Banco Mundial, NY.GDP.PCAP.CD · BLS, CPI-U e Current Population Survey"
- },
  "Sources: BEA, NIPA tables 1.1.5 and 4.1 · Census Bureau, trade in goods by country": {
   "pt": "Fontes: BEA, tabelas NIPA 1.1.5 e 4.1 · Census Bureau, comércio de bens por país"
- },
- "Sources: BIS total credit statistics · Federal Reserve Bank of New York, Household Debt and Credit · Freddie Mac PMMS · Federal Reserve G.19": {
-  "pt": "Fontes: BIS, estatísticas de crédito total · Federal Reserve Bank of New York, Household Debt and Credit · Freddie Mac PMMS · Federal Reserve G.19"
  },
  "Sources: Bureau of Economic Analysis, NIPA table 4.1 (goods and services, balance-of-payments basis) · Census Bureau, country trade balances (goods, customs basis)": {
   "pt": "Fontes: Bureau of Economic Analysis, tabela NIPA 4.1 (bens e serviços, base de balanço de pagamentos) · Census Bureau, saldos comerciais por país (bens, base aduaneira)"
  },
  "Sources: Bureau of Economic Analysis, NIPA tables 1.1.1, 1.1.5 and 7.1 · Bureau of Labor Statistics, CPI-U and Current Population Survey": {
   "pt": "Fontes: Bureau of Economic Analysis, tabelas NIPA 1.1.1, 1.1.5 e 7.1 · Bureau of Labor Statistics, CPI-U e Current Population Survey"
- },
- "Sources: CDC WONDER and NCHS provisional injury and overdose counts · NHTSA FARS · UNODC and WHO via the World Bank · Census Bureau population": {
-  "pt": "Fontes: CDC WONDER e contagens provisórias de lesões e overdoses do NCHS · NHTSA FARS · UNODC e OMS via Banco Mundial · população do Census Bureau"
  },
  "Sources: CDC WONDER and NCHS provisional mortality · World Bank, World Development Indicators (NCHS) · Census Bureau population": {
   "pt": "Fontes: CDC WONDER e mortalidade provisória do NCHS · Banco Mundial, World Development Indicators (NCHS) · população do Census Bureau"
@@ -1030,9 +1021,6 @@
  },
  "Sources: Census Bureau population estimates, vintages 2019 and 2025 · Census Bureau 2023 National Population Projections, middle series": {
   "pt": "Fontes: estimativas populacionais do Census Bureau, safras 2019 e 2025 · Projeções Nacionais de População 2023 do Census Bureau, série intermediária"
- },
- "Sources: Census Bureau, CPS ASEC (tables H-4 and P60) · World Bank, Poverty and Inequality Platform · Department of Labor · BLS CPI-U": {
-  "pt": "Fontes: Census Bureau, CPS ASEC (tabelas H-4 e P60) · Banco Mundial, Poverty and Inequality Platform · Departamento do Trabalho · BLS CPI-U"
  },
  "Sources: Census Bureau, Current Population Survey ASEC — table H-8 and the P60 poverty report · Department of Labor, Wage and Hour Division · deflated with BLS CPI-U": {
   "pt": "Fontes: Census Bureau, Current Population Survey ASEC — tabela H-8 e o relatório de pobreza P60 · Department of Labor, Wage and Hour Division · deflacionado pelo CPI-U do BLS"
@@ -1421,34 +1409,160 @@
  "— a reporting change, not a change in borrowers": {
   "pt": "— mudança no registro, não nos devedores"
  },
- "% of foreign-born": {"pt": "% dos nascidos no exterior"},
- "ACS B05002; birthplace and citizenship are different cuts.": {"pt": "ACS B05002; nascimento e cidadania são recortes diferentes."},
- "Census PEP, per 1,000": {"pt": "PEP do Census, por mil"},
- "Census net migration and ACS birthplace and citizenship stocks": {"pt": "Migração líquida do Census e estoques do ACS por nascimento e cidadania"},
- "Census publishes the adjusted net component, but not its": {"pt": "O Census publica o componente líquido ajustado, mas não seus"},
- "Foreign-born and noncitizen share": {"pt": "Proporção nascida no exterior e de não cidadãos"},
- "Gross PEP immigration and emigration — unpublished": {"pt": "Imigração e emigração brutas do PEP — não publicadas"},
- "Lens: citizenship within the foreign-born stock": {"pt": "Lente: cidadania dentro do estoque nascido no exterior"},
- "Migration, without mixing unlike measures": {"pt": "Migração, sem misturar medidas diferentes"},
- "Net international migration — Census PEP": {"pt": "Migração internacional líquida — PEP do Census"},
- "Sources: Census Bureau, Population Estimates Program · Census Bureau, ACS 1-year table B05002": {"pt": "Fontes: Census Bureau, Population Estimates Program · Census Bureau, tabela anual ACS B05002"},
- "data pending — run fetchers / add CSV": {"pt": "dados pendentes — executar coletores / adicionar CSV"},
- "foreign-born": {"pt": "nascidos no exterior"},
- "gross components separately. DHS events are not substitutes.": {"pt": "componentes brutos separadamente. Eventos do DHS não são substitutos."},
- "naturalized US citizens": {"pt": "cidadãos dos EUA naturalizados"},
- "noncitizen": {"pt": "não cidadãos"},
- "not US citizens": {"pt": "não cidadãos dos EUA"},
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
- "income surveys": {"pt": "pesquisas de renda"},
- "consumption surveys": {"pt": "pesquisas de consumo"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas"},
- "Lens — poverty on the Census definitions": {"pt": "Lente — pobreza pelas definições do Census"},
- "OPM, under 18": {"pt": "OPM, menores de 18 anos"},
- "SPM, under 18": {"pt": "SPM, menores de 18 anos"},
- "official measure (OPM), all people": {"pt": "medida oficial (OPM), todas as pessoas"},
- "supplemental measure (SPM), all people": {"pt": "medida suplementar (SPM), todas as pessoas"}
+ "% of foreign-born": {
+  "pt": "% dos nascidos no exterior"
+ },
+ "ACS B05002; birthplace and citizenship are different cuts.": {
+  "pt": "ACS B05002; nascimento e cidadania são recortes diferentes."
+ },
+ "Census PEP, per 1,000": {
+  "pt": "PEP do Census, por mil"
+ },
+ "Census net migration and ACS birthplace and citizenship stocks": {
+  "pt": "Migração líquida do Census e estoques do ACS por nascimento e cidadania"
+ },
+ "Census publishes the adjusted net component, but not its": {
+  "pt": "O Census publica o componente líquido ajustado, mas não seus"
+ },
+ "Foreign-born and noncitizen share": {
+  "pt": "Proporção nascida no exterior e de não cidadãos"
+ },
+ "Gross PEP immigration and emigration — unpublished": {
+  "pt": "Imigração e emigração brutas do PEP — não publicadas"
+ },
+ "Lens: citizenship within the foreign-born stock": {
+  "pt": "Lente: cidadania dentro do estoque nascido no exterior"
+ },
+ "Migration, without mixing unlike measures": {
+  "pt": "Migração, sem misturar medidas diferentes"
+ },
+ "Net international migration — Census PEP": {
+  "pt": "Migração internacional líquida — PEP do Census"
+ },
+ "Sources: Census Bureau, Population Estimates Program · Census Bureau, ACS 1-year table B05002": {
+  "pt": "Fontes: Census Bureau, Population Estimates Program · Census Bureau, tabela anual ACS B05002"
+ },
+ "data not available": {
+  "pt": "dados indisponíveis"
+ },
+ "foreign-born": {
+  "pt": "nascidos no exterior"
+ },
+ "gross components separately. DHS events are not substitutes.": {
+  "pt": "componentes brutos separadamente. Eventos do DHS não são substitutos."
+ },
+ "naturalized US citizens": {
+  "pt": "cidadãos dos EUA naturalizados"
+ },
+ "noncitizen": {
+  "pt": "não cidadãos"
+ },
+ "not US citizens": {
+  "pt": "não cidadãos dos EUA"
+ },
+ "Poverty at a common line": {
+  "pt": "Pobreza por uma linha comum"
+ },
+ "below US$15 a day (common line)": {
+  "pt": "abaixo de US$ 15 por dia (linha comum)"
+ },
+ "below US$8.30 a day (World Bank)": {
+  "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)"
+ },
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+  "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "income surveys": {
+  "pt": "pesquisas de renda"
+ },
+ "consumption surveys": {
+  "pt": "pesquisas de consumo"
+ },
+ "income and consumption surveys": {
+  "pt": "pesquisas de renda e de consumo"
+ },
+ "income surveys, urban areas only": {
+  "pt": "pesquisas de renda, só áreas urbanas"
+ },
+ "Lens — poverty on the Census definitions": {
+  "pt": "Lente — pobreza pelas definições do Census"
+ },
+ "OPM, under 18": {
+  "pt": "OPM, menores de 18 anos"
+ },
+ "SPM, under 18": {
+  "pt": "SPM, menores de 18 anos"
+ },
+ "official measure (OPM), all people": {
+  "pt": "medida oficial (OPM), todas as pessoas"
+ },
+ "supplemental measure (SPM), all people": {
+  "pt": "medida suplementar (SPM), todas as pessoas"
+ },
+ "GDP per person at PPP": {
+  "pt": "PIB por pessoa em PPC"
+ },
+ "IMF FSI, non-performing loans": {
+  "pt": "FMI, FSI: empréstimos inadimplentes"
+ },
+ "IMF WEO, GDP per person at PPP": {
+  "pt": "FMI, WEO: PIB por pessoa em PPC"
+ },
+ "Inequality, Gini index": {
+  "pt": "Desigualdade, índice de Gini"
+ },
+ "Minimum wage at PPP": {
+  "pt": "Salário mínimo em PPC"
+ },
+ "Non-performing loans": {
+  "pt": "Empréstimos inadimplentes"
+ },
+ "Suicide rate, age-standardised": {
+  "pt": "Taxa de suicídio, padronizada por idade"
+ },
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS"
+ },
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro"
+ },
+ "WHO estimate": {
+  "pt": "estimativa da OMS"
+ },
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+  "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "World Bank PIP, Gini": {
+  "pt": "Banco Mundial, PIP: Gini"
+ },
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+  "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio"
+ },
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+  "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial"
+ },
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+  "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI"
+ },
+ "international $ per month": {
+  "pt": "dólares internacionais por mês"
+ },
+ "international $, current PPP": {
+  "pt": "dólares internacionais, PPC corrente"
+ },
+ "statutory minimum at PPP": {
+  "pt": "mínimo legal em PPC"
+ },
+ "Sources: BEA, NIPA tables 1.1.1 and 7.1 · IMF, World Economic Outlook (GDP per person at PPP) · BLS, CPI-U and the Current Population Survey": {
+  "pt": "Fontes: BEA, tabelas NIPA 1.1.1 e 7.1 · FMI, World Economic Outlook (PIB por pessoa em PPC) · BLS, CPI-U e Current Population Survey"
+ },
+ "Sources: BIS total credit statistics · Federal Reserve Bank of New York, Household Debt and Credit · Freddie Mac PMMS · Federal Reserve G.19 · IMF Financial Soundness Indicators via the World Bank": {
+  "pt": "Fontes: BIS, estatísticas de crédito total · Federal Reserve Bank of New York, Household Debt and Credit · Freddie Mac PMMS · Federal Reserve G.19 · Indicadores de Solidez Financeira do FMI, via Banco Mundial"
+ },
+ "Sources: CDC WONDER and NCHS provisional injury and overdose counts · UNODC via the World Bank · WHO Global Health Observatory · Census Bureau population": {
+  "pt": "Fontes: CDC WONDER e contagens provisórias de lesões e overdoses do NCHS · UNODC via Banco Mundial · Global Health Observatory da OMS · população do Census Bureau"
+ },
+ "Sources: World Bank, Poverty and Inequality Platform · Department of Labor · IMF, World Economic Outlook (PPP rate) · Census Bureau, CPS ASEC (P60)": {
+  "pt": "Fontes: Banco Mundial, Poverty and Inequality Platform · Departamento do Trabalho · FMI, World Economic Outlook (taxa de PPC) · Census Bureau, CPS ASEC (P60)"
+ }
 }

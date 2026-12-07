@@ -46,6 +46,15 @@ def cause(name: str) -> dict[int, float]:
             for r in rows("social/causes_of_death.csv") if r["cause"] == name}
 
 
+def common(name: str, title: str, key: str) -> dict[int, float]:
+    """{year: value} of a common-yardstick line (gid "<key>.common")."""
+    ax = plate(SLUG, name).panel(title).ax
+    lines = [ln for ln in ax.get_lines() if ln.get_gid() == f"{key}.common"]
+    assert lines, f"{key}: no common line drawn"
+    return {int(x): float(y) for ln in lines
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
 MID = col("social/population.csv", "population_jul")
 JAN = col("social/population.csv", "population")
 
@@ -227,12 +236,18 @@ def test_the_ibex_is_drawn_in_dollars_beside_the_sp500():
 
 
 # ------------------------------------------------------------- credit
-def test_the_npl_peak_is_december_2013():
+def test_npl_is_the_imf_fsi_ratio_alone():
+    """credit.npl draws the IMF FSI ratio (from 2012; 7.12% peak in 2013,
+    2.58% in 2025), not the Banco de España's doubtful-loan ratio, which
+    stays in credit/npl.csv (13.6% in December 2013)."""
     t = by_year("credit/npl.csv")
     assert float(t[2013]["npl_ratio"]) == pytest.approx(13.616, abs=0.01)
-    panel = plate(SLUG, "plate_credit").panel("Doubtful loans")
-    assert any("13.6%" in s for s in panel.texts())
-    assert any("computed here" in s for s in panel.texts())
+    pts = common("plate_credit", "Non-performing loans", "credit.npl")
+    assert pts == pytest.approx(col("common/wb_npl.csv", "npl_pct_of_loans"))
+    assert min(pts) == 2012 and pts[2025] == pytest.approx(2.58)
+    assert max(pts, key=pts.get) == 2013
+    ax = plate(SLUG, "plate_credit").panel("Non-performing loans").ax
+    assert not any("13.6%" in t.get_text() for t in ax.texts)
 
 
 def test_household_debt_two_measures():
@@ -248,22 +263,31 @@ def test_household_debt_two_measures():
 
 
 # ----------------------------------------------------------------- people
-def test_the_minimum_wage_is_twelve_month_euros_at_the_average_rate():
-    """SMI 2024: €1,134 x 14 / 12 = €1,323, times the 2024 average
-    US$ per euro (1.0824)."""
+def test_the_minimum_wage_is_a_years_pay_over_twelve_at_ppp():
+    """Eurostat's SMI is already on a twelve-month basis (BOE x 14 / 12:
+    2024 €1,134 -> €1,323), so it is the year's pay / 12 as it stands;
+    divided by the IMF PPPEX of the same year. 2025: 1,381 / 0.597 =
+    2,313.2. 2026 has no actual PPP rate and is not drawn."""
     w = col("social/minimum_wage.csv", "eur_month_jul")
-    fx = col("markets/eurusd.csv", "avg")
-    assert w[2024] == 1323
-    panel = plate(SLUG, "plate_people").panel("Minimum wage")
-    pts = {x: y for ln in panel.data_lines()
-           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
-    assert pts[2024] == pytest.approx(1323 * 1.0824, abs=0.01)
-    assert pts[2024] == pytest.approx(w[2024] * fx[2024])
+    ppp = col("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    assert w[2024] == pytest.approx(1134 * 14 / 12, abs=0.5)
+    pts = common("plate_people", "Minimum wage", "people.minimum_wage")
+    assert pts[2025] == pytest.approx(w[2025] * 12 / 12 / ppp[2025])
+    assert pts[2025] == pytest.approx(2313.2, abs=0.1)
+    assert pts[2006] == pytest.approx(631 / 0.689)
+    assert max(pts) == 2025 and 2026 not in pts
+    assert max(pts.values()) < 3000      # the shared scale's ceiling
 
 
-def test_the_gini_axis_is_not_inverted():
-    panel = plate(SLUG, "plate_people").panel("Gini")
-    lo, hi = panel.ylim()
+def test_the_gini_is_pips_alone():
+    """people.gini draws PIP's Gini (33.4 in 2023) in PIP's two spells;
+    Eurostat's EU-SILC coefficient is no longer drawn."""
+    pts = common("plate_people", "Gini", "people.gini")
+    assert pts == pytest.approx(col("social/poverty_pip.csv", "gini"))
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(33.4)
+    ax = plate(SLUG, "plate_people").panel("Gini").ax
+    assert not any("Eurostat" in ln.get_label() for ln in ax.get_lines())
+    lo, hi = ax.get_ylim()
     assert lo < hi
 
 
@@ -347,14 +371,36 @@ def test_road_and_suicide_rates_and_the_crossing():
         assert sui[y] > hom[y] and road[y] > hom[y], y
     assert road[2007] > sui[2007] and sui[2008] > road[2008]
     p = plate(SLUG, "plate_security")
-    r = p.panel("Road traffic deaths").points("INE death certificates")
+    lens = p.panel("INE's death certificates")
+    r = lens.points("Road traffic")
     assert r[2006.0] == pytest.approx(road[2006] / MID[2006] * 1e5,
                                       rel=1e-9)
-    s = p.panel("Suicide rate").points("INE death certificates, crude")
+    s = lens.points("Suicide")
     assert s[2024.0] == pytest.approx(sui[2024] / MID[2024] * 1e5, rel=1e-9)
-    lens = p.panel("side by side")
     assert any("2008: suicide passes road deaths" in t for t in lens.texts())
     assert any("HTTP 200" in t for t in lens.texts())
+
+
+def test_suicide_and_road_slots_are_the_who_estimates_alone():
+    who = "common/who_gho.csv"
+    s = common("plate_security", "Suicide rate", "security.suicide")
+    r = common("plate_security", "Road traffic deaths",
+               "security.road_deaths")
+    assert s == pytest.approx(col(who, "suicide_age_std_per_100k"))
+    assert r == pytest.approx(col(who, "road_deaths_per_100k"))
+    assert (s[2023], r[2023], r[2006]) == pytest.approx((7.1, 3.9, 9.5))
+    p = plate(SLUG, "plate_security")
+    for title in ("Suicide rate", "Road traffic deaths"):
+        labels = [ln.get_label() for ln in p.panel(title).ax.get_lines()
+                  if not ln.get_label().startswith("_")]
+        assert len(labels) == 1, labels
+
+
+def test_gdp_per_person_is_the_imf_ppp_series():
+    pts = common("plate_economy", "GDP per person", "economy.gdp_per_person")
+    assert pts == pytest.approx(col("common/imf_ppp.csv",
+                                    "gdp_per_person_ppp_intl"))
+    assert max(pts) == 2025 and pts[2025] == 57282
 
 
 # ------------------------------------------------------------- mortality

@@ -121,7 +121,8 @@ SPINE: dict[str, tuple[Slot, ...]] = {
     "economy": (
         _c("economy.growth", "Real GDP growth", "% per year",
            (-35, 18), BOTH, zero=True),
-        _c("economy.gdp_per_person", "GDP per person", "US$, current",
+        _c("economy.gdp_per_person", "GDP per person at PPP",
+           "international $, current PPP",
            (500, 200_000), NONE, LOG, _LADDER_GDP_PC),
         _c("economy.inflation", "Consumer price inflation", "% per year",
            (-5, 225), UP, zero=True),
@@ -134,7 +135,8 @@ SPINE: dict[str, tuple[Slot, ...]] = {
         _c("fiscal.balance", "Overall and primary balance", "% of GDP",
            (-35, 10), BOTH, zero=True),
         _c("fiscal.debt", "Gross debt", "% of GDP", (0, 300), UP),
-        _c("fiscal.interest", "Interest paid", "% of GDP", (0, 10), UP),
+        _c("fiscal.interest", "Interest paid", "% of GDP", (-2, 10), BOTH,
+           zero=True),
     ),
     "spending": (
         _c("spending.by_function", "Spending by function, stacked",
@@ -176,11 +178,12 @@ SPINE: dict[str, tuple[Slot, ...]] = {
         _lens("credit.lens"),
     ),
     "people": (
-        _c("people.gini", "Income inequality, Gini", "Gini, 0–100",
+        _c("people.gini", "Inequality, Gini index", "Gini, 0–100",
            (20, 60)),
         _c("people.poverty", "Poverty at a common line", "% of people",
            (0, 100)),
-        _c("people.minimum_wage", "Minimum wage", "US$ per month",
+        _c("people.minimum_wage", "Minimum wage at PPP",
+           "international $ per month",
            (0, 3_000), UP),
         _lens("people.lens"),
     ),
@@ -207,7 +210,8 @@ SPINE: dict[str, tuple[Slot, ...]] = {
     "security": (
         _c("security.homicide", "Homicide rate", "per 100,000", (0.05, 100),
            NONE, LOG, _LADDER_HOMICIDE),
-        _c("security.suicide", "Suicide rate", "per 100,000", (0, 45)),
+        _c("security.suicide", "Suicide rate, age-standardised",
+           "per 100,000", (0, 45)),
         _c("security.road_deaths", "Road traffic deaths", "per 100,000",
            (0, 40)),
         _lens("security.lens"),
@@ -277,6 +281,75 @@ POVERTY_STRINGS = (POVERTY_TITLE, POVERTY_LABEL, POVERTY_LABEL_UMIC,
                    POVERTY_NOTE, *POVERTY_WELFARE.values())
 
 
+# ---------------------------------------------------- the common yardsticks
+# Six more canonical slots are read from ONE harmonised publisher for every
+# country, for the same reason as poverty: each country's own series of
+# that name is built on a different definition, so two national lines on
+# one scale do not compare (PLATE_SPINE.md, "Common yardsticks"). The slot
+# carries only the common line, drawn by core.plotting.common_line (or
+# common_gini); a national series of the same name belongs in the topic's
+# lens or stays in its CSV. A country the publisher does not cover keeps
+# the slot ctx.pending; no national series stands in for the yardstick.
+# Every country stages the inputs under data/common/ with fetchers copied
+# from countries/argentina/fetch/ (PLATE_SPINE.md lists which feeds which).
+
+@dataclass(frozen=True)
+class Common:
+    """One slot's common yardstick: who publishes it and how it is labelled."""
+    key: str
+    #: the legend label of the common line
+    label: str
+    #: the source line drawn in the panel
+    note: str
+
+
+#: The IMF World Economic Outlook database the PPP inputs are read from.
+#: DataMapper serves the latest WEO only; the fetchers record the month.
+IMF_WEO = "WEO October 2026"
+#: Years after this are IMF staff projections, never drawn.
+IMF_LAST_ACTUAL = 2025
+
+COMMON: dict[str, Common] = {c.key: c for c in (
+    Common("economy.gdp_per_person",
+           "IMF WEO, GDP per person at PPP",
+           "current international dollars, converted at purchasing-power "
+           "parity:\nwhat the output buys at home, not at the exchange rate"),
+    Common("people.gini",
+           "World Bank PIP, Gini",
+           "World Bank PIP · per person\n"
+           "markers are survey years; a break is a change of survey"),
+    Common("people.minimum_wage",
+           "statutory minimum at PPP",
+           "full-time adult rate, a year's statutory pay ÷ 12"
+           "\nconverted at the IMF WEO purchasing-power parity"),
+    Common("credit.npl",
+           "IMF FSI, non-performing loans",
+           "deposit takers, 90 days past due or unlikely to be repaid\n"
+           "IMF Financial Soundness Indicators, via the World Bank"),
+    Common("security.suicide",
+           "WHO, age-standardised",
+           "WHO Global Health Estimates · both sexes\n"
+           "age-standardised to the WHO world population"),
+    Common("security.road_deaths",
+           "WHO estimate",
+           "WHO Global Health Estimates · both sexes\n"
+           "registered deaths corrected for under-reporting"),
+)}
+COMMON_STRINGS = tuple(
+    s for c in COMMON.values() for s in (c.label, c.note))
+
+
+def to_ppp(lcu: dict, lcu_per_intl: dict) -> dict:
+    """A local-currency series in international dollars, year by year.
+
+    Divides each year's value by that year's PPP conversion rate (local
+    currency per international dollar). A year missing from either side
+    is left out, never filled.
+    """
+    return {y: v / lcu_per_intl[y] for y, v in lcu.items()
+            if y in lcu_per_intl and lcu_per_intl[y]}
+
+
 #: Every slot by key.
 SLOTS: dict[str, Slot] = {s.key: s for slots in SPINE.values() for s in slots}
 TOPICS = frozenset(SPINE)
@@ -322,6 +395,8 @@ def strings() -> list[str]:
     """
     out = {s.unit for s in SLOTS.values() if s.unit}
     out.update(POVERTY_STRINGS)
+    out.update(COMMON_STRINGS)
+    out.update(SLOTS[k].indicator for k in COMMON)
     return sorted(out)
 
 

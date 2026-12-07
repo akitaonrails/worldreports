@@ -63,7 +63,10 @@ world:
       GDP per person (US$, current) and total reserves including gold
       (year-end, US$ billion). 2006-2025. Nominal dollars only: the real
       story is the growth panel and the two are never mixed. 2025 GDP
-      US$1,798bn and reserves US$72.6bn.
+      US$1,798bn and reserves US$72.6bn. Since 2026-12-07 GDP per person
+      in US$ is no longer drawn on the economy plate (the slot is the IMF
+      PPP common yardstick, common/imf_ppp.csv); it feeds the headline
+      strip and the world card only.
   hdi.csv:
     source: "UNDP Human Development Report 2025 — composite indices, complete time series"
     url: "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
@@ -90,7 +93,7 @@ world:
 
 fiscal:
   fiscal.csv:
-    source: "IMF Fiscal Monitor (SDMX IMF.FAD, dataflow FM 5.0.0) general government; interest derived from World Bank GC.XPN.INTP.RV.ZS; national line from ABS GFS 5512.0"
+    source: "IMF Fiscal Monitor (SDMX IMF.FAD, dataflow FM 5.0.0) general government; an undrawn interest column derived from World Bank GC.XPN.INTP.RV.ZS; national line from ABS GFS 5512.0"
     url: "https://api.imf.org/external/sdmx/2.1/data/IMF.FAD,FM,5.0.0/AUS?startPeriod=2000"
     official: true
     refreshed_by: fetch/fetch_comparables.py
@@ -103,15 +106,42 @@ fiscal:
       primary balance, gross debt (all % of GDP, general government).
       expenditure includes net acquisition of non-fixed assets, which is
       why it sits about 2.4 points above the ABS "expenses" row for
-      FY2024/25 — a definition, not an error. Interest_pct_gdp is a
+      FY2024/25 — a definition, not an error. interest_pct_gdp is a
       DERIVATION: (interest / revenue) from the World Bank times
-      (revenue / GDP) from the Fund, 2006-2022, because neither publisher
-      gives interest/GDP directly and the Fund's key-indicator set has no
-      interest line. From 2015-16 the ABS GFS interest row
-      (gfs_interest_pct_gdp) is drawn beside it, on its own basis; the two
+      (revenue / GDP) from the Fund, 2006-2022. NO LONGER DRAWN since
+      2026-12-07: it multiplies a World Bank ratio of uncertain (likely
+      central-government) perimeter by a general-government ratio, a
+      mixed-perimeter product. The column is kept for the record; the
+      fiscal.interest slot now draws the IMF general-government net
+      interest in net_interest.csv. From 2015-16 the ABS GFS interest row
+      (gfs_interest_pct_gdp, gross interest expense, all levels of
+      government) is drawn beside it as a labelled second line; the two
       are never spliced. The national GFS columns are blank before
       FY2015/16 because the ABS annual publication's current vintage
       starts there.
+  net_interest.csv:
+    source: "IMF Fiscal Monitor via DataMapper (October 2026 vintage) — GGXONLB_G01_GDP_PT (primary net lending/borrowing) and GGXCNL_G01_GDP_PT (net lending/borrowing), general government, Australia; net interest derived as their difference"
+    url: "https://www.imf.org/external/datamapper/api/v1/GGXONLB_G01_GDP_PT/AUS"
+    official: true
+    refreshed_by: fetch/fetch_imf_fiscal.py
+    notes: >-
+      VERIFIED 2026-12-07. FISCAL YEARS ending in the `year` column
+      (2025 = FY2024/25), the same label as fiscal.csv: both inputs equal
+      fiscal.csv's IMF FM SDMX balance columns to the rounding.
+      net_interest_pct_gdp = primary balance − overall balance, % of GDP,
+      computed by the fetcher from DataMapper's unrounded values within one
+      vintage (the same derivation Brazil, Israel and China draw). It is
+      NET interest — paid minus received — not gross interest paid: it is
+      negative in FY2005/06 (−0.30), FY2006/07 (−0.19) and FY2007/08
+      (−0.03), when the general government received more interest than it
+      paid, and 0.95% of GDP in FY2024/25. Second input URL
+      https://www.imf.org/external/datamapper/api/v1/GGXCNL_G01_GDP_PT/AUS.
+      Years after core/spine.py IMF_LAST_ACTUAL (2025) are staff
+      projections and are not written. The fetcher validates a JSON content
+      type, every year 2006-2025 for both inputs, known input values
+      (FY2024/25 −1.94 and −2.89) and known results (FY2024/25 0.95,
+      FY2005/06 −0.30); it writes net_interest_from_imf.csv and
+      net_interest.csv is the reviewed promotion (identical on 2026-12-07).
 
 spending:
   cofog.csv:
@@ -272,8 +302,10 @@ credit:
       1.1% at December 2025), which is the wider definition APRA adopted
       in 2022 — it adds facilities 90+ days past due that the old measure
       did not count. The step between the two is a definition, not a
-      deterioration, and the plate draws it as a break. December quarter,
-      all ADIs, consolidated group.
+      deterioration. December quarter, all ADIs, consolidated group.
+      NOT DRAWN since 2026-12-07: the credit.npl slot is the common
+      yardstick, the IMF FSI ratio (common/wb_npl.csv). Kept as the
+      national evidence.
 
 people:
   gini.csv:
@@ -292,6 +324,9 @@ people:
       World Bank column is the harmonised series for the years it exists
       (2008-2020, 33.7-35.4) and is drawn beside the national line, never
       spliced: it is a different income concept and a different vintage.
+      NOT DRAWN since 2026-12-07: the people.gini slot is the common
+      yardstick, PIP's Gini on the poverty panel's survey rows
+      (poverty_pip.csv, gini column). Kept as the national evidence.
   poverty_pip.csv:
     source: "World Bank Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD — headcount below US$15 and US$8.30 a day per person, 2021 PPP, AUS national"
     url: "https://api.worldbank.org/pip/v1/pip?country=AUS&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
@@ -310,9 +345,12 @@ people:
       income-based, national coverage, reporting level "national", one
       comparability spell. Survey years only, 2008, 2010, 2014, 2016, 2018
       and 2020; missing years stay missing. Known value: 2.6% below US$15
-      and 1.5% below US$8.30 in 2020. A redistributor's computation on the
-      national microdata, so official: false. Sidecar
-      poverty_pip_from_wb.csv, promoted after review.
+      and 1.5% below US$8.30 in 2020. The gini column is PIP's Gini index
+      (× 100, per person, income) on the same survey rows, drawn in the
+      people.gini slot as the common yardstick since 2026-12-07: 35.4 in
+      2008, 33.8 in 2020. A redistributor's computation on the national
+      microdata, so official: false. Sidecar poverty_pip_from_wb.csv,
+      promoted after review.
   poverty.csv:
     source: "World Bank WDI — SI.POV.UMIC (poverty headcount at $8.30 a day, 2021 PPP); the column was misnamed poverty_4_20_usd"
     url: "https://api.worldbank.org/v2/country/AUS/indicator/SI.POV.UMIC?format=json&per_page=200&date=2000:2026"
@@ -336,9 +374,17 @@ people:
       Commission sets each 1 July, AUD per week as the OECD records it
       (2025: A$931.95), converted to AUD per month (×52/12) and to US$
       per month at the annual-average exchange rate (currency.csv), the
-      spine's unit. 2025: A$4,038 a month = US$2,602. Australia has no
+      former unit. 2025: A$4,038 a month = US$2,602. Australia has no
       state-level variation in the federal minimum, but award rates by
-      industry differ and are not this series.
+      industry differ and are not this series. The OECD value is the
+      CALENDAR-YEAR AVERAGE of the two FWC rates in force (each takes
+      effect 1 July): 2025 = (915.90 + 948.00) / 2 = 931.95; 2024 =
+      (882.80 + 915.90) / 2 = 899.35; the weekly rate is for the 38-hour
+      ordinary week. Since 2026-12-07 the people.minimum_wage slot draws
+      minimum_wage_aud_week × 52 / 12 (no statutory extra salaries)
+      divided by the IMF PPPEX (common/imf_ppp.csv): 2,828 international $
+      a month in 2025. The US$ column is no longer drawn; the A$ weekly
+      series is the people lens.
 
 demography:
   population.csv:
@@ -409,12 +455,17 @@ security:
       Causes of Death tables starts only in 2015 and is a different,
       unstandardised cut. road_deaths_per_100k is BITRE's fatality count
       over the ABS ERP (2006-2022; 2022: 1,180 deaths, 4.54 per 100,000),
-      both from the ARDD; 2023-25 are pending (meta.pending).
+      both from the ARDD; 2023-25 are pending (meta.pending). Since
+      2026-12-07 neither suicide_per_100k nor road_deaths_per_100k is
+      drawn: the security.suicide and security.road_deaths slots read the
+      common yardstick file common/who_gho.csv (WHO MH_12 is the same
+      series as suicide_per_100k; WHO RS_198 is a modelled estimate, a
+      different measure from BITRE's count).
       homicide_victims and road_deaths are those publishers' COUNTS, the
       numerators the rates were computed from (562 victims in 2006, 435 in
       2025; 1,598 road deaths in 2006, 1,180 in 2022). The security lens
       draws them because a count and a rate answer different questions;
-      the canonical panels keep the rates.
+      the canonical panels draw the WHO rates.
 mortality:
   mortality.csv:
     source: "Derived from ABS Deaths, Australia (DEATHS_SUMMARY) and Causes of Death, Australia 2024 (cat. 3303.0, Table 1.2)"
@@ -450,6 +501,52 @@ migration:
       next 16 months, so the series can fall while arrivals rise. The
       permanent Migration Program (Home Affairs) is a different object and
       is not drawn — meta.pending.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, A$ per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/AUS"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py
+    notes: >-
+      VERIFIED 2026-12-07. Common yardstick (PLATE_SPINE.md, "Common
+      yardsticks"). Second endpoint
+      https://www.imf.org/external/datamapper/api/v1/PPPEX/AUS. Calendar
+      years 2006-2025; WEO projections after spine.IMF_LAST_ACTUAL (2025)
+      are dropped, so 2025 can be an IMF estimate. gdp_per_person_ppp_intl
+      draws economy.gdp_per_person (37,010 in 2006, 72,108 in 2025);
+      ppp_lcu_per_intl converts the minimum wage to international $
+      (1.365 in 2006, 1.428 in 2025). DataMapper rounds to three
+      decimals. Sidecar imf_ppp_from_imf.csv, promoted after review.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)"
+    url: "https://api.worldbank.org/v2/country/AUS/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py
+    notes: >-
+      VERIFIED 2026-12-07. Common yardstick for credit.npl: loans 90 days
+      or more past due or unlikely to be repaid, % of gross loans, deposit
+      takers, on the IMF FSI Guide's definition, annual, 2006-2025. Known
+      value 0.96% in 2019; 0.57% in 2006, a 2.15% peak in 2010, 1.00% in
+      2025. Not the same definition as APRA's impaired or non-performing
+      ratios (credit/npl.csv), which are no longer drawn. Sidecar
+      wb_npl_from_wb.csv, promoted after review.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory OData API: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'AUS'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py
+    notes: >-
+      VERIFIED 2026-12-07. Common yardsticks for security.suicide and
+      security.road_deaths; RS_198 from the same API with the same filter.
+      2006-2023, the last year the WHO publishes; 2024-25 stay blank.
+      Suicide is age-standardised to the WHO world population (known value
+      13.2 in 2019; 12.6 in 2023, identical to security.csv
+      suicide_per_100k). Road deaths are the WHO's estimate, registered
+      deaths corrected for under-reporting (known value 5.1 in 2019; 8.1
+      in 2006, 4.9 in 2023), a different measure from BITRE's police count
+      (security.csv), which is not substituted or spliced. Sidecar
+      who_gho_from_who.csv, promoted after review.
 
 meta:
   pending:
@@ -489,7 +586,7 @@ meta:
         have to be a different concept (the IFS average bank rate) spliced
         onto nothing, and the credit plate is better with three panels than
         with a mislabelled one.
-    - name: Road deaths 2023-2025
+    - name: Road deaths 2023-2025 (BITRE count) and 2024-2025 (WHO rate)
       publisher: Bureau of Infrastructure and Transport Research Economics (BITRE)
       url: https://www.bitre.gov.au/statistics/safety
       official: true
@@ -501,9 +598,10 @@ meta:
         but its newest resource is "ARDD Fatalities October 2023", so the
         mirror carries complete calendar years to 2022 and a partial 2023
         (1,042 records to October), which is dropped. The monthly bulletin
-        PDFs are not machine-readable series. Consequence: the panel ends
-        in 2022 with a precise caption, rather than a WHO modelled estimate
-        spliced onto a national count.
+        PDFs are not machine-readable series. Consequence: the BITRE count
+        in the security lens ends in 2022. Since 2026-12-07 the canonical
+        rate is the WHO estimate (common/who_gho.csv), published to 2023;
+        the two are never spliced.
     - name: National poverty rate
       publisher: Australian Bureau of Statistics; World Bank; ACOSS/UNSW
       url: https://www.abs.gov.au/statistics/economy/finance/household-income-and-wealth-australia

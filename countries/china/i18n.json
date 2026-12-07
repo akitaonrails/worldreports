@@ -451,6 +451,10 @@
     "pt": "Fontes: Banco Mundial · FMI · BIS · PNUD · UN Comtrade · Transparência Internacional",
     "zh-Hans": "来源：世界银行 · IMF · BIS · UNDP · 联合国Comtrade · 透明国际"
   },
+  "Sources: World Bank · IMF · WHO · BIS · UNDP · UN Comtrade · Transparency International": {
+    "pt": "Fontes: Banco Mundial · FMI · OMS · BIS · PNUD · UN Comtrade · Transparência Internacional",
+    "zh-Hans": "来源：世界银行 · IMF · 世卫组织 · BIS · UNDP · 联合国Comtrade · 透明国际"
+  },
   "Spending by function, stacked (% of GDP)": {
     "pt": "Gasto por função, empilhado (% do PIB)",
     "zh-Hans": "按政府职能分类的支出（占GDP的%，堆叠）"
@@ -643,9 +647,9 @@
     "pt": "filhos por mulher",
     "zh-Hans": "每位女性的生育数"
   },
-  "data pending — run fetchers / add CSV": {
-    "pt": "dados pendentes — rodar os fetchers / incluir o CSV",
-    "zh-Hans": "资料待补——执行抓取器 / 加入 CSV"
+  "data not available": {
+    "pt": "dados indisponíveis",
+    "zh-Hans": "暂无数据"
   },
   "equity crash": {
     "pt": "queda das ações",
@@ -702,5 +706,25 @@
  "income surveys": {"pt": "pesquisas de renda", "zh-Hans": "收入调查"},
  "consumption surveys": {"pt": "pesquisas de consumo", "zh-Hans": "消费调查"},
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "zh-Hans": "收入与消费调查"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "zh-Hans": "收入调查，仅城镇地区"}
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "zh-Hans": "收入调查，仅城镇地区"},
+ "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "zh-Hans": "按购买力平价计算的人均GDP"},
+ "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "zh-Hans": "IMF金融稳健指标，不良贷款"},
+ "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "zh-Hans": "IMF《世界经济展望》，按购买力平价的人均GDP"},
+ "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "zh-Hans": "不平等，基尼系数"},
+ "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "zh-Hans": "按购买力平价计算的最低工资"},
+ "Non-performing loans": {"pt": "Empréstimos inadimplentes", "zh-Hans": "不良贷款"},
+ "Road traffic deaths": {"pt": "Mortes no trânsito", "zh-Hans": "道路交通死亡"},
+ "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "zh-Hans": "自杀率（年龄标准化）"},
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "zh-Hans": "世卫组织全球卫生估计 · 男女合计\n按世卫组织世界标准人口进行年龄标准化"},
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "zh-Hans": "世卫组织全球卫生估计 · 男女合计\n经漏报校正的登记死亡"},
+ "WHO estimate": {"pt": "estimativa da OMS", "zh-Hans": "世卫组织估计"},
+ "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "zh-Hans": "世卫组织，年龄标准化"},
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"zh-Hans": "世界银行PIP · 按人计\n圆点为调查年份；断开处为调查更换", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+ "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "zh-Hans": "世界银行PIP，基尼系数"},
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "zh-Hans": "现价国际元，按购买力平价折算：\n衡量产出在本国能买到多少，而非按汇率"},
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "zh-Hans": "存款机构，逾期90天或不大可能偿还\nIMF金融稳健指标，经世界银行发布"},
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "zh-Hans": "成年全职标准，法定全年工资÷12\n按IMF《世界经济展望》购买力平价折算"},
+ "international $ per month": {"pt": "dólares internacionais por mês", "zh-Hans": "国际元/月"},
+ "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "zh-Hans": "国际元，现价购买力平价"},
+ "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "zh-Hans": "法定最低工资（购买力平价）"}
 }

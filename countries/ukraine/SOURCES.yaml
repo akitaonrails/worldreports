@@ -67,7 +67,10 @@ world:
     notes: >-
       VERIFIED 2026-10-24. The 2022 drop is population-covered (the UN
       series includes refugees abroad), so this is GDP per resident, not
-      per person present — said on the plate.
+      per person present. Since 2026-12-07 it is no longer drawn on a
+      plate: the economy.gdp_per_person slot reads the IMF PPP yardstick
+      (common/imf_ppp.csv). It remains the page headline "GDP per person,
+      US$" figure.
   reserves.csv:
     source: "World Bank WDI — FI.RES.TOTL.CD"
     url: "https://api.worldbank.org/v2/country/UKR/indicator/FI.RES.TOTL.CD?format=json"
@@ -98,7 +101,9 @@ people:
       VERIFIED 2026-10-24: 2006-2020, the household survey's Gini as the
       World Bank records it. The survey stopped with the invasion; the
       SDG portal's own Gini file (10-1-1.csv) carries 2015-2021 and
-      blanks from 2022 — both are recorded, neither is spliced.
+      blanks from 2022 — both are recorded, neither is spliced. No longer
+      drawn since 2026-12-07: the people.gini slot reads PIP's Gini from
+      poverty_pip.csv (the same values, one decimal, for 2006-2020).
   poverty_pip.csv:
     source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day, 2021 PPP, release 20260922_2021_01_02_PROD"
     url: "https://api.worldbank.org/pip/v1/pip?country=UKR&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
@@ -116,8 +121,44 @@ people:
       2021 onward stays missing; no modelled wartime estimate is
       substituted. Known value: 58.9% below US$15 in 2020 (77.8% in
       2006); 11.3% below US$8.30 in 2020, matching the WDI SI.POV.UMIC
-      value recorded in DISCOVERY.md. The World Bank is a redistributor
-      here, hence official: false.
+      value recorded in DISCOVERY.md. The `gini` column is PIP's Gini
+      index x 100 on the same survey rows (consumption, per person),
+      drawn in the people.gini slot (common yardstick); known value 25.6
+      in 2020, 29.8 in 2006. The World Bank is a redistributor here,
+      hence official: false.
+  minimum_wage_schedule.csv:
+    source: "Verkhovna Rada of Ukraine — Laws on the State Budget of Ukraine, 2006-2026 (article setting the minimum wage), statutory monthly minimum wage in UAH, step by step"
+    url: "https://zakon.rada.gov.ua/laws/show/4695-20"
+    official: true
+    refreshed_by: fetch/fetch_minimum_wage.py (machine check against Eurostat; sidecar people/minimum_wage_eurostat_from_es.csv)
+    notes: >-
+      Transcribed 2026-12-07: one row per change, effective date and UAH
+      per month for a full-time worker (every change takes effect on the
+      first of a month). zakon.rada.gov.ua answers 405 "Human
+      Verification" to automated access (2026-12-07; no connection at
+      all on 2026-10-24), so the law texts could not be fetched; every
+      1 January and 1 July value (42 half-years, 2006-2026) equals
+      Eurostat earn_mw_cur and the fetcher fails otherwise. The steps in
+      between (April, September, October, December) are not covered by
+      that check. Ukraine has no statutory 13th salary, so the year's pay
+      ÷ 12 is the mean of the twelve monthly rates; plates.py
+      minimum_wage_year computes it and the people.minimum_wage slot
+      divides it by the IMF PPPEX rate (common/imf_ppp.csv). Known
+      values: 8,000 UAH from 1 April 2024, 8,647 from 1 January 2026
+      (Law 4695-IX art. 8); 2024 mean 7,775 UAH = 670 international $.
+  minimum_wage_eurostat.csv:
+    source: "Eurostat — earn_mw_cur, geo=UA, currency=NAC (statutory monthly minimum wage, 1 January and 1 July)"
+    url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/earn_mw_cur?geo=UA&currency=NAC&format=JSON&lang=EN"
+    official: true
+    refreshed_by: fetch/fetch_minimum_wage.py (sidecar people/minimum_wage_eurostat_from_es.csv)
+    notes: >-
+      VERIFIED 2026-12-07, 2006-S1 to 2026-S2. The independent check on
+      minimum_wage_schedule.csv, not drawn: Eurostat records only the
+      rate in force on 1 January (S1) and 1 July (S2), so it cannot give
+      the year's pay when a rate changes on another date. Known value:
+      2024-S1 7,100, 2024-S2 8,000 UAH. ILOSTAT EAR_INEE_NOC_NB_A carries
+      the same statutory rates as one value a year (the 1 July value,
+      although its metadata says 31 December), so it is not used.
 
 fiscal:
   fiscal.csv:
@@ -253,7 +294,10 @@ security:
       2021; suicide 28.7 to 21.2; road deaths 25.3 in 2006 to 10.2 in
       2019. Every series stops before the invasion — the Prosecutor
       General's portal answers 403 (meta.pending), and no post-2021
-      count is invented.
+      count is invented. Since 2026-12-07 only the homicide column is
+      drawn: the suicide and road-death slots read the WHO's own
+      estimates (common/who_gho.csv); the WDI suicide and road columns
+      here are kept, no longer drawn.
 
 mortality:
   mortality.csv:
@@ -294,6 +338,56 @@ demography:
       annotated on the plate. stat.gov.ua answers HTTP 403 to this
       network; the dataflow payload was retrieved once and the fetcher
       reads that cache offline (meta.pending records the block).
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026), DataMapper PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, UAH per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/UKR"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX from https://www.imf.org/external/datamapper/api/v1/PPPEX/UKR)
+    notes: >-
+      VERIFIED 2026-12-07, 2006-2025. Common yardstick (PLATE_SPINE.md
+      "Common yardsticks"): gdp_per_person_ppp_intl is drawn in the
+      economy.gdp_per_person slot; ppp_lcu_per_intl converts the
+      statutory minimum wage in the people.minimum_wage slot. DataMapper
+      serves the WEO with projections; years after spine.IMF_LAST_ACTUAL
+      (2025) are dropped, so 2025 may be an IMF estimate. The IMF's
+      Ukraine figures follow its own territorial treatment of the
+      national accounts (excluding the occupied territories from 2014,
+      as Ukrstat does). Known values: 21,007 international $ per person
+      in 2025 (16,514 in 2022); PPPEX 12.937 UAH per international $ in
+      2025. official: false, as for the country's other IMF entries.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators, non-performing loans to total gross loans (deposit takers), via World Bank WDI FB.AST.NPER.ZS"
+    url: "https://api.worldbank.org/v2/country/UKR/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07, 2006-2025, % of gross loans, annual. The
+      credit.npl common yardstick, but NOT DRAWN: Ukraine has no credit
+      plate (meta.pending, credit). Staged so the chapter can be built.
+      Caveats found in review: 2006 (59.8%) and 2007 (48.1%) sit far
+      above 2008 (3.9%), a definitional seam in the IMF's early Ukraine
+      reporting that needs the FSI metadata before it is drawn; and the
+      ratio reaches 54.8% (2017), well beyond the spine's shared 0-20
+      range, a shared-scale decision. Known value: 50.53% in 2019,
+      13.92% in 2025.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory, MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'UKR'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'UKR')
+    notes: >-
+      VERIFIED 2026-12-07, 2006-2023, per 100,000. Common yardsticks for
+      the security.suicide and security.road_deaths slots. The suicide
+      rate is age-standardised to the WHO world population, so it reads
+      lower than the crude WDI rate it replaces (19.2 against 21.2 in
+      2021); the road rate is the WHO's estimate, registered deaths
+      corrected for under-reporting. Both run to 2023 where the WDI
+      republication stopped in 2021 and 2019. They are WHO model
+      estimates for the war years, not register counts. Known values:
+      suicide 20.4 and road deaths 10.7 in 2019; 18.9 and 11.1 in 2023.
+      official: true, as for the country's other direct WHO entry.
+
 meta:
   pending:
     - name: credit (household debt, lending rate, non-performing loans)
@@ -312,7 +406,10 @@ meta:
         (searched). The lending rate has no machine series in the open
         API. A credit chapter would therefore be one line and three empty
         panels; it stays unpublished until the NBU publishes a consistent
-        household-credit and NPL series.
+        household-credit and NPL series. Update 2026-12-07: the IMF FSI
+        non-performing-loan ratio (the spine's credit.npl yardstick) is
+        now staged in common/wb_npl.csv, 2006-2025; it is not drawn while
+        the chapter is unpublished (see that entry's caveats).
     - name: Ukrstat SDMX REST API and all stat.gov.ua publications
       publisher: State Statistics Service of Ukraine (SSSU)
       url: https://stat.gov.ua/en/development-api
@@ -383,7 +480,10 @@ meta:
         status, both schemes, retries). The 2026 minimum wage
         (8,647 UAH/month, Law 4695-IX Article 8) is confirmed by
         convergent professional secondary sources; the law text is
-        the primary and is verified when the portal answers.
+        the primary and is verified when the portal answers. Retried
+        2026-12-07: HTTP 405 "Human Verification" page. The minimum-wage
+        schedule (people/minimum_wage_schedule.csv) is therefore checked
+        against Eurostat earn_mw_cur instead.
     - name: Transparency International CPI workbook
       publisher: Transparency International
       url: https://images.transparencycdn.org/images/CPI2025-Results-and-trends.xlsx

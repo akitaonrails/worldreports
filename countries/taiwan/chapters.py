@@ -4,8 +4,10 @@ Editorial copy lives here. Every number is read from this country's CSVs
 at build time by the context, so a figure on a card and the same figure
 on its plate cannot disagree.
 
-Ten chapters, on the shared spine. The World Bank, the IMF and the UN do
-not carry Taiwan, so every plate is drawn from Taiwan's own publishers —
+Ten chapters, on the shared spine. The World Bank, the IMF and the UN
+mostly do not carry Taiwan (the exceptions are the World Bank's PIP and the
+IMF WEO, which feed the spine's common yardsticks), so the plates are
+otherwise drawn from Taiwan's own publishers —
 DGBAS, the Central Bank (CBC), the Ministry of Finance (MOF) — and each
 label names which. Where two official publishers measure one idea
 differently (inflation, trade, the books of account), both ride as
@@ -59,7 +61,8 @@ def headline(ctx) -> list[dict]:
         ctx.stat({ZH: "GDP", EN: "GDP", PT: "PIB"},
                  [(y, v / 1e3) for y, v in
                   ctx.col("economy/gdp.csv", "gdp_nominal_usd_mn")], "usd_bn"),
-        ctx.stat({ZH: "每人GDP", EN: "GDP per person", PT: "PIB por pessoa"},
+        ctx.stat({ZH: "每人GDP(美元)", EN: "GDP per person, US$",
+                  PT: "PIB por pessoa, US$"},
                  ctx.col("economy/gdp.csv", "gdp_per_capita_usd"),
                  "count", kind="level"),
         ctx.stat({ZH: "人口", EN: "Population", PT: "População"},
@@ -74,9 +77,9 @@ def headline(ctx) -> list[dict]:
                   PT: "Saldo comercial, bens"},
                  _goods_balance_usd_bn(ctx),
                  "usd_bn"),
-        ctx.stat({ZH: "中央政府債務", EN: "Central government debt",
-                  PT: "Dívida do governo central"},
-                 ctx.col("fiscal/debt_central.csv", "debt_central_pct_gdp"),
+        ctx.stat({ZH: "一般政府債務", EN: "General government debt",
+                  PT: "Dívida do governo geral"},
+                 ctx.col("fiscal/debt_gg.csv", "gg_gross_debt_pct_gdp"),
                  "pct_gdp", kind="level"),
         ctx.stat({ZH: "外匯準備資產", EN: "Official reserves",
                   PT: "Reservas oficiais"},
@@ -109,15 +112,17 @@ def build(ctx) -> list[dict]:
                           PT: "Crescimento real, renda e preços vêm da DGBAS e do Banco Central; o desemprego é a taxa total média anual da DGBAS."}),
             "alt": T(**{ZH: "臺灣總體經濟的四個面板。實質成長在出口崩跌的 2009 年掉到"
                             "-1.6%,2025 年反彈到 +8.8%,是區間最快的一年;2020 年不論疫情"
-                            "都成長 +3.4%,所以不畫衰退帶。每人 GDP 整個區間超過翻倍,從 "
-                            "2006 年的 16,934 美元到 2025 年的 39,515 美元。通膨有兩條線:"
+                            "都成長 +3.4%,所以不畫衰退帶。按購買力平價計的每人 GDP"
+                            "(IMF WEO)增為三倍,從 2006 年的 29,769 國際元到 2025 年的 "
+                            "90,256 國際元。通膨有兩條線:"
                             "主計總處 2009 年看到 -0.9%,央行的期間率是 -0.3%。失業率在2009年達5.85%,2025年降至3.35%。",
                           EN: "Four panels on Taiwan's macroeconomy. Real growth"
                               " falls to -1.6% in 2009 after the export collapse"
                               " and rebounds to +8.8% in 2025, the window's"
                               " fastest; 2020, pandemic or not, grew +3.4% and is"
-                              " not banded. GDP per person more than doubles,"
-                              " from US$16,934 in 2006 to US$39,515 in 2025."
+                              " not banded. GDP per person at purchasing-power"
+                              " parity (IMF WEO) triples, from 29,769"
+                              " international dollars in 2006 to 90,256 in 2025."
                               " Inflation is drawn twice: the DGBAS sees -0.9%"
                               " in 2009, the Central Bank's period rate -0.3%."
                               " Unemployment peaks at 5.85% in 2009 and falls to 3.35% in 2025.",
@@ -126,12 +131,14 @@ def build(ctx) -> list[dict]:
                               " o colapso das exportações, e rebate a +8,8% em"
                               " 2025, o mais rápido da janela; 2020, com pandemia"
                               " ou não, cresceu +3,4% e não recebe banda. O PIB"
-                              " por pessoa mais que dobra, de US$ 16.934 em 2006"
-                              " para US$ 39.515 em 2025. A inflação é desenhada"
+                              " por pessoa em paridade de poder de compra (FMI"
+                              " WEO) triplica, de 29.769 dólares internacionais"
+                              " em 2006 para 90.256 em 2025. A inflação é desenhada"
                               " duas vezes: a DGBAS vê -0,9% em 2009, a taxa"
                               " periódica do Banco Central, -0,3%. O painel de"
                               " desemprego atinge 5,85% em 2009 e cai para 3,35% em 2025."}),
-            "sources": ["economy/gdp.csv", "economy/cpi.csv",
+            "sources": ["economy/gdp.csv", "common/imf_ppp.csv",
+                        "economy/cpi.csv",
                         "economy/cpi_yoy_cbc.csv", "economy/unemployment.csv"],
             "spark": ctx.col("economy/gdp.csv", "real_growth_pct"),
             "stats": [
@@ -149,42 +156,50 @@ def build(ctx) -> list[dict]:
                           EN: "The Government's Books, Kept Twice",
                           PT: "As Contas do Governo, Registadas Duas Vezes"}),
             "blurb": T(**{ZH: "全政府層級的權責發生制決算並列國庫現金賬;"
-                            "中央政府債務是公佈的存量,利息以債務類支出爲替代指標。",
+                            "一般政府債務取自國際貨幣基金,中央政府債務並列;"
+                            "利息以債務類支出爲替代指標。",
                           EN: "All-levels accrual final accounts with the"
-                              " treasury's cash ledger beside them; central"
-                              " government debt is the published stock, and"
+                              " treasury's cash ledger beside them; the IMF's"
+                              " general-government debt with the MOF's"
+                              " central-government stock beside it, and"
                               " interest rides on the debt-category proxy.",
                           PT: "Contas finais de competência de todos os níveis"
                               " com o caixa do Tesouro ao lado; a dívida do"
-                              " governo central é o estoque publicado, e os"
-                              " juros usam o proxy da categoria dívida."}),
+                              " governo geral do FMI com o estoque do governo"
+                              " central da Fazenda ao lado, e os juros usam o"
+                              " proxy da categoria dívida."}),
             "alt": T(**{ZH: "臺灣公共財政的四個面板。歲入從 2006 年佔 GDP 的 17.3%"
                             "降到 2025 年的 14.7%;餘絀從 2009 年崩跌時的 -4.3% 轉為"
-                            "2025 年的 +0.3%;中央債務在 2012 年見頂 34.0%,之後降到"
-                            "21.1%;債務類支出從 GDP 的 1.1% 降到 0.3%。",
+                            "2025 年的 +0.3%;一般政府債務在 2012 年見頂 39.2%,之後"
+                            "降到 2025 年的 23.6%(中央政府:34.0% 降到 21.1%);"
+                            "債務類支出從 GDP 的 1.1% 降到 0.3%。",
                           EN: "Four panels on Taiwan's public finances."
                               " Revenue eases from 17.3% of GDP in 2006 to"
                               " 14.7% in 2025; the balance swings from -4.3%"
-                              " in the 2009 collapse to +0.3% in 2025; central"
-                              " debt peaks at 34.0% in 2012 and falls to"
-                              " 21.1%; debt-category outlays fall from 1.1%"
+                              " in the 2009 collapse to +0.3% in 2025;"
+                              " general-government gross debt peaks at 39.2%"
+                              " in 2012 and falls to 23.6% in 2025 (central"
+                              " government: 34.0% to 21.1%); debt-category"
+                              " outlays fall from 1.1%"
                               " to 0.3% of GDP.",
                           PT: "Quatro painéis sobre as finanças públicas de"
                               " Taiwan. A receita recua de 17,3% do PIB em 2006"
                               " para 14,7% em 2025; o resultado vai de -4,3%"
                               " no colapso de 2009 a +0,3% em 2025; a dívida"
-                              " central atinge o pico de 34,0% em 2012 e cai a"
-                              " 21,1%; as despesas da categoria dívida caem de"
+                              " bruta do governo geral atinge o pico de 39,2%"
+                              " em 2012 e cai a 23,6% em 2025 (governo"
+                              " central: 34,0% a 21,1%); as despesas da categoria dívida caem de"
                               " 1,1% para 0,3% do PIB."}),
-            "sources": ["fiscal/budget.csv", "fiscal/debt_central.csv",
+            "sources": ["fiscal/budget.csv", "fiscal/debt_gg.csv",
+                        "fiscal/debt_central.csv",
                         "spending/function.csv", "economy/gdp.csv"],
-            "spark": ctx.col("fiscal/debt_central.csv",
-                             "debt_central_pct_gdp"),
+            "spark": ctx.col("fiscal/debt_gg.csv",
+                             "gg_gross_debt_pct_gdp"),
             "spark_level": True,
             "stats": [
-                S({ZH: "中央政府債務", EN: "Central debt",
-                   PT: "Dívida central"},
-                  ctx.col("fiscal/debt_central.csv", "debt_central_pct_gdp"),
+                S({ZH: "一般政府債務", EN: "General government debt",
+                   PT: "Dívida do governo geral"},
+                  ctx.col("fiscal/debt_gg.csv", "gg_gross_debt_pct_gdp"),
                   "pct_gdp", kind="level"),
                 S({ZH: "總餘絀", EN: "Balance", PT: "Resultado"},
                   ctx.col("fiscal/budget.csv", "balance_pct_gdp"),
@@ -349,45 +364,51 @@ def build(ctx) -> list[dict]:
                           EN: "Credit — the Household Book That Barely Grew",
                           PT: "Crédito — o Livro de Contas Doméstico que Mal"
                              " Cresceu"}),
-            "blurb": T(**{ZH: "消費信貸約佔 GDP 之半、壞帳持續下降,採央行自己的定義;"
-                            "視野面板是建商的建築貸款。",
-                          EN: "Consumer loans near half of GDP and falling"
-                              " bad debt, on the CBC's own definitions; the"
-                              " lens panel is the developers' building loans.",
-                          PT: "Crédito ao consumidor perto de metade do PIB e"
-                              " inadimplência em queda, pelas definições do"
-                              " CBC; o painel-lente são os empréstimos"
-                              " imobiliários das construtoras."}),
+            "blurb": T(**{ZH: "消費信貸約佔 GDP 之半,採央行自己的定義;國際貨幣基金的"
+                            "不良放款比率沒有臺灣;視野面板是建商的建築貸款。",
+                          EN: "Consumer loans near half of GDP, on the CBC's"
+                              " own definitions; the IMF's bad-loan ratio has"
+                              " no Taiwan row; the lens panel is the"
+                              " developers' building loans.",
+                          PT: "Crédito ao consumidor perto de metade do PIB,"
+                              " pelas definições do CBC; o índice de"
+                              " inadimplência do FMI não traz Taiwan; o"
+                              " painel-lente são os empréstimos imobiliários"
+                              " das construtoras."}),
             "alt": T(**{ZH: "信用的四個面板。消費信貸從 2006 年佔 GDP 的 52% 高點降至 2025 年"
-                            "的 47%;逾期放款比率從 2.13% 降到 0.15%。"
+                            "的 47%;國際貨幣基金金融穩健指標沒有臺灣的不良放款比率,該面板待補。"
                             "五大銀行新承作購屋貸款利率與政策利率並列。視野裡建商建築貸款翻倍,從 GDP 的 6.5% 到"
                             "12.0%,2023 年見頂 14.0%。",
                           EN: "Four panels on credit. Consumer loans run from"
                               " their 52% of GDP peak in 2006 to 47% in 2025;"
-                              " the overdue-to-loan ratio"
-                              " falls from 2.13% to 0.15%. Five-bank new-home"
+                              " the non-performing-loan panel is pending,"
+                              " because the IMF Financial Soundness Indicators"
+                              " carry no ratio for Taiwan. Five-bank new-home"
                               " rates are compared with the policy rate. In the lens, building loans"
                               " to developers double, from 6.5% of GDP to"
                               " 12.0%, peaking at 14.0% in 2023.",
                           PT: "Quatro painéis sobre crédito. O crédito ao"
                               " consumidor vai de 52% do PIB em 2006 para 47%"
                               " em 2025, partindo do pico de 52% em 2006; o"
-                              " índice de atraso cai de 2,13% para 0,15%. O"
+                              " painel de inadimplência fica pendente, porque os"
+                              " Indicadores de Solidez Financeira do FMI não"
+                              " trazem o índice para Taiwan. A"
                               " taxa de novos financiamentos habitacionais dos cinco bancos é comparada à taxa básica. Na"
                               " lente, os empréstimos imobiliários às"
                               " construtoras dobram, de 6,5% para 12,0% do"
                               " PIB, com pico de 14,0% em 2023."}),
-            "sources": ["credit/household_credit.csv", "credit/npl.csv",
+            "sources": ["credit/household_credit.csv",
                         "credit/new_housing_rate.csv", "economy/gdp.csv"],
             "spark": household,
             "stats": [
                 S({ZH: "消費信貸", EN: "Consumer loans",
                    PT: "Crédito ao consumidor"}, household, "pct_gdp",
                   kind="level"),
-                S({ZH: "逾期放款比率", EN: "Overdue-to-loan ratio",
-                   PT: "Índice de atraso"},
-                  ctx.col("credit/npl.csv", "bank_npl_ratio_pct"), "pct2",
-                  kind="level"),
+                S({ZH: "建築貸款", EN: "Building loans",
+                   PT: "Empréstimos imobiliários"},
+                  _ratio(ctx, "credit/household_credit.csv",
+                         "building_loans_ntd_mn", "economy/gdp.csv",
+                         "gdp_nominal_ntd_mn"), "pct_gdp", kind="level"),
             ],
         },
         {
@@ -395,17 +416,17 @@ def build(ctx) -> list[dict]:
             "title": T(**{ZH: "所得、貧窮與法定工資底線",
                           EN: "Income, Poverty and the Statutory Wage Floor",
                           PT: "Renda, Pobreza e o Piso Salarial Legal"}),
-            "blurb": T(**{ZH: "家庭可支配所得不均維持在約34點；貧窮以全球統一的每天15美元線衡量，官方相對貧窮率與法定月薪保留各自的定義。",
-                          EN: "Disposable-income inequality holds near 34 points; poverty is read at the atlas's common US$15-a-day line, while official relative poverty and the monthly wage floor keep their own definitions.",
-                          PT: "A desigualdade da renda disponível fica perto de 34 pontos; a pobreza é lida na linha comum de US$ 15 por dia, enquanto a pobreza relativa oficial e o piso mensal mantêm suas definições."}),
-            "alt": T(**{ZH: "所得的四個面板。 家庭可支配所得吉尼係數在2025年為34.1點； 依世界銀行統一貧窮線，2021年每天低於15美元的人口占1.8%，低於8.30美元占0.3%； 2025年法定月薪按年平均匯率折算為917美元； 視野面板為官方相對貧窮率，2024年為7.57%，門檻是全國等值可支配所得中位數的50%。",
-                          EN: "Four panels on income. The household disposable-income Gini is 34.1 points in 2025; on the World Bank's common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the statutory monthly wage converts to US$917 in 2025; and the lens shows official relative poverty at 7.57% in 2024, below 50% of median equivalised disposable income.",
-                          PT: "Quatro painéis sobre renda. O Gini da renda disponível domiciliar é 34,1 pontos em 2025; na linha comum do Banco Mundial, 1,8% das pessoas estavam abaixo de US$ 15 por dia em 2021 e 0,3% abaixo de US$ 8,30; o salário mínimo mensal equivale a US$ 917 em 2025; e a lente mostra a pobreza relativa oficial de 7,57% em 2024, abaixo de 50% da mediana da renda disponível equivalente."}),
-            "sources": ["people/gini.csv", "people/poverty_pip.csv", "people/poverty.csv", "people/minimum_wage.csv"],
-            "spark": ctx.col("people/gini.csv", "gini_points"),
+            "blurb": T(**{ZH: "世界銀行PIP的吉尼係數維持在約32點；貧窮以全球統一的每天15美元線衡量；法定月薪以購買力平價換算；官方相對貧窮率保留自己的定義。",
+                          EN: "The World Bank PIP Gini holds near 32 points; poverty is read at the atlas's common US$15-a-day line; the monthly wage floor is converted at purchasing-power parity; official relative poverty keeps its own definition.",
+                          PT: "O Gini do PIP do Banco Mundial fica perto de 32 pontos; a pobreza é lida na linha comum de US$ 15 por dia; o piso mensal é convertido em paridade de poder de compra; a pobreza relativa oficial mantém sua definição."}),
+            "alt": T(**{ZH: "所得的四個面板。 世界銀行PIP吉尼係數在2021年為31.6點； 依世界銀行統一貧窮線，2021年每天低於15美元的人口占1.8%，低於8.30美元占0.3%； 法定月薪按IMF購買力平價換算，2025年為2,094國際元； 視野面板為官方相對貧窮率，2024年為7.57%，門檻是全國等值可支配所得中位數的50%。",
+                          EN: "Four panels on income. The World Bank PIP Gini is 31.6 points in 2021; on the World Bank's common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the statutory monthly wage at the IMF's purchasing-power parity is 2,094 international dollars in 2025; and the lens shows official relative poverty at 7.57% in 2024, below 50% of median equivalised disposable income.",
+                          PT: "Quatro painéis sobre renda. O Gini do PIP do Banco Mundial é 31,6 pontos em 2021; na linha comum do Banco Mundial, 1,8% das pessoas estavam abaixo de US$ 15 por dia em 2021 e 0,3% abaixo de US$ 8,30; o salário mínimo mensal, na paridade de poder de compra do FMI, é de 2.094 dólares internacionais em 2025; e a lente mostra a pobreza relativa oficial de 7,57% em 2024, abaixo de 50% da mediana da renda disponível equivalente."}),
+            "sources": ["people/poverty_pip.csv", "people/poverty.csv", "people/minimum_wage.csv", "common/imf_ppp.csv"],
+            "spark": ctx.col("people/poverty_pip.csv", "gini"),
             "stats": [
-                S({ZH: "吉尼係數", EN: "Gini", PT: "Gini"},
-                  ctx.col("people/gini.csv", "gini_points"), "dec2", kind="level"),
+                S({ZH: "吉尼係數(PIP)", EN: "Gini (PIP)", PT: "Gini (PIP)"},
+                  ctx.col("people/poverty_pip.csv", "gini"), "dec1", kind="level"),
                 S({ZH: "相對貧窮率", EN: "Relative poverty", PT: "Pobreza relativa"},
                   ctx.col("people/poverty.csv", "relative_poverty_pct"), "pct2", kind="level"),
             ],
@@ -497,38 +518,47 @@ def build(ctx) -> list[dict]:
                              " the Accidents",
                           PT: "Mortes por Certidão — a Linha do Suicídio e os"
                              " Acidentes"}),
-            "blurb": T(**{ZH: "自殺從未一路下降;各類意外都在下降;殺人與道路面板"
-                            "說明缺的是哪條警方序列。",
-                          EN: "Suicide never falls for good; all accidental"
-                              " deaths fall; the homicide and road panels say"
-                              " exactly which police series is missing.",
-                          PT: "O suicídio nunca cai de vez; todas as mortes"
-                              " acidentais caem; os painéis de homicídio e"
-                              " trânsito dizem qual série policial falta."}),
-            "alt": T(**{ZH: "暴力與意外死亡的四個面板。自殺率每十萬人在 15.1 到 17.9"
-                            "之間,2025 年是 16.9;全部意外死亡從每十萬人 30.8 降到 28.6。"
-                            "殺人與道路交通事故面板待補——警方序列在牆後,證書把各種意外"
-                            "合併為一類。",
+            "blurb": T(**{ZH: "世界衛生組織未發布臺灣的自殺與道路死亡估計,警方殺人"
+                            "序列也缺;死亡證明本身的自殺與意外曲線放在視野面板。",
+                          EN: "The WHO publishes no suicide or road-death"
+                              " estimate for Taiwan and the police homicide"
+                              " series is missing; the death certificates'"
+                              " own suicide and accident lines ride in the"
+                              " lens.",
+                          PT: "A OMS não publica estimativa de suicídio nem de"
+                              " mortes no trânsito para Taiwan e falta a série"
+                              " policial de homicídios; as linhas de suicídio"
+                              " e acidentes das próprias certidões ficam na"
+                              " lente."}),
+            "alt": T(**{ZH: "暴力與意外死亡的四個面板。殺人面板待補——警方序列在牆後;"
+                            "自殺與道路交通死亡面板待補——世界衛生組織未發布臺灣的估計。"
+                            "視野面板裡,死亡證明的自殺粗率每十萬人在 15.1 到 17.9 之間,"
+                            "2025 年是 16.9;全部意外死亡從每十萬人 30.8 降到 28.6。",
                           EN: "Four panels on violent and accidental death."
-                              " Suicide runs between 15.1 and 17.9 per 100,000"
-                              " and is 16.9 in 2025; all accidental deaths"
-                              " fall from 30.8 per 100,000 to 28.6. The"
-                              " homicide and road-traffic panels are pending"
-                              " — the police series are walled and the"
-                              " certificates lump accidents.",
+                              " The homicide panel is pending because the"
+                              " police series is walled; the suicide and"
+                              " road-death panels are pending because the WHO"
+                              " publishes no estimate for Taiwan. In the lens"
+                              " the death certificates give a crude suicide"
+                              " rate between 15.1 and 17.9 per 100,000, 16.9"
+                              " in 2025, and all accidental deaths falling"
+                              " from 30.8 to 28.6.",
                           PT: "Quatro painéis sobre morte violenta e"
-                              " acidental. O suicídio corre entre 15,1 e 17,9"
-                              " por 100.000 e fica em 16,9 em 2025; todas as"
-                              " mortes acidentais caem de 30,8 para 28,6 por"
-                              " 100.000. Os painéis de homicídio e trânsito"
-                              " estão pendentes — as séries policiais estão"
-                              " muradas e as certidões agrupam os acidentes."}),
+                              " acidental. O painel de homicídio está pendente"
+                              " porque a série policial está murada; os de"
+                              " suicídio e de mortes no trânsito estão"
+                              " pendentes porque a OMS não publica estimativa"
+                              " para Taiwan. Na lente, as certidões de óbito"
+                              " dão uma taxa bruta de suicídio entre 15,1 e"
+                              " 17,9 por 100.000, 16,9 em 2025, e as mortes"
+                              " acidentais caindo de 30,8 para 28,6."}),
             "sources": ["mortality/causes_of_death.csv",
                         "demography/population.csv"],
             "spark": _per(ctx, "mortality/causes_of_death.csv",
                           "deaths_suicide"),
             "stats": [
-                S({ZH: "自殺率", EN: "Suicide rate", PT: "Taxa de suicídio"},
+                S({ZH: "自殺粗率(死亡證明)", EN: "Suicide, crude (certificates)",
+                   PT: "Suicídio, bruta (certidões)"},
                   _per(ctx, "mortality/causes_of_death.csv",
                        "deaths_suicide"), "per100k", kind="level"),
                 S({ZH: "意外死亡", EN: "Accidental deaths",

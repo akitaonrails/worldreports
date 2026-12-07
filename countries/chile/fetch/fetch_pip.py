@@ -16,6 +16,10 @@ Writes a review sidecar, never the curated file:
 
 Promote it to data/people/poverty_pip.csv after reviewing the diff.
 
+The same rows carry PIP's Gini index (x100), which the spine's people.gini
+slot draws (core/spine.py COMMON): poverty and inequality read off one
+survey, one release, one welfare basis.
+
 Checks: JSON content type, the expected fields, one country, one
 reporting level, at most one row per year, every year carrying both
 lines, coverage from 2006 at least to MIN_LAST, and a known value.
@@ -49,7 +53,7 @@ MIN_LAST = 2024
 KNOWN = (2024, spine.POVERTY_LINE, 22.3)
 API = "https://api.worldbank.org/pip/v1/pip"
 FIELDS = ("reporting_year", "reporting_level", "welfare_type", "headcount",
-          "survey_comparability", "survey_acronym", "country_code")
+          "gini", "survey_comparability", "survey_acronym", "country_code")
 
 
 def query(line: float) -> list[dict]:
@@ -96,17 +100,21 @@ def main() -> None:
     with OUT.open("w", newline="", encoding="utf-8") as f:
         f.write(f"# World Bank PIP {spine.POVERTY_PIP_VERSION}, {ISO3} "
                 f"{LEVEL}, 2021 PPP, US$ a day per person; survey years only\n")
-        w = csv.writer(f)
-        w.writerow(["year", "below_15_pct", "below_830_pct", "welfare_type",
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["year", "below_15_pct", "below_830_pct", "gini",
+                    "welfare_type",
                     "reporting_level", "survey_comparability",
                     "survey_acronym"])
         for y in sorted(hi):
             a, b = hi[y], lo[y]
             if a["welfare_type"] != b["welfare_type"] or \
-                    a["survey_comparability"] != b["survey_comparability"]:
+                    a["survey_comparability"] != b["survey_comparability"] \
+                    or a["gini"] != b["gini"]:
                 sys.exit(f"{y}: the two queries disagree on the survey")
             w.writerow([y, f"{a['headcount'] * 100:.1f}",
-                        f"{b['headcount'] * 100:.1f}", a["welfare_type"],
+                        f"{b['headcount'] * 100:.1f}",
+                        "" if a["gini"] is None else f"{a['gini'] * 100:.1f}",
+                        a["welfare_type"],
                         a["reporting_level"], a["survey_comparability"],
                         a["survey_acronym"]])
     print(f"wrote {OUT.relative_to(ROOT)}: {len(hi)} survey years "

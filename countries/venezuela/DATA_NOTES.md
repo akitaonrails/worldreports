@@ -231,9 +231,9 @@ These are findings, not omissions. Each has its routes and exact failure in
   survey is not an official statistic and is not substituted. The lens is
   unchanged (prices on a log axis): there is no national poverty measure
   to move there.
-- **Minimum wage** — the Imprenta Nacional's DNS does not resolve, no machine
-  series exists, and the US$-per-month conversion the spine wants is
-  impossible after 2017 because the official exchange rate ends there.
+- **Minimum wage before 2022** — drawn since 2026-12-07 for 2022–2025 only
+  (see "Common yardsticks"). Earlier years have no usable IMF PPP rate, and
+  2021's January–April level was never gazetted.
 - **COFOG and public investment** — Venezuela reports no COFOG to the IMF and
   the MPPEF's functional budget presentation stops in 2009.
 - **COVID-19 deaths and excess deaths** — WHO publishes no general COVID death
@@ -255,14 +255,21 @@ Two seams are recorded in the CSV headers and must appear on the panels:
   overlap year agrees to the second decimal. The BCV rebased its INPC in 2008
   and the Fund did not follow the revision — a 1.1-point seam, annotated, not
   smoothed.
-- **Suicide, 6.12 (2015) to 10.49 (2016) and back to 7–9 afterwards.** A 71%
+- **Suicide, 6.12 (2015) to 10.49 (2016) and back to 7–9 afterwards** — in
+  the World Bank's republication (`security/security.csv`) only. A 71%
   one-year rise that then falls back is a change in the WHO estimate vintage,
-  not behaviour.
+  not behaviour. Since 2026-12-07 that file's suicide column is not drawn:
+  the slot draws the WHO's own GHO series, which has no such jump, so the
+  annotation went with it.
 - **Growth before and after the rebasing.** The IMF's Venezuelan GDP level is
   a rebased staff estimate, so growth rates either side of a rebasing year are
   not strictly comparable; the note goes on the economy panel.
 
 ## The Gini needs its own disclosure
+
+*Since 2026-12-07 `people/gini.csv` is no longer drawn (see "Common
+yardsticks" below); the disclosure stays in the site notes, because the
+file and its flatness are still the national record.*
 
 `people/gini.csv` is the one national series that runs the whole window, and
 the INE's published values sit at 0.38–0.39 from 2014 to 2025 — a flat
@@ -294,6 +301,10 @@ publishes no Venezuelan fiscal projections beyond 2025.
 | `fetch/fetch_undp.py` | `data/world/hdi_from_undp.csv` | UNDP HDR |
 | `fetch/fetch_unhcr.py` | `data/migration/displacement_from_unhcr.csv` | UNHCR |
 | `fetch/fetch_ine.py` | `data/people/gini_from_ine.csv` | INE tabulados |
+| `fetch/fetch_pip.py` | `data/people/poverty_pip_from_wb.csv` | World Bank PIP |
+| `fetch/fetch_imf_ppp.py` | `data/common/imf_ppp_from_imf.csv` | IMF WEO via DataMapper (PPPPC, PPPEX) |
+| `fetch/fetch_who.py` | `data/common/who_gho_from_who.csv` | WHO GHO (MH_12, RS_198) |
+| `fetch/fetch_ilo.py` | `data/people/minimum_wage_from_ilo.csv` | ILOSTAT (cross-check of the decrees) |
 
 Each writes review sidecars only, checks the payload shape before caching (a
 200 carrying HTML is rejected), pins the values the discovery pass verified,
@@ -337,3 +348,56 @@ eleven chapter cards whose copy interpolates the committed figures, and the
 localised `unavailable` list of eleven gaps. Rendered, thumbnailed and
 provenanced in all three locales; the layout probe reports zero faults in
 each.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every country
+(`PLATE_SPINE.md`, "Common yardsticks") and carry nothing else.
+
+| slot | now draws | latest drawn | what it replaced |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, `common/imf_ppp.csv` | 9,122 intl $ (2025); peak 17,679 (2013), low 5,121 (2020) | World Bank current US$ (`world/gdp_per_person.csv`), kept for the headline, not drawn |
+| people.gini | PIP Gini, `people/poverty_pip.csv` `gini` | 44.7 (2006, the only PIP survey in the window) | INE household-survey Gini (`people/gini.csv`), kept, not drawn |
+| people.minimum_wage | statutory wage at PPP, `people/minimum_wage.csv` ÷ PPPEX | 2.2 intl $ a month (2025) | was pending |
+| credit.npl | — | — | no credit plate: Venezuela publishes no chapter (meta.pending); WDI FB.AST.NPER.ZS has no VEN observation (66 null rows, 2026-12-07) |
+| security.suicide | WHO GHO MH_12, `common/who_gho.csv` | 8.0 per 100,000 (2023) | WHO via the World Bank (`security/security.csv`), not drawn |
+| security.road_deaths | WHO GHO RS_198, `common/who_gho.csv` | 9.6 per 100,000 (2023) | WHO via the World Bank (`security/security.csv`), not drawn |
+
+**The minimum wage, exactly.** `people/minimum_wage.csv` holds the statutory
+salario mínimo nacional mensual obligatorio in bolívares digitales (VES), the
+unit since 1 October 2021 (Decreto 4.553: 1,000,000 BsS = 1 VES; the 2018
+step was 100,000 BsF = 1 BsS). The legal publisher, the Imprenta Nacional,
+does not resolve in DNS, so the levels are transcribed from the decrees:
+7,000,000 BsS (Decreto 4.602, GO 6.622 Ext., May 2021) = 7 VES until 14
+March 2022, then 130 VES from 15 March 2022 (Decreto 4.653, GO 6.691 Ext.,
+Art. 1, read from a republished copy of the gazette), with no later decree
+through 2025. ILOSTAT's statutory rows (`fetch/fetch_ilo.py`, note I19:3444)
+read 130 at 31 December 2022, 2023 and 2024 — the cross-check.
+
+- monthly value = the year's statutory pay ÷ 12 on the decree's 30-day
+  month: 2022 = (2 × 7 + (14 × 7 + 16 × 130) / 30 + 9 × 130) / 12 = 104.72
+  VES; 2023–2025 = 130;
+- × 13/12 for the utilidades (or bonificación de fin de año), whose floor of
+  30 days' salary (LOTTT art. 131–132) is a statutory thirteenth month; the
+  15-day bono vacacional is not counted (as Brazil's vacation third is not);
+- ÷ IMF WEO PPPEX (VES per international $, same year), `spine.to_ppp`.
+- Salary only: the cestaticket socialista and the bonos (guerra económica,
+  ingreso mínimo integral) are not salary under the decrees and are not
+  added, though for most workers they are now most of the income.
+
+Result: 38.8 (2022), 12.9 (2023), 7.7 (2024), 2.2 (2025) international $ a
+month. Years dropped: 2006–2020 (PPPEX below 0.1 is rounded to three
+decimals by DataMapper and unusable, so no pre-2021 bolívar needs
+converting through the 2018 and 2021 redenominations), and 2021 (the
+January–April level, 1,800,000 BsS, was announced but never gazetted;
+ILOSTAT's 2021 row is a central-tendency "minimum", not the decree).
+
+**Still pending.** credit.npl has no plate to sit on (the credit chapter is
+unpublished, meta.pending); the IMF FSI has no Venezuelan ratio. people.gini
+and people.poverty are drawn but hold one 2006 survey point each.
+
+**Fiscal perimeter (audit, 2026-12-07).** All four fiscal slots are IMF WEO
+general government: revenue/expenditure (`rev`, `exp`), overall and primary
+balance (`GGXCNL_NGDP`, `pb`), interest (`ie`); debt is pending because
+`GGXWDG_NGDP` has no Venezuelan observation. No central-government series
+is drawn or staged.
