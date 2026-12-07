@@ -150,10 +150,31 @@ def test_bis_household_credit_and_private_dsr_are_not_conflated():
     assert "never labelled household DSR" in " ".join(lens.texts())
 
 
-def test_poverty_thresholds_are_international_not_national():
-    panel = plate(SLUG, "plate_people").panel("Poverty rate")
-    assert panel.points("US$8.30")[2022] == pytest.approx(21.3)
-    assert any("not China's national poverty line" in t for t in panel.texts())
+def test_poverty_slot_is_the_common_line_broken_at_the_2013_spell():
+    from core import spine
+    people = plate(SLUG, "plate_people")
+    panel = people.panel(spine.POVERTY_TITLE)
+    segs = [{int(x): float(y) for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+            for ln in panel.ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    # CRHS-CUHS/early CNIHS (to 2012) and CNIHS spell 2 (from 2013) never join.
+    assert [(min(s), max(s)) for s in segs] == [(2008, 2012), (2013, 2022)]
+    pip = by_year("people/poverty_pip.csv")
+    assert {r["reporting_level"] for r in pip.values()} == {"national"}
+    assert segs[-1][2022] == pytest.approx(float(pip[2022]["below_15_pct"])) == 57.0
+    lo = [ln for ln in panel.ax.get_lines() if ln.get_gid() == "poverty.common.8_30"]
+    assert float(lo[-1].get_ydata()[-1]) == pytest.approx(21.3)
+    lens = people.panel("three international lines")
+    lens_lines = [ln for ln in lens.ax.get_lines()
+                  if ln.get_transform() is lens.ax.transData
+                  and len(ln.get_xdata())]
+    xs = [[int(x) for x in ln.get_xdata()] for ln in lens_lines]
+    assert xs and all(max(x) <= 2012 or min(x) >= 2013 for x in xs), xs
+    pts = {(int(x), round(float(y), 1)) for ln in lens_lines
+           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+    assert (2022, 21.3) in pts
+
+
+def test_minimum_wage_is_pending_with_its_reason():
     wage = plate(SLUG, "plate_people").panel("Minimum wage")
     assert not wage.data_lines()
     assert any("provinces and municipalities" in t for t in wage.texts())

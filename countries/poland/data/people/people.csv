@@ -4,8 +4,9 @@
 # never spliced into it.
 # arop60_pct: at-risk-of-poverty after social transfers at 60% of median
 # equivalised income (Eurostat ilc_li02) — the EU headline.
-# relative_poverty_*_pct: GUS's national EU-SILC series at 50% of median,
-# before and after transfers — a different threshold, drawn as its own line.
+# relative_poverty_*_pct: GUS's EU-SILC at-risk-of-poverty rate (60% of
+# median) before and after social transfers; after transfers it equals
+# arop60_pct, so the plate draws that once (corrected 2026-12-07).
 # minimum_wage_pln_month: the statutory monthly gross minimum, mean of the
 # 1 January and 1 July rates where Poland legislated a mid-year rise
 # (2023-2024), otherwise the single annual rate. minimum_wage_usd_month

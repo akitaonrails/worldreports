@@ -224,8 +224,31 @@ social:
   poverty.csv:
     source: World Bank PIP — SI.POV.UMIC (US$ 8.30/day) and SI.POV.DDAY (US$ 3.00/day), PPP 2021 vintage
     url: https://api.worldbank.org/v2/country/BRA/indicator/SI.POV.UMIC
-    notes: computed from IBGE PNAD/PNAD-C microdata; 2010 missing; 2025+ pending
+    notes: >-
+      computed from IBGE PNAD/PNAD-C microdata; 2010 missing; 2025+ pending.
+      No longer drawn on the plate: the people.poverty panel reads PIP's
+      US$8.30 values (equal to within 0.1 point) from poverty_pip.csv.
+      Still feeds the people chapter's card stat and spark (US$8.30 a
+      day); the US$3.00 column feeds nothing.
     compiled: sub-agent research 2026-10-21
+  poverty_pip.csv:
+    source: World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP), release 20260922_2021_01_02_PROD
+    url: https://api.worldbank.org/pip/v1/pip?country=BRA&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    refreshed_by: fetch/fetch_pip.py (sidecar social/poverty_pip_from_wb.csv)
+    official: false
+    notes: >-
+      The atlas's common poverty line (PLATE_SPINE.md, "people"; core/spine.py
+      POVERTY_LINE): % of people below US$15 a day per person in 2021 PPP,
+      with the World Bank's US$8.30 upper-middle-income line beside it
+      (the second query uses povline=8.30). US$15 is calibrated on
+      Argentina (countries/argentina/data/social/pip_line_calibration.csv);
+      Brazil has no official poverty line. National coverage, income
+      welfare, survey years only from 2006: IBGE's PNAD to 2011 (PIP
+      comparability spell 0) and PNAD Contínua from 2012 (spell 1; 2020-21
+      read from the fifth-visit file PNADC-E5); the plate breaks the line at
+      the seam. 2010 is a census year with no survey and stays missing.
+      Known value: 44.6% below US$15 and 20.6% below US$8.30 in 2024.
+    compiled: fetched 2026-12-07
   demography_from_wb.csv:
     source: 'World Bank — World Development Indicators (SP.POP.TOTL, SP.POP.TOTL.FE.IN, SP.DYN.TFRT.IN, SP.DYN.CBRT.IN, SP.DYN.CDRT.IN, SM.POP.NETM), from the UN World Population Prospects and national vital statistics'
     url: 'https://api.worldbank.org/v2/country/BRA/indicator/SP.POP.TOTL.FE.IN?format=json'

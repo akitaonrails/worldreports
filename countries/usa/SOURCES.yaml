@@ -398,8 +398,35 @@ social:
     official: false
     notes: >-
       The curated copy of poverty_from_wb.csv: share of people below
-      US$8.30 a day (2021 PPP), the cross-country line beside the Census
-      measures.
+      US$8.30 a day (2021 PPP). It now feeds nothing on the plate: the
+      people.poverty panel draws US$8.30 from poverty_pip.csv, queried
+      from PIP at a pinned release. Kept as a cross-check (the two agree
+      year by year for 2006-2024).
+  poverty_pip.csv:
+    source: 'World Bank — Poverty and Inequality Platform (PIP), headcount at US$15 and US$8.30 a day'
+    url: 'https://api.worldbank.org/pip/v1/pip?country=USA&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py (sidecar poverty_pip_from_wb.csv, promoted by hand)
+    official: false
+    notes: >-
+      The spine's people.poverty panel, the atlas's common line (see
+      PLATE_SPINE.md, people): share of people, per person, below US$15
+      a day (below_15_pct) and US$8.30 a day (below_830_pct), 2021 PPP,
+      PIP release 20260922_2021_01_02_PROD (core/spine.py), the second
+      query using povline=8.30. National coverage, welfare type income:
+      PIP reads the CPS ASEC through LIS (CPS-ASEC-LIS), disposable
+      household income per person, one comparability spell from 2002.
+      Survey years 2006-2024, every year present; nothing interpolated.
+      Not the Census OPM or SPM, which keep their own thresholds and are
+      drawn in the lens. US$15 is Argentina's national basket in
+      international dollars (calibration in PLATE_SPINE.md); for the
+      United States it is a common yardstick, not a national line.
+      Known value: 3.4% below US$15 in 2024 (1.8% below US$8.30).
+  poverty_pip_from_wb.csv:
+    source: 'World Bank — Poverty and Inequality Platform (PIP)'
+    url: 'https://api.worldbank.org/pip/v1/pip?country=USA&year=all&povline=8.30&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: Sidecar; reviewed and copied by hand to poverty_pip.csv.
   road_deaths_from_fars.csv:
     source: NHTSA — Fatality Analysis Reporting System
     url: https://static.nhtsa.gov/nhtsa/downloads/FARS/
@@ -551,8 +578,7 @@ social:
     notes: >-
       poverty_830_pct: share of people below US$8.30 a day, 2021 PPP.
       Survey years only; the gaps are years without a survey, not zeros.
-      The cross-country line beside the national poverty definition,
-      never spliced into it.
+      Feeds only poverty_intl.csv, which no plate draws any more.
   security_from_wb.csv:
     source: 'World Bank — World Development Indicators: VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO Global Health Estimates)'
     url: 'https://api.worldbank.org/v2/country/USA/indicator/VC.IHR.PSRC.P5?format=json'

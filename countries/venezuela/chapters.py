@@ -593,17 +593,26 @@ def build(ctx) -> list[dict]:
                "como índice em eixo logarítmico de 100 em 2006 para 21,5 em "
                "2017, marcado com a redenominação de 2018."),
         "06-people": T(
-            en="Four panels: the INE's Gini as a nearly flat line; pending "
-               "poverty and minimum-wage slots; and a prices lens on a log axis "
+            en="Four panels: the INE's Gini as a nearly flat line; poverty "
+               "at the atlas's common line as the World Bank's single 2006 "
+               "survey reading, 72.4% below US$15 a day and 43.4% below "
+               "US$8.30, with no survey after it; a pending minimum-wage "
+               "slot; and a prices lens on a log axis "
                "where the Fund's staff estimate rises to 65,374% in 2018, with "
                "the BCV's own INPC drawn as a separate short line.",
             es="Cuatro paneles: el Gini del INE como una línea casi plana; "
-               "posiciones pendientes de pobreza y salario mínimo; y una lente "
+               "la pobreza con la línea común del atlas como la única lectura "
+               "de encuesta de 2006 del Banco Mundial, 72,4% bajo US$15 "
+               "diarios y 43,4% bajo US$8,30, sin encuestas posteriores; la "
+               "posición pendiente del salario mínimo; y una lente "
                "de precios en eje logarítmico donde la estimación del Fondo "
                "sube a 65.374% en 2018, con el INPC del BCV dibujado como "
                "línea corta aparte.",
             pt="Quatro painéis: o Gini do INE como uma linha quase plana; "
-               "posições pendentes de pobreza e salário mínimo; e uma lente de "
+               "a pobreza pela linha comum do atlas como a única leitura de "
+               "pesquisa de 2006 do Banco Mundial, 72,4% abaixo de US$15 por "
+               "dia e 43,4% abaixo de US$8,30, sem pesquisas posteriores; a "
+               "posição pendente do salário mínimo; e uma lente de "
                "preços em eixo logarítmico onde a estimativa do Fundo sobe a "
                "65.374% em 2018, com o INPC do BCV desenhado como linha curta "
                "separada."),

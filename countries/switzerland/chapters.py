@@ -42,7 +42,7 @@ COPY = {
 "credit": ({"de":"Kredite","en":"Credit","pt":"Crédito"},
  {"de":"BIZ-Haushaltskredite, Hypothekarzinsen und Bank-NPL bleiben nach Definition getrennt.","en":"BIS household credit, mortgage rates and bank NPLs remain separate by definition.","pt":"Crédito domiciliar do BIS, juros hipotecários e NPL bancário permanecem separados por definição."}),
 "people": ({"de":"Menschen","en":"People","pt":"Pessoas"},
- {"de":"Ungleichheit und Armut werden nach mehreren amtlichen Definitionen gezeigt; einen nationalen Mindestlohn gibt es nicht.","en":"Inequality and poverty appear under several official definitions; there is no national minimum wage.","pt":"Desigualdade e pobreza aparecem sob várias definições oficiais; não há salário mínimo nacional."}),
+ {"de":"Armut an einer gemeinsamen Grenze von 15 US$ pro Tag, daneben die Definitionen von BFS und Eurostat; einen nationalen Mindestlohn gibt es nicht.","en":"Poverty at a common US$15-a-day line, with the BFS and Eurostat definitions beside it; there is no national minimum wage.","pt":"Pobreza por uma linha comum de US$ 15 por dia, com as definições do BFS e do Eurostat ao lado; não há salário mínimo nacional."}),
 "world": ({"de":"Die Schweiz in der Welt","en":"Switzerland in the World","pt":"A Suíça no Mundo"},
  {"de":"Ein sehr hohes Pro-Kopf-Einkommen steht neben HDI, Korruptionsindex und aussergewöhnlich grossen Reserven.","en":"Very high income per person sits beside HDI, the corruption index and exceptionally large reserves.","pt":"Uma renda por pessoa muito alta aparece ao lado do IDH, do índice de corrupção e de reservas excepcionais."}),
 "demography": ({"de":"Demografie","en":"Demography","pt":"Demografia"},

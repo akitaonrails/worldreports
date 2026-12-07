@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import matplotlib.ticker as mticker
 
+from core import plotting, spine
 from core.sideload import sibling
 
 # plates.py is imported by path, not as a package, so `events` is loaded the
@@ -285,20 +286,13 @@ def plate_people(ctx, ig) -> None:
           f"2014,\n{gv[-1]:.1f} in {gy[-1]} — the survey stopped there")
     _foot(p, ax, "World Bank (Rosstat household survey). No 2024+ value")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ny, nv = _yr(ctx, "people/poverty.csv", "poverty_national_pct")
-    uy, uv = _yr(ctx, "people/poverty.csv", "poverty_umic_pct")
-    ctx.line(ax, ny, nv, p.ALERT, label="National definition")
-    ctx.line(ax, uy, uv, p.BLUE,
-             label="World Bank upper-middle-income line")
+    # The atlas's common absolute line (core/spine.py): HBS consumption to
+    # 2013 and VNDN income from 2014 are two PIP spells, drawn apart.
+    # Rosstat's own line is a national definition and lives in the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.ALERT, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    _note(p, ax, 0.02, 0.96,
-          f"{_at(ny, nv, 2024):.1f}% below the national line in 2024,\n"
-          f"{_at(uy, uv, 2022):.1f}% below the international one in 2022",
-          size=7.6)
-    _foot(p, ax, "Rosstat's national line via the World Bank, and the Bank's "
-          "own poverty line — two definitions, two lines")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -307,20 +301,18 @@ def plate_people(ctx, ig) -> None:
              "pass. Incomplete research, not an absent statistic.")
     _foot(p, ax, "SOURCES.yaml meta.pending")
 
-    ax = ig.slot("people.lens", "What the rouble buys — the price level "
-                 "since 2006 (index 2006 = 100)")
-    cy, cv = _yr(ctx, "macro/cpi.csv", "cpi_dec_pct")
-    level, run = [], 100.0
-    for v in cv:
-        run *= 1 + v / 100
-        level.append(run)
-    ctx.line(ax, cy, level, p.GOLD)
+    ax = ig.slot("people.lens", "Lens — poverty on the national "
+                 "definition (% of people)")
+    ny, nv = _yr(ctx, "people/poverty.csv", "poverty_national_pct")
+    ctx.line(ax, ny, nv, p.ALERT, label="National definition")
     ig.add_recessions(ax, label=False)
+    ax.set_ylim(0, 25)
+    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
     _note(p, ax, 0.02, 0.96,
-          f"prices {level[-1] / 100:.1f}× the 2006 level by {cy[-1]},\n"
-          "chained from the annual headline, one definition throughout")
-    _foot(p, ax, "Derived: Rosstat's December-to-December CPI chained from "
-          "2006. Not a published index")
+          f"{_at(ny, nv, 2006):.1f}% below the national line in 2006,\n"
+          f"{_at(ny, nv, 2024):.1f}% in 2024", size=7.6)
+    _foot(p, ax, "Rosstat's national line via the World Bank (SI.POV.NAHC) "
+          "— a national definition, not the common line")
     _finish(ctx, ig)
 
 
@@ -959,15 +951,17 @@ PLATES = (
          filename="06-credit"),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality Falling, Poverty Measured Twice",
-         subtitle="Two poverty definitions and one price level: what a "
-                  "rouble buys, chained from the headline CPI.",
+         subtitle="Poverty at the atlas's common line and on Russia's own "
+                  "definition, beside the Gini.",
          alt="Four panels on Russian living standards. The Gini coefficient "
              "falls from 42.3 in 2008 to 33.0 in 2023, where the survey "
-             "stops. Poverty on the national definition falls from 15.2% "
-             "in 2006 to 7.2% in 2024, with the World Bank's "
-             "upper-middle-income line far below it. The minimum wage is "
-             "pending. The lens chains the headline CPI to show prices at "
-             "about 3.5 times their 2006 level.",
+             "stops. At the atlas's common line, 50.9% of people lived on "
+             "under US$15 a day (2021 PPP) in 2006 and 29.0% in 2013 on "
+             "the consumption survey; on the income survey that replaces "
+             "it, 11.5% in 2014 and 7.1% in 2023 — two surveys, drawn "
+             "apart. The minimum wage is pending. The lens shows poverty "
+             "on the national definition, from 15.2% in 2006 to 7.2% in "
+             "2024.",
          filename="07-people"),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Russia in the World — Size, Development and Reserves",

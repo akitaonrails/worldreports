@@ -371,10 +371,6 @@
   "es": "Desigualdad de la renta, Gini (0–100, más alto = menos igual)",
   "pt": "Desigualdade de renda, Gini (0–100, mais alto = menos igual)"
  },
- "Inequality that rose with the crisis and fell back, one person in five below the relative poverty line, and a minimum wage that doubled in euros.": {
-  "es": "Una desigualdad que subió con la crisis y volvió a bajar, una persona de cada cinco bajo el umbral relativo de pobreza y un salario mínimo que se duplicó en euros.",
-  "pt": "Uma desigualdade que subiu com a crise e voltou a cair, uma pessoa em cada cinco abaixo da linha relativa de pobreza e um salário mínimo que dobrou em euros."
- },
  "Interest paid on the debt (% of GDP)": {
   "es": "Intereses pagados por la deuda (% del PIB)",
   "pt": "Juros pagos sobre a dívida (% do PIB)"
@@ -386,10 +382,6 @@
  "Italy": {
   "es": "Italia",
   "pt": "Itália"
- },
- "Lens: people in work (millions, EPA)": {
-  "es": "Lente: personas ocupadas (millones, EPA)",
-  "pt": "Lente: pessoas ocupadas (milhões, EPA)"
  },
  "Lens: the two big killers (deaths per 100,000)": {
   "es": "Lente: las dos grandes causas de muerte (defunciones por 100.000)",
@@ -479,17 +471,9 @@
   "es": "Otras funciones",
   "pt": "Outras funções"
  },
- "People — Inequality, Poverty, Pay and Work": {
-  "es": "Las personas — desigualdad, pobreza, salario y empleo",
-  "pt": "As pessoas — desigualdade, pobreza, salário e emprego"
- },
  "Portugal": {
   "es": "Portugal",
   "pt": "Portugal"
- },
- "Poverty: below 60% of the median income, and below US$8.30 a day (%)": {
-  "es": "Pobreza: bajo el 60% de la renta mediana y bajo 8,30 US$ al día (%)",
-  "pt": "Pobreza: abaixo de 60% da renda mediana e abaixo de US$ 8,30 por dia (%)"
  },
  "Public investment, general government (% of GDP)": {
   "es": "Inversión pública, administraciones públicas (% del PIB)",
@@ -562,10 +546,6 @@
  "Sources: Eurostat — ESA 2010 national accounts and LFS · INE — IPC (base 2025) and EPA · World Bank WDI": {
   "es": "Fuentes: Eurostat — contabilidad nacional SEC 2010 y EPA europea · INE — IPC (base 2025) y EPA · Banco Mundial (WDI)",
   "pt": "Fontes: Eurostat — contas nacionais SEC 2010 e LFS · INE — IPC (base 2025) e EPA · Banco Mundial (WDI)"
- },
- "Sources: Eurostat — EU-SILC and earn_mw_cur · World Bank (Gini, PIP) · ECB (US$ rate) · INE — EPA": {
-  "es": "Fuentes: Eurostat — ECV (EU-SILC) y earn_mw_cur · Banco Mundial (Gini, PIP) · BCE (tipo del US$) · INE — EPA",
-  "pt": "Fontes: Eurostat — EU-SILC e earn_mw_cur · Banco Mundial (Gini, PIP) · BCE (câmbio do US$) · INE — EPA"
  },
  "Sources: Eurostat — migr_imm1ctz, migr_emi1ctz, migr_pop1ctz/pop3ctb, migr_asyappctza, migr_asydcfsta, migr_resfirst, migr_acq · INE — EM, EMCR and ECP": {
   "es": "Fuentes: Eurostat — migr_imm1ctz, migr_emi1ctz, migr_pop1ctz/pop3ctb, migr_asyappctza, migr_asydcfsta, migr_resfirst, migr_acq · INE — EM, EMCR y ECP",
@@ -799,10 +779,6 @@
   "es": "referencia: {0} defunciones al año, la media de {1}–{2};",
   "pt": "referência: {0} óbitos por ano, a média de {1}–{2};"
  },
- "below US$8.30 a day, 2021 PPP (World Bank)": {
-  "es": "bajo 8,30 US$ al día, PPA de 2021 (Banco Mundial)",
-  "pt": "abaixo de US$ 8,30 por dia, PPC de 2021 (Banco Mundial)"
- },
  "births in 2015": {
   "es": "nacimientos en 2015",
   "pt": "nascimentos em 2015"
@@ -938,10 +914,6 @@
  "lowest rates; the police count is pending": {
   "es": "más bajas de Europa; el cómputo policial está pendiente",
   "pt": "mais baixas da Europa; a contagem policial está pendente"
- },
- "millions employed": {
-  "es": "millones de ocupados",
-  "pt": "milhões de ocupados"
  },
  "ministry's portal answers automated requests with": {
   "es": "del Interior responde a las peticiones automáticas con",
@@ -1195,10 +1167,6 @@
   "es": "{0} millones en {1} {2} millones el {3} de enero de {4};",
   "pt": "{0} milhões em {1} {2} milhões em {3}º de janeiro de {4};"
  },
- "{0} million jobs lost from {1} to {2}": {
-  "es": "{0} millones de empleos perdidos de {1} a {2}",
-  "pt": "{0} milhões de empregos perdidos de {1} a {2}"
- },
  "{0} on both: {1} vs {2} arrivals —": {
   "es": "{0} con ambos: {1} frente a {2} llegadas —",
   "pt": "{0} nos dois: {1} contra {2} chegadas —"
@@ -1282,5 +1250,17 @@
  "€{0} a month in {1} at the year's average dollar rate": {
   "es": "{0} € al mes en {1} al cambio medio del dólar del año",
   "pt": "€ {0} por mês em {1} ao câmbio médio do dólar no ano"
- }
+ },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "es": "Pobreza con una línea común"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "es": "bajo 15 US$ al día (línea común)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "es": "bajo 8,30 US$ al día (Banco Mundial)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"},
+ "income surveys": {"pt": "pesquisas de renda", "es": "encuestas de ingresos"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "es": "encuestas de consumo"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "es": "encuestas de ingresos y de consumo"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "es": "encuestas de ingresos, solo áreas urbanas"},
+ "Lens: poverty on the national definition (%)": {"es": "Lente: la pobreza según la definición nacional (%)", "pt": "Lente: a pobreza pela definição nacional (%)"},
+ "People — Inequality, Poverty and Pay": {"es": "Las personas — desigualdad, pobreza y salario", "pt": "As pessoas — desigualdade, pobreza e salário"},
+ "Sources: Eurostat — EU-SILC and earn_mw_cur · World Bank (Gini, PIP) · ECB (US$ rate)": {"es": "Fuentes: Eurostat — ECV (EU-SILC) y earn_mw_cur · Banco Mundial (Gini, PIP) · BCE (tipo del US$)", "pt": "Fontes: Eurostat — EU-SILC e earn_mw_cur · Banco Mundial (Gini, PIP) · BCE (câmbio do US$)"},
+ "Inequality that rose with the crisis and fell back, poverty at a common line that peaked in the slump, and a minimum wage that doubled in euros.": {"es": "Una desigualdad que subió con la crisis y volvió a bajar, una pobreza con un umbral común que tocó techo en la crisis y un salario mínimo que se duplicó en euros.", "pt": "Uma desigualdade que subiu com a crise e voltou a cair, uma pobreza por uma linha comum que atingiu o pico na crise e um salário mínimo que dobrou em euros."}
 }

@@ -120,3 +120,27 @@ China's covid-19 deaths (official counts stopped in 2023 and are not
 comparable). The IMF Fiscal Monitor now fills the harmonised fiscal-flow
 slots, and BIS fills household credit plus the broader private-sector DSR;
 neither is relabelled as a Chinese national series.
+
+## Poverty at the common line (2026-12-07)
+
+People slot 2 is the atlas's common line: the share of people below
+US$15 a day per person in 2021 PPP, with US$8.30 dashed beside it
+(PLATE_SPINE.md, people slot 2). `people/poverty_pip.csv` comes from the
+World Bank PIP API at release 20260922_2021_01_02_PROD via
+`fetch/fetch_pip.py`, promoted unchanged from its sidecar.
+
+- Consumption per person. PIP's national row for China is synthetic:
+  rural and urban distributions estimated from NBS grouped data and
+  combined with population weights. Only the national row is kept (one
+  row a year); the rural and urban rows are not drawn.
+- The surveys change from the separate rural/urban household surveys to
+  the integrated NBS survey in 2012, and PIP starts a new comparability
+  spell in 2013; the panel breaks the line there and never joins them.
+- Values: 92.0% below US$15 in 2008, 57.0% in 2022; below US$8.30, 72.8%
+  and 21.3%. The common line is far above China's own (discontinued)
+  rural poverty standard: it reads where China stands against Argentina's
+  basket, not whether China met its own target.
+- The lens keeps its three lines (US$3.00, US$4.20, US$8.30 from WDI),
+  now broken at the 2012/2013 spell change like the canonical panel: each
+  line is drawn once per PIP comparability spell (read from
+  poverty_pip.csv), so the survey redesign is never joined.

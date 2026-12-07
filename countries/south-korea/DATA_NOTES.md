@@ -358,7 +358,8 @@ took, and the judgement calls behind it.
 The plates never draw a sidecar. Each harmonised series was reviewed and
 copied into a curated file: intl/world.csv, fiscal/general_government_imf.csv,
 trade/trade_gdp.csv, macro/household_bis.csv, social/security_intl.csv,
-social/poverty_wb.csv, social/gini_wb.csv.
+social/poverty_wb.csv (now a cross-check, not drawn), social/gini_wb.csv,
+social/poverty_pip.csv.
 
 - **Fiscal, before 2012.** The IMF's general-government series for Korea
   starts in 2012. The Bank of Korea's own SNA account covers the earlier
@@ -427,3 +428,23 @@ Ministry of Justice's broader `stay foreigners` figure (which also includes
 short-term foreigners and foreign-national Koreans reporting domestic
 residence) was rejected for the canonical stock slot because its perimeter
 does not match the register census.
+
+## Poverty at the common line (2026-12-07)
+
+People slot 2 is now the atlas's common line: the share of people below
+US$15 a day per person in 2021 PPP, US$8.30 dashed beside it, from the
+World Bank PIP API at release 20260922_2021_01_02_PROD
+(`fetch/fetch_pip.py` → `social/poverty_pip_from_wb.csv`, promoted
+unchanged to `social/poverty_pip.csv`). PLATE_SPINE.md explains why US$15.
+
+- PIP reads LIS-harmonised disposable income per person, national: HIES
+  with the farm survey every other year 2006-2014 (spell 0), then the
+  Survey of Household Finances and Living Conditions yearly 2016-2021
+  (spell 1). The two spells are drawn as separate segments; 2015 and
+  everything after 2021 stay missing.
+- Values: 9.9% below US$15 in 2006, 6.4% in 2014, 6.0% in 2016, 2.2% in
+  2021; below US$8.30, 2.7% in 2006 and 0.5% in 2021. The US$8.30 column
+  matches `social/poverty_wb.csv` (WDI SI.POV.UMIC) in every year.
+- Korea's own relative poverty (below half the median, all ages) moved
+  from slot 2 to the lens, beside the 65-and-over series it shares a
+  survey with. Nothing was displaced: the lens was already poverty.

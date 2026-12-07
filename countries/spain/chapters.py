@@ -227,17 +227,19 @@ def build(ctx) -> list[dict]:
             "title": ctx.text(en="People", es="Las personas",
                               pt="As pessoas"),
             "blurb": ctx.text(
-                en="One person in five below the relative poverty line "
-                   "through boom and bust, a minimum wage that doubled in "
-                   "euros, and the jobs the slump destroyed, rebuilt.",
-                es="Una persona de cada cinco bajo el umbral relativo de "
-                   "pobreza en la bonanza y en la crisis, un salario mínimo "
-                   "que se duplicó en euros y el empleo que destruyó la "
-                   "crisis, reconstruido.",
-                pt="Uma pessoa em cada cinco abaixo da linha relativa de "
-                   "pobreza na bonança e na crise, um salário mínimo que "
-                   "dobrou em euros e os empregos que a crise destruiu, "
-                   "reconstruídos."),
+                en="Poverty at a common US$15-a-day line that nearly "
+                   "doubled in the slump and fell back, one person in five below the "
+                   "relative line through boom and bust, and a minimum "
+                   "wage that doubled in euros.",
+                es="Una pobreza, medida con un umbral común de 15 US$ al "
+                   "día, que casi se duplicó en la crisis y volvió a bajar, una "
+                   "persona de cada cinco bajo el umbral relativo en la "
+                   "bonanza y en la crisis, y un salario mínimo que se "
+                   "duplicó en euros.",
+                pt="Uma pobreza, medida por uma linha comum de US$ 15 por "
+                   "dia, que quase dobrou na crise e voltou a cair, uma pessoa em "
+                   "cada cinco abaixo da linha relativa na bonança e na "
+                   "crise, e um salário mínimo que dobrou em euros."),
             "spark": ctx.col("social/poverty.csv", "arop60"),
             "stats": [
                 ctx.stat({"en": "Minimum wage, € a month (×12)",

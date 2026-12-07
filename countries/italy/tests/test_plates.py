@@ -140,6 +140,25 @@ def test_the_silc_lines_start_where_italys_silc_starts():
     assert min(pts) == 2014
 
 
+def test_the_common_poverty_line_is_pips_and_arop_lives_in_the_lens():
+    """people.poverty draws PIP's US$15 line (one spell, 2006-2023, latest
+    2023 = 5.1%); the EU's AROP 60% line is drawn in the lens only, beside
+    ISTAT's households, never in the common panel."""
+    fig = plate(SLUG, "plate_people")
+    ax = fig.panel("Poverty at a common line").ax
+    lines = [ln for ln in ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    assert len(lines) == 1
+    pts = {int(x): y for ln in lines
+           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+    pip = {y: fnum(r, "below_15_pct")
+           for y, r in by_year("social/poverty_pip.csv").items()}
+    assert pts == pytest.approx(pip)
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(5.1)
+    assert not any("risk" in ln.get_label().lower() for ln in ax.get_lines())
+    lens = fig.panel("two poverty lines").points("At-risk-of-poverty")
+    assert lens[2025] == pytest.approx(18.6)
+
+
 def test_the_sofferenze_series_stops_at_its_end():
     """BdI's sofferenze ratio (bad_loans_ratio_computed) ended in March
     2024: the 2024 row is a mixed part-year and is NOT drawn, and the

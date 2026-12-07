@@ -358,9 +358,29 @@ social:
     official: false
     notes: >-
       Adopted from poverty_from_wb.csv. Share of people below US$8.30 a
-      day at 2021 PPP, drawn beside the national relative lines. Columns:
-      poverty_830_pct.
+      day at 2021 PPP (WDI republication). Since the common-line redraw
+      (2026-12-07) it feeds nothing on the plate: people.poverty reads the
+      same line straight from PIP at the pinned release, poverty_pip.csv.
+      Kept as the WDI cross-check. Columns: poverty_830_pct.
     compiled: spine redraw 2026-10-22
+  poverty_pip.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=FRA&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Promoted unchanged from poverty_pip_from_wb.csv (2026-12-07). The
+      spine's people.poverty slot: share of people below US$15 a day
+      (below_15_pct) and below US$8.30 a day (below_830_pct, second query
+      with povline=8.30), per person, 2021 PPP, national. Welfare is
+      disposable income per person from PIP's reading of the EU-SILC
+      microdata (SRCV). PIP's year is the income reference year, the SILC
+      wave minus one, so it is not aligned with INSEE's ERFS or Eurostat's
+      ilc_li02 and is never joined to them. Survey years 2006–2023; PIP
+      comparability spells change at 2008, 2020 and 2022, drawn as
+      breaks. US$15 is Argentina's national line in 2021 PPP, the common
+      line chosen for the atlas (PLATE_SPINE.md, "people"). Known value:
+      2023, 1.5% below US$15.
   hdi.csv:
     source: UNDP — Human Development Report 2025, complete time series (single vintage)
     url: https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv
@@ -387,6 +407,8 @@ social:
       a RELATIVE measure: it can fall in a recession because the median falls
       with it, which is why it is not a poverty count. ERFS results are
       published with about a two-year lag.
+      Drawn in people.lens since the common-line redraw (2026-12-07); the
+      canonical poverty slot is poverty_pip.csv.
     compiled: sub-agent research 2026-10-21
   population.csv:
     source: INSEE — Bilan démographique (observed) and Projections de population, scénario central
@@ -570,6 +592,16 @@ social:
       Survey years only; the gaps are years without a survey, not zeros.
       The cross-country line beside the national poverty definition,
       never spliced into it.
+  poverty_pip_from_wb.csv:
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=FRA&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Review sidecar for poverty_pip.csv: PIP queried at povline=15.00 and
+      8.30, national EU-SILC income rows, 2006 onward. The fetcher checks
+      JSON content type, fields, one row a year, both lines in every year
+      and the known value 2023 = 1.5% below US$15.
   security_from_wb.csv:
     source: 'World Bank — World Development Indicators: VC.IHR.PSRC.P5 (UNODC), SH.STA.SUIC.P5 and SH.STA.TRAF.P5 (WHO Global Health Estimates)'
     url: 'https://api.worldbank.org/v2/country/FRA/indicator/VC.IHR.PSRC.P5?format=json'

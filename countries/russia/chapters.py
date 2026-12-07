@@ -439,36 +439,42 @@ def build(ctx) -> list[dict]:
             "blurb": ctx.text(
                 en="Inequality fell for fifteen years — the Gini from 42.3 to "
                    "33.0 — and poverty on the national line from 15.2% to "
-                   "7.2%. Prices, meanwhile, are 4.5 times their 2006 level, "
-                   "which is what a rouble's worth means across this window.",
+                   "7.2%. At the atlas's common line of US$15 a day, the "
+                   "income survey puts 7.1% of people below it in 2023, "
+                   "against 11.5% in 2014.",
                 ru="Неравенство падало пятнадцать лет — Джини с 42,3 до "
                    "33,0, — а бедность по национальной черте — с 15,2% до "
-                   "7,2%. Цены за это время выросли в 4,5 раза к уровню "
-                   "2006 года — вот что значит рубль на этом окне.",
+                   "7,2%. По единой черте атласа в 15 долл. в день "
+                   "обследование доходов показывает за ней 7,1% людей в "
+                   "2023 году против 11,5% в 2014-м.",
                 pt="A desigualdade caiu por quinze anos — o Gini de 42,3 "
                    "para 33,0 — e a pobreza na linha nacional de 15,2% para "
-                   "7,2%. Os preços, entretanto, estão 4,5 vezes o nível de "
-                   "2006, que é o que vale um rublo nesta janela."),
+                   "7,2%. Pela linha comum do atlas, de US$ 15 por dia, a "
+                   "pesquisa de renda põe 7,1% das pessoas abaixo dela em "
+                   "2023, contra 11,5% em 2014."),
             "alt": {
                 "en": "Four panels on Russian living standards. The Gini "
-                      "falls from 42.3 in 2007 to 33.0 in 2023. Poverty on "
-                      "the national line falls to 7.2% in 2024, with the "
-                      "World Bank's upper-middle-income line far below. The "
-                      "minimum wage is pending. The lens chains the CPI to "
-                      "about 4.5 times the 2006 level.",
+                      "falls from 42.3 in 2007 to 33.0 in 2023. Below the "
+                      "common US$15 a day line: 50.9% in 2006 and 29.0% in "
+                      "2013 on the consumption survey, 11.5% in 2014 and "
+                      "7.1% in 2023 on the income survey, drawn apart. The "
+                      "minimum wage is pending. The lens shows poverty on "
+                      "the national line, down to 7.2% in 2024.",
                 "ru": "Четыре панели об уровне жизни в России. Джини падает "
-                      "с 42,3 в 2007 до 33,0 в 2023. Бедность по "
-                      "национальной черте падает до 7,2% в 2024, а черта "
-                      "Всемирного банка для стран с доходом выше среднего "
-                      "намного ниже. Минимальная оплата труда отсутствует. "
-                      "Правая панель сцепляет ИПЦ до 4,5 раза к уровню "
-                      "2006 года.",
+                      "с 42,3 в 2007 до 33,0 в 2023. "
+                      "Ниже единой черты в 15 долл. в день: 50,9% в 2006 и "
+                      "29,0% в 2013 году по обследованию расходов, 11,5% в "
+                      "2014 и 7,1% в 2023 году по обследованию доходов — "
+                      "раздельно. Минимальная оплата труда отсутствует. "
+                      "Правая панель показывает бедность по национальной "
+                      "черте: 7,2% в 2024 году.",
                 "pt": "Quatro painéis sobre o padrão de vida russo. O Gini "
-                      "cai de 42,3 em 2007 para 33,0 em 2023. A pobreza na "
-                      "linha nacional cai para 7,2% em 2024, com a linha do "
-                      "Banco Mundial para renda média-alta bem abaixo. O "
-                      "salário mínimo está pendente. O painel da direita "
-                      "encadeia o IPC até 4,5 vezes o nível de 2006.",
+                      "cai de 42,3 em 2007 para 33,0 em 2023. "
+                      "Abaixo da linha comum de US$ 15 por dia: 50,9% em "
+                      "2006 e 29,0% em 2013 na pesquisa de consumo, 11,5% em "
+                      "2014 e 7,1% em 2023 na pesquisa de renda, desenhadas "
+                      "à parte. O salário mínimo está pendente. A lente "
+                      "mostra a pobreza na linha nacional, 7,2% em 2024.",
             },
             "spark": ctx.col("people/gini.csv", "gini"),
             "stats": [

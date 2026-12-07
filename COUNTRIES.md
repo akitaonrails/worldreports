@@ -100,6 +100,9 @@ country legible are mostly unavailable. DGBAS and the central bank publish
 well and in depth; the `World` chapter is built from what Taiwan publishes
 about itself plus the bodies that do carry it (the WTO and its own customs
 administration). Unsupported comparison slots remain visibly pending.
+Coverage differs by dataset, though: the World Bank's Poverty and
+Inequality Platform does carry Taiwan (FIDES via LIS, 2007–2021), so the
+people plate's common poverty line is drawn for it.
 
 **Fiscal years that are not calendar years.** Japan's starts in April;
 so do the United Kingdom's, Australia's (July), and Singapore's and Hong

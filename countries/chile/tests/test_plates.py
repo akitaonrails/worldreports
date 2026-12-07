@@ -277,17 +277,24 @@ def test_gini_is_nine_survey_observations_never_interpolated():
             "a survey series must not be joined by a line"
 
 
-def test_the_two_poverty_lines_are_two_questions():
+def test_the_common_poverty_panel_is_pip_and_the_national_line_is_the_lens():
+    """Slot 2 carries only PIP's US$15 and US$8.30 lines; Chile's own line,
+    a different basket, is the lens, as markers, never joined."""
+    pip = by_year("people/poverty_pip.csv")
+    assert num(pip[2024], "below_15_pct") == pytest.approx(22.3, abs=0.05)
+    assert num(pip[2024], "below_830_pct") == pytest.approx(4.5, abs=0.05)
+    panel = plate(SLUG, "plate_people").panel("Poverty at a common line")
+    assert panel.points("US$15")[2024] == pytest.approx(22.3)
+    assert not any("CASEN" in k for k in panel.lines())
     p_ = by_year("people/poverty.csv")
     assert num(p_[2022], "poverty_national_pct") == pytest.approx(6.5,
                                                                  abs=0.05)
     assert not has(p_[2024], "poverty_national_pct")
-    assert num(p_[2024], "poverty_830_pct") == pytest.approx(4.5, abs=0.05)
-    panel = plate(SLUG, "plate_people").panel("Poverty rate")
-    labels = panel.lines()
-    assert len(labels) == 2, labels
-    assert any("CASEN" in k for k in labels)
-    assert any("8.30" in k for k in labels)
+    lens = plate(SLUG, "plate_people").panel("national line")
+    pts = lens.points("CASEN")
+    assert pts[2022] == pytest.approx(6.5) and 2024 not in pts
+    for ln in lens.data_lines():
+        assert ln.get_linestyle() in ("None", "none", "")
 
 
 def test_the_minimum_wage_is_pending_with_its_next_route_named():

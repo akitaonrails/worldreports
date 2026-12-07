@@ -725,14 +725,6 @@
   "fr": "Importations",
   "pt": "Importações"
  },
- "In 2026 euros (IPC-deflated)": {
-  "fr": "En euros de 2026 (déflaté par l'IPC)",
-  "pt": "Em euros de 2026 (deflacionado pelo IPC)"
- },
- "In {0} euros (IPC-deflated)": {
-  "fr": "En euros de {0} (déflaté par l'IPC)",
-  "pt": "Em euros de {0} (deflacionado pelo IPC)"
- },
  "Income inequality — Gini (lower = better)": {
   "fr": "Inégalités de revenu — indice de Gini (plus bas = mieux)",
   "pt": "Desigualdade de renda — Gini (menor = melhor)"
@@ -1119,10 +1111,6 @@
   "fr": "Violences sexuelles",
   "pt": "Violências sexuais"
  },
- "Slowly rising inequality, a poverty rate that has not improved in twenty years, and a minimum wage that kept pace with prices.": {
-  "fr": "Des inégalités en lente hausse, un taux de pauvreté qui ne s'est pas amélioré en vingt ans, et un salaire minimum qui a suivi les prix.",
-  "pt": "Desigualdade em lenta alta, uma taxa de pobreza que não melhorou em vinte anos, e um salário mínimo que acompanhou os preços."
- },
  "Social protection": {
   "fr": "Protection sociale",
   "pt": "Proteção social"
@@ -1246,10 +1234,6 @@
  "The French Economy, 2006–2026": {
   "fr": "L'Économie Française, 2006–2026",
   "pt": "A Economia Francesa, 2006–2026"
- },
- "The SMIC in euros, before and after inflation": {
-  "fr": "Le SMIC en euros, avant et après inflation",
-  "pt": "O SMIC em euros, antes e depois da inflação"
  },
  "The euro against the US$": {
   "fr": "L'euro face au dollar",
@@ -1562,10 +1546,6 @@
  "in hospital": {
   "fr": "à l'hôpital",
   "pt": "no hospital"
- },
- "in real terms: €{0} in {1} €{2} in {3}": {
-  "fr": "en termes réels : {0} € en {1} {2} € en {3}",
-  "pt": "em termos reais: € {0} em {1} € {2} em {3}"
  },
  "including loans sold on or securitised": {
   "fr": "y compris les crédits cédés ou titrisés",
@@ -1951,5 +1931,15 @@
  "€{0} gross a month in {1} for a {2}-hour week": {
   "fr": "{0} € bruts par mois en {1} pour {2} heures par semaine",
   "pt": "€ {0} brutos por mês em {1} para uma semana de {2} horas"
- }
+ },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "fr": "Pauvreté à un seuil commun"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "fr": "sous 15 $US par jour (seuil commun)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "fr": "sous 8,30 $US par jour (Banque mondiale)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "fr": "Banque mondiale, PIP · PPA 2021 · par personne\nles points sont des années d'enquête ; une coupure est un changement d'enquête"},
+ "income surveys": {"pt": "pesquisas de renda", "fr": "enquêtes sur les revenus"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "fr": "enquêtes sur la consommation"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "fr": "enquêtes sur les revenus et la consommation"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "fr": "enquêtes sur les revenus, zones urbaines seulement"},
+ "Slowly rising inequality, few people below a common US$15-a-day line, and a national poverty rate that has not improved in twenty years.": {"fr": "Des inégalités en lente hausse, peu de personnes sous un seuil commun de 15 $US par jour, et un taux de pauvreté national qui ne s'est pas amélioré en vingt ans.", "pt": "Desigualdade em lenta alta, pouca gente abaixo de uma linha comum de US$ 15 por dia, e uma taxa de pobreza nacional que não melhorou em vinte anos."},
+ "Poverty on the national definition": {"fr": "La pauvreté selon la définition nationale", "pt": "A pobreza pela definição nacional"}
 }

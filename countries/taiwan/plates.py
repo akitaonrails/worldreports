@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import matplotlib.ticker as mticker
 
-from core import spine
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -589,14 +589,13 @@ def plate_people(ctx, ig) -> None:
     ax.legend(loc="upper right", fontsize=7.5, frameon=False)
     _foot(p, ax, "DGBAS Family Income and Expenditure Survey; coefficient ×100")
 
-    ax = ig.slot("people.poverty", "Relative poverty rate (% of people)")
-    py, pv = _yr(ctx, "people/poverty.csv", "relative_poverty_pct")
-    ctx.line(ax, py, pv, p.PURPLE,
-             label="Below 50% of median equivalised disposable income")
-    ctx.endlabel(ax, py, pv, p.PURPLE, lambda v: f"{v:.2f}%", dy=8)
-    _note(p, ax, 0.02, 0.80, "official series begins in 2017; earlier years stay missing")
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _foot(p, ax, "DGBAS National Well-being Indicators; people, square-root equivalence scale")
+    # The atlas's common line (core/spine.py). PIP does carry Taiwan (code
+    # TWN) on LIS-harmonised DGBAS survey microdata. DGBAS's own relative
+    # measure (half the median) is not comparable across countries: lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.PURPLE, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.minimum_wage", "Statutory minimum wage (US$ per month)")
     wy, wv = _yr(ctx, "people/minimum_wage.csv", "monthly_usd_at_avg_fx")
@@ -606,15 +605,18 @@ def plate_people(ctx, ig) -> None:
     ax.legend(loc="upper left", fontsize=7.5, frameon=False)
     _foot(p, ax, "MOL effective-date history, day-weighted by calendar year; ÷ DGBAS annual-average FX")
 
-    ax = ig.slot("people.lens", "Lens — highest / lowest household quintile ratio")
-    qy, qv = _yr(ctx, "people/gini.csv", "quintile_ratio")
-    ctx.line(ax, qy, qv, p.GOLD, label="Top-quintile income ÷ bottom-quintile income")
+    ax = ig.slot("people.lens", "Lens — relative poverty on Taiwan's "
+                 "official definition (% of people)")
+    py, pv = _yr(ctx, "people/poverty.csv", "relative_poverty_pct")
+    ctx.line(ax, py, pv, p.PURPLE,
+             label="Below 50% of median equivalised disposable income")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, qy, qv, p.GOLD, lambda v: f"{v:.2f}×", dy=8)
-    ax.set_ylim(0, 8)
-    ax.set_ylabel("ratio", fontsize=8.6, color=p.MUTED)
-    ax.legend(loc="upper right", fontsize=7.5, frameon=False)
-    _foot(p, ax, "same DGBAS survey and vintage as the Gini; a ratio, not another Gini")
+    ctx.endlabel(ax, py, pv, p.PURPLE, lambda v: f"{v:.2f}%", dy=8)
+    _note(p, ax, 0.02, 0.80, "official series begins in 2017; earlier years stay missing")
+    ax.set_ylim(0, 12)
+    ax.set_ylabel("% of people", fontsize=8.6, color=p.MUTED)
+    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
+    _foot(p, ax, "DGBAS National Well-being Indicators; people, square-root equivalence scale")
 
     _finish(ctx, ig)
 
@@ -985,9 +987,9 @@ PLATES = (
              "from 6.5% of GDP to 12.0%, peaking at 14.0% in 2023."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="Income, the Floor, and the Distance Between",
-         subtitle="Survey inequality and relative poverty beside the statutory monthly wage, converted with the same-year official exchange rate.",
-         source="Sources: DGBAS household income survey and National Well-being Indicators · Ministry of Labor minimum-wage history · DGBAS FX",
-         alt="Four panels on income distribution and the wage floor. The disposable-income Gini stays near 34 points; relative poverty is 7.57% in 2024 on the official 50%-of-median definition; the calendar-average statutory wage reaches US$917 a month in 2025; the top household quintile receives 6.17 times the bottom quintile's income."),
+         subtitle="Survey inequality, poverty at the atlas's common US$15-a-day line and the statutory monthly wage, with Taiwan's official relative poverty as the lens.",
+         source="Sources: DGBAS household income survey and National Well-being Indicators · World Bank PIP (LIS-harmonised DGBAS survey) · Ministry of Labor minimum-wage history · DGBAS FX",
+         alt="Four panels on income distribution and the wage floor. The disposable-income Gini stays near 34 points; on the World Bank's common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the calendar-average statutory wage reaches US$917 a month in 2025; the lens shows relative poverty at 7.57% in 2024 on the official 50%-of-median definition."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="In the World, on Uneven Statistical Ground",
          subtitle="Size and reserves from Taiwan's own publishers; HDI is "

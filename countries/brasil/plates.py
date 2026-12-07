@@ -26,6 +26,7 @@ from __future__ import annotations
 import numpy as np
 from matplotlib.patches import Patch
 
+from core import plotting, spine
 from countries.brasil.events import MARKS
 
 # Defined here rather than in the palette because it is only ever the
@@ -558,7 +559,6 @@ def real_reais(nominal: dict, ipca: dict, to: int) -> dict:
 
 def fig_people(ctx, ig) -> None:
     gini = ctx.table("social/gini.csv")
-    pov = ctx.table("social/poverty.csv")
     mw = col(ctx.table("macro/minimum_wage.csv"), "value")
     fx = col(ctx.table("macro/dollar.csv"), "avg")
     ipca = col(ctx.table("macro/ipca.csv"), "value")
@@ -576,16 +576,11 @@ def fig_people(ctx, ig) -> None:
     legend(ax, loc="upper right")
     recessions(ig, ax, first=True, y=0.35)
 
-    ax = ig.slot("people.poverty", "Poverty rate — World Bank lines")
-    p830, p300 = col(pov, "poverty_pct"), col(pov, "extreme_pct")
-    ctx.line(ax, *xy(p830), ctx.p.TEAL, label="Below US$8.30 a day (PPP 2021)")
-    ctx.line(ax, *xy(p300), ctx.p.RED, label="Below US$3.00 a day (PPP 2021)")
-    last = max(p830)
-    note(ax, "Brazil sets no official poverty line; IBGE reports the World "
-         f"Bank's · {last}: {p830[last]:.1f}% and {p300[last]:.1f}%",
-         y=0.97)
-    ig.add_event(ax, *MARKS["emergency_aid"], dy=0.64)
-    legend(ax, loc="upper right", bbox_to_anchor=(1.0, 0.88))
+    # The atlas's common line (core/spine.py): US$15 and US$8.30 a day,
+    # PIP on PNAD to 2011 and PNAD Contínua from 2012, broken at the seam.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            ctx.p.TEAL, ctx.p)
     recessions(ig, ax)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage")
@@ -1004,7 +999,8 @@ PLATES = (
                    "the minimum wage gained in reais far more than in dollars."),
          source="Sources: " + SOURCE["people"],
          alt=("Four panels: the Gini index from IBGE and the World Bank; "
-              "poverty at the US$8.30 and US$3.00 lines; the minimum wage "
+              "poverty at the atlas's common US$15 and US$8.30 lines, "
+              "PNAD to 2011 and PNAD Contínua from 2012; the minimum wage "
               "in US$ a month; and the minimum wage in reais, nominal and "
               "in constant prices.")),
     dict(slug="07_world", topic="world", builder=fig_world,

@@ -302,6 +302,28 @@ def test_road_deaths_are_eurostats_published_rate():
 
 
 # ------------------------------------------------------- demographics
+# ------------------------------------------------------------- people
+def test_the_common_poverty_line_is_pips_and_insee_lives_in_the_lens():
+    """people.poverty draws PIP's US$15 line, latest 2023 = 1.5%, in four
+    comparability spells never joined; INSEE's
+    relative 60% line is drawn in the lens, never in the common panel."""
+    from core import spine
+    fig = plate(SLUG, "fig_people")
+    ax = fig.panel("Poverty at a common line").ax
+    # One line per PIP comparability spell, all carrying the same gid.
+    pts = {int(x): y for ln in ax.get_lines()
+           if ln.get_gid() == "poverty.common.15"
+           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+    pip = col("social/poverty_pip.csv", "below_15_pct")
+    assert pts == pytest.approx(pip)
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(1.5)
+    assert sum(ln.get_gid() == "poverty.common.15"
+               for ln in ax.get_lines()) == 4
+    lens = fig.panel("national definition").points("below 60% of the median")
+    assert lens == pytest.approx(col("social/poverty.csv", "rate60"))
+    assert lens[2023] == pytest.approx(15.4)
+
+
 def test_deaths_overtake_births_before_the_series_ends():
     """2025 is the first year since the war with more deaths than births.
     If this stops being true, either the crossing has been smoothed away

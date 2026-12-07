@@ -6,7 +6,11 @@ SOURCES.yaml is the fetch contract; this is the reading guide.
 ## The framing fact, restated for the plates
 
 The World Bank, the IMF and the UN do not carry Taiwan, so the spine's
-usual harmonised second series does not exist for this country. Every
+usual harmonised second series does not exist for this country. One
+exception: the World Bank's Poverty and Inequality Platform (PIP) does
+carry Taiwan (code TWN), on the LIS-harmonised DGBAS Family Income and
+Expenditure Survey, and it feeds people slot 2 (see below). WDI itself
+still has no Taiwan row. Every
 canonical slot that would normally lean on them is drawn from what
 Taiwan publishes about itself — DGBAS (行政院主計總處), the Central Bank
 (CBC), the Ministry of Finance (MOF) — and the label says so. Where a
@@ -149,3 +153,27 @@ the governed territory, the same scope as the national death
 registrations it converts. No publisher's own rate exists for the cause
 counts (DGBAS publishes counts), so `core/rates.py` does the division;
 the tests pin one spot year by hand.
+
+## Poverty at the common line (2026-12-07)
+
+People slot 2 is the atlas's common line: the share of people below
+US$15 a day per person in 2021 PPP, US$8.30 dashed beside it
+(PLATE_SPINE.md, people slot 2, explains why US$15). The earlier belief
+that no World Bank source covers Taiwan was wrong for this topic: PIP
+answers for TWN at release 20260922_2021_01_02_PROD.
+
+- `fetch/fetch_pip.py` writes `people/poverty_pip_from_wb.csv`, promoted
+  unchanged to `people/poverty_pip.csv`. PIP reads the DGBAS Family
+  Income and Expenditure Survey as harmonised by LIS (FIDES-LIS),
+  disposable income per person, national, one comparability spell.
+  Survey years inside the window: 2007, 2010, 2013, 2016-2021; the years
+  between stay missing.
+- Values: 2.9% below US$15 in 2007, 5.2% in 2010, 1.8% in 2021; below
+  US$8.30, 0.3% in 2021.
+- PIP is a World Bank computation on DGBAS microdata, recorded
+  `official: false` like every redistributor here.
+- DGBAS's own relative poverty (below 50% of median equivalised
+  disposable income, 2017-2024) moved from slot 2 to the lens. It is a
+  relative line, not comparable across countries. The highest/lowest
+  quintile ratio it displaced is no longer drawn; the column stays in
+  `people/gini.csv`.

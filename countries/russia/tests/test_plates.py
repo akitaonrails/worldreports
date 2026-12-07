@@ -488,3 +488,24 @@ def test_the_page_copy_names_the_seams_it_draws():
         assert "2021" in blob
         assert "403" in blob
         assert len(ui[loc]["unavailable"]) >= 8
+
+
+def test_the_common_poverty_panel_keeps_the_two_russian_surveys_apart():
+    """people.poverty is PIP at US$15: HBS consumption to 2013 and VNDN
+    income from 2014, two segments never joined; Rosstat's national line
+    moves to the lens unchanged."""
+    from core import spine
+    pip = by_year("people/poverty_pip.csv")
+    assert num(pip[2023], "below_15_pct") == pytest.approx(7.1)
+    assert {pip[y]["welfare_type"] for y in pip if y <= 2013} == {"consumption"}
+    assert {pip[y]["welfare_type"] for y in pip if y >= 2014} == {"income"}
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    segs = [list(ln.get_xdata()) for ln in panel.ax.get_lines()
+            if ln.get_gid() == "poverty.common.15"]
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2013), (2014, 2023)]
+    end = [ln for ln in panel.ax.get_lines()
+           if ln.get_gid() == "poverty.common.15"][-1]
+    assert float(end.get_ydata()[-1]) == pytest.approx(7.1)
+    lens = plate(SLUG, "plate_people").panel("poverty on the national")
+    pts = lens.points("National definition")
+    assert pts[2024] == pytest.approx(7.2) and pts[2006] == pytest.approx(15.2)

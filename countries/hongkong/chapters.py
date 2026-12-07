@@ -9,7 +9,8 @@ C&SD, the HKMA and the Department of Health — and several carry the harmonised
 international reading beside them on a plate. Three chapters say plainly that
 a canonical panel is pending: the Gini, the poverty rate and the statutory
 minimum wage are published in reports and Gazette notices with no machine-
-readable official series; the ten-year yield has no continuous benchmark;
+readable official series (and the World Bank's PIP, the source of the common
+poverty line, does not cover Hong Kong); the ten-year yield has no continuous benchmark;
 gross migration, the foreign-born share, suicide and road deaths are not
 published as series at all. Trade slot 1, net migration and the demography
 components panel wait on the atlas's shared scales, and say so.
@@ -293,16 +294,21 @@ def build(ctx) -> list[dict]:
                 "Hong Kong publishes a Gini, a poverty rate and a minimum "
                 "wage — in a census report, a poverty report and a Gazette "
                 "notice. None has a machine-readable official series, so the "
-                "three panels say so and the lens carries the median household "
-                "income that does.",
+                "three panels say so (the poverty panel's common US$15 line is "
+                "also missing because the World Bank's PIP does not cover Hong "
+                "Kong), and the lens carries the median household income that "
+                "does.",
                 "Hong Kong publica um Gini, uma taxa de pobreza e um salário "
                 "mínimo — num relatório censitário, num relatório de pobreza e "
                 "num aviso da Gazette. Nenhum tem série oficial legível por "
-                "máquina, por isso os três painéis dizem-no e a lente leva a "
-                "mediana dos agregados, que tem.",
+                "máquina, por isso os três painéis dizem-no (a linha comum de "
+                "US$ 15 do painel de pobreza também falta, porque o PIP do Banco "
+                "Mundial não cobre Hong Kong), e a lente leva a mediana dos "
+                "agregados, que tem.",
                 "香港有堅尼系數、貧窮率和最低工資——分別在普查報告、貧窮報告和"
-                "憲報公告裡。三者都沒有機器可讀的官方系列，所以三格如實說明，"
-                "透鏡格則載有確實存在的住戶收入中位數。"),
+                "憲報公告裡。三者都沒有機器可讀的官方系列，所以三格如實說明"
+                "（貧窮格的統一 15 美元貧窮線亦欠奉，因為世界銀行 PIP 不涵蓋"
+                "香港），透鏡格則載有確實存在的住戶收入中位數。"),
             "spark": ctx.col("people/income.csv",
                              "median_household_income_real_2024_hkd"),
             "stats": [

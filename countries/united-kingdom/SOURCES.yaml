@@ -413,7 +413,35 @@ social:
     source: "DWP — curated publication copy of poverty_from_dwp.csv"
     url: https://www.gov.uk/government/collections/households-below-average-income-hbai--2
     refreshed_by: human review of fetch/fetch_dwp.py sidecar
-    notes: "Reviewed 2026-10-23; UK HBAI financial years, trimmed to the 2006–2026 plate window, with the 2021/22 administrative-data integration kept as a visible method seam."
+    notes: "Reviewed 2026-10-23; UK HBAI financial years, trimmed to the 2006–2026 plate window, with the 2021/22 administrative-data integration kept as a visible method seam. Since 2026-12-07 it feeds the people lens (poverty on the national definition), drawn as two segments either side of the seam, and the chapter's after-housing-costs stat; it no longer fills the canonical poverty slot, which is the common US$15 line from poverty_pip.csv."
+  poverty_pip.csv:
+    source: "World Bank PIP — curated publication copy of poverty_pip_from_wb.csv"
+    url: https://api.worldbank.org/pip/v1/pip?country=GBR&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    refreshed_by: human review of fetch/fetch_pip.py sidecar
+    official: false
+    notes: >-
+      Reviewed 2026-12-07. The people plate's canonical slot: share of
+      people below US$15 and US$8.30 a day per person at 2021 PPP (the
+      atlas's common line and the World Bank's upper-middle-income line;
+      the US$15 calibration is in PLATE_SPINE.md, people). PIP release
+      20260922_2021_01_02_PROD (core/spine.py), national reporting level,
+      income-based welfare from the Family Resources Survey via LIS
+      (FRS-LIS), one comparability spell, survey years 2006–2021 only;
+      later years are not in PIP and stay missing. Known values: 2.0%
+      below US$15 and 0.9% below US$8.30 in 2021 (the US$8.30 series
+      equals WDI SI.POV.UMIC in international/poverty.csv for every year).
+      An absolute line; not comparable with DWP's relative HBAI measure.
+  poverty_pip_from_wb.csv:
+    source: "World Bank — Poverty and Inequality Platform API, /pip, GBR, povline 15.00 and 8.30, 2021 PPP"
+    url: https://api.worldbank.org/pip/v1/pip?country=GBR&year=all&povline=8.30&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Review sidecar. Headcount %, per person, survey years from 2006,
+      with welfare type, reporting level, comparability spell and survey
+      acronym per row. The fetcher rejects non-JSON answers, more than one
+      national row a year, coverage ending before 2021 and a 2021 US$15
+      value other than 2.0%.
   minimum_wage.csv:
     source: "Low Pay Commission — curated publication copy of minimum_wage_from_lpc.csv"
     url: https://www.gov.uk/government/publications/low-pay-commission-report-2025
@@ -992,7 +1020,7 @@ international:
     url: https://api.worldbank.org/v2/country/GBR/indicator/SI.POV.UMIC
     refreshed_by: human review of fetch/fetch_comparables.py sidecar
     official: false
-    notes: "Reviewed 2026-10-23; poverty headcount below US$8.30/day at 2021 PPP, % of population, ending in 2021. It remains separate from DWP's relative-income measures."
+    notes: "Reviewed 2026-10-23; poverty headcount below US$8.30/day at 2021 PPP, % of population, ending in 2021. It remains separate from DWP's relative-income measures. Since 2026-12-07 it feeds nothing on the plate: the US$8.30 line is drawn from social/poverty_pip.csv at the pinned PIP release, which matches this file year for year."
   hdi.csv:
     source: "UNDP — curated publication copy of hdi_from_undp.csv"
     url: https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv

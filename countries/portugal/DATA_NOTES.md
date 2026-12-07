@@ -147,6 +147,35 @@ that Eurostat lacks (and 0009821 starts only in 2017), and
 and say which. The World Bank Gini is a third cut: 1.6–2.6 points above
 Eurostat on the income-year axis.
 
+The World Bank PIP common-line series (`published/poverty_pip.csv`, below)
+is also labelled by **income year**, like INE: PIP 2023 is the 2024 ICOR
+wave, which Eurostat labels 2024. The people plate therefore carries two
+conventions in two panels, never on one axis: the common line by income
+year, the at-risk-of-poverty lens by survey year (its legend says so), and
+the subtitle names both.
+
+## Poverty at the atlas's common line (World Bank PIP)
+
+The spine's people.poverty slot is one absolute line for every country:
+the share of people below US$15 a day per person in 2021 PPP, with the
+World Bank's US$8.30 line beside it (PLATE_SPINE.md, "people"). It is read
+from PIP at the pinned release `20260922_2021_01_02_PROD` by
+`fetch/fetch_pip.py` into `data/social/poverty_pip_from_wb.csv`, reviewed
+and copied unchanged to `data/published/poverty_pip.csv` on 2026-12-07
+(this country keeps every plotted copy under `published/`).
+
+- Survey and welfare: EU-SILC (INE's ICOR), national, disposable income
+  per person.
+- Breaks: PIP opens a new comparability spell at 2021 (the 2021-census
+  reweighting); the panel starts a new segment there.
+- Values: 2023, 8.5% below US$15 and 2.2% below US$8.30; the US$15 rate
+  peaked at 19.6% in 2013 and has more than halved since. Eurostat's
+  relative rate for the same wave (2024) is 16.6%: the two measure
+  different things.
+- The national relative measure (Eurostat `ilc_li02`, 60% of median) moved
+  from the canonical slot to people.lens. The tax-burden lens it displaced
+  is no longer drawn anywhere; `published/tax_burden_estat.csv` is kept.
+
 ## Geography: "T" is not "PT"
 
 Every INE vital-statistics and cause-of-death cube has both a **T**

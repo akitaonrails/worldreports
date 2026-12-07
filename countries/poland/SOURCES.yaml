@@ -137,21 +137,47 @@ markets:
 
 people:
   people.csv:
-    source: "Eurostat ilc_di12 (Gini) and ilc_li02 (AROP 60%); GUS EU-SILC relative poverty at 50% of median; Eurostat earn_mw_cur (statutory minimum wage, national currency)"
+    source: "Eurostat ilc_di12 (Gini) and ilc_li02 (AROP 60%); GUS EU-SILC at-risk-of-poverty rate before and after transfers (60% of median); Eurostat earn_mw_cur (statutory minimum wage, national currency)"
     url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di12?format=JSON&geo=PL&age=TOTAL&statinfo=GINI_HND"
     official: true
     refreshed_by: fetch/fetch_eurostat.py, fetch/fetch_gus.py
     notes: >-
       VERIFIED 2026-10-25: EU-SILC Gini 24.9 (2025), down from 32.1 in
-      2014; AROP60 13.2% (2025) from 19.1% (2006). Poland's NATIONAL
-      headline is the 50%-of-median relative poverty rate (GUS, 13.8% in
-      2024 after transfers, 45.4% before them): a different threshold from
-      Eurostat's 60%, drawn as its own labelled line. Minimum wage: the
+      2014; AROP60 13.2% (2025) from 19.1% (2006); before social transfers
+      (GUS) 43.9% in 2025. Minimum wage: the
       statutory monthly gross rate in PLN, mean of the 1 January and 1 July
       rates in years with a mid-year rise (2023, 2024), converted to US$ at
       the NBP annual mean — 899 zł in 2006, 4,666 zł in 2025, 4,806 zł from
       2026. Both the PLN and US$ columns are staged because the conversion
       is a published derivation, not a source.
+      CORRECTED 2026-12-07: the two relative_poverty_* columns are GUS's
+      EU-SILC at-risk-of-poverty rates ("wskaźnik zagrożenia ubóstwem"),
+      i.e. the 60%-of-median threshold, not a 50% line: the after-transfer
+      column equals Eurostat's arop60_pct in every year 2006-2025. The plate
+      therefore draws one after-transfer line (arop60_pct) and the
+      before-transfer rate beside it, in the people lens; the canonical
+      poverty slot is poverty_pip.csv. minimum_wage_pln_month no longer
+      feeds the plate (the lens it drew now carries the EU poverty rates);
+      it still feeds the people chapter text.
+
+  poverty_pip.csv:
+    source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day, 2021 PPP, release 20260922_2021_01_02_PROD"
+    url: "https://api.worldbank.org/pip/v1/pip?country=POL&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
+    official: false
+    refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. Share of people (%) below US$15 and US$8.30 a
+      day per person, 2021 PPP, national, survey years only (the atlas's
+      common line, PLATE_SPINE.md people slot 2; US$15 is Argentina's
+      national basket expressed through PIP, see countries/argentina/data/
+      social/pip_line_calibration.csv). PIP carries two Polish surveys for
+      2004-2019, the GUS household budget survey (consumption) and EU-SILC
+      (income); the fetcher keeps the welfare type of the latest survey
+      (EU-SILC income) wherever both exist, so 2006-2023 is income
+      throughout. PIP's comparability spell changes between 2021 and 2022
+      and the panel breaks the line there. The year is PIP's reporting
+      (income) year. Known value: 4.5% below US$15 in 2023; 37.2% in 2006.
+      The World Bank is a redistributor here, hence official: false.
 
 world:
   world.csv:

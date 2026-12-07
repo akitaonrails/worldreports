@@ -7,7 +7,9 @@
 # BEFORE caching, and each fetcher is re-runnable: online twice and
 # offline-from-cache are byte-identical.
 #
-# The World Bank, IMF and UN do not carry Taiwan (COUNTRIES.md row 8), so a
+# The World Bank (except its Poverty and Inequality Platform, which does
+# carry TWN: see people/poverty_pip.csv), IMF and UN do not carry Taiwan
+# (COUNTRIES.md row 8), so a
 # chapter whose usual supranational second series is missing names its
 # substitute instead — the two DPAS engines (DGBAS, MOF), the CBC PCAxis API,
 # and the WTO for the one international layer that exists (pending, key-gated).
@@ -359,6 +361,8 @@ people:
     notes: >-
       Household disposable-income Gini and highest/lowest household-quintile
       income ratio. Gini is stored as 0–100 points (publisher coefficient ×100).
+      Since 2026-12-07 only the Gini is drawn; the quintile ratio feeds
+      nothing on the plate.
       Verified 2024 34.1 / 6.14 and 2025 34.1 / 6.17. The DGBAS download host
       omits an intermediate certificate; the fetcher completes the chain from
       TWCA's AIA certificate and still performs root and hostname validation.
@@ -371,8 +375,25 @@ people:
     notes: >-
       People below 50% of national median equivalised disposable income,
       household income divided by the square root of household size; 2017–2024.
-      Earlier years are missing, not zero-filled.
+      Earlier years are missing, not zero-filled. Since 2026-12-07 it feeds
+      the people lens (slot 4); slot 2 is the common line, poverty_pip.csv.
   poverty_from_dgbas.csv: *poverty_source
+  poverty_pip.csv: &poverty_pip_source
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD, TWN national
+    url: https://api.worldbank.org/pip/v1/pip?country=TWN&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    official: false
+    refreshed_by: fetch/fetch_pip.py
+    notes: >-
+      Share of people below US$15 a day (povline=15.00) and US$8.30 a day
+      (povline=8.30) per person, 2021 PPP, national. The atlas's common line
+      for people slot 2: US$15 is Argentina's national basket in 2021 PPP
+      (calibration in PLATE_SPINE.md, people slot 2). Disposable income per
+      person from the DGBAS Family Income and Expenditure Survey as
+      harmonised by LIS (FIDES-LIS); one comparability spell; survey years
+      2007, 2010, 2013, 2016–2021 inside the window. Verified 2021 = 1.8%
+      below US$15 and 0.3% below US$8.30. PIP covers Taiwan even though
+      WDI does not.
+  poverty_pip_from_wb.csv: *poverty_pip_source
   minimum_wage.csv: &wage_source
     source: Ministry of Labor — History of Enacting and Adjusting the Minimum Wage Policy
     url: https://english.mol.gov.tw/21004/21015/21016/21033/21232/

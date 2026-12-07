@@ -130,6 +130,9 @@ meta:
         (to 2019 only). The WB US$8.30 poverty line (SI.POV.UMIC) was
         throttled and not confirmed. Add them to fetch_comparables.py /
         fetch_eurostat.py with sidecars before Phase B draws those slots.
+        Superseded 2026-12-07 for poverty: the PIP API itself answers for
+        CHE (release 20260922_2021_01_02_PROD) and people.poverty reads it
+        through fetch/fetch_pip.py (social/poverty_pip.csv).
     - name: statutory national minimum wage
       publisher: none — Switzerland has no national minimum wage
       url: https://www.seco.admin.ch/
@@ -438,6 +441,8 @@ macro:
       / 2010=100 / 2020=100, so (year, base) keys the row); where two bases overlap their
       year-on-year changes are asserted equal. Use the % changes across the
       rebase seams, never the levels.
+      Since 2026-12-07 it feeds nothing on the plate: the real-wage lens
+      it drew gave people.lens to the national poverty definitions.
 
 fiscal:
   public_investment_from_estat.csv: &public_investment_estat
@@ -838,8 +843,30 @@ social:
     url: https://api.worldbank.org/v2/country/CHE/indicator/SI.POV.UMIC
     official: false
     refreshed_by: fetch/fetch_gaps.py
-    notes: "Share below US$8.30/day in 2021 PPP; an absolute international threshold, not the Swiss relative poverty line."
+    notes: "Share below US$8.30/day in 2021 PPP; an absolute international threshold, not the Swiss relative poverty line. Since 2026-12-07 it feeds nothing on the plate: people.poverty reads the same line from PIP at the pinned release (poverty_pip.csv); kept as the WDI cross-check."
   poverty_wb.csv: *poverty_wb
+  poverty_pip_from_wb.csv: &poverty_pip
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=CHE&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      Sidecar written by fetch_pip.py, promoted unchanged to
+      poverty_pip.csv on 2026-12-07 (the twin carries the same entry). The
+      spine's people.poverty slot: share of people below US$15 a day
+      (below_15_pct) and below US$8.30 a day (below_830_pct, a second query
+      with povline=8.30), per person, 2021 PPP, national. Welfare is
+      disposable income per person from PIP's reading of the BFS's SILC
+      microdata; one comparability spell 2006–2023 (PIP's 2004 IES-LIS
+      reading of the household budget survey is a different survey and is
+      left out by the 2006 floor). PIP's year is the income reference year,
+      the SILC wave minus one, so it is not aligned with the BFS Armutsquote
+      or Eurostat ilc_li02, which label by wave, and is never joined to
+      them. US$15 is Argentina's national line in 2021 PPP, the atlas's
+      common line (PLATE_SPINE.md, "people"). Checks: JSON content type,
+      fields, one row a year, both lines every year, known value 2023 =
+      1.3% below US$15 (0.6% below US$8.30).
+  poverty_pip.csv: *poverty_pip
   gini_from_bfs.csv:
     source: BFS — Kennzahlen zur Verteilung der Einkommen vor und nach staatlichen Transfers, HABE (je-d-20.03.01.02.02)
     url: https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr=je-d-20.03.01.02.02
@@ -894,6 +921,8 @@ social:
       against the national (SKOS) social-minimum line, NOT the EU 60%-median
       at-risk rate: 2024 8.4% (743k people), 65+ 14.9%. The relative
       at-risk rate is ilc_li02 (below) — two definitions, two lines.
+      Drawn in people.lens since 2026-12-07; the canonical poverty slot
+      is poverty_pip.csv.
   poverty_from_estat.csv:
     source: Eurostat — ilc_li02 (at-risk-of-poverty rate, rskpovth=60% median)
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_li02?geo=CH&sex=T&age=TOTAL&unit=PC
@@ -910,6 +939,8 @@ social:
       The dimension is no longer indic_il (HTTP 400 INVALID_QUERY_DIMENSION
       if sent); it is statinfo × rskpovth. CH 2007–2024. Key the fetch on
       rskpovth for the 60% line before writing.
+      Drawn in people.lens since 2026-12-07; the canonical poverty slot
+      is poverty_pip.csv.
   arrears_from_bfs.csv:
     source: BFS — Zahlungsrückstände nach soziodemografischen Merkmalen, SILC (je-d-20.02.04.08)
     url: https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr=je-d-20.02.04.08

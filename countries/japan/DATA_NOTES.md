@@ -160,6 +160,30 @@ the foreign population grows.
 - **Effective exchange rates** start in 2010 on CY2020=100. The
   discontinued March-1973 base is not spliced.
 
+## Poverty at the common line, and the national measure on the lens
+
+People slot 2 is the atlas's common line: the share of people below
+US$15 a day per person in 2021 PPP, with the World Bank's US$8.30 line
+dashed beside it (PLATE_SPINE.md, people slot 2, explains why US$15).
+`published/poverty_pip.csv` comes from the World Bank PIP API at the
+pinned release 20260922_2021_01_02_PROD, through `fetch/fetch_pip.py`
+(sidecar `social/poverty_pip_from_wb.csv`, promoted unchanged on
+2026-12-07).
+
+- PIP has no MHLW microdata for Japan. It reads the Japan and Keio
+  Household Panel Surveys as harmonised by LIS (JHPS-KHPS-LIS),
+  disposable income per person, national, every year 2008–2020, one
+  comparability spell. Nothing is published after 2020 in this release;
+  2021 onward stays missing.
+- 2020: 7.1% below US$15, 3.3% below US$8.30. 2008: 8.6% and 3.7%.
+- Japan's own measure, below half the median equivalised disposable
+  income (MHLW Comprehensive Survey of Living Conditions, triennial),
+  is a relative line and so not comparable across countries. It moved
+  from slot 2 to the lens (slot 4) on 2026-12-07, old and new income
+  definitions still drawn as two series that meet only at 2018. The
+  labour-force lens it displaced is gone from the plate;
+  `published/labour_stat.csv` still feeds the economy chapter.
+
 ## Calendar against fiscal
 
 Japan's fiscal year runs April–March. Every FY column here is keyed on its

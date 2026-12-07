@@ -267,6 +267,26 @@ def test_the_gini_axis_is_not_inverted():
     assert lo < hi
 
 
+
+def test_the_common_poverty_line_is_pips_and_arop_lives_in_the_lens():
+    """people.poverty draws PIP's US$15 line (2023 = 6.2%) in two spells,
+    2006 alone and 2007 onward, never joined; the relative AROP-60 rate is
+    drawn in the lens and nowhere in the common panel."""
+    fig = plate(SLUG, "plate_people")
+    ax = fig.panel("Poverty at a common line").ax
+    segs = [ln for ln in ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    assert [list(map(int, ln.get_xdata()))[:1] for ln in segs] == \
+        [[2006], [2007]]
+    pts = {int(x): y for ln in segs
+           for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+    assert pts == pytest.approx(col("social/poverty_pip.csv", "below_15_pct"))
+    assert max(pts) == 2023 and pts[2023] == pytest.approx(6.2)
+    assert max(pts, key=pts.get) == 2013
+    assert not any("at risk of poverty" in ln.get_label()
+                   for ln in ax.get_lines())
+    lens = fig.panel("national definition").points("at risk of poverty")
+    assert lens == pytest.approx(col("social/poverty.csv", "arop60"))
+
 # ----------------------------------------------------------- demography
 def test_vital_statistics_stop_at_the_definitive_year():
     t = by_year("social/demography.csv")

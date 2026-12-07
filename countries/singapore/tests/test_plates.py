@@ -245,9 +245,12 @@ def test_the_gini_is_published_0_to_1_and_drawn_at_100():
 
 
 def test_poverty_and_the_minimum_wage_are_findings_not_gaps():
-    for panel in ("Poverty rate", "Minimum wage"):
+    for panel in ("Poverty at a common line", "Minimum wage"):
         is_pending("plate_people", panel)
-    assert "no official poverty" in texts("plate_people", "Poverty rate")
+    said = texts("plate_people", "Poverty at a common line").replace("\n", " ")
+    assert "not covered by the World Bank PIP" in said
+    assert "no official poverty" in said
+    assert "substituted" in said
     assert "no statutory" in \
         texts("plate_people", "Minimum wage").lower()
 
@@ -454,7 +457,7 @@ def test_parked_slots_stay_parked():
         ("plate_markets", "Main equity index in US$"),
         ("plate_credit", "Household lending rate vs policy rate"),
         ("plate_credit", "Non-performing loans"),
-        ("plate_people", "Poverty rate"),
+        ("plate_people", "Poverty at a common line"),
         ("plate_people", "Minimum wage"),
         ("plate_world", "Corruption Perceptions Index"),
         ("plate_mortality", "COVID-19 deaths"),

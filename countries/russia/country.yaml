@@ -56,7 +56,7 @@ spine: true
 #   markets.policy_rate ref −5..+225: the 2022 emergency rate of 20.0%
 #     (28 February 2022) and the 21.0% of 2024-25 fit; the annual mean for
 #     2022 is 10.6% because the peak lasted three weeks.
-#   people.poverty ref 0..80: fits.
+#   people.poverty ref 0..100: fits (50.9% below US$15 in 2006).
 #   demography.population ref 75..150 as index 2006 = 100: Rosstat's 2025
 #     population is 102 of 2006 (Crimea counted from 2014) and the UN
 #     series is 100 — inside the range either way.

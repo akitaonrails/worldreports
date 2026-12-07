@@ -415,3 +415,25 @@ def test_the_catalogue_covers_the_spine_units():
     for unit in spine.strings():
         assert unit in catalog, unit
         assert catalog[unit].get("pl") and catalog[unit].get("pt"), unit
+
+
+def test_the_common_poverty_panel_reads_pip_and_the_eu_rate_is_the_lens():
+    """The canonical slot draws PIP's US$15 line (EU-SILC income, broken at
+    PIP's 2021/2022 comparability change); the EU 60%-of-median rate, which
+    GUS and Eurostat publish identically, lives in the lens, drawn once."""
+    from core import spine
+    pip = _years("people/poverty_pip.csv", "below_15_pct")
+    assert pip[2023] == pytest.approx(4.5) and pip[2006] == pytest.approx(37.2)
+    panel = _panel("plate_people", spine.POVERTY_TITLE)
+    segs = [dict(zip(ln.get_xdata(), ln.get_ydata()))
+            for ln in panel.ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    assert [sorted(s)[::len(s) - 1] for s in segs] == [[2006, 2021],
+                                                        [2022, 2023]]
+    assert segs[-1][2023] == pytest.approx(pip[2023])
+    assert set(_table("people/poverty_pip.csv")["welfare_type"]) == {"income"}
+    assert _years("people/people.csv", "relative_poverty_after_transfers_pct") \
+        == _years("people/people.csv", "arop60_pct")
+    lens = _panel("plate_people", "poverty on the EU definition")
+    assert lens.points("after social transfers")[2024] == pytest.approx(13.8)
+    assert lens.points("before social transfers")[2024] == pytest.approx(45.4)
+    assert len(lens.lines()) == 2  # labelled lines: one per threshold side

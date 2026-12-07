@@ -67,7 +67,7 @@ waiting; the switch is drawing and i18n:
 | 04 trade 1 | `trade.csv:exports/imports_pct_gdp` | `trade_statcan.csv:exports/imports_pct_gdp` |
 | 04 trade 2 | balance = WB difference | balance = StatCan difference (compute from `trade_statcan.csv`; still not stored) |
 | 06 people 1 | `gini.csv` (WB) + `income.csv` (OECD) | `gini_statcan.csv:gini_aftertax` ×100 — legend names the three definitions |
-| 06 people 2 | `poverty.csv:poverty_830_pct` | `poverty_statcan.csv:mbm_2018_pct` then `mbm_2023_pct` as two labelled segments — never one joined line |
+| 06 people 2 | superseded: the slot is now the common US$15 line (`poverty_pip.csv`) | the MBM's two bases moved to the people lens (see DATA_NOTES.md) |
 | 08 demography 1 | `international/population.csv` index | `population_statcan.csv:population_july1` as the national index |
 | 08 demography 2 | `demography.csv:fertility` | `demography_statcan.csv:total_fertility_rate` |
 | 08 demography 3 | `demography.csv:birth/death_rate_per_1000` | `demography_statcan.csv:birth_rate_per_1000`; crude death rate = `components_statcan.csv:deaths` ÷ `population_statcan.csv:population_july1` |

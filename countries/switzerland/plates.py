@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -349,27 +350,26 @@ def plate_people(ctx, ig):
     ax.legend(loc="upper left", fontsize=7.2, frameon=False)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    y, v = _yr(ctx, "social/poverty_bfs.csv", "poverty_rate_pct")
-    ctx.line(ax, y, v, p.RED, label="BFS national poverty line")
-    ey, ev = _yr(ctx, "social/poverty_estat.csv", "arop60_pct")
-    ctx.line(ax, ey, ev, p.BLUE, label="At risk, below 60% median")
-    wy, wv = _yr(ctx, "social/poverty_wb.csv", "poverty_8_30_pct")
-    ctx.line(ax, wy, wv, p.FAINT, ls="--", label="US$8.30/day, 2021 PPP")
-    ax.legend(loc="upper left", fontsize=6.9, frameon=False)
+    # The atlas's common absolute line (core/spine.py); the BFS and
+    # Eurostat definitions are the lens, never this slot.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.RED, p)
     ig.add_recessions(ax, label=False)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
     _foot(p, ax, "No statutory national minimum wage; several cantons set their own")
 
-    ax = ig.slot("people.lens", "Lens — real wages and redistribution")
-    rows = [r for r in _rows(ctx, "macro/wages_bfs.csv")
-            if r["real_pct"] == r["real_pct"]]
-    rows.sort(key=lambda r: int(r["year"]))
-    ctx.bars(ax, [int(r["year"]) for r in rows], [float(r["real_pct"]) for r in rows],
-             lambda n: p.GREEN if n >= 0 else p.RED)
-    _foot(p, ax, "BFS real wage change; changing published index bases are not spliced")
+    ax = ig.slot("people.lens", "Lens — poverty on the national definitions (% of people)")
+    y, v = _yr(ctx, "social/poverty_bfs.csv", "poverty_rate_pct")
+    ctx.line(ax, y, v, p.RED, label="BFS national poverty line")
+    ey, ev = _yr(ctx, "social/poverty_estat.csv", "arop60_pct")
+    ctx.line(ax, ey, ev, p.BLUE, label="At risk, below 60% median")
+    ax.set_ylim(0, 22)
+    ax.legend(loc="upper left", fontsize=6.9, frameon=False)
+    ig.add_recessions(ax, label=False)
+    _foot(p, ax, "BFS: absolute SKOS social minimum; Eurostat: relative; two definitions, never joined")
     _finish(ig)
 
 

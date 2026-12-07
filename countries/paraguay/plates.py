@@ -33,6 +33,7 @@ into the catalog key.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -492,18 +493,12 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "World Bank harmonisation of INE's EPHC; INE's own file is "
           "a legacy .xls")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    py, pv = _yr(ctx, I, "poverty_rate_pct")
-    ey, ev = _yr(ctx, I, "extreme_poverty_rate_pct")
-    ctx.line(ax, py, pv, p.RED, label="National poverty line")
-    ctx.line(ax, ey, ev, p.GOLD, label="Extreme poverty")
+    # The atlas's common line (core/spine.py): PIP on INE's survey at US$15
+    # and US$8.30 a day. INE's own national line, a different basket, is
+    # the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _mark(ig, ax, "survey_break", dy=0.45)
-    _note(p, ax, 0.02, 0.96, f"{pv[0]:.1f}% in {py[0]} against "
-          f"{pv[-1]:.1f}% in {py[-1]} —\n"
-          "the 2017 step is a survey redesign, not a fall.")
-    _foot(p, ax, "INE, EPH to 2016 and EPHC from 2017: one series, one break")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     wy, wv = _yr(ctx, I, "minimum_wage_usd_month")
@@ -517,37 +512,23 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "ILOSTAT statutory monthly rate, converted at the same "
           "year's average")
 
-    ax = ig.slot("people.lens", "What the statutory minimum is worth "
-                 "(index 2006 = 100)")
-    cpi_y, cpi_v = _yr(ctx, "macro/economy.csv", "cpi_inflation_pct")
-    level, run = {}, 100.0
-    for y, v in sorted(zip(cpi_y, cpi_v)):
-        if y > W0:
-            run *= 1 + v / 100
-        level[y] = run
-    # The lens indexes the statutory rate in GUARANÍES, not the dollar
-    # series on the panel to its left: the point of the lens is what the
-    # law sets against what prices did, and the dollar rate already moves
-    # with the exchange rate.
-    gy, gv = _yr(ctx, I, "minimum_wage_pyg_month")
-    base = gv[0]
-    nom = [(y, v / base * 100) for y, v in zip(gy, gv)]
-    real = [(y, (v / base) * 100 / (level[y] / 100)) for y, v in zip(gy, gv)
-            if y in level]
-    ctx.line(ax, [y for y, _ in nom], [v for _, v in nom], p.GREEN,
-             label="In guaraníes, nominal")
-    ctx.line(ax, [y for y, _ in real], [v for _, v in real], p.RED,
-             label="Deflated by the CPI")
-    ax.legend(loc="upper left", fontsize=7.2, frameon=False)
-    ig.headroom(ax, top=0.30)
-    _mark(ig, ax, "minimum_wage", dy=0.55)
-    _note(p, ax, 0.98, 0.96,
-          f"The nominal minimum rose {nom[-1][1] / 100:.1f}× and prices "
-          f"{level[gy[-1]] / 100:.1f}×:\n"
-          f"the real minimum is {real[-1][1]:.0f} on the same 2006 base.",
-          ha="right", size=7.6)
-    _foot(p, ax, "Derived: the statutory rate chained against the CPI of "
-          "one vintage, not a published real wage")
+    # INE's own lines, moved here from slot 2: one published series across
+    # the EPH/EPHC redesign, with the 2017 break marked and nothing smoothed.
+    ax = ig.slot("people.lens", "Lens — poverty on INE's national lines "
+                 "(% of people)")
+    py, pv = _yr(ctx, I, "poverty_rate_pct")
+    ey, ev = _yr(ctx, I, "extreme_poverty_rate_pct")
+    ctx.line(ax, py, pv, p.RED, label="National poverty line")
+    ctx.line(ax, ey, ev, p.GOLD, label="Extreme poverty")
+    ig.add_recessions(ax, label=False)
+    ax.set_ylim(0, 60)
+    ax.set_ylabel("% of people", fontsize=8.6, color=p.MUTED)
+    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
+    _mark(ig, ax, "survey_break", dy=0.72)
+    _note(p, ax, 0.02, 0.96, f"{pv[0]:.1f}% in {py[0]} against "
+          f"{pv[-1]:.1f}% in {py[-1]} —\n"
+          "the 2017 step is a survey redesign, not a fall.")
+    _foot(p, ax, "INE, EPH to 2016 and EPHC from 2017: one series, one break")
     _finish(ctx, ig)
 
 
@@ -903,14 +884,16 @@ PLATES = (
              "household debt.",
          filename="06-credit"),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — A Slow Gini and a Minimum Wage in Guaraníes",
-         subtitle="Inequality and poverty from INE's survey, the statutory "
-                  "minimum in dollars, and what it is worth in guaraníes.",
+         title="People — A Slow Gini and Two Ways to Count the Poor",
+         subtitle="Inequality from INE's survey, poverty at the atlas's "
+                  "common line and on INE's own, and the statutory minimum "
+                  "in dollars.",
          source="Sources: INE · World Bank · ILOSTAT · IMF",
-         alt="Four panels on people: the Gini coefficient; the national "
-             "poverty rate with its 2017 survey break marked; the statutory "
-             "minimum wage in dollars per month; and its value in guaraníes "
-             "against the CPI.",
+         alt="Four panels on people: the Gini coefficient; poverty at the "
+             "atlas's common US$15 and US$8.30 lines from the World Bank; "
+             "the statutory minimum wage in dollars per month; and INE's "
+             "national and extreme poverty rates with the 2017 survey "
+             "break marked.",
          filename="07-people"),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Paraguay in the World — Small, Landlocked, Improving",

@@ -24,8 +24,11 @@ Method decisions that run through the file:
   projection is the denominator of the national crude death rate. The
   mortality plate says so.
 - **Survey points stay points.** CASEN is biennial and was rebased twice;
-  the Gini, the poverty lines and the UN migrant stock are drawn as
-  markers, never joined by an annual line and never interpolated.
+  the Gini, the national poverty line and the UN migrant stock are drawn
+  as markers, never joined by an annual line and never interpolated. The
+  one exception is the spine's common poverty panel, drawn by the shared
+  core.plotting.common_poverty the same way in every country: it joins
+  PIP's survey years within one comparability spell and marks each.
 - **Short official windows stay short.** COFOG begins in 2018 and the OECD
   government-investment series ends in 2012; both panels label their window
   instead of borrowing another series' years.
@@ -35,6 +38,7 @@ Method decisions that run through the file:
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -435,17 +439,11 @@ def plate_people(ctx, ig) -> None:
           f"nine CASEN surveys, never interpolated")
     _foot(p, ax, "World Bank WDI from CASEN, income per capita")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ny, nv = _yr(ctx, "people/poverty.csv", "poverty_national_pct")
-    uy, uv = _yr(ctx, "people/poverty.csv", "poverty_830_pct")
-    _points(ax, ny, nv, p.BLOOD, label="National poverty line (CASEN)")
-    _points(ax, uy, uv, p.COBALT, label="US$8.30 a day, 2021 PPP", ms=4.4)
-    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    _note(p, ax, 0.02, 0.96,
-          f"the national line reads {nv[-1]:.1f}% in {ny[-1]};\n"
-          f"the US$8.30 line {uv[-1]:.1f}% in {uy[-1]} — two questions")
-    _foot(p, ax, "CASEN via the World Bank; the line was rebased in 2013 and "
-          "with the 2017 survey")
+    # The atlas's common line (core/spine.py): PIP on CASEN at US$15 and
+    # US$8.30 a day. Chile's own line, a different question, is the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.COBALT, p)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -455,6 +453,19 @@ def plate_people(ctx, ig) -> None:
              "MW_CURP flow returns no record, ILOSTAT answers 403.")
     _foot(p, ax, "SOURCES.yaml meta.pending — next route: the statutes on "
           "bcn.cl/leychile, one law per reajuste")
+
+    ax = ig.slot("people.lens", "Lens — poverty on Chile's national line "
+                 "(% of people)")
+    ny, nv = _yr(ctx, "people/poverty.csv", "poverty_national_pct")
+    _points(ax, ny, nv, p.BLOOD, label="National poverty line (CASEN)")
+    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
+    ax.set_ylim(0, 40)
+    ax.set_ylabel("% of people", fontsize=8.6, color=p.MUTED)
+    _note(p, ax, 0.02, 0.06,
+          f"{nv[0]:.1f}% in {ny[0]}, {nv[-1]:.1f}% in {ny[-1]}; no national "
+          f"reading yet for 2024", va="bottom")
+    _foot(p, ax, "CASEN via the World Bank; the line was rebased in 2013 and "
+          "with the 2017 survey")
     _finish(ctx, ig)
 
 
@@ -779,18 +790,19 @@ PLATES = (
              "because the CMF's statistics are HTML or behind a 403."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality and Poverty, Measured Nine Times",
-         subtitle="CASEN's biennial observations, never interpolated: the "
-                  "income Gini and both poverty lines. The statutory "
-                  "minimum wage is pending.",
+         subtitle="CASEN's biennial observations: the income Gini, poverty "
+                  "at the atlas's common line and on Chile's own line. The "
+                  "statutory minimum wage is pending.",
          source="Sources: World Bank WDI from CASEN (Gini, national poverty "
-                "line) and PIP (US$8.30 a day) · Dirección del Trabajo "
-                "pending",
-         alt="Two drawn panels and one pending on Chile's people. The Gini "
-             "fell from 47.7 in 2006 to 43.0 in 2024 across nine CASEN "
-             "surveys, with a rise to 47.0 in 2020; poverty on the national "
-             "line fell from 28.7% in 2006 to 6.5% in 2022, while the "
-             "US$8.30-a-day line reads 4.5% in 2024; the minimum wage panel "
-             "is pending."),
+                "line) and PIP (US$15 and 8.30 a day) · Dirección del "
+                "Trabajo pending",
+         alt="Three drawn panels and one pending on Chile's people. The "
+             "Gini fell from 47.7 in 2006 to 43.0 in 2024 across nine CASEN "
+             "surveys, with a rise to 47.0 in 2020; at the atlas's common "
+             "line of US$15 a day, poverty fell from 63.1% in 2006 to 22.3% "
+             "in 2024, and below US$8.30 from 32.0% to 4.5%; the minimum "
+             "wage panel is pending; the lens shows poverty on Chile's own "
+             "line, 28.7% in 2006 and 6.5% in 2022."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Chile in the World — Size, Development and Reserves",
          subtitle="Nominal dollar GDP, the UNDP index, Transparency "

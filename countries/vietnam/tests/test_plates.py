@@ -79,8 +79,9 @@ def test_commercial_lending_rates_do_not_fill_the_policy_slot():
 
 
 def test_poverty_panel_does_not_mix_households_and_people():
-    p = plate(SLUG, "plate_people").panel("Poverty rate")
-    assert p.legend_labels() == ["World Bank people, national line"]
+    p = plate(SLUG, "plate_people").panel("national line")
+    assert p.legend_labels() == ["GSO-World Bank line, to 2008",
+                                 "new line from 2010"]
     assert not any("household" in label.lower() for label in p.legend_labels())
 
 
@@ -136,3 +137,20 @@ def test_unavailable_disclosures_exist_in_every_published_language():
     ui = json.loads((Country.load(SLUG).dir / "ui.json").read_text())
     assert set(ui) == {"vi", "en", "pt"}
     assert all(locale["unavailable"] for locale in ui.values())
+
+
+def test_poverty_slot_is_the_common_line_and_the_national_line_is_the_lens():
+    from core import spine
+    people = plate(SLUG, "plate_people")
+    panel = people.panel(spine.POVERTY_TITLE)
+    segs = [{int(x): float(y) for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+            for ln in panel.ax.get_lines() if ln.get_gid() == "poverty.common.15"]
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2008), (2010, 2022)]
+    pip = years("social/poverty_pip.csv", "below_15_pct")
+    assert segs[-1][2022] == pytest.approx(pip[2022]) == 58.0
+    assert not any("national" in k for k in panel.lines())
+    # The 2010 rebase of the national line is never bridged on the lens.
+    lens = people.panel("national line")
+    old, new = lens.points("to 2008"), lens.points("from 2010")
+    assert max(old) == 2008 and min(new) == 2010
+    assert new[2022] == pytest.approx(4.2)

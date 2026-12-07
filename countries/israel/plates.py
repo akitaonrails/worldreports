@@ -16,6 +16,7 @@ moves a figure moves the sentence with it.
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -503,21 +504,12 @@ def plate_people(ctx, ig) -> None:
           "segments; the 2023 current-definition value stands alone",
           va="bottom", size=7.4)
 
-    ax = ig.slot("people.poverty", "Poverty rate (% below half the median "
-                 "disposable income)")
-    p1y, p1v = _yr(ctx, I, "poverty50_pct_meth2011_current")
-    p2y, p2v = _yr(ctx, I, "poverty50_pct_meth2012_previous")
-    p3y, p3v = _yr(ctx, I, "poverty50_pct_meth2012_current")
-    ctx.line(ax, p1y, p1v, p.FAINT, lw=1.8, ms=3.0,
-             label="2011 method, current definition")
-    ctx.line(ax, p2y, p2v, p.ALERT,
-             label="2012 method, previous definition")
-    ax.scatter(p3y, p3v, s=34, color=p.GOLD, zorder=5,
-               label="2012 method, current definition (2023 only)")
+    # The atlas's common absolute line (core/spine.py). The OECD's relative
+    # 50%-of-median rate is a different definition and lives in the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.ALERT, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _foot(p, ax, "OECD Income Distribution Database; household disposable "
-          "income, 50% relative threshold; definitions never spliced")
 
     ax = ig.slot("people.minimum_wage", "Statutory minimum wage "
                  "(US$ per month)")
@@ -532,24 +524,33 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "National Insurance Institute; committed annual-average "
           "ILS/US$ conversion")
 
-    ax = ig.slot("people.lens", "Lens — child and old-age poverty "
+    ax = ig.slot("people.lens", "Lens — relative poverty by age "
                  "(% below half the median income)")
+    p1y, p1v = _yr(ctx, I, "poverty50_pct_meth2011_current")
+    p2y, p2v = _yr(ctx, I, "poverty50_pct_meth2012_previous")
+    p3y, p3v = _yr(ctx, I, "poverty50_pct_meth2012_current")
     cy, cv = _yr(ctx, I, "child_poverty50_pct_meth2012_previous")
     oy, ov = _yr(ctx, I, "old_age_poverty50_pct_meth2012_previous")
     ccy, ccv = _yr(ctx, I, "child_poverty50_pct_meth2012_current")
     coy, cov = _yr(ctx, I, "old_age_poverty50_pct_meth2012_current")
-    ctx.line(ax, cy, cv, p.GOLD, label="Children, previous definition")
-    ctx.line(ax, oy, ov, p.PURPLE, label="Age 65+, previous definition")
-    ax.scatter(ccy, ccv, s=34, color=p.GOLD, marker="s", zorder=5,
-               label="Children, current definition (2023)")
-    ax.scatter(coy, cov, s=34, color=p.PURPLE, marker="s", zorder=5,
-               label="Age 65+, current definition (2023)")
+    ctx.line(ax, p1y, p1v, p.FAINT, lw=1.8, ms=3.0,
+             label="All ages, 2011 method")
+    ctx.line(ax, p2y, p2v, p.ALERT, label="All ages")
+    ctx.line(ax, cy, cv, p.GOLD, label="Children")
+    ctx.line(ax, oy, ov, p.PURPLE, label="Age 65+")
+    for (yy, vv, c, lab) in ((p3y, p3v, p.ALERT,
+                              "2023, current definition"),
+                             (ccy, ccv, p.GOLD, "_nolegend_"),
+                             (coy, cov, p.PURPLE, "_nolegend_")):
+        ax.scatter(yy, vv, s=34, color=c, marker="s", zorder=5, label=lab)
     ig.add_recessions(ax, label=False)
-    ax.set_ylim(0, max(cv + ov + ccv + cov) * 1.55)
-    ax.legend(loc="upper left", fontsize=7.0, frameon=False)
-    _note(p, ax, 0.98, 0.12, "the lone 2023 current-definition points remain "
-          "separate from the previous-definition lines", ha="right",
-          va="bottom", size=7.3)
+    ax.set_ylim(0, 45)
+    ax.legend(loc="upper left", fontsize=7.0, frameon=False, ncol=2)
+    _note(p, ax, 0.98, 0.06, "lines: 2012 method, previous definition; the "
+          "lone 2023 current-definition squares stay separate",
+          ha="right", va="bottom", size=7.3)
+    _foot(p, ax, "OECD Income Distribution Database; household disposable "
+          "income, 50% relative threshold; definitions never spliced")
     _finish(ctx, ig)
 
 
@@ -962,13 +963,18 @@ PLATES = (
          subtitle="OECD income definitions remain separate; the statutory "
                   "minimum is converted at the committed annual-average FX.",
          source="Sources: OECD Income Distribution Database · National "
-                "Insurance Institute · World Bank WDI",
-         alt="Four panels on living standards in Israel. Gini and relative-"
-             "poverty series are split by the OECD's METH2011 and METH2012 "
-             "definitions, with the lone 2023 current-definition observation "
-             "shown as a separate point; the adult statutory minimum wage "
-             "rises from about US$786 a month in 2006 to US$1,783 in 2025; "
-             "child and old-age poverty use the same separated definitions."),
+                "Insurance Institute · World Bank PIP and WDI",
+         alt="Four panels on living standards in Israel. The Gini is split "
+             "by the OECD's METH2011 and METH2012 definitions, with the lone "
+             "2023 current-definition observation shown as a separate point. "
+             "At the atlas's common line, the share of people below US$15 a "
+             "day (2021 PPP, income survey) falls from 28.9% in 2006 to "
+             "14.2% in 2022, and below US$8.30 from 11.6% to 4.4%. The "
+             "adult statutory minimum wage rises from about US$786 a month "
+             "in 2006 to US$1,783 in 2025. The lens keeps the OECD's "
+             "relative poverty, below half the median income, for all ages, "
+             "children and those 65 and over, on the same separated "
+             "definitions: 17.2% of all people in 2023."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Israel in the World — Size, Development and Reserves",
          subtitle="GDP and reserves in US dollars, UNDP development and "

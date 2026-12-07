@@ -423,9 +423,9 @@
     "ja": "ドル建てでは日本は2023年にドイツに抜かれた — ",
     "pt": "Em dólares, o Japão foi ultrapassado pela Alemanha em 2023 — em"
   },
-  "Income distribution from the OECD's database of the MHLW survey, poverty on its two definitions, and the labour force survey as the lens.": {
-    "ja": "厚生労働省調査のOECDデータベースによる所得分布、二つの定義による貧困、そして労働力調査をレンズとして。",
-    "pt": "Distribuição de renda a partir da base de dados da OCDE sobre a pesquisa do MHLW, pobreza em suas duas definições e a pesquisa de força de trabalho como lente."
+  "Income distribution from the OECD's database of the MHLW survey, poverty at the atlas's common US$15-a-day line, and Japan's own relative poverty as the lens.": {
+    "ja": "厚生労働省調査のOECDデータベースによる所得分布、全ての国に共通の1日15ドルの貧困ライン、そして日本の公式な相対的貧困率をレンズとして。",
+    "pt": "Distribuição de renda a partir da base de dados da OCDE sobre a pesquisa do MHLW, pobreza pela linha comum de US$ 15 por dia e a pobreza relativa oficial do Japão como lente."
   },
   "Income inequality, Gini (0–100, higher = more unequal)": {
     "ja": "所得格差、ジニ係数(0–100、高いほど不平等)",
@@ -563,9 +563,9 @@
     "ja": "総合収支(棒)とプライマリーバランス(GDP比%)",
     "pt": "Saldo total (barras) e saldo primário (% do PIB)"
   },
-  "People — Inequality the Quiet, and Work the Older": {
-    "ja": "人々 — 静かな格差と、高齢化する労働",
-    "pt": "Pessoas — A desigualdade silenciosa e o trabalho dos mais velhos"
+  "People — Inequality the Quiet, Poverty Two Ways": {
+    "ja": "人々 — 静かな格差と、二つの物差しで見る貧困",
+    "pt": "Pessoas — A desigualdade silenciosa e a pobreza por duas réguas"
   },
   "Policy rate vs inflation (%)": {
     "ja": "政策金利と物価上昇率(%)",
@@ -651,9 +651,9 @@
     "ja": "出所:厚生労働省人口動態統計・死因統計(改訂集計)",
     "pt": "Fontes: estatísticas vitais e causas de morte do MHLW (tabulação revisada)"
   },
-  "Sources: OECD Income Distribution Database · MHLW · Statistics Bureau labour force survey · World Bank": {
-    "ja": "出所:OECD所得分布データベース · 厚生労働省 · 統計局労働力調査 · 世界銀行",
-    "pt": "Fontes: Base de Dados de Distribuição de Renda da OCDE · MHLW · pesquisa de força de trabalho do Departamento de Estatística · Banco Mundial"
+  "Sources: OECD Income Distribution Database · MHLW · World Bank PIP (LIS-harmonised panel surveys) · World Bank": {
+    "ja": "出所:OECD所得分布データベース · 厚生労働省 · 世界銀行PIP(LIS調和済みパネル調査) · 世界銀行",
+    "pt": "Fontes: Base de Dados de Distribuição de Renda da OCDE · MHLW · Banco Mundial, PIP (pesquisas em painel harmonizadas pelo LIS) · Banco Mundial"
   },
   "Sources: Statistics Bureau (estimates and census) · MHLW vital statistics · IPSS projections (noted, not drawn)": {
     "ja": "出所:統計局(推計と国勢調査) · 厚生労働省人口動態統計 · 社人研推計(注記のみ、作図せず)",
@@ -1442,5 +1442,14 @@
   "MHLW code 20100 covers all accidents, including the 2011 disaster; a verified road-only series is not staged": {
     "ja": "厚生労働省コード20100は2011年の災害を含む全事故を対象とするため、検証済みの道路交通限定系列は未収録",
     "pt": "O código 20100 do MHLW cobre todos os acidentes, inclusive o desastre de 2011; não há série verificada apenas de trânsito"
-  }
+  },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "ja": "共通の貧困ラインでみた貧困率"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "ja": "1日15米ドル未満（共通の基準）"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "ja": "1日8.30米ドル未満（世界銀行）"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "ja": "世界銀行PIP・2021年PPP・1人当たり\n点は調査年、線の切れ目は調査の変更"},
+ "income surveys": {"pt": "pesquisas de renda", "ja": "所得調査"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "ja": "消費調査"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "ja": "所得調査と消費調査"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "ja": "所得調査、都市部のみ"},
+ "Lens — relative poverty on Japan's national definition (% of people)": {"ja": "レンズ — 日本の公式定義による相対的貧困率(人口比%)", "pt": "Lente — pobreza relativa pela definição oficial do Japão (% das pessoas)"}
 }

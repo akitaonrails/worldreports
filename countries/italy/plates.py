@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import math
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -648,18 +649,14 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "Eurostat ilc_di12 (2014 onward for Italy) and the World "
           "Bank's own definition of the same survey")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ay, av = _yr(ctx, "social/poverty.csv", "arop60")
-    ctx.line(ax, ay, av, p.VERDE, label="At risk after transfers, 60% median "
-                "(EU-SILC)")
+    # The atlas's common absolute line (core/spine.py); the EU's relative
+    # line and ISTAT's household measures stay in the lens.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.VERDE, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, "two different ideas of poor: the EU's relative "
-          f"line ({av[-1]:.1f}%); household-based national measures stay "
-          "in the lens.\nThe World Bank's US$8.30 line is not computed for "
-          "Italy, so it is not drawn (meta.pending)",
-          size=7.4)
-    ax.legend(loc="center", fontsize=7.4, frameon=False)
-    _foot(p, ax, "Eurostat ilc_li02, persons on the survey-year axis")
+    _foot(p, ax, "PIP reads EU-SILC; its year is the income year, the "
+          "survey wave minus one")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -1135,17 +1132,19 @@ PLATES = (
              "disposable income the same debt reads 64% at its 2020 peak."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty, and No Minimum Wage",
-         subtitle="Person-based EU-SILC in the canonical slot, a labelled "
-                  "household comparison in the lens, and "
-                  "an explicit absence: Italy sets pay floors through "
-                  "collective agreements.",
-         source="Sources: Eurostat ILC · ISTAT 34_727 · World Bank",
+         subtitle="A common US$15-a-day line, the EU's relative line "
+                  "against ISTAT's households in the lens, and no "
+                  "statutory minimum wage: collective agreements set the "
+                  "floors.",
+         source="Sources: Eurostat ILC · ISTAT 34_727 · World Bank PIP",
          alt="Four panels on Italian incomes. The Gini reads 31.0 in 2025 "
              "on Eurostat's SILC, with the World Bank's reading 1.0–3.2 "
              "points higher before 2024 and no splice between; "
-             "at-risk-of-poverty for people sits near 19%; the minimum-wage panel states "
+             "5.1% of people lived below US$15 a day in 2023 on the World "
+             "Bank's reading of EU-SILC, 1.9% below US$8.30; the minimum-wage panel states "
              "that no statutory minimum exists; the lens panel contrasts "
-             "the EU's relative line with ISTAT's relative households."),
+             "the EU's relative line, near 19% of people, with ISTAT's "
+             "relative households."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Italy Among the Others",
          subtitle="The dollar size, the development index, and reserves "

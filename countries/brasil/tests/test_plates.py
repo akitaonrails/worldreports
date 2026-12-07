@@ -26,7 +26,8 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 def column(rel: str, name: str) -> dict[int, float]:
     with open(DATA / rel, encoding="utf-8") as f:
-        return {int(r["year"]): float(r[name]) for r in csv.DictReader(f)
+        rows = csv.DictReader(ln for ln in f if not ln.startswith("#"))
+        return {int(r["year"]): float(r[name]) for r in rows
                 if r.get(name) not in (None, "")}
 
 
@@ -207,6 +208,28 @@ def test_the_gini_is_drawn_on_the_0_to_100_scale_not_inverted():
     assert lo < hi
     ib = column("social/gini.csv", "ibge")
     assert close(panel.points("IBGE")[2024], ib[2024] * 100)
+
+
+def _common_segments(panel, gid: str) -> list[dict[float, float]]:
+    """Every segment the common poverty helper drew for one line."""
+    return [dict(zip(map(float, ln.get_xdata()), map(float, ln.get_ydata())))
+            for ln in panel.data_lines() if ln.get_gid() == gid]
+
+
+def test_the_common_poverty_panel_is_pip_at_us15_split_at_the_pnadc_seam():
+    """US$15 and US$8.30 from poverty_pip.csv, PNAD and PNAD Contínua as
+    two segments: 2011 is never joined to 2012, 2010 is never drawn."""
+    panel = plate(SLUG, "fig_people").panel("Poverty at a common line")
+    hi = column("social/poverty_pip.csv", "below_15_pct")
+    for gid, col in (("poverty.common.15", "below_15_pct"),
+                     ("poverty.common.8_30", "below_830_pct")):
+        segs = _common_segments(panel, gid)
+        assert [(min(s), max(s)) for s in segs] == [(2006, 2011), (2012, 2024)]
+        drawn = {x: y for s in segs for x, y in s.items()}
+        assert 2010 not in drawn
+        assert drawn == column("social/poverty_pip.csv", col)
+    assert hi[2024] == pytest.approx(44.6)
+    assert panel.points("US$15")[2006] == pytest.approx(67.7)
 
 
 def test_pnad_and_pme_unemployment_are_never_spliced():

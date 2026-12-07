@@ -519,6 +519,8 @@ social:
       income falls together, and that is a property of the measure, not a
       finding about poverty. Verified: 2024 18.9%, 2025 18.6%. Survey
       year on the x-axis (income year is one earlier); 2006-2025.
+      Drawn in people.lens only since the common-line redraw
+      (2026-12-07); the canonical poverty slot is poverty_pip.csv.
   poverty_from_estat.csv: *curated_social_poverty_csv
   poverty_abs.csv: &curated_social_poverty_abs_csv
     source: ISTAT — flow 34_727 "Povertà nuove serie" (absolute poverty incidence)
@@ -540,6 +542,25 @@ social:
       series starts 2014, so 2006-2013 are blank. Individual incidence is
       not staged.
   poverty_abs_from_istat.csv: *curated_social_poverty_abs_csv
+  poverty_pip.csv: &curated_social_poverty_pip_csv
+    source: World Bank — Poverty and Inequality Platform (PIP), release 20260922_2021_01_02_PROD
+    url: 'https://api.worldbank.org/pip/v1/pip?country=ITA&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json'
+    refreshed_by: fetch/fetch_pip.py
+    official: false
+    notes: >-
+      The spine's people.poverty slot, promoted unchanged from the sidecar
+      poverty_pip_from_wb.csv on 2026-12-07. Share of people below US$15 a
+      day (below_15_pct) and below US$8.30 a day (below_830_pct, a second
+      query with povline=8.30), per person, 2021 PPP, national. Welfare is
+      disposable income per person on PIP's reading of the EU-SILC
+      microdata (IT-SILC). PIP's year is the income reference year, the
+      SILC wave minus one (PIP 2023 = the 2024 wave), so it is never
+      aligned with or joined to ilc_li02 (wave year) or ISTAT's
+      consumption-based household poverty. One comparability spell,
+      2006-2023. US$15 is Argentina's national line in 2021 PPP, the
+      atlas's common line (PLATE_SPINE.md, "people"). Known value checked
+      by the fetcher: 2023, 5.1% below US$15 (1.9% below US$8.30).
+  poverty_pip_from_wb.csv: *curated_social_poverty_pip_csv
   demography.csv: &curated_social_demography_csv
     source: Eurostat — demo_gind (JAN, LBIRTH, DEATH) and demo_find (TOTFERRT)
     refreshed_by: fetch/fetch_eurostat.py

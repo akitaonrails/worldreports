@@ -103,10 +103,6 @@
     "de": "BFS-Polizeistatistik, vollendete Tötungen",
     "pt": "BFS, homicídios consumados registrados pela polícia"
   },
-  "BFS real wage change; changing published index bases are not spliced": {
-    "de": "BFS-Reallohnänderung; wechselnde publizierte Indexbasen werden nicht verkettet",
-    "pt": "Variação do salário real do BFS; bases diferentes não são emendadas"
-  },
   "BFS resident deaths": {
     "de": "BFS-Todesfälle der Wohnbevölkerung",
     "pt": "Mortes de residentes, BFS"
@@ -371,10 +367,6 @@
     "de": "Fokus — Zahlungsrückstände (% der Bevölkerung)",
     "pt": "Lente — atrasos de pagamento (% das pessoas)"
   },
-  "Lens — real wages and redistribution": {
-    "de": "Fokus — Reallöhne und Umverteilung",
-    "pt": "Lente — salários reais e redistribuição"
-  },
   "Libor target becomes policy rate": {
     "de": "Libor-Zielband wird SNB-Leitzins",
     "pt": "Meta da Libor vira taxa básica"
@@ -462,10 +454,6 @@
   "Population (index 2006 = 100)": {
     "pt": "População (índice 2006 = 100)",
     "de": "Bevölkerung (Index 2006 = 100)"
-  },
-  "Poverty rate (% of people)": {
-    "pt": "Taxa de pobreza (% das pessoas)",
-    "de": "Armutsquote (% der Bevölkerung)"
   },
   "Primary balance": {
     "pt": "Resultado primário",
@@ -607,10 +595,6 @@
     "pt": "US$ correntes",
     "de": "US$, laufend"
   },
-  "US$8.30/day, 2021 PPP": {
-    "de": "8,30 US$ pro Tag, KKP 2021",
-    "pt": "US$ 8,30/dia, PPC de 2021"
-  },
   "Unemployment (% of labour force)": {
     "de": "Arbeitslosigkeit (% der Erwerbsbevölkerung)",
     "pt": "Desemprego (% da força de trabalho)"
@@ -694,5 +678,15 @@
   "United States": {
     "de": "Vereinigte Staaten",
     "pt": "Estados Unidos"
-  }
+  },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "de": "Armut an einer gemeinsamen Grenze"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "de": "unter 15 US$ pro Tag (gemeinsame Grenze)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "de": "unter 8,30 US$ pro Tag (Weltbank)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "de": "Weltbank, PIP · KKP 2021 · pro Person\nPunkte sind Erhebungsjahre; eine Lücke ist ein Erhebungswechsel"},
+ "income surveys": {"pt": "pesquisas de renda", "de": "Einkommenserhebungen"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "de": "Konsumerhebungen"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "de": "Einkommens- und Konsumerhebungen"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "de": "Einkommenserhebungen, nur städtische Gebiete"},
+ "Lens — poverty on the national definitions (% of people)": {"de": "Fokus — Armut nach den nationalen Definitionen (% der Bevölkerung)", "pt": "Lente — pobreza pelas definições nacionais (% das pessoas)"},
+ "BFS: absolute SKOS social minimum; Eurostat: relative; two definitions, never joined": {"de": "BFS: absolutes SKOS-Existenzminimum; Eurostat: relativ; zwei Definitionen, nie verbunden", "pt": "BFS: mínimo social absoluto da SKOS; Eurostat: relativa; duas definições, nunca unidas"}
 }

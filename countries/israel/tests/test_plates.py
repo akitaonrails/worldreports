@@ -392,3 +392,21 @@ def test_public_security_wording_describes_recorded_homicide_cases_neutrally():
     i18n = json.loads((Country.load(SLUG).dir / "i18n.json").read_text())
     public_copy = json.dumps({"ui": ui, "i18n": i18n}, ensure_ascii=False)
     assert "assassinat" not in public_copy.lower()
+
+
+def test_common_poverty_slot_reads_pip_and_the_oecd_rate_is_the_lens():
+    """people.poverty is PIP at US$15 (HES-LIS income); the OECD 50% rate
+    moves to the lens with its method segments still apart."""
+    from core import spine
+    t = Country.load(SLUG).table("social/poverty_pip.csv")
+    pip = {int(y): float(v) for y, v in zip(t["year"], t["below_15_pct"])}
+    assert max(pip) == 2022 and pip[2022] == pytest.approx(14.2)
+    panel = plate(SLUG, "plate_people").panel(spine.POVERTY_TITLE)
+    assert panel.points(spine.POVERTY_LABEL)[2022] == pytest.approx(14.2)
+    lens = plate(SLUG, "plate_people").panel("relative poverty by age")
+    by = {ln.get_label(): dict(zip(ln.get_xdata(), ln.get_ydata()))
+          for ln in lens.data_lines()}
+    old, new = by["All ages, 2011 method"], by["All ages"]
+    assert set(old) == set(range(2008, 2012))
+    assert set(new) == set(range(2011, 2023))
+    assert new[2022] == pytest.approx(16.822187)

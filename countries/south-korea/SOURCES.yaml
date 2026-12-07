@@ -641,6 +641,10 @@ files:
         `elderly_65_market` is the same population before taxes and
         transfers. The difference between the two columns is the size of
         the transfer system: 54.9% against 35.9% in 2024.
+      - >-
+        Drawn on the people lens (slot 4) since 2026-12-07, all ages and
+        65 and over together. A relative line is not comparable across
+        countries, so it no longer sits in the canonical poverty slot.
 
   social/hdi.csv:
     title: Human Development Index
@@ -667,6 +671,19 @@ files:
       - >-
         Sidecar, not drawn. Kept so a reader can see how far the harmonised
         series sits from Korea's own, and so the two are never confused.
+
+  social/poverty_pip_from_wb.csv:
+    title: Poverty at the atlas's common line, US$15 and US$8.30 a day (2021 PPP)
+    publisher: World Bank, Poverty and Inequality Platform (PIP)
+    url: https://api.worldbank.org/pip/v1/pip?country=KOR&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    series: PIP headcount at povline=15.00 and povline=8.30, release 20260922_2021_01_02_PROD, reporting_level national
+    fetcher: fetch/fetch_pip.py
+    official: false
+    unit: "% of people"
+    caveats:
+      - >-
+        Sidecar of social/poverty_pip.csv; reviewed and promoted unchanged
+        on 2026-12-07.
 
   social/poverty_from_wb.csv:
     title: Poverty headcount at the international lines
@@ -759,6 +776,29 @@ files:
         above Statistics Korea's crude rate; its road-death estimate runs
         above the police count. Both end before the national series do.
 
+  social/poverty_pip.csv:
+    title: Poverty at the atlas's common line, US$15 and US$8.30 a day (2021 PPP)
+    publisher: World Bank, Poverty and Inequality Platform (PIP)
+    url: https://api.worldbank.org/pip/v1/pip?country=KOR&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json
+    series: PIP headcount at povline=15.00 and povline=8.30, release 20260922_2021_01_02_PROD, reporting_level national
+    fetcher: curated, from social/poverty_pip_from_wb.csv (fetch/fetch_pip.py)
+    official: false
+    unit: "% of people"
+    caveats:
+      - >-
+        People slot 2, the same line for every country: US$15 a day per
+        person in 2021 PPP is Argentina's national basket in international
+        dollars (calibration in PLATE_SPINE.md, people slot 2), with the
+        World Bank's US$8.30 line dashed beside it.
+      - >-
+        Disposable income per person from LIS-harmonised microdata,
+        national. Two comparability spells: HIES with the Farm Household
+        Economy Survey (HIES-FHES-LIS) every other year 2006-2014, then the
+        Survey of Household Finances and Living Conditions (SHFLC-LIS)
+        yearly 2016-2021. The panel breaks the line between them. Survey
+        years only; nothing after 2021 in this release.
+      - Verified 2021 = 2.2% below US$15 and 0.5% below US$8.30; 2006 = 9.9% and 2.7%.
+
   social/poverty_wb.csv:
     title: Poverty headcount at US$8.30 a day (2021 PPP)
     publisher: World Bank (Poverty and Inequality Platform)
@@ -769,9 +809,9 @@ files:
     unit: "% of population"
     caveats:
       - >-
-        The spine's international line, drawn beside Korea's relative
-        measure. It puts almost nobody in Korea below it, which is the point
-        of drawing both.
+        No longer drawn (2026-12-07): the US$8.30 line now comes from
+        social/poverty_pip.csv, same release family, and the values agree
+        year by year. Kept as the WDI cross-check.
 
   social/gini_wb.csv:
     title: Gini index, World Bank

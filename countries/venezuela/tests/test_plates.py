@@ -263,9 +263,20 @@ def test_the_gini_is_the_ine_series_on_the_atlas_scale():
     assert (lo, hi) == spine.SLOTS["people.gini"].ref
 
 
-def test_poverty_and_the_minimum_wage_stay_pending():
-    is_pending("plate_people", "Poverty rate")
+def test_the_minimum_wage_stays_pending():
     is_pending("plate_people", "Minimum wage")
+
+
+def test_common_poverty_is_the_single_2006_pip_survey_and_nothing_after():
+    """PIP holds no Venezuelan survey after 2006: one point per line, no
+    year carried forward, and no ENCOVI figure anywhere on the panel."""
+    pip = col("people/poverty_pip.csv", "below_15_pct")
+    assert sorted(pip) == [2006]
+    assert pip[2006] == pytest.approx(72.4)
+    pan = panel("plate_people", "Poverty at a common line")
+    assert pan.points("US$15") == {2006.0: pytest.approx(72.4)}
+    assert pan.points("US$8.30") == {2006.0: pytest.approx(43.4)}
+    assert not any("ENCOVI" in t for t in pan.texts())
 
 
 # ------------------------------------------------------------------- world
@@ -450,7 +461,6 @@ PENDING = [
     ("plate_markets", "Policy rate vs inflation"),
     ("plate_markets", "10-year government bond yield"),
     ("plate_markets", "Main equity index in US$"),
-    ("plate_people", "Poverty rate"),
     ("plate_people", "Minimum wage"),
     ("plate_world", "Corruption Perceptions Index"),
     ("plate_mortality", "Excess deaths"),

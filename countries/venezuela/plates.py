@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from matplotlib import ticker as mticker
 
-from core import spine
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -274,12 +274,12 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "INE household-survey Gini (0–1 in the workbook, ×100 here). "
           "Coverage and non-response are undocumented")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The World Bank's PIP series ends in 2006; the INE\n"
-             "publishes no poverty tabulado. ENCOVI is a university\n"
-             "survey, not an official statistic, and is not substituted.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # The atlas's common line (core/spine.py). PIP holds no Venezuelan
+    # survey after 2006, so inside the window this is one survey year: one
+    # point per line, nothing carried forward. ENCOVI is not substituted.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.TEAL, p)
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -742,8 +742,10 @@ PLATES = (
          source="Sources: INE household survey (Gini) · IMF WEO and the BCV's "
                 "INPC (prices)",
          alt="Four panels: the INE's Gini moving between 44.2 and 37.7 points "
-             "without a break through the collapse; pending poverty and "
-             "minimum-wage panels with their reasons; and a prices lens on a "
+             "without a break through the collapse; poverty at the atlas's "
+             "common line as the single 2006 survey reading the World Bank "
+             "holds, 72.4% below US$15 a day and 43.4% below US$8.30; a "
+             "pending minimum-wage panel with its reasons; and a prices lens on a "
              "log axis, where the IMF staff estimate runs from 13.7% in 2006 "
              "to 65,374% in 2018 and the BCV's INPC sits beside it to 2016.",
          filename="06-people"),

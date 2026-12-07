@@ -485,13 +485,14 @@ meta:
         - "World Bank SI.POV.GINI: empty data array for HKG."
         - "UNDP HDR: no Gini in the composite-indices file."
       conclusion: "The Gini is published in the 2021 Population Census thematic report and in the Household Expenditure Survey reports, as PDF tables. Not staged; the slot stays pending and the page says where the number lives."
-    - slot: "people.slot2 — poverty rate"
-      status: "published, but only as a report table"
+    - slot: "people.slot2 — poverty at the common line (US$15 a day, 2021 PPP)"
+      status: "not covered by the World Bank PIP; the national measure is a different definition"
       routes:
+        - "World Bank PIP API https://api.worldbank.org/pip/v1/pip?country=HKG&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json: HTTP 404 (application/json), checked 2026-12-07. Hong Kong is not a PIP economy, so no headcount at the common line exists."
+        - "WDI SI.POV.NAHC: empty data array for HKG."
         - "data.gov.hk CKAN: 'poverty' count 0."
         - "C&SD web tables: no poverty table."
-        - "World Bank PIP: Hong Kong is not a PIP country; SI.POV.NAHC is empty."
-      conclusion: "The relative poverty rate (50% of median household income) is published annually in the Hong Kong Poverty Situation Report as PDF/XLSX attachments. Not staged in this pass."
+      conclusion: "The canonical slot is the common US$15 line (PLATE_SPINE.md, people slot 2), which only PIP computes; it stays pending. The relative poverty rate (50% of median household income) published annually in the Hong Kong Poverty Situation Report as PDF/XLSX attachments is a different, relative definition and is deliberately not substituted."
     - slot: "people.slot3 — statutory minimum wage"
       status: "exists; no machine-readable official series found"
       routes:

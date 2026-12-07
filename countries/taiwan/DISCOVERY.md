@@ -10,6 +10,9 @@ do not carry Taiwan, so every chapter's usual supranational second
 series must be replaced by a named substitute — the two DPAS engines,
 the Central Bank's PCAxis API, the MOF trade database, and the WTO for
 the one international ranking layer that does exist ("Chinese Taipei").
+*Correction, 2026-12-07:* the World Bank's Poverty and Inequality
+Platform (PIP) does carry Taiwan (`country=TWN`, LIS-harmonised DGBAS
+survey); it feeds the common-line poverty panel. See DATA_NOTES.md.
 UN Comtrade was probed and does NOT report Taiwan as a reporter
 (`reporterCode=158` answers `count: 0` on the public preview endpoint;
 only partner-side mirrors exist).

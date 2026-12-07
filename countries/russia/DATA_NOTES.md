@@ -343,8 +343,9 @@ conversions and the denominators, so a reader can re-derive any number:
 | demography.fertility | children per woman | as published |
 | demography.birth_death | per 1,000 | published rates; no denominator applied |
 | demography.natural_migration | per 1,000 | the components file's own thousand counts ÷ **its own 1 January population** (same publication, same perimeter); 2014 blank because suppressed |
-| people.gini, people.poverty | 0–100 / % of people | as published; the national line and the World Bank line are two lines |
-| people.lens | index 2006 = 100 | Rosstat's Dec/Dec CPI chained from 2006 — derived, and labelled |
+| people.gini | 0–100 | as published |
+| people.poverty | % of people | the atlas's common line: PIP headcount below US$15 (and US$8.30) a day, 2021 PPP; HBS consumption 2006–2013 and VNDN income 2014–2023 drawn as two segments (`people/poverty_pip.csv`) |
+| people.lens | % of people | poverty on Rosstat's national line (via WDI SI.POV.NAHC), a national definition kept off the common slot |
 | fiscal.* | % of GDP | IMF WEO general government as published |
 | fiscal.balance (gold line) | % of GDP | Minfin's federal non-oil-and-gas balance ÷ Rosstat's nominal GDP, same year. 2025: −14,103.4bn ÷ 214,261.0bn = −6.58% |
 | spending.* | % of GDP | Minfin's 14 functional sections ÷ Rosstat's nominal GDP, mapped onto the spine's seven groups; the seven sum to the published federal expenditure (18.4% of GDP in 2021) |
@@ -376,9 +377,10 @@ bands, one of them the long "sanctions regime (annual)", the captions
 collide with each other and with the panel title, so the economy panel's
 note names them and `ui.json` explains the convention on every page.
 
-**Lenses, and why each.** `people` chains the national CPI into a price
-level, because "what a rouble buys" is the country's own inflation story and
-no canonical slot can hold it. `trade` converts the surplus to dollars,
+**Lenses, and why each.** `people` carries poverty on Rosstat's national
+line, because the canonical slot is the atlas's common US$15 line and a
+national definition cannot sit there (the chained-CPI price level it
+replaced is no longer drawn; the chapter card still quotes it). `trade` converts the surplus to dollars,
 because the canonical slot is a share and the level is what pays for
 imports. `credit` draws the margin over the key rate, which is where the
 2022–2025 rate regime actually shows. `security` sets 2006 against the last
@@ -403,3 +405,20 @@ and the one curated file no plate reads is `macro/gdp_quarterly.csv`, which
 is the evidence the recession bands are dated on and is cited as such on the
 economy panel. `tests/test_layout.py` reports **zero** faults in `russia/en`,
 `russia/ru` and `russia/pt`. The full suite is green: 2378 passed.
+
+## 17. Poverty at the common line (`people/poverty_pip.csv`)
+
+The canonical poverty slot is the atlas's common absolute line: the share of
+people below **US$15 a day** per person in 2021 PPP, with the World Bank's
+US$8.30 line dashed beside it, from the World Bank PIP at the release pinned
+in `core/spine.py` (`fetch/fetch_pip.py`). PIP publishes two Russian
+surveys: Rosstat's household budget survey (HBS, consumption) for
+2006–2020 and the income survey VNDN for 2014–2023. Both exist for
+2014–2020, so the fetcher applies one documented rule — keep the welfare
+type of the most recent survey (VNDN income) wherever both exist — which is
+also the choice WDI's SI.POV.UMIC lineup makes (consumption to 2013, income
+from 2014; the old `poverty_umic_pct` column is within 0.1 point of
+PIP's US$8.30 values in every year). The plate therefore draws 2006–2013 consumption and
+2014–2023 income as two separate segments; the drop at 2014 (29.0% to
+11.5% below US$15) is the change of survey, not a fall in poverty.
+Rosstat's national-line rate moves to the people lens unchanged.

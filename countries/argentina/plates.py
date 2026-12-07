@@ -29,6 +29,7 @@ from __future__ import annotations
 from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter
 
+from core import plotting, spine
 from core.sideload import sibling
 
 ds = sibling(__file__, "datasets")
@@ -303,19 +304,13 @@ def plate_living(ctx, ig) -> None:
          f"{gini[FIRST]:.1f} in {FIRST}, {gini[ctx.LAST_FULL_YEAR]:.1f} in "
          f"{ctx.LAST_FULL_YEAR}.", va="bottom")
 
-    ax = ig.slot("people.poverty", "Poverty rate")
-    avg = {y: (s1[y] + s2[y]) / 2 for y in s1 if y in s2}
-    wb = col(ctx, "social/poverty_intl.csv", "poverty_830_pct")
-    line(ctx, ax, wb, p.FAINT, label="World Bank, below US$8.30 a day",
-         lw=1.6, ms=2.6)
-    line(ctx, ax, avg, p.NAVY, label="INDEC, national basket (both halves)")
+    # The atlas's common line: US$15 a day is this country's own basket in
+    # international dollars (core/spine.py), so here it tracks INDEC's rate
+    # by construction; the national series itself is the lens, half by half.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("social/poverty_pip.csv"),
+                            p.NAVY, p)
     finish(ig, ax, ctx, intervened=True)
-    legend(ctx, ax, loc="upper left")
-    py, pv = peak(avg)
-    note(ctx, ax, 0.98, 0.04,
-         f"31 urban areas, about two thirds of the people.\n"
-         f"Withdrawn 2007–15. Peak {pv:.1f}% in {py}.",
-         ha="right", va="bottom")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage, at the official rate")
     wage = col(ctx, "macro/minimum_wage.csv", "usd_official")

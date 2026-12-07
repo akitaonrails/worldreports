@@ -34,8 +34,8 @@
     "detail": "Excess deaths need the registered-death count; Ukrstat's deaths dataflow is cached but its code list is not yet pinned. WHO's own API (checked 2026-10-25) carries no general COVID-19 death indicator — only in-prison statistics — and the covid19.who.int CSV endpoint now serves an HTML page, so no official series is drawn."
    },
    {
-    "term": "Poverty and the minimum wage",
-    "detail": "The household survey that measures poverty has not published since 2021, and the statutory minimum wage is set in hryvnia with no official monthly US$ series staged."
+    "term": "The minimum wage",
+    "detail": "The statutory minimum wage is set in hryvnia with no official monthly US$ series staged. Poverty is drawn at the atlas's common line from the World Bank PIP, whose last Ukrainian household survey is 2020; the war years stay missing."
    },
    {
     "term": "Corruption Perceptions Index",
@@ -100,8 +100,8 @@
     "detail": "Надлишкова смертність потребує кількості зареєстрованих смертей; набір смертей Укрстату є в кеші, але його перелік кодів ще не закріплено. Власний API ВООЗ (перевірено 2026-10-25) не має загального показника смертей від COVID-19 — лише тюремну статистику, — а кінцева точка covid19.who.int тепер віддає HTML-сторінку, тож офіційного ряду не малюємо."
    },
    {
-    "term": "Бідність і мінімальна зарплата",
-    "detail": "Обстеження домогосподарств, яке вимірює бідність, не публікувалося з 2021 року, а мінімальна зарплата встановлюється в гривні без офіційного місячного ряду в доларах."
+    "term": "Мінімальна зарплата",
+    "detail": "Мінімальна зарплата встановлюється в гривні без офіційного місячного ряду в доларах. Бідність показано за єдиною межею атласу з PIP Світового банку, останнє українське обстеження домогосподарств у якому — 2020 рік; воєнні роки лишаються порожніми."
    },
    {
     "term": "Індекс сприйняття корупції",
@@ -166,8 +166,8 @@
     "detail": "O excesso de mortes exige a contagem de óbitos registrados; o conjunto de óbitos do Ukrstat está em cache, mas a sua lista de códigos ainda não está fixada. A própria API da OMS (verificada em 2026-10-25) não traz indicador geral de mortes por COVID-19 — apenas estatísticas prisionais — e o endpoint CSV covid19.who.int agora serve uma página HTML, então nenhuma série oficial é desenhada."
    },
    {
-    "term": "Pobreza e salário mínimo",
-    "detail": "O inquérito domiciliar que mede a pobreza não publica desde 2021, e o salário mínimo legal é fixado em hryvnia sem série mensal oficial em dólares."
+    "term": "Salário mínimo",
+    "detail": "O salário mínimo legal é fixado em hryvnia sem série mensal oficial em dólares. A pobreza é desenhada pela linha comum do atlas a partir do PIP do Banco Mundial, cujo último inquérito domiciliar ucraniano é de 2020; os anos de guerra ficam em branco."
    },
    {
     "term": "Índice de Percepção da Corrupção",

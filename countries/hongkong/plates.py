@@ -41,6 +41,7 @@ the one shared scale is widened for every country.
 """
 from __future__ import annotations
 
+from core import spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -582,14 +583,16 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "SOURCES.yaml meta.pending — the number exists, the route "
           "does not")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     ctx.pending(ax)
     _pending(ig, ax,
-             "The relative poverty rate (50% of median household income)\n"
-             "is published annually in the Hong Kong Poverty Situation\n"
-             "Report, as PDF and XLSX attachments. Hong Kong is not a\n"
-             "World Bank PIP country, so no harmonised line exists either.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — report-only, not staged")
+             "Hong Kong is not covered by the World Bank PIP (its API\n"
+             "answers 404 for HKG; checked 7 Dec 2026), so no reading\n"
+             "at the common US$15 line exists. The Poverty Situation\n"
+             "Report's relative rate (50% of the median household\n"
+             "income) is a different definition and is not substituted.")
+    _foot(p, ax, "SOURCES.yaml meta.pending — not in PIP; the national "
+          "measure is not substituted")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -1042,9 +1045,10 @@ PLATES = (
          subtitle="Three canonical panels have no machine-readable official "
                   "series; the lens carries the household median that does.",
          source="Sources: C&SD 130-06102 · SOURCES.yaml meta.pending",
-         alt="Four panels on living standards. The Gini, the poverty rate "
-             "and the statutory minimum wage are visibly pending, each with "
-             "the publication it appears in; the lens draws the median "
+         alt="Four panels on living standards. The Gini and the statutory "
+             "minimum wage are visibly pending, each with the publication it "
+             "appears in; poverty at the common US$15 line is pending because "
+             "the World Bank's PIP does not cover Hong Kong; the lens draws the median "
              "household income, HK$17,000 a month in 2006 and HK$30,000 in "
              "2025, which is HK$27,548 in 2024 prices — barely above its "
              "2006 level in real terms."),

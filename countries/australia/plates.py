@@ -36,6 +36,7 @@ merely stated in a note:
 """
 from __future__ import annotations
 
+from core import plotting, spine
 from core.sideload import sibling
 
 events = sibling(__file__, "events")
@@ -545,16 +546,14 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "ABS Household Income and Wealth 6523.0 (coefficient × 100); "
           "World Bank SI.POV.GINI beside it")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
-    py, pv = _yr(ctx, "people/poverty.csv", "poverty_4_20_usd")
-    ctx.line(ax, py, pv, p.RED, ms=5.0)
+    # The atlas's common line (core/spine.py): US$15 and US$8.30 a day per
+    # person, 2021 PPP, from PIP's reading of the ABS income survey.
+    # Australia has no official poverty line, so there is no national
+    # series to move to the lens; the lens stays the minimum wage.
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
+    plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
+                            p.RED, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.RED, lambda v: f"{v:.1f}%", dy=8)
-    _note(p, ax, 0.02, 0.96, "Australia has no official poverty line, so this "
-          "is the World\nBank's US$4.20-a-day line, labelled as the "
-          "international one")
-    _foot(p, ax, "World Bank SI.POV.UMIC (2021 PPP), 2008–2020 only; no "
-          "national series exists")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     my, mv = _yr(ctx, "people/minimum_wage.csv", "minimum_wage_usd_month")
@@ -953,17 +952,19 @@ PLATES = (
              "measure 0.8–1.1% from 2022, a definition change; the "
              "debt-service ratio is 15.5% of disposable income."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
-         title="People — Inequality, a Proxy for Poverty, and the Award "
-               "Wage",
-         subtitle="The ABS's biennial Gini beside the World Bank's, the "
-                  "international poverty line, and the minimum wage in two "
+         title="People — Inequality, Poverty at a Common Line, and the "
+               "Award Wage",
+         subtitle="The ABS's biennial Gini beside the World Bank's, poverty "
+                  "at the atlas's common line, and the minimum wage in two "
                   "currencies.",
          source="Sources: ABS Household Income and Wealth 6523.0 · World "
                 "Bank · OECD",
          alt="Four panels on living standards. The Gini moves between 32.0 "
-             "and 33.6 and the survey stops in 2019–20; the World Bank's "
-             "US$4.20-a-day line reads 0.9% in 2008 and 1.5% in 2020, with "
-             "no national rate existing; the minimum wage is US$2,602 a "
+             "and 33.6 and the survey stops in 2019–20; at the atlas's common "
+             "line of US$15 a day per person (2021 PPP), 2.6% of people are "
+             "poor in 2020, the last survey year, and 1.5% fall below the "
+             "World Bank's US$8.30 line; Australia has no official poverty "
+             "line; the minimum wage is US$2,602 a "
              "month in 2025 and A$931.95 a week."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Australia in the World — Size, Development, Integrity and "

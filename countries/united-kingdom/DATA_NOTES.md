@@ -264,11 +264,35 @@ those holes stay holes. HBAI has a seam at 2021/22, where the survey was
 integrated with administrative records. 2020/21 was collected under COVID
 restrictions on a reduced sample.
 
-The people plate likewise keeps two poverty concepts separate. DWP HBAI is
-relative low income below 60% of that year's median, before and after housing
-costs. World Bank `SI.POV.UMIC` is the absolute international threshold below
-US$8.30 a day at 2021 PPP and ends in 2021. Their very different levels are a
-definition result, not conflicting estimates.
+The people plate keeps two poverty concepts in two panels.
+
+## Poverty at the common line (canonical slot) and HBAI (lens)
+
+The canonical poverty slot is the atlas's common absolute line: the share
+of people below US$15 a day per person at 2021 PPP, with the World Bank's
+US$8.30 upper-middle-income line dashed beside it (`PLATE_SPINE.md`,
+people, explains why US$15). `fetch/fetch_pip.py` queries the World Bank
+PIP API at the pinned release `20260922_2021_01_02_PROD` and writes
+`data/social/poverty_pip_from_wb.csv`; the reviewed copy is
+`data/social/poverty_pip.csv`. PIP reads the Family Resources Survey
+through the Luxembourg Income Study (`FRS-LIS`): income-based, national,
+one comparability spell across the window. Its last UK survey year is
+2021, so the panel stops there and 2022 onwards stay missing even though
+DWP publishes later years. Levels are small — 2.0% below US$15 and 0.9%
+below US$8.30 in 2021 — because both lines are far below a British
+household income. The US$8.30 column equals WDI `SI.POV.UMIC`
+(`international/poverty.csv`) in every year 2006–2021; that file is kept
+but now feeds nothing on the plate.
+
+DWP HBAI relative low income (below 60% of that year's median, before and
+after housing costs) is the national definition and now sits in the lens,
+not in the canonical slot: a relative line moves with the median and is not
+comparable with an absolute one, or with another country's. The lens draws
+each series as two segments, ending at 2020/21 and restarting at 2021/22,
+because the 2021/22 integration with DWP/HMRC administrative records is a
+method seam; the line is never joined across it. The previous lens, the top
+1% income share (`social/gini.csv`, `top1_share_pct`), was displaced; the
+column stays in the CSV.
 
 The minimum-wage panel starts from the Low Pay Commission workbook's complete
 effective-date history. It day-weights the highest statutory adult hourly rate

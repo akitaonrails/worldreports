@@ -158,7 +158,13 @@ unavailable-data disclosures:
 - **Gini, poverty, minimum wage.** Published in thematic reports, report
   attachments and Gazette notices; none on a machine-readable official route
   this pass could find. The `people` chapter has three canonical slots
-  pending and says where each number lives. Its lens slot carries the median
+  pending and says where each number lives.
+- **Poverty at the common line.** The poverty slot is the atlas's common
+  US$15-a-day line (2021 PPP, per person), which only the World Bank PIP
+  computes. PIP does not cover Hong Kong: the API answers 404 for HKG at
+  release 20260922_2021_01_02_PROD (checked 2026-12-07), so the slot stays
+  pending. The Poverty Situation Report's relative rate (50% of median
+  household income) is a different definition and is not substituted. Its lens slot carries the median
   household income (`people/income.csv`), which is the income series that
   *does* exist as a table.
 - **Suicide, road deaths.** The Department of Health aggregates suicides into

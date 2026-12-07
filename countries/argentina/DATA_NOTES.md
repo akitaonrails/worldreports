@@ -478,9 +478,29 @@ the two do not measure alike rather than choosing one.
 ### Other conversions
 
 - **Gini** is INDEC's 0-1 coefficient × 100, to share the 0-100 axis.
-- **Poverty, slot 2**, is the mean of INDEC's two halves, only where both
-  exist: 2026 has one half and is not drawn as a year. The halves
-  themselves are the lens panel, plotted at Y+0.25 and Y+0.75.
+- **Poverty, slot 2**, is the atlas's common line (PLATE_SPINE.md,
+  "people"): the share of people below US$15 a day per person in 2021 PPP,
+  with US$8.30 beside it, from the World Bank PIP at a pinned release
+  (`social/poverty_pip.csv`, fetched by `fetch/fetch_pip.py`). PIP reads
+  the same urban EPH microdata as INDEC, so this is the urban scope too.
+  INDEC's own rate is no longer drawn in slot 2: its halves are the lens
+  panel, plotted at Y+0.25 and Y+0.75, and the annual mean of the halves
+  is used only by the calibration below.
+- **Where US$15 comes from.** For each year INDEC published both halves
+  (2016–2024), `fetch/calibrate_pip_line.py` bisects for the PIP line at
+  which PIP's urban headcount equals INDEC's annual mean. The implied lines
+  (`social/pip_line_calibration.csv`) are 14.05–15.65 for 2016–2023, median
+  14.97, rounded to the atlas's US$15. 2024 implies 17.49 and is excluded:
+  the first half of 2024 (52.9%) follows the December 2023 devaluation, and
+  PIP's annual CPI deflation of a ~220%-inflation year does not line up with
+  a semester basket. The line is per person; INDEC's basket is per adult
+  equivalent, which is why the calibration is done on the headcount rather
+  than by converting the basket's peso value. On the plate, PIP's 2007–2015
+  points sit under the INDEC-intervention hatch: PIP deflates EPH incomes
+  with its own CPI choice, but the survey itself is from those years.
+- `social/poverty_intl.csv` (WDI SI.POV.UMIC) no longer feeds the plate;
+  its US$8.30 values agree with `poverty_pip.csv` and it is kept as the
+  earlier evidence.
 - **The peso** is `fx_index` of the official annual-average rate: 3.07 per
   dollar in 2006 = 100, 1,244.5 in 2025 = 0.25. The log axis grows two
   decades below the reference range to hold it, and says so.

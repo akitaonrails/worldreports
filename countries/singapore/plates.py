@@ -46,6 +46,7 @@ W0 = 2006
 # country directory is not on sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import events  # noqa: E402
+from core import spine  # noqa: E402
 
 
 # ------------------------------------------------------------ small helpers
@@ -289,12 +290,15 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "SingStat M810361, resident employed households, employment "
           "income; published 0–1, ×100 here. No World Bank Gini exists")
 
-    ax = ig.slot("people.poverty", "Poverty rate (% of people)")
+    ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     ctx.pending(ax)
-    _pending(ig, ax, "Not applicable: Singapore has no official poverty\n"
-             "line and publishes no poverty headcount. It reports income\n"
-             "deciles, ComCare caseloads and Workfare instead.")
-    _foot(p, ax, "A finding, not a fetch failure — SOURCES.yaml meta.pending")
+    _pending(ig, ax, "Singapore is not covered by the World Bank PIP (its\n"
+             "API answers 404 for SGP; checked 7 Dec 2026), so no\n"
+             "reading at the common US$15 line exists. Singapore has\n"
+             "no official poverty line either, so no national measure\n"
+             "is substituted.")
+    _foot(p, ax, "A coverage finding, not a fetch failure — SOURCES.yaml "
+          "meta.pending")
 
     ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
     ctx.pending(ax)
@@ -874,9 +878,10 @@ PLATES = (
                   "wage have no national definition to draw.",
          source="Sources: SingStat M810361",
          alt="Four panels on people and incomes in Singapore: the Gini "
-             "before and after taxes and transfers, poverty pending "
-             "because no official line exists, the minimum wage pending "
-             "for the same reason, and median monthly income per household "
+             "before and after taxes and transfers, poverty at the common "
+             "US$15 line pending because the World Bank's PIP does not "
+             "cover Singapore (and no official national line exists), the "
+             "minimum wage pending because no statutory one exists, and median monthly income per household "
              "member rising from S$1,448 to S$3,909."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          filename="08-world.png",

@@ -47,8 +47,8 @@
     "detail": "The World Bank's SI.POV.GINI returns an empty series for Singapore, so the inequality panel has no international comparison line. The national series prints six coefficients; the two drawn are before and after taxes and transfers among resident employed households, and the 6.7-point gap between them is the transfers' effect."
    },
    {
-    "term": "Poverty rate",
-    "detail": "Not applicable: Singapore has no official poverty line and publishes no headcount. It reports household income deciles, ComCare caseloads and Workfare instead. The World Bank's US$8.30/day line is not published for Singapore either, so no threshold from another publisher is substituted."
+    "term": "Poverty at a common line",
+    "detail": "The atlas compares poverty at one line, US$15 a day per person in 2021 PPP, read from the World Bank's Poverty and Inequality Platform. Singapore is not covered by PIP: its API answers 404 for SGP at release 20260922_2021_01_02_PROD (checked 7 December 2026), so neither the US$15 nor the US$8.30 reading exists. Singapore also has no official poverty line and publishes no headcount — it reports household income deciles, ComCare caseloads and Workfare instead — so no national or other publisher's threshold is substituted."
    },
    {
     "term": "Statutory minimum wage",
@@ -138,8 +138,8 @@
     "detail": "O SI.POV.GINI do Banco Mundial devolve série vazia para Singapura, então o painel de desigualdade não tem linha internacional de comparação. A série nacional imprime seis coeficientes; os dois desenhados são antes e depois de impostos e transferências entre famílias residentes ocupadas, e a diferença de 6,7 pontos entre eles é o efeito das transferências."
    },
    {
-    "term": "Taxa de pobreza",
-    "detail": "Não se aplica: Singapura não tem linha oficial de pobreza e não publica contagem de pobres. Publica decis de renda domiciliar, casos do ComCare e o Workfare. A linha de US$ 8,30 por dia do Banco Mundial também não é publicada para Singapura, então nenhum limiar de outro editor é substituído."
+    "term": "Pobreza por uma linha comum",
+    "detail": "O atlas compara a pobreza por uma única linha, US$ 15 por dia por pessoa em PPC de 2021, lida na Plataforma de Pobreza e Desigualdade (PIP) do Banco Mundial. Singapura não é coberta pelo PIP: a API responde 404 para SGP na versão 20260922_2021_01_02_PROD (verificado em 7 de dezembro de 2026), então não existe leitura nem a US$ 15 nem a US$ 8,30. Singapura também não tem linha oficial de pobreza e não publica contagem de pobres — publica decis de renda domiciliar, casos do ComCare e o Workfare —, então nenhum limiar nacional ou de outro editor é substituído."
    },
    {
     "term": "Salário mínimo legal",

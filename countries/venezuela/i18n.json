@@ -443,10 +443,6 @@
   "es": "Población (índice 2006 = 100)",
   "pt": "População (índice 2006 = 100)"
  },
- "Poverty rate (% of people)": {
-  "es": "Tasa de pobreza (% de la población)",
-  "pt": "Taxa de pobreza (% da população)"
- },
  "Prices — consumer inflation on its own scale (%, log axis)": {
   "es": "Precios — inflación al consumidor en su propia escala (%, eje logarítmico)",
   "pt": "Preços — inflação ao consumidor na sua própria escala (%, eixo logarítmico)"
@@ -570,10 +566,6 @@
  "The UN model is what is published; the registered counts are not staged": {
   "es": "Lo que se publica es el modelo de la ONU; los conteos registrados no están preparados",
   "pt": "O que se publica é o modelo da ONU; as contagens registradas não estão preparadas"
- },
- "The World Bank's PIP series ends in 2006; the INE": {
-  "es": "La serie PIP del Banco Mundial termina en 2006; el INE",
-  "pt": "A série PIP do Banco Mundial termina em 2006; o INE"
  },
  "The exodus — net migration (bars, left) and the caseload abroad (line, right)": {
   "es": "El éxodo — migración neta (barras, izquierda) y el stock en el exterior (línea, derecha)",
@@ -915,10 +907,6 @@
   "es": "editores, dos escalas, ninguna recortada para caber en la otra",
   "pt": "editores, duas escalas, nenhuma cortada para caber na outra"
  },
- "publishes no poverty tabulado. ENCOVI is a university": {
-  "es": "no publica ningún tabulado de pobreza. ENCOVI es una encuesta",
-  "pt": "não publica nenhum tabulado de pobreza. A ENCOVI é uma pesquisa"
- },
  "quote would need its own definition note. Not drawn.": {
   "es": "segunda mano necesitaría su propia nota de definición. No se dibuja.",
   "pt": "segunda mão precisaria da sua própria nota de definição. Não se desenha."
@@ -950,10 +938,6 @@
  "substituted for a market this thin.": {
   "es": "sustituye ningún redistribuidor para un mercado tan delgado.",
   "pt": "redistribuidor é usado para um mercado tão fino."
- },
- "survey, not an official statistic, and is not substituted.": {
-  "es": "universitaria, no una estadística oficial, y no se sustituye.",
-  "pt": "universitária, não uma estatística oficial, e não é usada."
  },
  "the 2016 spike from 6.1 to 10.5 and back is a": {
   "es": "el salto de 2016 de 6,1 a 10,5 y de vuelta es un",
@@ -1038,5 +1022,13 @@
  "primary -30.3% on the Fund's own definition": {
   "es": "primario −30,3% según la propia definición del Fondo",
   "pt": "primário −30,3% segundo a própria definição do Fundo"
- }
+ },
+ "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "es": "Pobreza con una línea común"},
+ "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "es": "bajo 15 US$ al día (línea común)"},
+ "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "es": "bajo 8,30 US$ al día (Banco Mundial)"},
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "es": "Banco Mundial, PIP · PPA de 2021 · por persona\nlos puntos son años de encuesta; un corte es un cambio de encuesta"},
+ "income surveys": {"pt": "pesquisas de renda", "es": "encuestas de ingresos"},
+ "consumption surveys": {"pt": "pesquisas de consumo", "es": "encuestas de consumo"},
+ "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "es": "encuestas de ingresos y de consumo"},
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "es": "encuestas de ingresos, solo áreas urbanas"}
 }
