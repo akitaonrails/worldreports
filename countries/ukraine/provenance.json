@@ -1,8 +1,8 @@
 {
  "01-economy": [
+  "common/imf_ppp.csv",
   "macro/economy.csv",
-  "macro/gdp_growth_imf.csv",
-  "world/gdp_per_person.csv"
+  "macro/gdp_growth_imf.csv"
  ],
  "02-fiscal": [
   "fiscal/fiscal.csv"
@@ -22,8 +22,9 @@
   "markets/usd_uah.csv"
  ],
  "06-people": [
+  "common/imf_ppp.csv",
   "macro/economy.csv",
-  "people/gini.csv",
+  "people/minimum_wage_schedule.csv",
   "people/poverty_pip.csv"
  ],
  "07-world": [
@@ -36,6 +37,7 @@
   "demography/population_ukrstat.csv"
  ],
  "09-security": [
+  "common/who_gho.csv",
   "security/security.csv"
  ],
  "10-mortality": [

@@ -36,9 +36,11 @@ macro:
       Bank's NY.GDP.PCAP.CD, which divides by the UN WPP population —
       2025 US$7,027. Dividing the same GDP by INE's revision-2024
       population instead gives about 9% more, because the UN series sits
-      ~0.6m above the census-anchored one; the canonical slot uses the
-      World Bank's so that the comparison viewer compares like with like,
-      and DATA_NOTES records the alternative. Inflation is the BCP's CPI
+      ~0.6m above the census-anchored one; DATA_NOTES records the
+      alternative. Since 2026-12-07 gdp_per_person_usd is NOT drawn on the
+      economy plate: economy.gdp_per_person is the IMF's PPP figure
+      (common/imf_ppp.csv). It still feeds the page's headline strip,
+      labelled US$. Inflation is the BCP's CPI
       as the IMF IFS carries it (identical to the World Bank's
       FP.CPI.TOTL.ZG to two decimals: 2022 = 9.77 on both).
       unemployment_pct is the ILO modelled estimate; unemployment_ine_pct
@@ -172,10 +174,10 @@ markets:
 
 people:
   income.csv:
-    source: "World Bank SI.POV.GINI; INE EPHC poverty incidence; ILOSTAT DF_EAR_INEE_CUR_NB minimum wage; IMF FX for the US$ conversion"
+    source: "World Bank SI.POV.GINI; INE EPHC poverty incidence"
     url: "https://api.worldbank.org/v2/country/PRY/indicator/SI.POV.GINI?format=json"
     official: false
-    refreshed_by: fetch/fetch_wb.py, fetch/fetch_ine.py, fetch/fetch_ilo.py
+    refreshed_by: fetch/fetch_wb.py, fetch/fetch_ine.py
     notes: >-
       VERIFIED 2026-10-25. Gini 2006 53.0, 2024 44.2 (World Bank, the EPHC
       harmonised; INE's own 2022-2025 Ginis are published only as a legacy
@@ -185,15 +187,39 @@ people:
       the sum of the departmental release's 15 departments plus Asunción,
       which reproduces the published national absolute counts exactly
       (2024: 1,198,290 poor of 6,112,370) — the fetcher asserts that
-      against the national release before writing. Minimum wage is the
-      statutory monthly rate in guaraníes (ILOSTAT, as the country reports
-      it; MTESS has no machine series) and converted to US$ at the same
-      year's average rate from markets/fx.csv; it ends in 2024 because the
-      2025 decree is not in the ILOSTAT vintage, and the column is left
-      blank rather than carried forward. Since 2026-12-07 INE's national
-      and extreme poverty rates are drawn in the people lens, not in
-      people.poverty; minimum_wage_pyg_month no longer feeds the plate
-      (its CPI-deflated lens was displaced by the poverty lens).
+      against the national release before writing. Since 2026-12-07 INE's
+      national and extreme poverty rates are drawn in the people lens, not
+      in people.poverty, and the gini column is no longer drawn:
+      people.gini is PIP's Gini from poverty_pip.csv (the same World Bank
+      estimate; the two agree in every year but 2019, 45.7 here and 45.6
+      in the PIP release). The ILOSTAT minimum-wage columns
+      (minimum_wage_pyg_month, minimum_wage_usd_month) were REMOVED on
+      2026-12-07: ILOSTAT gives one level per year, not the year's pay,
+      and repeats the July-2021 rate for 2022 and 2023. The minimum wage
+      is now people/minimum_wage_decrees.csv.
+  minimum_wage_decrees.csv:
+    source: "Ministerio de Trabajo, Empleo y Seguridad Social (MTESS), Observatorio Laboral — Reporte técnico: ingresos laborales y salario mínimo (2026), Tabla 1 and Gráfico 1; the decrees in the Gaceta Oficial"
+    url: "https://www.mtess.gov.py/wp-content/uploads/2026/06/Reporte_Tecnico_Ingresos_Laborales_Salario_Minimo_Paraguay_Final.pdf"
+    official: true
+    refreshed_by: "hand transcription from the MTESS report (no machine series exists; fetch/fetch_ilo.py writes an ILOSTAT cross-check sidecar)"
+    notes: >-
+      VERIFIED 2026-12-07. One row per decree setting the general minimum
+      wage ("actividades diversas no especificadas"), guaraníes per month:
+      the year and month it took effect, decree number and date, the
+      ordered adjustment and the resulting level. Levels check against
+      the percentages to the guaraní (e.g. 2,289,324 × 1.114 = 2,550,307,
+      Decreto 7.270/2022; 2,798,309 × 1.036 = 2,899,048, Decreto
+      4.122/2025). The April-2005 level 1,089,103 is derived as the 2006
+      level ÷ 1.12 (Decreto 7.402/2006 ordered +12%) and serves only
+      January-March 2006; Decreto 3.817/2020 ordered no adjustment. The
+      plate draws people.minimum_wage from this file: each month at the
+      rate in force on its first day, mean of the twelve × 13/12 for the
+      aguinaldo (Código del Trabajo art. 243: one twelfth of the year's
+      pay), divided by the IMF PPPEX of the year (common/imf_ppp.csv).
+      Known value: 2024 = (6 × 2,680,373 + 6 × 2,798,309) / 12 × 13/12 =
+      2,967,619 guaraníes a month; ÷ 2,615.97 = 1,134 international $.
+      The July-2026 decree (Decreto 6.225/2026) is not in the file: 2026
+      has no IMF PPP rate yet, so the plate could not draw it.
   poverty_pip.csv:
     source: "World Bank — Poverty and Inequality Platform, headcount at US$15.00 and US$8.30 a day (2021 PPP), release 20260922_2021_01_02_PROD"
     url: "https://api.worldbank.org/pip/v1/pip?country=PRY&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
@@ -211,7 +237,9 @@ people:
       2021/2022, not INE's 2017 redesign: PIP labels 2017-2021 as EPH and
       keeps them in the earlier spell. Not INE's national line, a
       different basket. Known value: 2024 = 50.3% below US$15, 20.5% below
-      US$8.30.
+      US$8.30. The gini column (PIP's Gini × 100, same survey rows; added
+      2026-12-07) feeds people.gini through plotting.common_gini: 53.0 in
+      2006, 44.2 in 2024.
 
 demography:
   population.csv:
@@ -259,7 +287,11 @@ security:
       22.0 in 2019. The Ministerio Público publishes its own homicide
       count as PDF tables with no machine series (meta.pending), and the
       two definitions differ in both directions; only the harmonised
-      series is drawn and the panel says so.
+      series is drawn and the panel says so. Since 2026-12-07 the suicide
+      and road-death columns (the World Bank's copies of an older WHO
+      vintage) are NOT drawn: security.suicide and security.road_deaths,
+      and the lens, read the WHO GHO directly (common/who_gho.csv).
+      Homicide is still drawn from this file.
 
 mortality:
   mortality.csv:
@@ -284,13 +316,16 @@ credit:
     official: false
     refreshed_by: fetch/fetch_wb.py
     notes: >-
-      VERIFIED 2026-10-25: NPL ratio 3.62% in 2006 and 2.4% in 2025;
+      VERIFIED 2026-10-25: NPL ratio 3.62% in 2006 and 2.22% in 2025;
       private credit 24.2% of GDP in 2001 and about 40% in 2025. Both are
       the BCP's supervisory data as the World Bank records them. The
       second is PRIVATE-SECTOR credit, not household debt: BIS total
       credit has no Paraguay series and the BCP's household split is
       behind the block, so the household-debt and lending-rate panels are
-      pending.
+      pending. Since 2026-12-07 credit.npl is drawn from
+      common/wb_npl.csv (the same FB.AST.NPER.ZS, identical values); the
+      npl_ratio column here is no longer drawn, and private_credit_pct_gdp
+      still feeds the lens.
 
 migration:
   migration.csv:
@@ -309,6 +344,47 @@ migration:
       series by any reachable publisher — see meta.pending — so the
       canonical flow panel stays pending and the net is drawn alone,
       labelled as a net.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via the DataMapper API: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, guaraníes per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/PRY"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX at https://www.imf.org/external/datamapper/api/v1/PPPEX/PRY)
+    notes: >-
+      VERIFIED 2026-12-07. The atlas's common yardstick for
+      economy.gdp_per_person (gdp_per_person_ppp_intl: 8,177 in 2006,
+      22,053 in 2025) and the PPP rate that converts the minimum wage
+      (ppp_lcu_per_intl: 1,679.31 guaraníes per international $ in 2006,
+      2,615.97 in 2024, 2,627.46 in 2025). Years after 2025 are IMF
+      projections and are dropped by the fetcher (core/spine.py
+      IMF_LAST_ACTUAL). The IMF divides by its own population series,
+      neither INE's census-anchored one nor the UN's.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)"
+    url: "https://api.worldbank.org/v2/country/PRY/indicator/FB.AST.NPER.ZS?format=json"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The common yardstick for credit.npl: loans 90
+      days past due or unlikely to be repaid, % of gross loans, deposit
+      takers, as the BCP reports to the IMF's FSI. 3.62% in 2006, 3.01%
+      in 2023, 2.22% in 2025 — identical to the npl_ratio column of
+      credit/credit.csv, which is the same WDI code.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20%27PRY%27"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20%27PRY%27)
+    notes: >-
+      VERIFIED 2026-12-07. The common yardsticks for security.suicide and
+      security.road_deaths, also drawn in the security lens. Suicide is
+      age-standardised to the WHO world population (7.0 in 2006, 11.7 in
+      2022, 10.6 in 2023); road deaths are the WHO's estimate, registered
+      deaths corrected for under-reporting (16.8 in 2006, 21.3 in 2023).
+      Both stop in 2023 in this release. They replace the World Bank's
+      copies in security/security.csv (an older WHO vintage whose suicide
+      rate is lower, 4.55 in 2006) and are not spliced with them.
 
 meta:
   pending:
@@ -462,12 +538,3 @@ meta:
         the same Liferay portal. No export/import flow table is published
         as a file. Trade is therefore staged from the IMF DOTS and the
         World Bank national accounts, with this recorded.
-    - name: Minimum wage 2025
-      publisher: Ministerio de Trabajo, Empleo y Seguridad Social
-      url: https://www.mtess.gov.py/
-      official: true
-      notes: >-
-        ILOSTAT's minimum-wage series ends at 2024 in the vintage pulled
-        on 2026-10-25, and MTESS publishes the annual decree as a press
-        release, not a series. The 2025 value is not carried forward from
-        2024: the column is blank until either source publishes it.

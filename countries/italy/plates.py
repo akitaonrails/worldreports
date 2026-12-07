@@ -35,8 +35,6 @@ Two conventions run through the file:
 """
 from __future__ import annotations
 
-import math
-
 from core import plotting, spine
 from core.sideload import sibling
 
@@ -208,16 +206,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "Eurostat nama_10_gdp and ISTAT 163_156 (ed. 2026M10) — "
           "two publishers of one statistic, equal within EUR 5mn a year")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "international/gdp_pc.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's current-US$ figure stays in international/gdp_pc.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _map(ctx, "common/imf_ppp.csv",
+                              "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.34, f"in US$ per person, {_at(py, pv, 2008):,.0f} in 2008 "
-          f"against {_at(py, pv, 2024):,.0f} in 2024:\nthe decade of "
-          "stagnation, priced by the World Bank", size=7.6)
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD, mid-year population — used "
-          "for nothing else (DATA_NOTES)")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year) and the ECB's definition")
@@ -595,24 +593,14 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "Banca d'Italia MIR annual means; 2026 is eight months of "
           "new lending")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, "credit/npl.csv", "npl_gross_ratio_fsi")
-    ctx.line(ax, ny, nv, p.ROSSO, label="Gross NPL ratio (IMF FSI, 2011+)")
-    by, bv = _yr(ctx, "credit/npl.csv", "bad_loans_ratio_computed",
-                 until=2023)
-    _natl(ctx, ax, by, bv, p.NAVY, "sofferenze ratio (BdI, ended Mar 2024)")
+    # Common yardstick: the IMF FSI ratio through the World Bank, the same
+    # series in every country. BdI's own FSI column and its sofferenze
+    # ratio stay in credit/npl.csv.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _map(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.ROSSO, p)
     ig.add_recessions(ax, label=False)
-    peak = max(zip(ny, nv), key=lambda t: t[1])
-    ax.annotate(f"{peak[1]:.1f}% in {peak[0]}", peak,
-                textcoords="offset points", xytext=(-6, 4), ha="right",
-                fontsize=8.8, fontweight="bold", color=p.ROSSO)
-    _note(p, ax, 0.55, 0.98, f"the bank clean-up of 2015–17 cut bad debt from "
-          f"{peak[1]:.1f}%\nto {nv[-1]:.1f}%. the FSI ratio predates the 2015 "
-          "EBA definition;\nthe 2024 mixed row of the discontinued series is "
-          "not drawn", size=7.2)
-    ax.legend(loc="center right", fontsize=7.4, frameon=False)
-    _foot(p, ax, "IMF FSI gross NPL ratio (harmonised) with BdI's sofferenze "
-          "beside it (national, gross) — never joined")
 
     ax = ig.slot("credit.lens", "Lens — the same debt against disposable "
                  "income")
@@ -635,19 +623,12 @@ def plate_credit(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    gy, gv = _yr(ctx, "social/gini_estat.csv", "silc")
-    ctx.line(ax, gy, gv, p.VERDE, label="EU-SILC via Eurostat (Italy from 2014)")
-    wy, wv = _yr(ctx, "social/gini_wb.csv", "gini")
-    _natl(ctx, ax, wy, wv, p.NAVY, "World Bank SILC cut — never joined")
+    # Common yardstick: PIP's Gini on the same EU-SILC rows as the poverty
+    # panel. Eurostat's ilc_di12 coefficient stays in social/gini_estat.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.VERDE,
+                         p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"one survey, two readings: the Bank runs "
-          f"{wv[wy.index(2023)] - gv[gy.index(2023)]:.1f} points above "
-          f"Eurostat in 2023;\nItaly stays mid-pack for Europe and the gap "
-          "never closes — draw\nboth, label both, splice neither", size=7.4)
-    ax.legend(loc="lower left", fontsize=7.4, frameon=False)
-    _foot(p, ax, "Eurostat ilc_di12 (2014 onward for Italy) and the World "
-          "Bank's own definition of the same survey")
 
     # The atlas's common absolute line (core/spine.py); the EU's relative
     # line and ISTAT's household measures stay in the lens.
@@ -658,7 +639,10 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "PIP reads EU-SILC; its year is the income year, the "
           "survey wave minus one")
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
+    # No statutory minimum exists (a finding, not a gap), so the common
+    # yardstick has nothing to convert.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
     ctx.pending(ax)
     _foot(p, ax, "no gap: Italy has no statutory minimum wage. pay floors "
           "come from sector collective agreements (CCNL) — the spine's "
@@ -835,26 +819,22 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "ISTAT 73_67 (Ministero dell'Interno data) and 39_494 "
           "certificates; UNODC is not staged")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    s = _cause(ctx, "17_2")
-    sy, sv = ctx.per_100k(s, {y: pop[y] for y in s})
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. ISTAT's certificate counts (code 17_2, crude)
+    # stay in social/causes_of_death.csv.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _map(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"flat, and never mentioned: {min(sv):.1f}–"
-          f"{max(sv):.1f} per 100,000 every year\nto 2023, the certificates' "
-          "end. it is the largest violent-death\ncategory on the panel by a "
-          "wide margin", size=7.6)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=8)
-    _foot(p, ax, "ISTAT death certificates, European shortlist code 17_2 ÷ "
-          "the 1-January population")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    ctx.pending(ax)
-    _note(p, ax, 0.50, 0.96, "the road-only series is not staged; the available "
-          "death-certificate series covers all transport modes and is kept "
-          "out of this comparable slot", ha="center", size=7.4)
-    _foot(p, ax, "ISTAT 30-day road deaths or Eurostat tran_sf_roadus pending; "
-          "no all-transport proxy drawn")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _map(ctx, who, "road_deaths_per_100k"), p.GOLD, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("security.lens", "Lens — mafia and attempted homicides")
     ctx.pending(ax)
@@ -1061,11 +1041,12 @@ PLATES = (
                   "beside them: two publishers of the same national "
                   "accounts, agreeing.",
          source="Sources: Eurostat · ISTAT 163_156, 151_884, 167_747 · "
-                "World Bank WDI",
+                "IMF WEO",
          alt="Four panels on the Italian economy, 2006–2025. Real GDP fell "
              "5.3% in 2009 and 8.7% in 2020 and rebounded 9.2% in 2021 into "
-             "a long stall near one percent; GDP per person read US$40,430 "
-             "in 2024, still short of the US$40,829 of 2008; HICP inflation "
+             "a long stall near one percent; GDP per person at purchasing-power "
+             "parity rose from 39,476 international dollars in 2008 to "
+             "63,508 in 2025 on the IMF's series; HICP inflation "
              "peaked at "
              "8.7% in 2022 with the national NIC near 8.1%; unemployment "
              "peaked at 12.8% in 2014 and stood near 6% in 2025, on one "
@@ -1122,13 +1103,13 @@ PLATES = (
          title="Credit — The Banks Cleaned House",
          subtitle="Household debt on the BIS basis via Eurostat numerators; "
                   "the NPL clean-up of 2015–17 is the arc of the decade.",
-         source="Sources: Banca d'Italia (financial accounts, MIR, BDS) · "
-                "IMF FSI · Eurostat",
+         source="Sources: Banca d'Italia (financial accounts, MIR) · "
+                "IMF FSI via the World Bank · Eurostat",
          alt="Four panels on Italian household credit. Household debt runs "
              "35–45% of GDP; new mortgage rates went from 1.3% in 2020 to "
-             "4.2% in 2023 behind the ECB cycle; gross non-performing loans "
-             "peaked at 18.0% in 2015 and fell to 2.4% by 2025, with the "
-             "discontinued sofferenze series beside them; against "
+             "4.2% in 2023 behind the ECB cycle; non-performing loans on the "
+             "IMF's definition peaked at 18.1% in 2015 and fell to 2.5% by "
+             "2025; against "
              "disposable income the same debt reads 64% at its 2020 peak."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty, and No Minimum Wage",
@@ -1136,10 +1117,10 @@ PLATES = (
                   "against ISTAT's households in the lens, and no "
                   "statutory minimum wage: collective agreements set the "
                   "floors.",
-         source="Sources: Eurostat ILC · ISTAT 34_727 · World Bank PIP",
-         alt="Four panels on Italian incomes. The Gini reads 31.0 in 2025 "
-             "on Eurostat's SILC, with the World Bank's reading 1.0–3.2 "
-             "points higher before 2024 and no splice between; "
+         source="Sources: World Bank PIP · Eurostat ILC · ISTAT 34_727",
+         alt="Four panels on Italian incomes. The World Bank's Gini on "
+             "EU-SILC reads 34.3 in 2023, within 32.9–35.9 across the "
+             "window; "
              "5.1% of people lived below US$15 a day in 2023 on the World "
              "Bank's reading of EU-SILC, 1.9% below US$8.30; the minimum-wage panel states "
              "that no statutory minimum exists; the lens panel contrasts "
@@ -1174,15 +1155,17 @@ PLATES = (
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide in Long Decline",
          subtitle="Two homicide counts that never cross, a flat suicide "
-                  "line, and a pending slot for organised crime.",
+                  "line, road deaths halved, and a pending slot for "
+                  "organised crime.",
          source="Sources: ISTAT 73_67 (Ministero dell'Interno via ISTAT) · "
-                "ISTAT 39_494",
+                "ISTAT 39_494 · WHO",
          alt="Four panels on violent and accidental death in Italy. The "
              "police-recorded homicide rate halves from 1.1 to 0.6 per 100,000 with "
              "the certificate count always lower and never spliced; "
-             "suicide holds 6.1–6.5 per 100,000; road-only deaths remain "
-             "pending rather than using the available all-transport proxy; "
-             "the organised-crime homicide lens is also pending at ISTAT."),
+             "the WHO's age-standardised suicide rate holds 5.5–6.4 per "
+             "100,000; the WHO's road-death estimate falls from 10.0 per "
+             "100,000 in 2006 to 5.3 in 2023; the organised-crime homicide "
+             "lens is pending at ISTAT."),
     dict(id="11", slug="mortality", topic="mortality",
          builder=plate_mortality,
          title="Mortality — Old Before Their Time",

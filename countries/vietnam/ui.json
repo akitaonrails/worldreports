@@ -6,17 +6,17 @@
       "Số liệu năm 2025 là cả năm nhưng một số bảng còn sơ bộ hoặc ước tính; năm 2026 chỉ xuất hiện khi đó là quan sát thực sự hiện hành.",
       "Việc đánh giá lại GDP bắt đầu từ năm 2010. Các mức trước và sau điểm gãy không được nối thành một chuỗi giả liên tục.",
       "Các chỉ tiêu quốc gia và quốc tế có khác biệt về phạm vi hoặc phương pháp luôn được ghi nhãn và vẽ riêng.",
-      "Các khoảng trống như nợ hộ gia đình, dòng di cư quốc tế và lịch sử lãi suất chính sách được để trống thay vì được ước đoán."
+      "Các khoảng trống như nợ hộ gia đình, dòng di cư quốc tế và lịch sử lãi suất chính sách được để trống thay vì được ước đoán.",
+      "Lương tối thiểu do Chính phủ quy định theo bốn vùng. Ô lương tối thiểu vẽ vùng IV, mức thấp nhất và là mức sàn áp dụng ở mọi nơi: 3,45 triệu đồng mỗi tháng năm 2025, so với 4,96 triệu đồng ở vùng I. Cả bốn vùng được lưu trong CSV."
     ],
     "unavailable": [
       {"term":"Lợi suất trái phiếu 10 năm","detail":"Chuỗi lịch sử từ nhà xuất bản chính thức hoặc AsianBondsOnline chưa được lưu và kiểm tra đầy đủ."},
-      {"term":"Lương tối thiểu theo vùng","detail":"Việt Nam có bốn mức vùng. Lịch sử đã rà soát và phương pháp quy đổi sang đô la mỗi tháng chưa được xây dựng."},
       {"term":"Dòng nhập cư và xuất cư quốc tế","detail":"Chưa tìm được hai chuỗi dòng quốc gia tương thích; ước tính di cư ròng của Liên Hợp Quốc không được dùng thay thế."},
       {"term":"Nợ hộ gia đình và lãi suất chính sách","detail":"Chưa có lịch sử quốc gia đã kiểm chứng cho nợ hộ gia đình hoặc lãi suất chính sách của SBV. Hai ô chuẩn để trống; tín dụng toàn nền kinh tế và lãi suất cho vay chỉ xuất hiện trong phần riêng phù hợp."},
       {"term":"Tử vong vượt mức","detail":"Sổ tử vong bắt đầu từ năm 2018 nên không thể tính đường cơ sở chuẩn 2015–2019; ô này vẫn đang chờ."}
     ],
     "colophon": [
-      {"term":"Số liệu quốc gia","detail":"Cục Thống kê và Ngân hàng Nhà nước Việt Nam qua cơ sở PX-Web"},
+      {"term":"Số liệu quốc gia","detail":"Cục Thống kê và Ngân hàng Nhà nước Việt Nam qua cơ sở PX-Web; các nghị định lương tối thiểu vùng từ Công báo"},
       {"term":"Số liệu so sánh","detail":"ADB · IMF · Ngân hàng Thế giới · UNDP · WHO · Liên Hợp Quốc"}
     ]
   },
@@ -27,17 +27,17 @@
       "The 2025 observations cover the full year but some remain preliminary or estimated; 2026 appears only for genuinely current readings.",
       "GDP was revalued from 2010. Levels on either side of that break are never joined into a false continuous series.",
       "National and international measures with different scopes or methods are labelled and drawn separately.",
-      "Missing household debt, international flow and policy-rate histories remain visibly pending rather than guessed."
+      "Missing household debt, international flow and policy-rate histories remain visibly pending rather than guessed.",
+      "The Government sets the minimum wage as four regional rates. The minimum-wage panel draws region IV, the lowest and the floor that applies everywhere: 3.45 million đồng a month in 2025, against 4.96 million in region I. All four regions are kept in the CSV."
     ],
     "unavailable": [
       {"term":"Ten-year government yield","detail":"A complete verified history from an official publisher or AsianBondsOnline has not yet been staged."},
-      {"term":"Regional minimum wages","detail":"Vietnam has four regional rates. A reviewed history and explicit monthly US-dollar conversion are not yet staged."},
       {"term":"Gross international migration flows","detail":"No compatible national immigration and emigration series was found; the UN net estimate is not used as a substitute."},
       {"term":"Household debt and policy rate","detail":"No verified national history is staged for household debt or the SBV policy rate. Both canonical slots remain pending; economy-wide credit and lending rates appear only in their appropriate country-specific or lending panels."},
       {"term":"Excess deaths","detail":"The death register begins in 2018, so the canonical 2015–2019 baseline cannot be computed; this slot remains pending."}
     ],
     "colophon": [
-      {"term":"National data","detail":"National Statistics Office and State Bank of Vietnam through the NSO PX-Web database"},
+      {"term":"National data","detail":"National Statistics Office and State Bank of Vietnam through the NSO PX-Web database; the regional minimum-wage decrees from the Official Gazette (Công báo)"},
       {"term":"Comparables","detail":"ADB · IMF · World Bank · UNDP · WHO · United Nations"}
     ]
   },
@@ -48,17 +48,17 @@
       "As observações de 2025 cobrem o ano completo, mas algumas continuam preliminares ou estimadas; 2026 aparece apenas em leituras realmente correntes.",
       "O PIB foi reavaliado a partir de 2010. Os níveis dos dois lados da ruptura nunca são unidos numa série falsamente contínua.",
       "Medidas nacionais e internacionais com escopos ou métodos diferentes são rotuladas e desenhadas separadamente.",
-      "As lacunas de dívida familiar, fluxos internacionais e juros de política ficam visivelmente pendentes, sem estimativas inventadas."
+      "As lacunas de dívida familiar, fluxos internacionais e juros de política ficam visivelmente pendentes, sem estimativas inventadas.",
+      "O governo fixa o salário mínimo em quatro valores regionais. O painel do salário mínimo mostra a região IV, o menor valor e o piso que vale em todo o país: 3,45 milhões de đồng por mês em 2025, contra 4,96 milhões na região I. As quatro regiões ficam no CSV."
     ],
     "unavailable": [
       {"term":"Rendimento do título público de dez anos","detail":"Ainda não foi versionada uma história completa e verificada de fonte oficial ou do AsianBondsOnline."},
-      {"term":"Salários mínimos regionais","detail":"O Vietnã possui quatro valores regionais. Ainda faltam uma história revisada e uma conversão mensal explícita para dólares."},
       {"term":"Fluxos migratórios internacionais brutos","detail":"Não foi encontrada uma dupla compatível de séries nacionais de imigração e emigração; a estimativa líquida da ONU não é usada como substituto."},
       {"term":"Dívida familiar e taxa de política","detail":"Não há história nacional verificada para dívida familiar nem para a taxa de política do SBV. Ambos os espaços canônicos ficam pendentes; crédito da economia e juros de empréstimos aparecem somente nos painéis apropriados."},
       {"term":"Excesso de mortes","detail":"O registro de óbitos começa em 2018, portanto não permite calcular a base canônica de 2015–2019; este espaço segue pendente."}
     ],
     "colophon": [
-      {"term":"Dados nacionais","detail":"Escritório Nacional de Estatística e Banco do Estado do Vietnã pela base PX-Web"},
+      {"term":"Dados nacionais","detail":"Escritório Nacional de Estatística e Banco do Estado do Vietnã pela base PX-Web; os decretos de salário mínimo regional do Diário Oficial (Công báo)"},
       {"term":"Comparáveis","detail":"ADB · FMI · Banco Mundial · PNUD · OMS · Nações Unidas"}
     ]
   }

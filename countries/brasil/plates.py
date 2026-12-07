@@ -103,7 +103,6 @@ def ibge_pop(ctx) -> dict[int, float]:
 # ------------------------------------------------------------ economy
 def fig_economy(ctx, ig) -> None:
     gdp = ctx.table("macro/gdp.csv")
-    world = ctx.table("international/world.csv")
     ipca = col(ctx.table("macro/ipca.csv"), "value")
     tgt_t = ctx.table("macro/inflation_target.csv")
     un = ctx.table("macro/unemployment.csv")
@@ -120,16 +119,15 @@ def fig_economy(ctx, ig) -> None:
          f"{worst}: {g[worst]:+.1f}%", y=0.97)
     recessions(ig, ax, first=True)
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    pc = col(world, "gdp_per_person_usd")
-    yrs, vals = xy(pc, 2006)
-    ctx.line(ax, yrs, vals, ctx.p.BLUE, label="World Bank (NY.GDP.PCAP.CD)")
-    peak = max(yrs, key=pc.get)
-    trough = min((y for y in yrs if y > peak), key=pc.get)
-    fx = col(ctx.table("macro/dollar.csv"), "avg")
-    note(ax, f"{peak} peak US${pc[peak]:,.0f} · {trough}: US${pc[trough]:,.0f}, "
-         f"with the real at R${fx[trough]:.2f} per US$", y=0.97)
-    ctx.endlabel(ax, yrs, vals, ctx.p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
+    # Common yardstick (core/spine.py COMMON): GDP per person at PPP, the
+    # same IMF WEO series in every country. The World Bank dollar figure
+    # stays in international/world.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         col(ctx.table("common/imf_ppp.csv"),
+                             "gdp_per_person_ppp_intl"), ctx.p.BLUE, ctx.p,
+                         loc="lower right")
     recessions(ig, ax)
 
     ax = ig.slot("economy.inflation", "Consumer prices — IPCA vs the target")
@@ -510,15 +508,12 @@ def fig_credit(ctx, ig) -> None:
     ig.mark_partial(ax, ctx.YEARS[-1], f"{ctx.YEARS[-1]}: Aug")
     recessions(ig, ax)
 
-    ax = ig.slot("credit.npl", "Non-performing loans")
-    npl_pf, npl = col(cr, "npl_pf"), col(cr, "npl_total")
-    ctx.line(ax, *xy(npl_pf), ctx.p.RED, label="Households, 90+ days overdue (BCB)")
-    ctx.line(ax, *xy(npl), ctx.p.FAINT, lw=1.6, ms=3,
-             label="All borrowers, 90+ days overdue")
-    note(ax, f"{full}: {npl_pf[full]:.1f}% of household loans · "
-         f"{max(npl_pf)}: {npl_pf[max(npl_pf)]:.1f}% (Aug)", y=0.97)
-    legend(ax, loc="upper left", bbox_to_anchor=(0.0, 0.90))
-    ig.mark_partial(ax, ctx.YEARS[-1], f"{ctx.YEARS[-1]}: Aug")
+    # Common yardstick: the IMF FSI ratio for deposit takers. The BCB's
+    # 90-days-overdue series stay in macro/credit.csv.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         col(ctx.table("common/wb_npl.csv"),
+                             "npl_pct_of_loans"), ctx.p.RED, ctx.p)
     recessions(ig, ax)
 
     # the lens: the BCB's own burden measures, both over household income
@@ -557,23 +552,26 @@ def real_reais(nominal: dict, ipca: dict, to: int) -> dict:
     return out
 
 
+#: The salário mínimo is paid 13 times a year: twelve months and the 13th
+#: salary (Lei 4.090/1962), each at the monthly rate.
+PAYMENTS_A_YEAR = 13
+
+
+def monthly_pay(mw: dict) -> dict:
+    """The monthly minimum as a year's pay ÷ 12, the 13th salary included."""
+    return {y: v * PAYMENTS_A_YEAR / 12 for y, v in mw.items()}
+
+
 def fig_people(ctx, ig) -> None:
-    gini = ctx.table("social/gini.csv")
     mw = col(ctx.table("macro/minimum_wage.csv"), "value")
-    fx = col(ctx.table("macro/dollar.csv"), "avg")
     ipca = col(ctx.table("macro/ipca.csv"), "value")
     full = ctx.LAST_FULL_YEAR
 
-    ax = ig.slot("people.gini", "Income inequality — Gini (higher = more unequal)")
-    ib = {y: v * 100 for y, v in col(gini, "ibge").items()}
-    wb = {y: v * 100 for y, v in col(gini, "wb").items()}
-    ctx.line(ax, *xy(wb), ctx.p.FAINT, lw=1.8, ms=3,
-             label="World Bank PIP (harmonised)")
-    ctx.line(ax, *xy(ib), ctx.p.PURPLE, label="IBGE PNAD Contínua (official, 2012+)")
-    note(ax, f"2010: no survey (census year) · {min(wb, key=wb.get)}: "
-         f"{min(wb.values()):.1f} on the World Bank line — emergency aid",
-         y=0.06, va="bottom")
-    legend(ax, loc="upper right")
+    # Common yardstick: PIP's Gini on the same PNAD/PNAD Contínua rows as
+    # the poverty panel. IBGE's own coefficient stays in social/gini.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"),
+                         ctx.p.PURPLE, ctx.p, loc="lower right")
     recessions(ig, ax, first=True, y=0.35)
 
     # The atlas's common line (core/spine.py): US$15 and US$8.30 a day,
@@ -583,13 +581,16 @@ def fig_people(ctx, ig) -> None:
                             ctx.p.TEAL, ctx.p)
     recessions(ig, ax)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage")
-    usd = {y: v / fx[y] for y, v in mw.items() if y in fx}
-    ctx.line(ax, *xy(usd), ctx.p.YELLOW,
-             label="Monthly, at the year's average PTAX")
-    note(ax, f"{full}: R${mw[full]:,.0f} a month = US${usd[full]:,.0f} · "
-         f"peak in dollars: {max(usd, key=usd.get)}", y=0.97)
-    legend(ax, loc="upper left", bbox_to_anchor=(0.0, 0.90))
+    # Common yardstick: the national minimum a full-time worker is paid
+    # over a year, the 13th salary included (13 payments), ÷ 12, at the
+    # IMF's PPP rate for that year. The reais series stays in the lens.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(monthly_pay(mw),
+                                      col(ctx.table("common/imf_ppp.csv"),
+                                          "ppp_lcu_per_intl")),
+                         ctx.p.YELLOW, ctx.p, loc="upper left")
     recessions(ig, ax)
 
     # the lens: the same wage in reais, nominal and in today's prices —
@@ -723,8 +724,6 @@ def fig_demographics(ctx, ig) -> None:
 def fig_security(ctx, ig) -> None:
     hom = ctx.table("social/homicides.csv")
     fb = ctx.table("social/violence_fbsp.csv")
-    deaths = ctx.table("social/deaths.csv")
-    who = ctx.table("social/security.csv")
     wb = ctx.table("social/demography.csv")
     pop = ibge_pop(ctx)
 
@@ -740,30 +739,23 @@ def fig_security(ctx, ig) -> None:
     legend(ax, loc="lower left")
     recessions(ig, ax, first=True, y=0.55)
 
-    ax = ig.slot("security.suicide", "Suicide rate")
-    sim = series_per(col(deaths, "suicide"), pop, 1e5, ctx)
-    whs = col(who, "suicide_per_100k")
-    sim = {y: v for y, v in sim.items() if y >= 2006}
-    ctx.line(ax, *xy(sim), ctx.p.PURPLE, label="SIM, X60–X84, crude")
-    ctx.line(ax, *xy(whs, 2006), ctx.p.FAINT, lw=1.6, ms=3,
-             label="WHO estimate, age-standardised")
-    last = max(sim)
-    note(ax, f"{sim[2006]:.1f} per 100,000 in 2006 to {sim[last]:.1f} in {last}"
-         f" — up {sim[last] / sim[2006] * 100 - 100:.0f}%", y=0.97)
-    legend(ax, loc="upper left", bbox_to_anchor=(0.0, 0.90))
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The SIM register counts stay in
+    # social/deaths.csv; the crude rate and the register's undercount of
+    # crash deaths do not compare across countries.
+    who = ctx.table("common/who_gho.csv")
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         col(who, "suicide_age_std_per_100k"), ctx.p.PURPLE,
+                         ctx.p, loc="upper left")
     recessions(ig, ax)
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths")
-    road = series_per(col(deaths, "road"), pop, 1e5, ctx)
-    road = {y: v for y, v in road.items() if y >= 2006}
-    whr = col(who, "road_deaths_per_100k")
-    ctx.line(ax, *xy(road), ctx.p.YELLOW, label="SIM, land transport V01–V89")
-    ctx.line(ax, *xy(whr, 2006), ctx.p.FAINT, lw=1.6, ms=3,
-             label="WHO estimate")
-    top = max(road, key=road.get)
-    note(ax, f"{top}: {road[top]:.1f} per 100,000 to {road[max(road)]:.1f} in "
-         f"{max(road)}", y=0.06, va="bottom")
-    legend(ax, loc="upper right")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         col(who, "road_deaths_per_100k"), ctx.p.YELLOW,
+                         ctx.p, loc="lower left")
     recessions(ig, ax)
 
     # the lens: deaths following police intervention and violence against women, both FBSP
@@ -912,8 +904,9 @@ def fig_migration(ctx, ig) -> None:
 # The plates, in the order the page lists them. `slug` is the chapter id
 # the files have always been saved under, so no link breaks.
 SOURCE = {
-    "economy": ("IBGE (national accounts, IPCA, PNAD-C/PME) · World Bank WDI "
-                "(GDP per person, ILO unemployment) · CMN (inflation target)"),
+    "economy": ("IBGE (national accounts, IPCA, PNAD-C/PME) · IMF WEO (GDP "
+                "per person at PPP) · World Bank WDI (ILO unemployment) · CMN "
+                "(inflation target)"),
     "fiscal": ("IMF WEO / Fiscal Monitor (general government) · Tesouro "
                "Nacional (central-government primary result, carga "
                "tributária) · Banco Central (DBGG, NFSP)"),
@@ -924,16 +917,18 @@ SOURCE = {
     "markets": ("Banco Central (Selic, PTAX) · IBGE (IPCA) · B3 (Ibovespa) · "
                 "S&P 500 via Yahoo Finance"),
     "credit": ("BIS total credit statistics · Banco Central SGS (rates, "
-               "arrears, household indebtedness)"),
-    "people": ("IBGE PNAD Contínua / World Bank PIP (Gini, poverty) · "
-               "planalto.gov.br (minimum wage) · Banco Central (PTAX) · IBGE (IPCA)"),
+               "household indebtedness) · IMF Financial Soundness Indicators "
+               "via World Bank WDI (non-performing loans)"),
+    "people": ("World Bank PIP on IBGE PNAD / PNAD Contínua (Gini, poverty) "
+               "· planalto.gov.br (minimum wage) · IMF WEO (PPP rates) · IBGE "
+               "(IPCA)"),
     "world": ("World Bank WDI (GDP) · UNDP HDR 2025 · Transparency "
               "International · Banco Central (reserves) · IBGE"),
     "demography": ("IBGE — Projeções da População, revisão 2024 · UN WPP via "
                    "World Bank (net migration)"),
-    "security": ("IPEA Atlas da Violência (SIM) · FBSP Anuário 2026 · "
-                 "SIM/DATASUS · WHO via World Bank · IBGE and World Bank "
-                 "populations"),
+    "security": ("IPEA Atlas da Violência (SIM) · FBSP Anuário 2026 · WHO "
+                 "Global Health Observatory (suicide, road deaths) · IBGE and "
+                 "World Bank populations"),
     "mortality": ("Ministério da Saúde — SIM/DATASUS (TabNet, ICD-10) · IBGE "
                   "(population, projection model)"),
     "migration": ("IBGE, Censos Demográficos 2010 e 2022 · UN World "
@@ -947,8 +942,9 @@ PLATES = (
                    "and unemployment — on the scales every country shares."),
          source="Sources: " + SOURCE["economy"],
          alt=("Four panels on the Brazilian economy: real GDP growth bars "
-              "with the 2014–16 recession and 2020; GDP per person in US$ "
-              "on a log scale, peaking in 2011; IPCA inflation against the "
+              "with the 2014–16 recession and 2020; GDP per person at "
+              "purchasing-power parity (IMF WEO) on a log scale; IPCA "
+              "inflation against the "
               "target band; and unemployment from PNAD Contínua, the old "
               "PME survey and the ILO estimate.")),
     dict(slug="02_fiscal", topic="fiscal", builder=fig_fiscal,
@@ -996,13 +992,13 @@ PLATES = (
     dict(slug="08_people", topic="people", builder=fig_people,
          title="People — Inequality, Poverty and the Minimum Wage",
          subtitle=("Inequality and poverty fell, with a lurch in 2020–21; "
-                   "the minimum wage gained in reais far more than in dollars."),
+                   "the minimum wage doubled in purchasing power."),
          source="Sources: " + SOURCE["people"],
-         alt=("Four panels: the Gini index from IBGE and the World Bank; "
-              "poverty at the atlas's common US$15 and US$8.30 lines, "
-              "PNAD to 2011 and PNAD Contínua from 2012; the minimum wage "
-              "in US$ a month; and the minimum wage in reais, nominal and "
-              "in constant prices.")),
+         alt=("Four panels: the World Bank PIP Gini index; poverty at the "
+              "atlas's common US$15 and US$8.30 lines, PNAD to 2011 and "
+              "PNAD Contínua from 2012; the minimum wage at purchasing-power "
+              "parity, 13th salary included; and the minimum wage in reais, "
+              "nominal and in constant prices.")),
     dict(slug="07_world", topic="world", builder=fig_world,
          title="Brazil in the World — Size, Development, Corruption, Reserves",
          subtitle=("How big the economy is in dollars, how the UNDP and "
@@ -1030,8 +1026,9 @@ PLATES = (
                    "records by occurrence. Everything per 100,000."),
          source="Sources: " + SOURCE["security"],
          alt=("Four panels: homicide rates on a log scale from IPEA/SIM, "
-              "registered and estimated, and from FBSP; the suicide rate; "
-              "road traffic deaths; and deaths resulting from police intervention per 100,000 people "
+              "registered and estimated, and from FBSP; the WHO's "
+              "age-standardised suicide rate; the WHO's estimated road "
+              "traffic death rate; and deaths resulting from police intervention per 100,000 people "
               "beside homicides of women and femicides per 100,000 women.")),
     dict(slug="05_credit", topic="credit", builder=fig_credit,
          title="Credit & Household Debt — Supply, Price and Burden",
@@ -1040,7 +1037,7 @@ PLATES = (
          source="Sources: " + SOURCE["credit"],
          alt=("Four panels: household debt as a share of GDP; the average "
               "household lending rate against the Selic; non-performing "
-              "loans; and household debt and debt service as a share of "
+              "loans as a share of gross loans (IMF FSI); and household debt and debt service as a share of "
               "income.")),
     dict(slug="11_epidemics", topic="mortality", builder=fig_epidemics,
          title="Mortality and Epidemics — COVID-19, Influenza and Dengue",

@@ -58,6 +58,33 @@ def _yr(ctx, rel: str, col: str, since: int = W0, until: int = W1):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+def _common(ctx, name: str, col: str) -> dict:
+    """{year: value} from one of the atlas's common-yardstick files."""
+    return dict(zip(*_yr(ctx, f"common/{name}", col)))
+
+
+def _minimum_wage_month(ctx) -> dict:
+    """The statutory minimum as a year's pay ÷ 12, aguinaldo included.
+
+    `people/minimum_wage_decrees.csv` holds one row per decree with the
+    month it took effect. Each calendar month is paid at the rate in force
+    on its first day; the aguinaldo (Código del Trabajo, art. 243) adds
+    one twelfth of the year's pay, so the monthly equivalent is the mean
+    of the twelve in-force rates × 13/12. A year is computed only when
+    every one of its months is covered by a decree in the file, i.e. from
+    the year after the first row to the year of the last.
+    """
+    t = ctx.table("people/minimum_wage_decrees.csv")
+    steps = sorted((int(y), int(m), float(v)) for y, m, v in
+                   zip(t["year"], t["month"], t["pyg_month"]))
+    out = {}
+    for year in range(steps[0][0] + 1, steps[-1][0] + 1):
+        rates = [[v for y, mo, v in steps if (y, mo) <= (year, m)][-1]
+                 for m in range(1, 13)]
+        out[year] = sum(rates) / 12 * 13 / 12
+    return out
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -130,17 +157,17 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "World Bank national accounts; the IMF WEO is the "
           "independent check")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, E, "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The World Bank's
+    # current-dollar figure stays in macro/economy.csv and feeds the
+    # headline strip, not this slot.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _common(ctx, "imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=9)
-    _note(p, ax, 0.02, 0.04,
-          f"US${pv[0]:,.0f} in {py[0]} — the dollar value is flat\n"
-          "where output grew, because the guaraní went the other way.",
-          va="bottom")
-    _foot(p, ax, "World Bank, current US$. Divided by the UN population, "
-          "not INE's")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -452,15 +479,13 @@ def plate_credit(ctx, ig) -> None:
              "a current lending rate.")
     _foot(p, ax, "SOURCES.yaml meta.pending")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, C, "npl_ratio")
-    ctx.line(ax, ny, nv, p.RED)
+    # Common yardstick: the IMF FSI ratio via the World Bank, which is the
+    # same series credit/credit.csv carried before (FB.AST.NPER.ZS).
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _common(ctx, "wb_npl.csv", "npl_pct_of_loans"),
+                         p.RED, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ny, nv, p.RED, lambda v: f"{v:.1f}%", dy=9)
-    _note(p, ax, 0.02, 0.96, f"{nv[0]:.1f}% in {ny[0]} and "
-          f"{nv[-1]:.1f}% in {ny[-1]}:\n"
-          f"the ratio never reaches {max(nv) + 0.5:.0f}% in the window.")
-    _foot(p, ax, "The BCP's supervisory ratio as the World Bank records it")
 
     ax = ig.slot("credit.lens", "Private-sector credit (% of GDP) — not "
                  "household debt")
@@ -482,16 +507,13 @@ def plate_people(ctx, ig) -> None:
     p = ctx.p
     I = "people/income.csv"
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    gy, gv = _yr(ctx, I, "gini")
-    ctx.line(ax, gy, gv, p.PURPLE)
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel. The World Bank's SI.POV.GINI column in people/income.csv is
+    # the same PIP estimate and is no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, gy, gv, p.PURPLE, lambda v: f"{v:.1f}", dy=-16)
-    _note(p, ax, 0.02, 0.96, f"{gv[0]:.1f} in {gy[0]} and {gv[-1]:.1f} in "
-          f"{gy[-1]}:\n"
-          f"{gv[0] - gv[-1]:.1f} points in {gy[-1] - gy[0]} years.", size=7.8)
-    _foot(p, ax, "World Bank harmonisation of INE's EPHC; INE's own file is "
-          "a legacy .xls")
 
     # The atlas's common line (core/spine.py): PIP on INE's survey at US$15
     # and US$8.30 a day. INE's own national line, a different basket, is
@@ -500,17 +522,16 @@ def plate_people(ctx, ig) -> None:
     plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    wy, wv = _yr(ctx, I, "minimum_wage_usd_month")
-    ctx.line(ax, wy, wv, p.GREEN)
+    # Common yardstick: the decreed minimum as a year's pay ÷ 12 with the
+    # aguinaldo, at the IMF's PPP rate for that year (_minimum_wage_month).
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(_minimum_wage_month(ctx),
+                                      _common(ctx, "imf_ppp.csv",
+                                              "ppp_lcu_per_intl")),
+                         p.GREEN, p, loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, wy, wv, p.GREEN, lambda v: f"US${v:,.0f}", dy=9)
-    _note(p, ax, 0.02, 0.96, f"US${wv[0]:,.0f} in {wy[0]} against "
-          f"US${wv[-1]:,.0f} in {wy[-1]} —\n"
-          f"The {wy[-1] + 1} decree is not in the staged vintage, so the "
-          "line\nstops rather than carrying a value forward.", size=7.8)
-    _foot(p, ax, "ILOSTAT statutory monthly rate, converted at the same "
-          "year's average")
 
     # INE's own lines, moved here from slot 2: one published series across
     # the EPH/EPHC redesign, with the 2017 break marked and nothing smoothed.
@@ -667,40 +688,38 @@ def plate_security(ctx, ig) -> None:
           va="bottom", size=7.6)
     _foot(p, ax, "UNODC via the World Bank; the harmonised series only")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate, straight from the GHO. The World Bank's copies
+    # in security/security.csv are an older WHO vintage and are not drawn.
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _common(ctx, "who_gho.csv",
+                                 "suicide_age_std_per_100k"), p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=9)
-    _note(p, ax, 0.02, 0.96, f"{sv[0]:.1f} in {sy[0]} and {sv[-1]:.1f} in "
-          f"{sy[-1]} — where the WHO series\n"
-          "stops in this vintage.", size=7.8)
-    _foot(p, ax, "WHO via the World Bank")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD)
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _common(ctx, "who_gho.csv", "road_deaths_per_100k"),
+                         p.GOLD, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.1f}", dy=9)
-    _note(p, ax, 0.02, 0.96, f"{rv[0]:.1f} in {ry[0]} and {rv[-1]:.1f} in "
-          f"{ry[-1]} —\n"
-          "the highest of the three rates in every year it covers.")
-    _foot(p, ax, "WHO via the World Bank; no later value in this vintage")
 
     ax = ig.slot("security.lens", "The three causes side by side "
                  "(per 100,000)")
-    for (col, colour, label) in (("homicide_per_100k", p.RED, "Homicide"),
-                                 ("suicide_per_100k", p.PURPLE, "Suicide"),
-                                 ("road_deaths_per_100k", p.GOLD,
-                                  "Road traffic")):
-        y, v = _yr(ctx, S, col)
+    who = "common/who_gho.csv"
+    for (rel, col, colour, label) in (
+            (S, "homicide_per_100k", p.RED, "Homicide"),
+            (who, "suicide_age_std_per_100k", p.PURPLE, "Suicide"),
+            (who, "road_deaths_per_100k", p.GOLD, "Road traffic")):
+        y, v = _yr(ctx, rel, col)
         ctx.line(ax, y, v, colour, label=label)
     ax.legend(loc="upper right", fontsize=7.2, frameon=False)
     ig.headroom(ax, top=0.24)
-    _note(p, ax, 0.02, 0.96, "The same three staged series on one axis:\n"
+    _note(p, ax, 0.02, 0.96, "The three panels' series on one axis:\n"
           "the road kills more Paraguayans than homicide.", size=7.6)
-    _foot(p, ax, "No new source — a comparison of this plate's three panels")
+    _foot(p, ax, "No new source: UNODC homicide, WHO suicide and road "
+          "deaths")
     _finish(ctx, ig)
 
 
@@ -830,8 +849,8 @@ PLATES = (
                   "and IMF series, with the BCP's CPI as the Fund carries it.",
          source="Sources: World Bank · IMF · INE",
          alt="Four panels on Paraguay's economy: real growth with the 2009, "
-             "2012 and 2019-20 downturns banded; GDP per person in current "
-             "dollars; consumer price inflation; and unemployment in the ILO "
+             "2012 and 2019-20 downturns banded; GDP per person at "
+             "purchasing-power parity from the IMF; consumer price inflation; and unemployment in the ILO "
              "model beside INE's survey from 2017.",
          filename="01-economy"),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
@@ -877,7 +896,7 @@ PLATES = (
          title="Credit — What Is Bank Credit and What Is Household Debt",
          subtitle="Non-performing loans and private-sector credit are drawn; "
                   "household debt and the lending rate are not published.",
-         source="Sources: World Bank (the BCP's supervisory data)",
+         source="Sources: IMF FSI via the World Bank · World Bank",
          alt="Four panels on credit: household debt and the household lending "
              "rate visibly pending, the non-performing loan ratio, and "
              "private-sector credit as a share of GDP labelled as not "
@@ -887,11 +906,12 @@ PLATES = (
          title="People — A Slow Gini and Two Ways to Count the Poor",
          subtitle="Inequality from INE's survey, poverty at the atlas's "
                   "common line and on INE's own, and the statutory minimum "
-                  "in dollars.",
-         source="Sources: INE · World Bank · ILOSTAT · IMF",
-         alt="Four panels on people: the Gini coefficient; poverty at the "
-             "atlas's common US$15 and US$8.30 lines from the World Bank; "
-             "the statutory minimum wage in dollars per month; and INE's "
+                  "at purchasing-power parity.",
+         source="Sources: INE · World Bank PIP · MTESS decrees · IMF WEO",
+         alt="Four panels on people: the World Bank PIP Gini; poverty at "
+             "the atlas's common US$15 and US$8.30 lines from the World "
+             "Bank; the statutory minimum wage per month at purchasing-power "
+             "parity, aguinaldo included; and INE's "
              "national and extreme poverty rates with the 2017 survey "
              "break marked.",
          filename="07-people"),
@@ -919,9 +939,11 @@ PLATES = (
          title="Security — The Road Kills More Than the Gun",
          subtitle="Homicide, suicide and road deaths on the harmonised "
                   "series, then the three beside each other.",
-         source="Sources: UNODC · WHO, via the World Bank",
+         source="Sources: UNODC via the World Bank · WHO Global Health "
+                "Observatory",
          alt="Four panels on security: the homicide rate on a log scale, the "
-             "suicide rate, road traffic deaths, and the three rates drawn "
+             "WHO's age-standardised suicide rate, its road traffic death "
+             "estimate, and the three rates drawn "
              "together on one axis.",
          filename="10-security"),
     dict(id="11", slug="mortality", topic="mortality",

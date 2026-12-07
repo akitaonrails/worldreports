@@ -65,7 +65,7 @@ def build(ctx) -> list[dict]:
     T = ctx.text
     eco = ctx.col("macro/economy.csv", "gdp_growth_pct_wb")
     imf = ctx.col("macro/economy.csv", "gdp_growth_pct_imf")
-    pc = ctx.col("world/gdp_per_person.csv", "gdp_per_person_usd")
+    ppp = ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
     cpi = ctx.col("macro/economy.csv", "cpi_inflation_pct_imf")
     fiscal = ctx.col("fiscal/fiscal.csv", "balance_pct_gdp")
     rev = ctx.col("fiscal/fiscal.csv", "revenue_pct_gdp")
@@ -76,7 +76,7 @@ def build(ctx) -> list[dict]:
     _im = _d(im)
     balance = [(y, a - _im[y]) for y, a in xp if y in _im]
     fx = ctx.col("markets/fx_official.csv", "fx_index_2006_100")
-    gini = ctx.col("people/gini.csv", "gini")
+    wage = _min_wage_ppp(ctx)
     gdp = ctx.col("world/gdp_usd.csv", "gdp_usd_bn_wb")
     gdp_imf = ctx.col("world/gdp_usd.csv", "gdp_usd_bn_imf")
     hdi = ctx.col("world/hdi.csv", "hdi")
@@ -87,14 +87,15 @@ def build(ctx) -> list[dict]:
     death = ctx.col("demography/vital.csv", "death_rate_per_1000")
     life = ctx.col("demography/vital.csv", "life_expectancy")
     hom = ctx.col("security/security.csv", "homicide_per_100k")
-    sui = ctx.col("security/security.csv", "suicide_per_100k")
+    sui = ctx.col("common/who_gho.csv", "suicide_age_std_per_100k")
+    road = ctx.col("common/who_gho.csv", "road_deaths_per_100k")
     net = ctx.col("migration/migration.csv", "net_migration_per_1000")
     caseload = ctx.col("migration/displacement.csv",
                        "refugees_and_asylum_seekers")
     stock_share = _stock_share(ctx)
 
-    peak_gni = max(gini, key=lambda p: p[1]) if gini else (0, 0)
-    low_gni = min(gini, key=lambda p: p[1]) if gini else (0, 0)
+    low_ppp = min(ppp, key=lambda p: p[1]) if ppp else (0, 0)
+    peak_road = max(road, key=lambda p: p[1]) if road else (0, 0)
     worst_net = min(net, key=lambda p: p[1]) if net else (0, 0)
     peak_case = max(caseload, key=lambda p: p[1]) if caseload else (0, 0)
     peak_hom = max((p for p in hom if p[1] == p[1]), key=lambda p: p[1]) \
@@ -112,27 +113,38 @@ def build(ctx) -> list[dict]:
                 en=f"Two staff estimates of the same collapse: the World "
                    f"Bank's bars fall {abs(_v(eco, 2020) or 0):.1f}% in 2020, "
                    f"the Fund's line {abs(_v(imf, 2020) or 0):.1f}%, and "
-                   f"income per person ends the window at a quarter of its "
-                   f"2010 level. The inflation that followed is on the people "
+                   f"output per person at purchasing-power parity falls to "
+                   f"{low_ppp[1]:,.0f} international dollars in {low_ppp[0]}, "
+                   f"{low_ppp[1] / _v(ppp, 2013) * 100:.0f}% of its 2013 "
+                   f"level, and is {ppp[-1][1]:,.0f} in {ppp[-1][0]}. The "
+                   f"inflation that followed is on the people "
                    f"plate, because 65,374% cannot share a linear axis.",
                 es=f"Dos estimaciones técnicas del mismo derrumbe: las barras "
                    f"del Banco Mundial caen {abs(_v(eco, 2020) or 0):.1f}% en "
                    f"2020, la línea del Fondo {abs(_v(imf, 2020) or 0):.1f}%, "
-                   f"y el ingreso por persona termina la ventana en un cuarto "
-                   f"de su nivel de 2010. La inflación que vino después está "
-                   f"en la plancha de personas, porque 65.374% no cabe en un "
+                   f"y el producto por persona en paridad de poder "
+                   f"adquisitivo cae a {low_ppp[1]:,.0f} dólares "
+                   f"internacionales en {low_ppp[0]}, el "
+                   f"{low_ppp[1] / _v(ppp, 2013) * 100:.0f}% de su nivel de "
+                   f"2013, y es {ppp[-1][1]:,.0f} en {ppp[-1][0]}. La "
+                   f"inflación que vino después está "
+                   f"en la plancha de personas, porque 65,374% no cabe en un "
                    f"eje lineal.",
                 pt=f"Duas estimativas técnicas do mesmo colapso: as barras do "
                    f"Banco Mundial caem {abs(_v(eco, 2020) or 0):.1f}% em "
                    f"2020, a linha do Fundo {abs(_v(imf, 2020) or 0):.1f}%, e "
-                   f"a renda por pessoa termina a janela num quarto do seu "
-                   f"nível de 2010. A inflação que veio depois está na prancha "
-                   f"de pessoas, porque 65.374% não cabe num eixo linear."),
+                   f"o produto por pessoa em paridade de poder de compra cai "
+                   f"para {low_ppp[1]:,.0f} dólares internacionais em "
+                   f"{low_ppp[0]}, {low_ppp[1] / _v(ppp, 2013) * 100:.0f}% do "
+                   f"nível de 2013, e é {ppp[-1][1]:,.0f} em {ppp[-1][0]}. A "
+                   f"inflação que veio depois está na prancha "
+                   f"de pessoas, porque 65,374% não cabe num eixo linear."),
             "spark": imf,
             "stats": [
-                ctx.stat({"en": "GDP per person, US$",
-                          "es": "PIB por persona, US$",
-                          "pt": "PIB por pessoa, US$"}, pc, "count"),
+                ctx.stat({"en": "GDP per person at PPP, intl $",
+                          "es": "PIB por persona en PPA, $ intl.",
+                          "pt": "PIB por pessoa em PPC, $ intl."}, ppp,
+                         "count"),
                 ctx.stat({"en": "Real growth, IMF estimate",
                           "es": "Crecimiento real, estimación del FMI",
                           "pt": "Crescimento real, estimativa do FMI"},
@@ -285,33 +297,41 @@ def build(ctx) -> list[dict]:
             "title": T(en="People & Prices", es="Personas y precios",
                        pt="Pessoas e preços"),
             "blurb": T(
-                en=f"The one national series that runs the whole window is the "
-                   f"INE's Gini, and it barely moves: {peak_gni[1]:.1f} at its "
-                   f"highest, {low_gni[1]:.1f} at its lowest in "
-                   f"{low_gni[0]}. That flatness is the publisher's claim, not "
-                   f"this atlas's finding. Beside it, the prices lens: the "
-                   f"Fund's estimate reaches {peak_cpi[1]:,.0f}% in "
-                   f"{peak_cpi[0]}, on a log axis, with the BCV's own INPC as "
-                   f"a separate short line.",
-                es=f"La única serie nacional que recorre toda la ventana es el "
-                   f"Gini del INE, y apenas se mueve: {peak_gni[1]:.1f} en su "
-                   f"máximo, {low_gni[1]:.1f} en su mínimo en {low_gni[0]}. Esa "
-                   f"planitud es la afirmación del editor, no un hallazgo de "
-                   f"este atlas. Al lado, la lente de precios: la estimación "
-                   f"del Fondo llega a {peak_cpi[1]:,.0f}% en {peak_cpi[0]}, en "
-                   f"eje logarítmico, con el INPC del BCV como línea corta "
-                   f"aparte.",
-                pt=f"A única série nacional que atravessa toda a janela é o "
-                   f"Gini do INE, e ele quase não se move: {peak_gni[1]:.1f} no "
-                   f"máximo, {low_gni[1]:.1f} no mínimo em {low_gni[0]}. Essa "
-                   f"planura é a afirmação do editor, não uma descoberta deste "
-                   f"atlas. Ao lado, a lente de preços: a estimativa do Fundo "
-                   f"chega a {peak_cpi[1]:,.0f}% em {peak_cpi[0]}, em eixo "
-                   f"logarítmico, com o INPC do BCV como linha curta separada."),
-            "spark": gini,
+                en=f"The minimum wage has been 130 bolívares a month since "
+                   f"March 2022, and prices did not stop: at purchasing-power "
+                   f"parity, with the thirteenth month, it was worth "
+                   f"{wage[0][1]:.1f} international dollars a month in "
+                   f"{wage[0][0]} and {wage[-1][1]:.1f} in {wage[-1][0]}. The "
+                   f"World Bank holds one household survey in the window, "
+                   f"2006. Beside it, the prices lens: the Fund's estimate "
+                   f"reaches {peak_cpi[1]:,.0f}% in {peak_cpi[0]}, on a log "
+                   f"axis, with the BCV's own INPC as a separate short line.",
+                es=f"El salario mínimo es de 130 bolívares al mes desde marzo "
+                   f"de 2022, y los precios no se detuvieron: en paridad de "
+                   f"poder adquisitivo, con las utilidades, valía "
+                   f"{wage[0][1]:.1f} dólares internacionales al mes en "
+                   f"{wage[0][0]} y {wage[-1][1]:.1f} en {wage[-1][0]}. El "
+                   f"Banco Mundial tiene una sola encuesta de hogares en la "
+                   f"ventana, la de 2006. Al lado, la lente de precios: la "
+                   f"estimación del Fondo llega a {peak_cpi[1]:,.0f}% en "
+                   f"{peak_cpi[0]}, en eje logarítmico, con el INPC del BCV "
+                   f"como línea corta aparte.",
+                pt=f"O salário mínimo é de 130 bolívares por mês desde março "
+                   f"de 2022, e os preços não pararam: em paridade de poder "
+                   f"de compra, com o décimo terceiro, valia "
+                   f"{wage[0][1]:.1f} dólares internacionais por mês em "
+                   f"{wage[0][0]} e {wage[-1][1]:.1f} em {wage[-1][0]}. O "
+                   f"Banco Mundial tem uma só pesquisa domiciliar na janela, "
+                   f"a de 2006. Ao lado, a lente de preços: a estimativa do "
+                   f"Fundo chega a {peak_cpi[1]:,.0f}% em {peak_cpi[0]}, em "
+                   f"eixo logarítmico, com o INPC do BCV como linha curta "
+                   f"separada."),
+            "spark": cpi,
             "stats": [
-                ctx.stat({"en": "Gini, INE survey", "es": "Gini, encuesta del INE",
-                          "pt": "Gini, pesquisa do INE"}, gini, "dec2"),
+                ctx.stat({"en": "Minimum wage at PPP, intl $ a month",
+                          "es": "Salario mínimo en PPA, $ intl. al mes",
+                          "pt": "Salário mínimo em PPC, $ intl. por mês"},
+                         wage, "dec1"),
                 ctx.stat({"en": "Inflation, IMF estimate",
                           "es": "Inflación, estimación del FMI",
                           "pt": "Inflação, estimativa do FMI"}, cpi, "pct"),
@@ -413,30 +433,42 @@ def build(ctx) -> list[dict]:
                    f"100,000 in {peak_hom[0]} and the last reading at "
                    f"{hom[-1][1]:.1f} in {hom[-1][0]} — an estimate, not a "
                    f"police count, with no observation at all for 2013 and "
-                   f"2018. The suicide spike of 2016 is a change of WHO "
-                   f"estimate vintage; road deaths rise as traffic thins.",
+                   f"2018. The WHO's own estimates: suicide, age-standardised, "
+                   f"{sui[-1][1]:.1f} per 100,000 in {sui[-1][0]}; road deaths "
+                   f"from {peak_road[1]:.1f} in {peak_road[0]} to "
+                   f"{road[-1][1]:.1f} in {road[-1][0]}.",
                 es=f"La UNODC sitúa el pico de homicidios en {peak_hom[1]:.1f} "
                    f"por 100 000 en {peak_hom[0]} y la última lectura en "
                    f"{hom[-1][1]:.1f} en {hom[-1][0]} — una estimación, no un "
                    f"registro policial, y sin ninguna observación para 2013 ni "
-                   f"2018. El salto del suicidio en 2016 es un cambio de "
-                   f"edición de la estimación de la OMS; las muertes de "
-                   f"tránsito suben mientras el tráfico se adelgaza.",
+                   f"2018. Las estimaciones propias de la OMS: suicidio, "
+                   f"estandarizado por edad, {sui[-1][1]:.1f} por 100 000 en "
+                   f"{sui[-1][0]}; muertes de tránsito de "
+                   f"{peak_road[1]:.1f} en {peak_road[0]} a "
+                   f"{road[-1][1]:.1f} en {road[-1][0]}.",
                 pt=f"A UNODC situa o pico de homicídios em {peak_hom[1]:.1f} por "
                    f"100 000 em {peak_hom[0]} e a última leitura em "
                    f"{hom[-1][1]:.1f} em {hom[-1][0]} — uma estimativa, não um "
                    f"registro policial, e sem nenhuma observação para 2013 e "
-                   f"2018. O salto do suicídio em 2016 é uma mudança de edição "
-                   f"da estimativa da OMS; as mortes no trânsito sobem enquanto "
-                   f"o tráfego diminui."),
+                   f"2018. As estimativas próprias da OMS: suicídio, "
+                   f"padronizado por idade, {sui[-1][1]:.1f} por 100 000 em "
+                   f"{sui[-1][0]}; mortes no trânsito de {peak_road[1]:.1f} "
+                   f"em {peak_road[0]} para {road[-1][1]:.1f} em "
+                   f"{road[-1][0]}."),
             "spark": hom,
             "stats": [
                 ctx.stat({"en": "Homicide, per 100,000",
                           "es": "Homicidios, por 100.000",
                           "pt": "Homicídios, por 100.000"}, hom, "per100k"),
-                ctx.stat({"en": "Suicide, per 100,000",
-                          "es": "Suicidios, por 100.000",
-                          "pt": "Suicídios, por 100.000"}, sui, "per100k"),
+                ctx.stat({"en": "Suicide, age-standardised, per 100,000",
+                          "es": "Suicidios, estandarizada por edad, por 100.000",
+                          "pt": "Suicídios, padronizada por idade, por 100.000"},
+                         sui, "per100k"),
+                ctx.stat({"en": "Road deaths, WHO estimate, per 100,000",
+                          "es": "Muertes de tránsito, estimación de la OMS, "
+                                "por 100.000",
+                          "pt": "Mortes no trânsito, estimativa da OMS, "
+                                "por 100.000"}, road, "per100k"),
             ],
         },
         {
@@ -528,16 +560,19 @@ def build(ctx) -> list[dict]:
         "01-economy": T(
             en="Four panels: real GDP growth as World Bank bars with the IMF's "
                "staff estimate as a line, both troughing in 2020; GDP per "
-               "person on a log axis; a pending inflation slot with its reason; "
+               "person at purchasing-power parity on a log axis, lowest in "
+               "2020; a pending inflation slot with its reason; "
                "and unemployment on the ILO model beside the Fund's series.",
             es="Cuatro paneles: el crecimiento real del PIB en barras del Banco "
                "Mundial con la estimación del FMI como línea, ambos con su "
-               "mínimo en 2020; el PIB por persona en eje logarítmico; una "
+               "mínimo en 2020; el PIB por persona en paridad de poder "
+               "adquisitivo en eje logarítmico, con su mínimo en 2020; una "
                "posición de inflación pendiente con su razón; y el desempleo "
                "del modelo de la OIT junto a la serie del Fondo.",
             pt="Quatro painéis: o crescimento real do PIB em barras do Banco "
                "Mundial com a estimativa do FMI como linha, ambos com mínimo em "
-               "2020; o PIB por pessoa em eixo logarítmico; uma posição de "
+               "2020; o PIB por pessoa em paridade de poder de compra em eixo "
+               "logarítmico, com mínimo em 2020; uma posição de "
                "inflação pendente com a sua razão; e o desemprego do modelo da "
                "OIT ao lado da série do Fundo."),
         "02-fiscal": T(
@@ -593,28 +628,34 @@ def build(ctx) -> list[dict]:
                "como índice em eixo logarítmico de 100 em 2006 para 21,5 em "
                "2017, marcado com a redenominação de 2018."),
         "06-people": T(
-            en="Four panels: the INE's Gini as a nearly flat line; poverty "
+            en="Four panels: the World Bank PIP Gini as its single 2006 "
+               "survey reading; poverty "
                "at the atlas's common line as the World Bank's single 2006 "
                "survey reading, 72.4% below US$15 a day and 43.4% below "
-               "US$8.30, with no survey after it; a pending minimum-wage "
-               "slot; and a prices lens on a log axis "
+               "US$8.30, with no survey after it; the statutory minimum wage at "
+               "purchasing-power parity, falling from 2022 to 2025 while it "
+               "stays at 130 bolívares; and a prices lens on a log axis "
                "where the Fund's staff estimate rises to 65,374% in 2018, with "
                "the BCV's own INPC drawn as a separate short line.",
-            es="Cuatro paneles: el Gini del INE como una línea casi plana; "
+            es="Cuatro paneles: el Gini del PIP del Banco Mundial como su "
+               "única lectura de encuesta de 2006; "
                "la pobreza con la línea común del atlas como la única lectura "
                "de encuesta de 2006 del Banco Mundial, 72,4% bajo US$15 "
-               "diarios y 43,4% bajo US$8,30, sin encuestas posteriores; la "
-               "posición pendiente del salario mínimo; y una lente "
+               "diarios y 43,4% bajo US$8,30, sin encuestas posteriores; el "
+               "salario mínimo legal en paridad de poder adquisitivo, que cae "
+               "de 2022 a 2025 mientras sigue en 130 bolívares; y una lente "
                "de precios en eje logarítmico donde la estimación del Fondo "
-               "sube a 65.374% en 2018, con el INPC del BCV dibujado como "
+               "sube a 65,374% en 2018, con el INPC del BCV dibujado como "
                "línea corta aparte.",
-            pt="Quatro painéis: o Gini do INE como uma linha quase plana; "
+            pt="Quatro painéis: o Gini do PIP do Banco Mundial como sua "
+               "única leitura de pesquisa de 2006; "
                "a pobreza pela linha comum do atlas como a única leitura de "
                "pesquisa de 2006 do Banco Mundial, 72,4% abaixo de US$15 por "
-               "dia e 43,4% abaixo de US$8,30, sem pesquisas posteriores; a "
-               "posição pendente do salário mínimo; e uma lente de "
+               "dia e 43,4% abaixo de US$8,30, sem pesquisas posteriores; o "
+               "salário mínimo legal em paridade de poder de compra, caindo de "
+               "2022 a 2025 enquanto segue em 130 bolívares; e uma lente de "
                "preços em eixo logarítmico onde a estimativa do Fundo sobe a "
-               "65.374% em 2018, com o INPC do BCV desenhado como linha curta "
+               "65,374% em 2018, com o INPC do BCV desenhado como linha curta "
                "separada."),
         "07-world": T(
             en="Four panels: GDP in current dollars on a log axis, the World "
@@ -646,16 +687,17 @@ def build(ctx) -> list[dict]:
                "líquida na prancha de migração."),
         "09-security": T(
             en="Three panels: the homicide rate on a log axis with the 2013 and "
-               "2018 holes left open; the suicide rate with its 2016 estimate "
-               "spike; and road deaths rising to 2019.",
+               "2018 holes left open; the WHO's age-standardised suicide rate, "
+               "nearly flat; and the WHO's road-death estimate falling after "
+               "2013.",
             es="Tres paneles: la tasa de homicidios en eje logarítmico con los "
-               "huecos de 2013 y 2018 abiertos; la tasa de suicidios con su "
-               "salto de edición en 2016; y las muertes de tránsito subiendo "
-               "hasta 2019.",
+               "huecos de 2013 y 2018 abiertos; la tasa de suicidios "
+               "estandarizada por edad de la OMS, casi plana; y la estimación "
+               "de muertes de tránsito de la OMS, que cae después de 2013.",
             pt="Três painéis: a taxa de homicídios em eixo logarítmico com os "
-               "buracos de 2013 e 2018 abertos; a taxa de suicídios com seu "
-               "salto de edição em 2016; e as mortes no trânsito subindo até "
-               "2019."),
+               "buracos de 2013 e 2018 abertos; a taxa de suicídios "
+               "padronizada por idade da OMS, quase plana; e a estimativa de "
+               "mortes no trânsito da OMS, caindo depois de 2013."),
         "10-mortality": T(
             en="Four panels: the modelled crude death rate rising; pending "
                "excess-death and COVID-19 slots with their routes; and life "
@@ -694,6 +736,16 @@ def build(ctx) -> list[dict]:
             ch[key] = {loc: localize_prose(text, ctx.c.number_style(loc))
                        for loc, text in ch[key].items()}
     return chapters
+
+
+def _min_wage_ppp(ctx):
+    """The people.minimum_wage line as (year, intl $ a month) pairs: the
+    year's average statutory wage in VES × 13/12 ÷ the IMF PPPEX, exactly
+    as plates.py draws it (DATA_NOTES.md, "Common yardsticks")."""
+    ves = _d(ctx.col("people/minimum_wage.csv", "ves_year_avg"))
+    rate = _d(ctx.col("common/imf_ppp.csv", "ppp_lcu_per_intl"))
+    return [(y, v * 13 / 12 / rate[y]) for y, v in sorted(ves.items())
+            if rate.get(y)]
 
 
 def _stock_share(ctx):

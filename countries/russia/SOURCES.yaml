@@ -99,6 +99,9 @@ world:
       denominator is the UN population in demography/population_wb.csv,
       which does not carry the 2014 territorial step — so this is GDP per
       resident on the UN perimeter, not per person on Rosstat's.
+      Since 2026-12-07 no plate draws it: economy slot 2 is the common
+      yardstick at PPP (common/imf_ppp.csv). Only the page's headline
+      figure "GDP per person, US$" still reads it.
   reserves.csv:
     source: "World Bank WDI — FI.RES.TOTL.CD"
     url: "https://api.worldbank.org/v2/country/RUS/indicator/FI.RES.TOTL.CD?format=json"
@@ -132,7 +135,8 @@ fiscal:
     notes: >-
       VERIFIED 2026-10-25. One vintage for all six columns. Observed:
       revenue 2024 = 35.27% of GDP, expenditure 2024 = 36.87%, overall
-      balance 2023 = -2.20%, interest 2024 = 1.19%, gross debt 2020 =
+      balance 2023 = -2.20%, primary balance 2006 = 8.49% (the peak, drawn
+      as the fiscal.balance line), interest 2024 = 1.19%, gross debt 2020 =
       19.20% (the COVID peak) and 2024 = 14.80%. Revenue and expenditure
       stop at 2024 in this vintage; 2025 carries only the balance (-3.90)
       and debt (16.60), and 2026 is a WEO projection in `_proj` columns.
@@ -282,6 +286,9 @@ credit:
       Russian row. The Bank of Russia publishes an overdue-loan ratio only
       as per-month workbooks (thousands of files) and in its annual
       bulletin, which is not staged; the hole is recorded, not filled.
+      Since 2026-12-07 no plate or card reads it: credit.npl draws
+      common/wb_npl.csv, the same WDI indicator re-fetched by the common
+      fetcher (identical values 2008-2023).
 
 people:
   gini.csv:
@@ -294,6 +301,9 @@ people:
       2023 = 33.0. The series stops in 2023. Rosstat's own Gini is
       published in its 'Уровень жизни' release, not in a machine-readable
       workbook reachable from this network.
+      Since 2026-12-07 no plate or card reads it: people.gini draws PIP's
+      Gini from poverty_pip.csv (the same surveys, the latest PIP release,
+      broken at the 2014 change of survey, which this WDI copy hides).
   poverty.csv:
     source: "World Bank WDI — SI.POV.NAHC (national poverty line) and SI.POV.UMIC"
     url: "https://api.worldbank.org/v2/country/RUS/indicator/SI.POV.NAHC?format=json"
@@ -311,7 +321,7 @@ people:
       the pinned PIP release in poverty_pip.csv instead (within 0.1 point of this
       column wherever both exist).
   poverty_pip.csv:
-    source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day, 2021 PPP, release 20260922_2021_01_02_PROD"
+    source: "World Bank Poverty and Inequality Platform (PIP), headcount at US$15.00 and US$8.30 a day and the Gini index, 2021 PPP, release 20260922_2021_01_02_PROD"
     url: "https://api.worldbank.org/pip/v1/pip?country=RUS&year=all&povline=15.00&ppp_version=2021&version=20260922_2021_01_02_PROD&format=json"
     official: false
     refreshed_by: fetch/fetch_pip.py (sidecar people/poverty_pip_from_wb.csv)
@@ -327,8 +337,46 @@ people:
       SI.POV.UMIC makes, so 2006-2013 is consumption and 2014-2023 income:
       two comparability spells, drawn as two segments, never joined; the
       drop at 2014 is the change of survey. Known value: 7.1% below US$15
-      in 2023 (11.5% in 2014, 50.9% in 2006). The World Bank is a
-      redistributor here, hence official: false.
+      in 2023 (11.5% in 2014, 50.9% in 2006). The `gini` column is PIP's
+      Gini index × 100 for the same survey rows, per person, on the same
+      welfare basis (consumption 2006-2013, income 2014-2023) and feeds
+      people.gini (common yardstick, plotting.common_gini): 40.9 in 2006,
+      42.3 in 2007, 40.9 in 2013, 36.9 in 2014, 33.0 in 2023. The World
+      Bank is a redistributor here, hence official: false.
+  minimum_wage.csv:
+    source: "Federal Law 82-FZ of 19.06.2000 art. 1 as amended (each amending act's text on kremlin.ru, Банк документов) and Government decree 973 of 28.05.2022"
+    url: "http://kremlin.ru/acts/bank/52618"
+    official: true
+    refreshed_by: fetch/fetch_mrot.py (sidecar people/minimum_wage_from_law.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The МРОТ, roubles a month for a full monthly
+      norm of hours (Labour Code arts. 91, 133; 40-hour week).
+      mrot_rub_month_avg is the mean of the twelve monthly rates in force,
+      i.e. the year's statutory pay ÷ 12 (Russian law has no 13th salary);
+      mrot_rub_month_dec is the rate in force in December. Changes inside
+      a year: 1 May 2006 (800 → 1,100), 1 Sep 2007 (→ 2,300), 1 Jun 2011
+      (→ 4,611), 1 Jul 2016 (6,204 → 7,500), 1 Jul 2017 (→ 7,800),
+      1 May 2018 (9,489 → 11,163), 1 Jun 2022 (13,890 → 15,279 by decree
+      973, +10%). Known values: 2018 mean 10,605 (4 × 9,489 + 8 × 11,163,
+      ÷ 12); 2025 22,440 all year (Law 365-FZ of 29.10.2024); 2026 27,093
+      (Law 429-FZ of 28.11.2025). The fetcher parses each act's text on
+      kremlin.ru (acts 21863 … 52618); 473-FZ of 29.12.2020 (12,792 from
+      2021) and decree 973 are on publication.pravo.gov.ru only as scans
+      (eoNumber 0001202012290119, 0001202205300031) and are fixed in the
+      fetcher, read by eye. Cross-checks, run by the fetcher: ILOSTAT
+      DF_EAR_INEE_CUR_NB (LCU) equals the December rate every year except
+      2023, where it reads 16,642 against the law's 16,242 (an ILOSTAT
+      transcription error); OECD DSD_EARNINGS@MW_CURP equals the year mean
+      except 2006 (1,100 vs 1,000), 2007 (2,300 vs 1,500), 2015 (5,964 vs
+      5,965), 2016 (6,204 vs 6,852) and 2022 (14,450 vs 14,700). Routes to
+      a statistical series tried 2026-12-07: Rosstat folder/13397 links
+      garant.xlsx / soc-garant.xlsx / Soc_garant.htm, all HTTP 404 (other
+      mediabank files on the host answer 200); fedstat.ru 403;
+      mintrud.gov.ru/opendata has no МРОТ set. Drawn on people.minimum_wage
+      as mrot_rub_month_avg ÷ the IMF PPP rate (common/imf_ppp.csv): 90.9
+      international $ a month in 2006, 757.7 in 2025; 2026 is not drawn
+      (no PPP rate). Regional coefficients and regional minimums above the
+      federal floor are not included.
 
 demography:
   population.csv:
@@ -413,7 +461,10 @@ security:
       Every series STOPS before the war: homicide and suicide in 2021, road
       deaths in 2019. The national publishers (MVD, Rosstat's cause-of-
       death tables) are not machine-reachable from here, and no post-2021
-      count is invented.
+      count is invented. Since 2026-12-07 only homicide_per_100k is drawn
+      (homicide slot and the lens); the suicide and road-death columns are
+      earlier WHO vintages and no longer drawn: the slots and the lens read
+      the current GHO estimates in common/who_gho.csv.
 
 migration:
   net_migration.csv:
@@ -439,6 +490,50 @@ migration:
       2024 = 7,605,774 — never interpolated between its points. Foreign-born
       stock, not foreign citizens: the two cuts differ by naturalisation and
       Rosstat publishes neither as a machine-readable series here.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, roubles per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/RUS"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv; PPPEX at https://www.imf.org/external/datamapper/api/v1/PPPEX/RUS)
+    notes: >-
+      VERIFIED 2026-12-07. Common yardstick (PLATE_SPINE.md "Common
+      yardsticks"). gdp_per_person_ppp_intl feeds economy.gdp_per_person:
+      18,197 international $ in 2006, 25,326 in 2014, 50,241 in 2025.
+      ppp_lcu_per_intl converts the МРОТ for people.minimum_wage: 10.999
+      roubles per international $ in 2006, 29.616 in 2025. Years after
+      spine.IMF_LAST_ACTUAL (2025) are WEO projections and are dropped by
+      the fetcher; the 2025 point can itself be an IMF estimate. The IMF's
+      population and GDP are its own (no Rosstat 2014/2022 territorial
+      steps are visible in the series). The IMF is a harmoniser here,
+      hence official: false as for fiscal.csv.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (non-performing loans to total gross loans, deposit takers)"
+    url: "https://api.worldbank.org/v2/country/RUS/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. Common yardstick for credit.npl: the FSI Guide
+      definition (90 days past due or unlikely to be repaid), annual,
+      2008-2023: 9.58% in 2009, peak 9.75% in 2018, 4.51% in 2023. No
+      2024-25 Russian row; the years are left missing. Identical to the
+      older fetch in credit/npl.csv, which is no longer drawn.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate, both sexes) and RS_198 (estimated road traffic death rate, both sexes)"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'RUS'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'RUS')
+    notes: >-
+      VERIFIED 2026-12-07. Common yardsticks for security.suicide and
+      security.road_deaths, per 100,000, WHO modelled estimates (the
+      suicide rate standardised to the WHO world population; road deaths
+      corrected for under-registration), 2006-2023. Suicide 38.5 in 2006,
+      19.8 in 2023; road deaths 30.2 in 2006 (31.0 in 2007), 8.1 in 2023.
+      This GHO vintage differs from the World Bank's earlier copies in
+      security.csv (suicide 41.4 in 2006), which are no longer drawn. The
+      WHO is a modelling harmoniser here, not the national register, hence
+      official: false.
 
 meta:
   pending:
@@ -521,19 +616,6 @@ meta:
         network can reach (EMISS 403). Excess deaths need the registered-death
         COUNTS; the crude rate in mortality.csv is a rate, not a count, and
         subtracting rates would mix two denominators.
-    - name: Statutory minimum wage (МРОТ)
-      publisher: Ministry of Labour and Social Protection; federal law
-      url: https://mintrud.gov.ru/opendata
-      official: true
-      notes: >-
-        INCOMPLETE RESEARCH, not absence. The МРОТ exists and is set annually
-        by federal law (the figure for 2026 is published in the law, not in a
-        statistical API). mintrud.gov.ru/opendata answered 200 on 2026-10-25
-        and no machine-readable МРОТ time series was located there in this
-        pass; Rosstat publishes the AVERAGE wage, which is a different thing
-        and is not staged. The people plate's slot 3 stays pending until the
-        statutory series is built from the laws and converted with the staged
-        annual FX.
     - name: Federal spending by function, 2022-2025
       publisher: Ministry of Finance
       url: https://minfin.gov.ru/common/upload/library/2026/05/main/Prilozhenie_3_dannye_109-111_%E2%80%94_god.xlsx

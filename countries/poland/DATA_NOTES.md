@@ -85,7 +85,9 @@ labelled with its currency in the column name:
   Poland reports them; the zloty figures are GUS's own.
 - The minimum wage's dollar column is a **derivation**: statutory PLN at
   NBP's annual mean USD/PLN. Both columns are staged so the conversion can
-  be audited rather than trusted.
+  be audited rather than trusted. Since 2026-12-07 neither the dollar
+  column nor GDP per person in US$ is drawn: those slots read the IMF's PPP
+  rates (see "Common yardsticks" below).
 
 ## Fiscal
 
@@ -168,12 +170,13 @@ PIP changes the EU-SILC comparability spell between 2021 and 2022, and the
 panel breaks the line there rather than joining it. The EU 60%-of-median
 rates are a relative definition and live in the people lens; they are
 never substituted for the common line. The PLN minimum-wage lens this
-replaced is no longer drawn (the column still feeds the chapter text).
+replaced is gone; the PLN column now feeds the minimum-wage slot at PPP.
 
 The minimum wage is the statutory monthly gross rate. Poland legislated a
 **second increase on 1 July** in 2023 and 2024, so those years have two
 rates; the staged value is their mean and the two halves are in the sidecar.
-The dollar column converts at NBP's annual mean.
+The dollar column converts at NBP's annual mean; the plate draws neither
+column directly but the PLN rate at PPP (see "Common yardsticks").
 
 ## Migration is four numbers, and the register is the one that fails
 
@@ -236,7 +239,9 @@ Suicides: 4,580 in 2023 (12.5 per 100,000), down from a 2006 peak of about
 17 per 100,000 by the WHO estimate and 5,000-plus deaths by the national
 count. `transport_deaths` is **broad transport** (V–Y85: road, rail, air,
 water), not road-only; `road_deaths_who_per_100k` is the WHO estimate and
-stops in 2019, the last year WHO published.
+stops in 2019, the last year WHO published. None of these four columns is
+drawn since 2026-12-07: the suicide and road-death slots read the WHO's
+own GHO series (see "Common yardsticks").
 
 ## Credit
 
@@ -248,7 +253,8 @@ one of the few places where Poland is *not* converging upward.
 `npl_ratio_pct_q4` is the EBA Risk Dashboard's NPL ratio for its reporting
 banks in Poland — **large banks, not the whole sector**, so it sits below
 the NBP's sector-wide ratio (which is unreachable from this network). That
-scope is on the panel, not only here.
+scope is on the panel, not only here. Since 2026-12-07 it is drawn in the
+credit lens beside the IMF FSI ratio, which now fills `credit.npl`.
 
 The **lending-rate slot is pending** and the debt-service ratio is not
 staged: every official route was tried and recorded (NBP behind a
@@ -268,10 +274,14 @@ series' own ends are shorter than that and stay visible:
 | CPI score | 2024 | the 2025 edition's workbook answers S3 AccessDenied |
 | Police homicide | 2023 | the publisher's attachment stops there |
 | Assault / self-harm / COVID deaths | 2024 | cause-of-death table |
-| WHO road deaths, suicide estimate | 2019 / 2021 | WHO publication cycle |
-| World Bank NPL cross-check | 2020 | the Bank's FSD compilation |
+| WHO road deaths, suicide estimate (old WDI copies, not drawn) | 2019 / 2021 | WHO publication cycle |
+| WHO GHO suicide and road deaths (drawn) | 2023 | WHO Global Health Estimates |
+| World Bank NPL cross-check (old vintage, not drawn) | 2020 | the Bank's FSD compilation |
+| IMF FSI NPL ratio via WDI (drawn) | 2025 | IMF FSI |
+| IMF WEO PPP (drawn) | 2025 | later years are projections, dropped |
+| PIP Gini (drawn) | 2023 | survey years |
 | Temporary protection | 2026 (August) | monthly, current |
-| Gini (Eurostat) | 2025 | EU-SILC |
+| Gini (Eurostat, not drawn) | 2025 | EU-SILC |
 
 ## What is not drawn, and why
 
@@ -350,7 +360,8 @@ goods and services in the national accounts against customs goods (two
 panels: a share of GDP and EUR billion, which disagree in sign in 2013,
 2018 and 2022); police-confirmed offences against assault deaths (2.84×
 in 2023 — an offence count is not a death count); the EBA's large-bank NPL
-ratio against the World Bank's system-wide one (2014+ against 2006–2020);
+ratio against the IMF FSI ratio for all deposit takers (2014+ against
+2008–2025), in the credit lens;
 circulatory against cancer deaths; the register's net-migration rate
 against the population-balance residual.
 
@@ -382,3 +393,56 @@ of the seven published layers, 49.3% of GDP, against the publisher's own
 `total_pct_gdp` of 49.4% — each layer is published to one decimal and the
 sum drifts. The annotation prints the stack (49.3), because that is what
 the reader sees; the difference is not reconciled.
+
+## Common yardsticks (2026-12-07)
+
+Six comparison slots now read one publisher for every country and draw
+nothing else (PLATE_SPINE.md, "Common yardsticks"; the line, legend and
+source note come from `core/plotting.common_line` / `common_gini`).
+
+| Slot | Draws | File | Poland, first and latest |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 16,915 (2006), 55,940 (2025) |
+| people.gini | World Bank PIP Gini × 100, EU-SILC income, per person, broken at PIP's 2021/2022 spell change | `people/poverty_pip.csv` (`gini`) | 34.7 (2006), 28.5 (2023) |
+| people.minimum_wage | statutory PLN minimum ÷ IMF PPPEX | `people/people.csv` + `common/imf_ppp.csv` | 540.6 (2006), 2,435.3 (2025) intl $ a month |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS, deposit takers | `common/wb_npl.csv` | 2.82 (2008), peak 4.92 (2012), 1.59% (2025) |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 16.0 (2006), peak 17.5 (2009), 13.4 (2023) |
+| security.road_deaths | WHO GHO RS_198 estimate, both sexes | `common/who_gho.csv` | 14.7 (2006), 7.2 (2023) |
+
+**The minimum-wage conversion, exactly.** `minimum_wage_pln_month` is the
+statutory monthly gross minimum for a full-time worker. Poland pays it
+twelve times a year: there is no statutory 13th salary for the minimum
+(the "trzynastka" is a public-sector bonus, not part of the minimum). In
+2023 and 2024, with rises on 1 January and 1 July, the column holds the
+mean of the two rates, which is the year's pay ÷ 12. So the monthly
+figure is used as it stands, × 12 / 12, and divided by the IMF's PPPEX
+rate (PLN per international $) for the same year: 4,666 ÷ 1.916 = 2,435.3
+in 2025. 2026 (4,806 zł) has only an IMF projection and is not drawn.
+Hourly conversion is not needed: the statutory rate is monthly.
+
+**What moved, what was dropped.**
+
+- GDP per person in current US$ (World Bank, `macro/gdp_per_person.csv`):
+  no longer drawn; still on the headline strip, labelled in US$.
+- Eurostat's EU-SILC Gini (`gini_eurostat`) and the World Bank's older
+  Gini copy (`gini_wb`): no longer drawn. The people lens stays the EU
+  at-risk-of-poverty rate, the stronger national story.
+- The minimum wage in US$ at NBP rates (`minimum_wage_usd_month`): not
+  drawn.
+- The EBA's large-bank NPL ratio moved from `credit.npl` to the credit
+  lens, beside the IMF FSI ratio; the old WDI cross-check vintage
+  (`npl_pct_wb_crosscheck`, 2006–2020) is no longer drawn because the
+  current vintage of the same series replaces it.
+- Eurostat's crude suicide rate and all-transport death rate, and the old
+  World Bank copies of the WHO estimates: no longer drawn. The security
+  lens stays police offences against assault deaths.
+
+**Pending:** none of the six. Poland is covered by every publisher.
+
+**Readings.** The two NPL lines disagree by two points in 2025 (EBA 3.59%,
+IMF FSI 1.59%): different reporting populations and definitions, never one
+line. The FSI ratio falls by almost a point between 2020 (3.72%) and 2021
+(2.85%); this is the publisher's series as reported and has not been
+traced to a methodological change. The WHO suicide rate is age-
+standardised and so sits a little above the crude national rate of 12.5
+in 2023.

@@ -275,8 +275,10 @@ credit:
       VERIFIED 2026-10-25. Classified loans (substandard + doubtful + loss)
       as % of total loans, quarterly from 2015: 1.57% at end-2023, 1.965% at
       end-2024. The HKMA's own asset-quality measure — NOT an IFRS 9 stage-3
-      ratio, and the legend says "classified". The bulletin's per-bank and
-      per-sector cuts exist but are not needed for the spine.
+      ratio. The bulletin's per-bank and per-sector cuts exist but are not
+      needed for the spine. NOT DRAWN since 2026-12-07: the credit.npl slot
+      reads the common yardstick (common/wb_npl.csv, IMF FSI), and the
+      HKMA's classified-loan measure is a different definition.
 
 world:
   gdp_usd.csv:
@@ -289,6 +291,9 @@ world:
       per person US$56,983 in 2025. The World Bank carries Hong Kong as its
       own economy (HKG × 7.80 ≈ the HK$ national figure, which is the
       cross-check). Values from 1960 in the payload; only 2006-2025 staged.
+      The GDP column draws world slot 1. The per-person US$ column is no
+      longer drawn (since 2026-12-07 economy slot 2 is the IMF's GDP per
+      person at PPP, common/imf_ppp.csv); it stays staged.
   hdi.csv:
     source: "UNDP — Human Development Report 2025 composite indices, complete time series"
     url: "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
@@ -390,7 +395,67 @@ people:
       figure, and the plate says so. This is a HOUSEHOLD median, not a
       per-person income, and it moves with household size (2.6 persons on
       average in 2024). It is the people chapter's lens panel: the Gini and
-      the poverty rate are report-only and stay pending.
+      the poverty rate are common yardsticks the World Bank PIP does not
+      compute for Hong Kong, so those slots stay pending.
+  minimum_wage.csv:
+    source: "Labour Department — Statutory Minimum Wage (Minimum Wage Ordinance, Cap. 608), rates stated in the SMW Reference Guidelines and Concise Guides"
+    url: "https://www.labour.gov.hk/common/public/pdf/smw/Concise_Guide_2026_Eng.pdf"
+    official: true
+    refreshed_by: "fetch/fetch_labour.py → sidecar people/minimum_wage_from_labour.csv"
+    notes: >-
+      VERIFIED 2026-12-07. HK$ per hour, the one statutory rate for every
+      employee except live-in domestic workers and student interns. Each
+      rate is read off the Labour Department guide that announced it (URLs
+      in fetch/fetch_labour.py) and the fetcher requires the sentence
+      stating it: $28 from 1 May 2011, $30 from 1 May 2013, $32.5 from
+      1 May 2015, $34.5 from 1 May 2017, $37.5 from 1 May 2019 (frozen in
+      2021), $40 from 1 May 2023, $42.1 from 1 May 2025, $43.1 from 1 May
+      2026. Every change took effect on 1 May, so each calendar year holds
+      the rate in force January-April and May-December; 2011 has no
+      January-April rate (left blank, not zero). DRAWN in people slot 3 on
+      the common yardstick: the calendar-year average hourly rate (4 months
+      old + 8 months new) × 40 hours × 52 ÷ 12 — Hong Kong has no statutory
+      working week, so the atlas's 40-hour convention is used and stated —
+      ÷ the IMF PPPEX (common/imf_ppp.csv). No statutory 13th salary. 2025
+      = (4 × 40 + 8 × 42.1) / 12 × 173.33 = HK$7,176 a month ÷ 5.515 =
+      1,301 international dollars. 2011 (in force from May only) and 2026
+      (no IMF actual) are not drawn. The Labour Department's HTML pages
+      are script-rendered; the PDFs are the stable route.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, HK$ per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/HKG"
+    official: false
+    refreshed_by: "fetch/fetch_imf_ppp.py → sidecar common/imf_ppp_from_imf.csv"
+    notes: >-
+      VERIFIED 2026-12-07. The spine's common yardstick for economy slot 2
+      (gdp_per_person_ppp_intl) and the PPP rate for the minimum wage
+      (ppp_lcu_per_intl). Current international dollars; the IMF reports
+      Hong Kong as its own economy (HKG), never inside CHN. Years after
+      spine.IMF_LAST_ACTUAL (2025) are WEO projections and are not staged,
+      so 2025 may itself be an IMF estimate. Known values: 80,408
+      international dollars per person in 2025 (38,418 in 2006); PPPEX
+      5.515 HK$ per international dollar in 2025 (the market rate is about
+      7.8, so the PPP figure is about 40% above the US$ one). Also at
+      https://www.imf.org/external/datamapper/api/v1/PPPEX/HKG. A
+      compilation by an international publisher, marked official: false
+      like this country's other IMF entries.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans)"
+    url: "https://api.worldbank.org/v2/country/HKG/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100"
+    official: false
+    refreshed_by: "fetch/fetch_wb_npl.py → sidecar common/wb_npl_from_wb.csv"
+    notes: >-
+      VERIFIED 2026-12-07. The spine's common yardstick for credit slot 3:
+      non-performing loans as % of total gross loans of deposit takers, to
+      the IMF FSI Guide (90 days past due, or unlikely to be repaid without
+      the collateral), annual, 2008-2025. Known values: 0.57% in 2019,
+      1.56% in 2024 and 2025. It differs from the HKMA's classified-loan
+      ratio (credit/classified_loans.csv, 2.01% at end-2025), which counts
+      substandard, doubtful and loss grades on its own rules; the two are
+      not spliced and only this one is drawn. Marked official: false like
+      this country's other World Bank redistributions.
 
 security:
   crime.csv:
@@ -467,6 +532,9 @@ meta:
     - publisher: "data.gov.hk CKAN"
       endpoint: "https://data.gov.hk/en-data/api/3/action/package_search?q=..."
       result: "200 and useful: it mirrors the C&SD web tables and hosts the Department of Health death statistics. It carries NOTHING for 'poverty', 'minimum wage', 'gini' or 'one-way permit' (count 0)."
+    - publisher: "Labour Department SMW HTML pages"
+      endpoint: "https://www.labour.gov.hk/eng/news/smw.htm (and smw_content.htm, smw_rate.htm)"
+      result: "HTTP 404 on 2026-10-25. On 2026-12-07 /eng/news/mwo.htm answers 200 and names only the current rate; the history is read from the Department's SMW guide PDFs (fetch/fetch_labour.py), which state every rate and its effective date."
   # Series the spine wants that this pass could not stage, and why.
   pending:
     - slot: "markets.slot2 — 10-year government bond yield"
@@ -477,14 +545,15 @@ meta:
         - "hkgb.gov.hk table 9.5 lists 10-year Government Bond issues by tenor with issue and maturity dates and no yields."
         - "BIS: no long-term-yield dataflow was found for HK in this pass."
       conclusion: "Hong Kong has no continuous ten-year sovereign benchmark: the government is a net creditor and its bond programme is small and curve-building. The slot stays pending rather than showing a 15-year or a 1-year tenor mislabelled."
-    - slot: "people.slot1 — income inequality (Gini)"
-      status: "published only inside a thematic report"
+    - slot: "people.slot1 — income inequality (Gini), the common yardstick"
+      status: "not covered by the World Bank PIP; the national Gini is a different basis"
       routes:
+        - "World Bank PIP API (the common yardstick, core/spine.py COMMON): HTTP 404 for HKG, checked 2026-12-07 (see the poverty entry below)."
         - "C&SD web tables (590 tables, WebTableList.json): no table carries a Gini coefficient."
         - "data.gov.hk CKAN: 'gini' count 0."
         - "World Bank SI.POV.GINI: empty data array for HKG."
         - "UNDP HDR: no Gini in the composite-indices file."
-      conclusion: "The Gini is published in the 2021 Population Census thematic report and in the Household Expenditure Survey reports, as PDF tables. Not staged; the slot stays pending and the page says where the number lives."
+      conclusion: "The canonical slot is PIP's per-person Gini (PLATE_SPINE.md, people slot 1), which PIP does not compute for Hong Kong; it stays pending. C&SD's Gini, published in the 2021 Population Census thematic report and the Household Expenditure Survey reports as PDF tables, is on household income and is not substituted."
     - slot: "people.slot2 — poverty at the common line (US$15 a day, 2021 PPP)"
       status: "not covered by the World Bank PIP; the national measure is a different definition"
       routes:
@@ -493,28 +562,21 @@ meta:
         - "data.gov.hk CKAN: 'poverty' count 0."
         - "C&SD web tables: no poverty table."
       conclusion: "The canonical slot is the common US$15 line (PLATE_SPINE.md, people slot 2), which only PIP computes; it stays pending. The relative poverty rate (50% of median household income) published annually in the Hong Kong Poverty Situation Report as PDF/XLSX attachments is a different, relative definition and is deliberately not substituted."
-    - slot: "people.slot3 — statutory minimum wage"
-      status: "exists; no machine-readable official series found"
-      routes:
-        - "labour.gov.hk SMW pages probed: /eng/news/smw.htm, /eng/news/smw_content.htm, /eng/news/smw_rate.htm all HTTP 404."
-        - "data.gov.hk CKAN: 'minimum wage' count 0."
-        - "C&SD web tables: no table carries the statutory rate."
-      conclusion: "The rate is set by the Minimum Wage Commission and published in the Gazette and on the Labour Department site, which is HTML without a stable machine-readable endpoint. Not staged; the slot is pending and says the rate is statutory and hourly."
-    - slot: "security.slot2 — suicide rate"
-      status: "no separate national series on an official machine-readable route"
+    - slot: "security.slot2 — suicide rate (WHO age-standardised, the common yardstick)"
+      status: "the WHO publishes no estimate for Hong Kong; the national register is a different measure"
       routes:
         - "Department of Health leading-cause table: suicides sit inside one 'external causes (V01-Y89)' row with road deaths and falls."
         - "WHO GHO: Hong Kong is not a WHO member state, so it is not in the API."
         - "World Bank SH.STA.SUIC.P5: empty data array for HKG."
         - "Coroner's Court annual reports: PDF only."
-      conclusion: "Not staged. Publishing the external-causes row as a suicide rate would be wrong by construction."
-    - slot: "security.slot3 — road traffic deaths"
-      status: "published by the Transport Department; no machine-readable series found"
+      conclusion: "The canonical slot is the WHO GHO MH_12 age-standardised rate, which does not exist for Hong Kong (not a member state); it stays pending. A national crude or register rate would be a different measure and is not substituted; publishing the external-causes row as a suicide rate would be wrong by construction."
+    - slot: "security.slot3 — road traffic deaths (WHO estimate, the common yardstick)"
+      status: "the WHO publishes no estimate for Hong Kong; the Transport Department's police count is a different measure"
       routes:
         - "data.gov.hk: one C&SD feature article on road traffic accident statistics (a one-off publication, not a series)."
         - "World Bank SH.STA.TRAF.P5: empty data array for HKG."
-        - "WHO GHO: not a member state."
-      conclusion: "Not staged; the slot stays pending."
+        - "WHO GHO RS_198: not a member state, no HKG row."
+      conclusion: "The canonical slot is the WHO's estimated road traffic death rate, which does not exist for Hong Kong; it stays pending. The Transport Department's police-recorded deaths (30-day rule) are a different measure and are not substituted."
     - slot: "migration.slot1 — gross immigration and emigration"
       status: "not published on a residence basis"
       routes:

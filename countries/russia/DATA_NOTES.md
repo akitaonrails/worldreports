@@ -167,10 +167,9 @@ These are findings about the sources, not fetch failures:
 | series | last year | why |
 |---|---|---|
 | homicide (`security.csv`) | 2021 | UNODC/WHO rows end; national publishers unreachable |
-| suicide | 2021 | same |
-| road deaths | 2019 | WHO rows end |
-| bank NPL (`credit/npl.csv`) | 2023 | World Bank FS indicator has no 2024-25 Russian row |
-| Gini (`people/gini.csv`) | 2023 | household survey; Rosstat's own is not machine-readable here |
+| suicide, road deaths (WHO GHO, `common/who_gho.csv`) | 2023 | WHO estimates end (the older WDI copies in `security.csv` end in 2021 and 2019 and are no longer drawn) |
+| bank NPL (`common/wb_npl.csv`) | 2023 | IMF FSI via WDI has no 2024-25 Russian row |
+| Gini (PIP, `people/poverty_pip.csv`) | 2023 | household survey; Rosstat's own is not machine-readable here |
 | federal spending by section | 2021 | not published since the 2022 classification of budget data |
 | IMF revenue/expenditure | 2024 | WEO October 2026 vintage; 2025 carries only balance and debt |
 | migration totals (Rosstat) | 2023 | not staged — see below |
@@ -199,7 +198,9 @@ a later pass can stage it as its own labelled line if it is wanted.
   Russian-perimeter.
 - **GDP per person** (`world/gdp_per_person.csv`): the World Bank's own
   figure, i.e. US$ GDP over the UN population. Not Rosstat's per-capita
-  in roubles, which is in the Rosstat workbook and not staged.
+  in roubles, which is in the Rosstat workbook and not staged. Since
+  2026-12-07 only the page headline reads it; the economy slot draws the
+  IMF's PPP figure on the IMF's own population (§18).
 - **Household debt and every fiscal share of GDP:** the BIS/IMF use their
   own GDP, which is the same national-accounts concept on the same
   perimeter as the World Bank's.
@@ -313,19 +314,19 @@ this lane after the rebase:
 3. **`core.i18n`'s Russian unit words** (`млрд`, `трлн`, `млн`, `тыс.`,
    `п.п.`) are in place; no further unit work was needed for the ru plates.
 
-**Two shared comparison scales are still too narrow for verified Russian
-data.** Both are real readings, not errors, and neither is widened in
-country code (AGENTS.md: the atlas-wide range lives in `core/spine.py`):
+**Every shared comparison scale now holds the verified Russian data.** Two
+slots were once too narrow and neither was widened in country code
+(AGENTS.md: the atlas-wide range lives in `core/spine.py`):
 
-| slot | shared range | Russian reading | what the plates do meanwhile |
-|---|---|---|---|
-| `fiscal.balance` | −35 … **+8** | primary balance **+8.49%** of GDP (2006) | the bars and the labelled federal line are drawn, the primary balance is stated in the panel's foot, unclipped |
-| `security.suicide` | 0 … **40** | suicide rate **41.44** per 100,000 (2006) | the canonical line starts in 2007 and the 2006 point is drawn in the chapter's lens, which has its own scale, and named on the panel |
-
-Widening `fiscal.balance` to +9 or +10 and `security.suicide` to 45 would
-let both panels draw their full canonical series; that is one edit in
-`core/spine.py` and a regeneration of every country carrying the two
-topics, which is the orchestrator's call, not this lane's.
+- `fiscal.balance`: the shared range is −35 … +10, so the IMF
+  general-government primary balance (peak **+8.49%** of GDP in 2006) fits
+  and is drawn as the slot's line, over the overall-balance bars. Minfin's
+  federal non-oil-and-gas balance ÷ Rosstat GDP stays on the panel as a
+  separately labelled gold line: a federal cash perimeter, not spliced into
+  the general-government series.
+- `security.suicide`: the shared range is now 0 … 45, and since 2026-12-07
+  the slot draws the WHO's age-standardised rate, 38.5 in 2006, so it fits
+  either way.
 
 ## 16. Phase B: what the plates draw, and on which denominator
 
@@ -335,7 +336,7 @@ conversions and the denominators, so a reader can re-derive any number:
 | panel | unit drawn | conversion and denominator |
 |---|---|---|
 | economy.growth | % per year | Rosstat's published index minus 100; no conversion |
-| economy.gdp_per_person | US$ current | the publisher's own figure (World Bank GDP over the UN population) — not Rosstat's rouble per-capita, which is not staged |
+| economy.gdp_per_person | international $, current PPP | common yardstick: IMF WEO PPPPC (§18) |
 | economy.inflation | % per year | Rosstat Dec/Dec as the line, World Bank annual average beside it; two series, never merged |
 | economy.unemployment | % of labour force | the ILO modelled estimate as published; not a survey |
 | world.gdp, world.reserves | US$ bn | staged US$ ÷ 1e9 |
@@ -343,7 +344,8 @@ conversions and the denominators, so a reader can re-derive any number:
 | demography.fertility | children per woman | as published |
 | demography.birth_death | per 1,000 | published rates; no denominator applied |
 | demography.natural_migration | per 1,000 | the components file's own thousand counts ÷ **its own 1 January population** (same publication, same perimeter); 2014 blank because suppressed |
-| people.gini | 0–100 | as published |
+| people.gini | 0–100 | common yardstick: PIP Gini × 100 on the poverty panel's survey rows, broken at 2014 (§18) |
+| people.minimum_wage | international $ a month | the МРОТ's year mean (year's pay ÷ 12) ÷ IMF PPPEX (§18) |
 | people.poverty | % of people | the atlas's common line: PIP headcount below US$15 (and US$8.30) a day, 2021 PPP; HBS consumption 2006–2013 and VNDN income 2014–2023 drawn as two segments (`people/poverty_pip.csv`) |
 | people.lens | % of people | poverty on Rosstat's national line (via WDI SI.POV.NAHC), a national definition kept off the common slot |
 | fiscal.* | % of GDP | IMF WEO general government as published |
@@ -358,9 +360,9 @@ conversions and the denominators, so a reader can re-derive any number:
 | markets.equities | index 2006 = 100, in US$ | IMOEX rouble mean ÷ the same year's official mean rate, then indexed on 2006 |
 | credit.household_debt | % of GDP | BIS Q4 reading |
 | credit.lending_rate | % | the Bank of Russia's new-loan rate, annual mean; the workbook starts in 2014 and the years before it stay absent |
-| credit.npl | % of loans | the World Bank's FS indicator, 2008–2023 |
+| credit.npl | % of loans | common yardstick: IMF FSI via WDI FB.AST.NPER.ZS, 2008–2023 (§18) |
 | credit.lens | percentage points | the new-loan rate minus the key rate, two Bank of Russia series |
-| security.* | per 100,000 | the publisher's own rates; no denominator applied |
+| security.* | per 100,000 | the publisher's own rates; no denominator applied. Suicide and road deaths are the WHO GHO estimates (§18) |
 | mortality.death_rate | per 1,000 | the published rate |
 | mortality.lens | years | life expectancy, as published |
 | migration.net | per 1,000 | the UN/WB modelled net migration ÷ **the same series' population** (UN WPP), not Rosstat's |
@@ -384,16 +386,15 @@ replaced is no longer drawn; the chapter card still quotes it). `trade` converts
 because the canonical slot is a share and the level is what pays for
 imports. `credit` draws the margin over the key rate, which is where the
 2022–2025 rate regime actually shows. `security` sets 2006 against the last
-year each cause is published, which is also where the 41.4 suicide reading
-that exceeds the shared scale is drawn. `migration` shows the same model in
+year each cause is published (homicide from UNODC, suicide and road deaths
+from the same WHO estimates the slots draw). `migration` shows the same model in
 persons, since the rate flattens a 766,000-person inflow into 5.3 per 1,000.
 
 **What is still pending, and why** — each also stated in `ui.json`
 `unavailable` in all three locales: EMISS 403, `data.gov.ru` no route,
 customs statistics suspended (so export destinations), UN Comtrade with no
 Russian rows for 2022–23, the Transparency International CPI 403, COVID-19
-and excess deaths (no official count or cause series reachable), the minimum
-wage (research incomplete), the federal spending sections after 2021,
+and excess deaths (no official count or cause series reachable), the federal spending sections after 2021,
 Rosstat's LFS unemployment, the registration-system migration totals
 (deliberately rejected as a proxy beside the model) and public investment
 (not staged).
@@ -422,3 +423,57 @@ PIP's US$8.30 values in every year). The plate therefore draws 2006–2013 consu
 2014–2023 income as two separate segments; the drop at 2014 (29.0% to
 11.5% below US$15) is the change of survey, not a fall in poverty.
 Rosstat's national-line rate moves to the people lens unchanged.
+
+## 18. Common yardsticks (2026-12-07)
+
+Six canonical slots now read one publisher for every atlas country
+(PLATE_SPINE.md "Common yardsticks"), drawn by the shared helpers, which
+label the line and print its source note; the slots carry nothing else.
+
+| slot | what it draws | file | latest |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, GDP per person, current international $ | `common/imf_ppp.csv` | 50,241 (2025); 18,197 in 2006 |
+| people.gini | PIP Gini × 100, the poverty panel's rows: HBS consumption 2006–2013, VNDN income 2014–2023, two segments | `people/poverty_pip.csv` (`gini`) | 33.0 (2023); 42.3 in 2007, 36.9 in 2014 |
+| people.minimum_wage | the МРОТ at PPP, international $ a month | `people/minimum_wage.csv` + `common/imf_ppp.csv` | 757.7 (2025); 90.9 in 2006 |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS | `common/wb_npl.csv` | 4.51% (2023); peak 9.75% in 2018 |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 19.8 (2023); 38.5 in 2006 |
+| security.road_deaths | WHO GHO RS_198, estimated rate, both sexes | `common/who_gho.csv` | 8.1 (2023); 30.2 in 2006 |
+
+**The minimum wage, exactly.** The МРОТ is a monthly federal floor for a
+full monthly norm of hours (Labour Code arts. 91 and 133; 40-hour week);
+Russian law has no 13th salary. `fetch/fetch_mrot.py` reads every act that
+set it from its text on kremlin.ru (Federal Law 82-FZ art. 1 and its
+amendments, 2004–2025), plus two acts published only as scans on
+publication.pravo.gov.ru (473-FZ of 29.12.2020: 12,792 from 2021; decree
+973 of 28.05.2022: +10% from 1 June 2022, 13,890 → 15,279), and builds the
+rate in force each month. `mrot_rub_month_avg` is the mean of the twelve
+monthly rates (= the year's pay ÷ 12); the plate draws it ÷ the IMF's
+PPPEX for the same year (`spine.to_ppp`). Payments a year: 12. Hours: not
+needed, the rate is monthly. Years dropped: 2026 (no PPP rate; 27,093
+roubles a month from January). Known values: 2018 = (4 × 9,489 + 8 ×
+11,163) ÷ 12 = 10,605 roubles, ÷ 24.698 = 429.4; 2025 = 22,440 ÷ 29.616 =
+757.7. Regional minimums above the federal floor and the northern
+coefficients are not included.
+
+Why not a statistical series: Rosstat's social-guarantees workbooks
+(`garant.xlsx`, `soc-garant.xlsx`, `Soc_garant.htm`, linked from
+folder/13397) answer 404 while other files on the host answer 200; EMISS
+answers 403; mintrud's open data has no МРОТ set. ILOSTAT
+(DF_EAR_INEE_CUR_NB) carries the December rate and misprints 2023 (16,642
+for 16,242); the OECD (MW_CURP) means the year average but is wrong in
+2006, 2007, 2015, 2016 and 2022. Both are run by the fetcher as checks and
+each known disagreement is listed there; a new one stops the fetch.
+
+**What moved, what was dropped.** No national series moved into a lens.
+No longer drawn: `world/gdp_per_person.csv` (US$ at market rates; still the
+page headline), `people/gini.csv` (the WDI Gini, which hid the 2014 survey
+change), `credit/npl.csv` (the same WDI indicator as `common/wb_npl.csv`,
+fetched earlier; identical values), and the suicide and road-death columns
+of `security/security.csv` (older WHO vintages via WDI: suicide 41.4 in
+2006 against the current 38.5). The security lens keeps its shape (2006
+against the last year each cause is published) and now reads suicide and
+road deaths from `common/who_gho.csv`, so it and the slots agree.
+
+**Pending.** None of the six: the minimum-wage slot, pending since Phase A
+as incomplete research, is filled, and its `ui.json` `unavailable` entry
+and `meta.pending` record are removed.

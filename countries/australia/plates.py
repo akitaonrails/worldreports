@@ -57,6 +57,30 @@ def _yr(ctx, rel: str, col: str, since: int = W0, until: int | None = None):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+C_PPP = "common/imf_ppp.csv"     # IMF WEO PPPPC and PPPEX
+C_WHO = "common/who_gho.csv"     # WHO GHO MH_12 and RS_198
+WEEKS_PER_MONTH = 52 / 12        # the award is weekly, for a 38-hour week
+
+
+def _col(ctx, rel: str, col: str, since: int = W0) -> dict:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col, since=since)))
+
+
+def min_wage_ppp(wage: dict, ppp: dict) -> dict:
+    """The weekly federal minimum as international dollars a month:
+    A$/week x 52 / 12, divided by that year's IMF PPP rate (A$ per
+    international $). Years without a PPP rate are dropped."""
+    return spine.to_ppp({y: v * WEEKS_PER_MONTH for y, v in wage.items()},
+                        ppp)
+
+
+def _min_wage_ppp(ctx) -> dict:
+    return min_wage_ppp(
+        _col(ctx, "people/minimum_wage.csv", "minimum_wage_aud_week"),
+        _col(ctx, C_PPP, "ppp_lcu_per_intl"))
+
+
 def _fy(ctx, rel: str, col: str, since: int = W0):
     """(x, values) from a fiscal-year CSV, drawn at the year's midpoint.
 
@@ -141,15 +165,14 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "ABS ANA calendar years (four quarters summed); IMF WEO "
           "NGDP_RPCH agrees to a tenth of a point")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/gdp_and_reserves.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The current-US$ figure
+    # at market rates stays in world/gdp_and_reserves.csv (world chapter).
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, C_PPP, "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.10, f"US$ at market rates: {_at(py, pv, 2012):,.0f} "
-          f"in 2012, {_at(py, pv, 2022):,.0f} in 2022 —\nthe exchange rate "
-          "moves this line as much as output", va="bottom")
-    _foot(p, ax, "World Bank WDI, current US$; the real story is on slot 1")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     cy, cv = _yr(ctx, E, "cpi_inflation_pct")
@@ -236,18 +259,21 @@ def plate_fiscal(ctx, ig) -> None:
     _foot(p, ax, "IMF Fiscal Monitor, general government gross debt")
 
     ax = ig.slot("fiscal.interest", "Interest paid (% of GDP, fiscal years)")
-    iy, iv = _fy(ctx, F, "interest_pct_gdp")
-    ctx.line(ax, iy, iv, p.GOLD, split_year=2026,
-             label="Derived: (interest ÷ revenue) × (revenue ÷ GDP)")
+    N = "fiscal/net_interest.csv"
+    iy, iv = _fy(ctx, N, "net_interest_pct_gdp")
+    ctx.line(ax, iy, iv, p.GOLD,
+             label="Net interest, general government (IMF: primary − overall)")
     gy, gv = _fy(ctx, F, "gfs_interest_pct_gdp")
-    _natl(ctx, ax, gy, gv, p.NAVY, "ABS GFS interest paid")
+    _natl(ctx, ax, gy, gv, p.NAVY, "ABS GFS interest paid (gross)")
     ig.add_recessions(ax, label=False)
+    ctx.endlabel(ax, iy, iv, p.GOLD, lambda v: f"{v:.2f}%", dy=-16)
     ctx.endlabel(ax, gy, gv, p.NAVY, lambda v: f"{v:.2f}%", dy=8)
     ax.legend(loc="upper left", fontsize=7.0, frameon=False)
-    _note(p, ax, 0.02, 0.62, "the derived line stops in FY2021/22, where the\n"
-          "World Bank's revenue ratio stops", va="top")
-    _foot(p, ax, "Derived from World Bank GC.XPN.INTP.RV.ZS × IMF revenue; "
-          "the ABS's own interest row from FY2015/16")
+    _note(p, ax, 0.02, 0.80, "net = paid minus received: below zero in "
+          "FY2005/06–FY2007/08,\nwhen the government earned more interest "
+          "than it paid", va="top")
+    _foot(p, ax, "IMF Fiscal Monitor net interest = primary − overall balance, "
+          "one vintage; the ABS's gross interest row from FY2015/16")
     _finish(ctx, ig)
 
 
@@ -499,19 +525,14 @@ def plate_credit(ctx, ig) -> None:
              "and APRA publishes no interest rate. Nothing is substituted.")
     _foot(p, ax, "SOURCES.yaml meta.pending — household lending rate")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    a_y, a_v = _yr(ctx, "credit/npl.csv", "npl_impaired_pct")
-    b_y, b_v = _yr(ctx, "credit/npl.csv", "npl_nonperforming_pct")
-    ctx.line(ax, a_y, a_v, p.PURPLE, label="Impaired facilities (to 2021)")
-    ctx.line(ax, b_y, b_v, p.ALERT, split_year=max(b_y),
-             label="Non-performing (2022 measure)")
+    # Common yardstick: the IMF FSI ratio via WDI. APRA's two national
+    # measures (impaired to 2021, non-performing from 2022) stay in
+    # credit/npl.csv and are no longer drawn.
+    key = "credit.npl"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, "common/wb_npl.csv",
+                                       "npl_pct_of_loans"), p.ALERT, p)
     ig.add_recessions(ax, label=False)
-    ax.axvline(2021.5, color=p.MUTED, lw=0.9, ls=":", zorder=2)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False)
-    _note(p, ax, 0.02, 0.96, "the step at 2022 is APRA's new definition, "
-          "which adds\nfacilities 90+ days past due — not a credit event")
-    _foot(p, ax, "APRA quarterly ADI performance, all ADIs, December "
-          "quarter; two definitions, never spliced")
 
     ax = ig.slot("credit.lens", "Lens — what servicing the debt costs "
                  "(% of disposable income)")
@@ -532,19 +553,13 @@ def plate_credit(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100, higher = "
-                 "more unequal)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini_hies")
-    ctx.line(ax, gy, gv, p.NAVY, ms=5.0, label="ABS household survey (HIES)")
-    wy, wv = _yr(ctx, "people/gini.csv", "gini_wb")
-    _natl(ctx, ax, wy, wv, p.FAINT, "World Bank, same survey")
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel. The ABS's own HIES coefficient stays in people/gini.csv and is
+    # no longer drawn.
+    key = "people.gini"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.NAVY, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    _note(p, ax, 0.02, 0.96, "a biennial survey that has not run since "
-          "2019–20, so the\nline stops there; the World Bank's cut sits "
-          "about a point above")
-    _foot(p, ax, "ABS Household Income and Wealth 6523.0 (coefficient × 100); "
-          "World Bank SI.POV.GINI beside it")
 
     # The atlas's common line (core/spine.py): US$15 and US$8.30 a day per
     # person, 2021 PPP, from PIP's reading of the ABS income survey.
@@ -555,19 +570,18 @@ def plate_people(ctx, ig) -> None:
                             p.RED, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    my, mv = _yr(ctx, "people/minimum_wage.csv", "minimum_wage_usd_month")
-    ctx.line(ax, my, mv, p.GREEN_D)
+    # Common yardstick: the national minimum wage a full-time adult is
+    # paid, in international dollars. The OECD records the Fair Work
+    # Commission's weekly award (38 ordinary hours) as the calendar-year
+    # average of the two rates in force (each changes on 1 July); weekly
+    # x 52 / 12 is the month, no extra statutory salaries exist, and the
+    # IMF's PPP rate for the same year converts it. The US$ column at the
+    # market rate stays in people/minimum_wage.csv and is not drawn.
+    key = "people.minimum_wage"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _min_wage_ppp(ctx), p.GREEN_D, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, my, mv, p.GREEN_D, lambda v: f"US${v:,.0f}", dy=8)
-    lo = min(zip(my, mv), key=lambda t: t[1])
-    ax.annotate(f"US${lo[1]:,.0f} in {lo[0]}", lo, textcoords="offset points",
-                xytext=(4, -12), ha="left", va="top", fontsize=8.2,
-                fontweight="bold", color=p.GREEN_D)
-    _note(p, ax, 0.02, 0.14, "the same award in US$: the 2015 dip is the "
-          "Australian dollar\nfalling, not the pay award being cut", va="bottom")
-    _foot(p, ax, "OECD statutory minimum wage, AUD/week × 52/12 ÷ the World "
-          "Bank's annual-average FX")
 
     ax = ig.slot("people.lens", "Lens — the minimum wage as it is actually "
                  "paid (A$ per week)")
@@ -711,25 +725,15 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "ABS Recorded Crime — Victims 4510.0, published victimisation "
           "rate")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE)
-    ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=8)
-    _note(p, ax, 0.02, 0.96, "the WHO's age-standardised cut of the same "
-          "registration data;\n2024 and 2025 are not yet published")
-    _foot(p, ax, "WHO Global Health Observatory MH_12, age-standardised")
-
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD)
-    ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.1f}", dy=8)
-    _note(p, ax, 0.02, 0.96, "the count of people killed on the road, over "
-          "the 30 June\npopulation; the series stops in 2022")
-    _foot(p, ax, "BITRE Australian Road Deaths Database ÷ ABS ERP; the mirror "
-          "ends October 2023")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. BITRE's police count over the ABS population
+    # stays in security.csv and its counts are the lens below.
+    for key, col, color in (
+            ("security.suicide", "suicide_age_std_per_100k", p.PURPLE),
+            ("security.road_deaths", "road_deaths_per_100k", p.GOLD)):
+        ax = ig.slot(key, spine.SLOTS[key].indicator)
+        plotting.common_line(ax, key, _col(ctx, C_WHO, col), color, p)
+        ig.add_recessions(ax, label=False)
 
     ax = ig.slot("security.lens", "Lens — the same two deaths as counts "
                  "(persons a year)")
@@ -744,8 +748,8 @@ def plate_security(ctx, ig) -> None:
     _note(p, ax, 0.02, 0.96, f"road deaths fell from {rv[0]:,.0f} to "
           f"{rv[-1]:,.0f} while the\npopulation grew 35%; homicide victims "
           f"from {hv[0]:,.0f} to {hv[-1]:,.0f}")
-    _foot(p, ax, "BITRE ARDD and ABS recorded crime, counts — the numerators "
-          "of the panels above")
+    _foot(p, ax, "BITRE ARDD police count (complete years to 2022) and ABS "
+          "recorded crime, persons")
     _finish(ctx, ig)
 
 
@@ -891,21 +895,22 @@ PLATES = (
          source="Sources: ABS ANA, CPI and Labour Force · IMF WEO",
          alt="Four panels on the Australian economy, 2006–2025. Real GDP "
              "grew 2.7% in 2006, fell 2.1% in 2020 and grew 5.4% in 2021; "
-             "GDP per person in US dollars runs from about 36,700 to "
-             "65,100; inflation peaked at 6.6% in 2022 from 0.9% in 2020; "
+             "GDP per person at purchasing-power parity rises from 37,010 "
+             "to 72,108 international dollars; inflation peaked at 6.6% in 2022 from 0.9% in 2020; "
              "unemployment peaked at 6.5% in 2020 and is 4.2% in 2025."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
          title="Public Finances — A July–June Year, Twice Measured",
          subtitle="General government on the IMF's fiscal-year basis, with "
                   "the ABS's own GFS accounts beside it.",
          source="Sources: IMF Fiscal Monitor · ABS Government Finance "
-                "Statistics 5512.0 · World Bank",
+                "Statistics 5512.0",
          alt="Four panels on Australian public finances, on July–June years "
              "drawn at their midpoints. Revenue is 36.7% of GDP in "
              "FY2024/25 and expenditure 39.6%; the overall balance reaches "
              "−8.7% of GDP in FY2019/20; gross debt rises from 9.9% to "
-             "56.9% and is 51.9%; interest paid is about 1.7% of GDP on the "
-             "ABS measure."),
+             "56.9% and is 51.9%; general-government net interest is 0.95% "
+             "of GDP in FY2024/25 on the IMF measure, below zero until "
+             "FY2007/08, and gross interest paid 1.71% on the ABS measure."),
     dict(id="03", slug="spending", topic="spending", builder=plate_spending,
          title="Where the Money Goes — Social Protection and the Rest",
          subtitle="General-government spending by function (OECD COFOG) and "
@@ -941,31 +946,31 @@ PLATES = (
              "against its 2006 level in 2012 and is 86; the ASX 200 in US "
              "dollars is 140 against 476 for the S&P 500."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
-         title="Credit — Household Debt, Two Loan Definitions and a Gap",
-         subtitle="BIS household credit on the canonical GDP basis, APRA's "
-                  "two asset-quality measures, and the debt-service burden.",
-         source="Sources: BIS total credit · APRA quarterly ADI performance",
+         title="Credit — Household Debt, Bad Loans and a Gap",
+         subtitle="BIS household credit on the canonical GDP basis, the "
+                  "IMF's non-performing-loan ratio, and the debt-service "
+                  "burden.",
+         source="Sources: BIS total credit · IMF FSI via World Bank WDI",
          alt="Four panels on household credit. Debt is 114% of GDP in 2025 "
              "after a 123% peak in 2016; the household lending rate is "
-             "pending because no reachable publisher carries it; impaired "
-             "facilities run 0.3–1.5% to 2021 and APRA's non-performing "
-             "measure 0.8–1.1% from 2022, a definition change; the "
-             "debt-service ratio is 15.5% of disposable income."),
+             "pending because no reachable publisher carries it; "
+             "non-performing loans peak at 2.15% of gross loans in 2010 on "
+             "the IMF's measure and are 1.00% in 2025; the debt-service ratio is 15.5% of disposable income."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty at a Common Line, and the "
                "Award Wage",
-         subtitle="The ABS's biennial Gini beside the World Bank's, poverty "
-                  "at the atlas's common line, and the minimum wage in two "
-                  "currencies.",
-         source="Sources: ABS Household Income and Wealth 6523.0 · World "
-                "Bank · OECD",
-         alt="Four panels on living standards. The Gini moves between 32.0 "
-             "and 33.6 and the survey stops in 2019–20; at the atlas's common "
+         subtitle="The World Bank's Gini and poverty at the atlas's common "
+                  "line, and the minimum wage at purchasing-power parity "
+                  "and in Australian dollars.",
+         source="Sources: World Bank PIP · OECD · IMF WEO",
+         alt="Four panels on living standards. The World Bank's Gini moves "
+             "between 33.7 and 35.4 and the survey stops in 2019–20; at the atlas's common "
              "line of US$15 a day per person (2021 PPP), 2.6% of people are "
              "poor in 2020, the last survey year, and 1.5% fall below the "
              "World Bank's US$8.30 line; Australia has no official poverty "
-             "line; the minimum wage is US$2,602 a "
-             "month in 2025 and A$931.95 a week."),
+             "line; the minimum wage is 2,828 international dollars a "
+             "month at purchasing-power parity in 2025, from 1,545 in 2006, "
+             "and A$931.95 a week."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Australia in the World — Size, Development, Integrity and "
                "Reserves",
@@ -991,13 +996,13 @@ PLATES = (
              "in 2023 while natural increase shrinks to 3.9."),
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide, Suicide and the Road Toll",
-         subtitle="Police-recorded homicide, the WHO's suicide rate and "
-                  "BITRE's road-death count, each on its own definition.",
+         subtitle="Police-recorded homicide, the WHO's suicide and "
+                  "road-death rates, and BITRE's road-death count.",
          source="Sources: ABS Recorded Crime 4510.0 · WHO GHO · BITRE ARDD",
          alt="Four panels on violent and accidental death. Homicide falls "
              "from 2.7 to 1.6 per 100,000; suicide runs between 10.8 and "
-             "13.3 and stops in 2023; road deaths fall from 7.8 to 4.5 per "
-             "100,000 and stop in 2022; in counts, road deaths fall from "
+             "13.3 and stops in 2023; the WHO's road-death estimate falls "
+             "from 8.1 to 4.9 per 100,000 by 2023; in counts, road deaths fall from "
              "1,598 to 1,180 and homicide victims from 562 to 435."),
     dict(id="11", slug="mortality", topic="mortality",
          builder=plate_mortality,

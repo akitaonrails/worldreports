@@ -1131,9 +1131,9 @@
   "fr": "Protection sociale et tout le reste (% du PIB)",
   "pt": "Proteção social e todo o resto (% do PIB)"
  },
- "Sources: BIS · ECB — MIR, supervisory statistics · IMF FSI via World Bank · Banque de France": {
-  "fr": "Sources : BRI · BCE — MIR, statistiques prudentielles · FMI ISF via la Banque mondiale · Banque de France",
-  "pt": "Fontes: BIS · BCE — MIR, estatísticas de supervisão · FMI FSI via Banco Mundial · Banque de France"
+ "Sources: BIS · ECB — MIR · IMF FSI via World Bank · Banque de France": {
+  "fr": "Sources : BRI · BCE — MIR · FMI ISF via la Banque mondiale · Banque de France",
+  "pt": "Fontes: BIS · BCE — MIR · FMI FSI via Banco Mundial · Banque de France"
  },
  "Sources: Douanes/DGDDI — Le chiffre du commerce extérieur (FAB/FAB) · DGDDI open data, nomenclature A129 (composition)": {
   "fr": "Sources : Douanes/DGDDI — Le chiffre du commerce extérieur (FAB/FAB) · données ouvertes DGDDI, nomenclature A129 (composition)",
@@ -1167,17 +1167,17 @@
   "fr": "Sources : INSEE / Eurostat — comptes nationaux annuels (SEC 2010) · INSEE (IPC) · Eurostat (IPCH) · BCE (taux de référence)",
   "pt": "Fontes: INSEE / Eurostat — contas nacionais anuais (SEC 2010) · INSEE (IPC) · Eurostat (IPCH) · BCE (taxa de referência)"
  },
- "Sources: INSEE / Eurostat — national accounts (ESA 2010) · World Bank WDI (US$) · INSEE (IPC) · Eurostat (HICP) · INSEE — enquête Emploi": {
-  "fr": "Sources : INSEE / Eurostat — comptes nationaux (SEC 2010) · Banque mondiale WDI ($US) · INSEE (IPC) · Eurostat (IPCH) · INSEE — enquête Emploi",
-  "pt": "Fontes: INSEE / Eurostat — contas nacionais (SEC 2010) · Banco Mundial WDI (US$) · INSEE (IPC) · Eurostat (IHPC) · INSEE — enquête Emploi"
+ "Sources: INSEE / Eurostat — national accounts (ESA 2010) · IMF WEO (PPP) · INSEE (IPC) · Eurostat (HICP) · INSEE — enquête Emploi": {
+  "fr": "Sources : INSEE / Eurostat — comptes nationaux (SEC 2010) · FMI WEO (PPA) · INSEE (IPC) · Eurostat (IPCH) · INSEE — enquête Emploi",
+  "pt": "Fontes: INSEE / Eurostat — contas nacionais (SEC 2010) · FMI WEO (PPC) · INSEE (IPC) · Eurostat (IHPC) · INSEE — enquête Emploi"
  },
  "Sources: INSEE / Eurostat — national accounts (P6, P7) · Douanes/DGDDI — goods, FAB/FAB, A129, destinations": {
   "fr": "Sources : INSEE / Eurostat — comptes nationaux (P6, P7) · Douanes/DGDDI — biens, FAB/FAB, A129, destinations",
   "pt": "Fontes: INSEE / Eurostat — contas nacionais (P6, P7) · Douanes/DGDDI — bens, FAB/FAB, A129, destinos"
  },
- "Sources: INSEE ERFS / Eurostat EU-SILC · World Bank PIP · INSEE / Légifrance (SMIC) · ECB": {
-  "fr": "Sources : INSEE ERFS / Eurostat EU-SILC · Banque mondiale PIP · INSEE / Légifrance (SMIC) · BCE",
-  "pt": "Fontes: INSEE ERFS / Eurostat EU-SILC · Banco Mundial PIP · INSEE / Légifrance (SMIC) · BCE"
+ "Sources: World Bank PIP · INSEE (SMIC) · IMF WEO (PPP) · INSEE ERFS / Eurostat EU-SILC": {
+  "fr": "Sources : Banque mondiale PIP · INSEE (SMIC) · FMI WEO (PPA) · INSEE ERFS / Eurostat EU-SILC",
+  "pt": "Fontes: Banco Mundial PIP · INSEE (SMIC) · FMI WEO (PPC) · INSEE ERFS / Eurostat EU-SILC"
  },
  "Sources: INSEE via Eurostat demo_gind · INSEE — Bilan démographique, Projections 2021-2070": {
   "fr": "Sources : INSEE via Eurostat demo_gind · INSEE — Bilan démographique, Projections 2021-2070",
@@ -1199,9 +1199,9 @@
   "fr": "Sources : INSEE — état civil · Santé publique France · Inserm-CépiDc via la DREES",
   "pt": "Fontes: INSEE — registro civil · Santé publique France · Inserm-CépiDc via DREES"
  },
- "Sources: SSMSI · Inserm-CépiDc (via Eurostat) · UNODC / WHO via World Bank · ONISR via Eurostat CARE · Ministère de l'Intérieur": {
-  "fr": "Sources : SSMSI · Inserm-CépiDc (via Eurostat) · ONUDC / OMS via la Banque mondiale · ONISR via Eurostat CARE · Ministère de l'Intérieur",
-  "pt": "Fontes: SSMSI · Inserm-CépiDc (via Eurostat) · UNODC / OMS via Banco Mundial · ONISR via Eurostat CARE · Ministère de l'Intérieur"
+ "Sources: SSMSI · Inserm-CépiDc (via Eurostat) · UNODC via World Bank · WHO GHO · Ministère de l'Intérieur": {
+  "fr": "Sources : SSMSI · Inserm-CépiDc (via Eurostat) · ONUDC via la Banque mondiale · OMS GHO · Ministère de l'Intérieur",
+  "pt": "Fontes: SSMSI · Inserm-CépiDc (via Eurostat) · UNODC via Banco Mundial · OMS GHO · Ministère de l'Intérieur"
  },
  "Sources: SSMSI — Insécurité et délinquance, bilan statistique · Inserm/CépiDc — causes de décès (X85–Y09) · Ministère de l'Intérieur — morts violentes au sein du couple": {
   "fr": "Sources : SSMSI — Insécurité et délinquance, bilan statistique · Inserm/CépiDc — causes de décès (X85–Y09) · Ministère de l'Intérieur — morts violentes au sein du couple",
@@ -1443,9 +1443,9 @@
   "fr": "en tirets : la limite de Maastricht, −3 %",
   "pt": "tracejado: o limite de Maastricht, −3%"
  },
- "data pending — run fetchers / add CSV": {
-  "fr": "données en attente — lancer les fetchers / ajouter le CSV",
-  "pt": "dados pendentes — rodar os fetchers / incluir o CSV"
+ "data not available": {
+  "fr": "données non disponibles",
+  "pt": "dados indisponíveis"
  },
  "de surendettement (thousands)": {
   "fr": "de surendettement (milliers)",
@@ -1940,6 +1940,23 @@
  "consumption surveys": {"pt": "pesquisas de consumo", "fr": "enquêtes sur la consommation"},
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "fr": "enquêtes sur les revenus et la consommation"},
  "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "fr": "enquêtes sur les revenus, zones urbaines seulement"},
- "Slowly rising inequality, few people below a common US$15-a-day line, and a national poverty rate that has not improved in twenty years.": {"fr": "Des inégalités en lente hausse, peu de personnes sous un seuil commun de 15 $US par jour, et un taux de pauvreté national qui ne s'est pas amélioré en vingt ans.", "pt": "Desigualdade em lenta alta, pouca gente abaixo de uma linha comum de US$ 15 por dia, e uma taxa de pobreza nacional que não melhorou em vinte anos."},
- "Poverty on the national definition": {"fr": "La pauvreté selon la définition nationale", "pt": "A pobreza pela definição nacional"}
+ "Inequality little changed, few people below a common US$15-a-day line, and a national poverty rate that has not improved in twenty years.": {"fr": "Des inégalités à peu près stables, peu de personnes sous un seuil commun de 15 $US par jour, et un taux de pauvreté national qui ne s'est pas amélioré en vingt ans.", "pt": "Desigualdade quase estável, pouca gente abaixo de uma linha comum de US$ 15 por dia, e uma taxa de pobreza nacional que não melhorou em vinte anos."},
+ "Poverty on the national definition": {"fr": "La pauvreté selon la définition nationale", "pt": "A pobreza pela definição nacional"},
+ "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "fr": "PIB par habitant en PPA"},
+ "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "fr": "FMI, FSI : prêts non performants"},
+ "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "fr": "FMI, WEO : PIB par habitant en PPA"},
+ "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "fr": "Inégalités, indice de Gini"},
+ "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "fr": "Salaire minimum en PPA"},
+ "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "fr": "Taux de suicide, standardisé selon l'âge"},
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "fr": "Estimations sanitaires mondiales de l'OMS · deux sexes\nstandardisé sur la population mondiale de l'OMS"},
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "fr": "Estimations sanitaires mondiales de l'OMS · deux sexes\ndécès enregistrés corrigés du sous-enregistrement"},
+ "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "fr": "OMS, standardisé selon l'âge"},
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"fr": "Banque mondiale, PIP · par personne\nles points sont des années d'enquête ; une coupure est un changement d'enquête", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+ "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "fr": "Banque mondiale, PIP : Gini"},
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "fr": "dollars internationaux courants, convertis en parité de pouvoir d'achat :\nce que la production achète sur place, pas au taux de change"},
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "fr": "institutions de dépôt, 90 jours d'impayés ou remboursement improbable\nIndicateurs de solidité financière du FMI, via la Banque mondiale"},
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "fr": "adulte à temps plein, rémunération légale de l'année ÷ 12\nconvertie à la parité de pouvoir d'achat du WEO du FMI"},
+ "international $ per month": {"pt": "dólares internacionais por mês", "fr": "dollars internationaux par mois"},
+ "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "fr": "dollars internationaux, PPA courante"},
+ "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "fr": "minimum légal en PPA"}
 }

@@ -235,7 +235,7 @@ The labels used below:
 | Topic · slot | Status | From |
 |---|---|---|
 | economy 1 real GDP growth | staged | BFS ACPP (national) + Eurostat beside (old vintage 2023+) |
-| economy 2 GDP per person US$ | staged | WB NY.GDP.PCAP.CD (old vintage 2023+) |
+| economy 2 GDP per person at PPP | staged | Common yardstick: IMF WEO PPPPC (`common/imf_ppp.csv`, 2026-12-07); WB NY.GDP.PCAP.CD kept, not drawn |
 | economy 3 CPI + target | staged | LIK + HICP; SNB price stability = 0–2% (a band, not a point) |
 | economy 4 unemployment | staged | BFS ILO rate + Eurostat lfsa_urgan; SECO registered as a note |
 | fiscal 1 revenue / expenditure | staged | Eurostat TR/TE (canonical) + EFV beside |
@@ -256,9 +256,9 @@ The labels used below:
 | markets 4 equity in US$ | computable | Yahoo SMI × SNB USD/CHF; S&P 500 from the shared series |
 | credit 1 household debt % GDP | **fetch** | BIS WS_TC Q.CH.H.A.M.770.A (2025-Q4 122.9); Eurostat nasa and SNB FA are staged beside |
 | credit 2 lending vs policy rate | staged | SNB new mortgages (2009-05+) / offered variable (1990+), two lines |
-| credit 3 NPL | **fetch** | WB FB.AST.NPER.ZS = IMF FSI bank NPL ratio (2024 0.83%, all bank loans, not households) |
+| credit 3 NPL | staged | Common yardstick: WB FB.AST.NPER.ZS = IMF FSI bank NPL ratio via `fetch_wb_npl.py` (`common/wb_npl.csv`; 2025 0.77%, all bank loans, not households) |
 | credit 4 lens | staged | SILC arrears (survey of people), bank vs all-lender stock |
-| people 1 Gini | staged | Eurostat SILC + BFS HABE (×100) + WB |
+| people 1 Gini | staged | Common yardstick: World Bank PIP Gini (`poverty_pip.csv`, 2023 33.5); Eurostat SILC and BFS HABE kept, not drawn (2026-12-07) |
 | people 2 poverty | staged | Common line: World Bank PIP US$15 and US$8.30 a day, 2021 PPP (`fetch/fetch_pip.py`, 2023 1.3%); BFS absolute + Eurostat AROP moved to the lens (2026-12-07) |
 | people 3 minimum wage | **unavailable** | Switzerland has **no statutory national minimum wage** (rejected in the 2014 vote). Some cantons have one (Neuchâtel, Jura, Ticino, Geneva, Basel-Stadt), so `ctx.pending` says exactly that, as Italy's does |
 | people 4 lens | staged | poverty on the national definitions: BFS absolute (SKOS) + Eurostat AROP 60%, never joined |
@@ -271,8 +271,8 @@ The labels used below:
 | demography 3 crude birth / death rates | computable | BFS balance ÷ mean population |
 | demography 4 natural increase / net migration | computable | BFS balance (net incl. type changes, say so) |
 | security 1 homicide rate | staged + fetch | PKS completed per 100k (staged); WB VC.IHR.PSRC.P5 UNODC to fetch (2023 0.60) |
-| security 2 suicide rate | computable | BFS Suizid ÷ population; 2008/09 assisted-suicide seam |
-| security 3 road deaths | computable | BFS "Strassenverkehrsunfälle" ÷ population (2024: 221 deaths) |
+| security 2 suicide rate | staged | Common yardstick: WHO GHO MH_12 age-standardised (`common/who_gho.csv`, 2023 11.6); 2008/09 assisted-suicide seam marked (2026-12-07) |
+| security 3 road deaths | staged | Common yardstick: WHO GHO RS_198 (`common/who_gho.csv`, 2023 2.7); BFS "Strassenverkehrsunfälle" (2024: 221 deaths) kept, not drawn (2026-12-07) |
 | security 4 lens | staged | firearm deaths (mostly suicides), attempts vs completed, assisted suicide |
 | mortality 1 crude death rate | computable | BFS balance |
 | mortality 2 excess deaths | computable | BFS balance deaths vs 2015–19 mean |

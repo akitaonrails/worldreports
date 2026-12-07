@@ -270,12 +270,86 @@ def test_covid_rate_is_deaths_over_indec_population():
     assert tops[2021] == pytest.approx(184.9, abs=0.1)
 
 
-def test_suicide_rate_is_registered_deaths_over_population():
-    panel = plate(SLUG, "plate_violence").panel("Suicide rate")
-    s = column("social/causes.csv", "suicide")
-    pop = population()
-    assert panel.points("DEIS")[2019] == pytest.approx(s[2019] / pop[2019]
-                                                       * 1e5)
+def common(name: str, needle: str, key: str) -> dict[int, float]:
+    """{year: value} of every segment of a slot's common-yardstick line."""
+    panel = plate(SLUG, name).panel(needle)
+    out = {}
+    for ln in panel.data_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update({int(x): float(y) for x, y in zip(ln.get_xdata(),
+                                                         ln.get_ydata())})
+    assert out, f"{needle}: no {key}.common line"
+    return out
+
+
+def _commented(rel: str, col: str) -> dict[int, float]:
+    with (COUNTRY.data_dir / rel).open(encoding="utf-8") as fh:
+        rows = csv.DictReader(ln for ln in fh if not ln.startswith("#"))
+        return {int(r["year"]): float(r[col]) for r in rows
+                if (r.get(col) or "").strip()}
+
+
+@pytest.mark.parametrize("name, needle, key, rel, col", [
+    ("plate_output", "GDP per person", "economy.gdp_per_person",
+     "common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
+    ("plate_living", "Gini", "people.gini", "social/poverty_pip.csv", "gini"),
+    ("plate_credit", "Non-performing", "credit.npl", "common/wb_npl.csv",
+     "npl_pct_of_loans"),
+    ("plate_violence", "Suicide", "security.suicide", "common/who_gho.csv",
+     "suicide_age_std_per_100k"),
+    ("plate_violence", "Road traffic", "security.road_deaths",
+     "common/who_gho.csv", "road_deaths_per_100k"),
+])
+def test_the_common_yardsticks_draw_the_curated_values(name, needle, key,
+                                                       rel, col):
+    drawn = common(name, needle, key)
+    want = {y: v for y, v in _commented(rel, col).items() if y <= 2026}
+    assert drawn == pytest.approx(want)
+
+
+def test_the_common_yardsticks_latest_readings():
+    assert common("plate_output", "GDP per person",
+                  "economy.gdp_per_person")[2025] == 31497
+    assert common("plate_living", "Gini", "people.gini")[2024] == 42.4
+    assert common("plate_credit", "Non-performing", "credit.npl")[2025] \
+        == pytest.approx(5.29)
+    assert common("plate_violence", "Suicide", "security.suicide")[2023] \
+        == pytest.approx(11.2)
+    assert common("plate_violence", "Road traffic",
+                  "security.road_deaths")[2023] == pytest.approx(10.3)
+
+
+def test_the_year_pay_is_twelve_months_plus_the_aguinaldo():
+    """Ley 23.041: the SAC is half the highest monthly pay of each
+    semester. A year's pay, not the December level."""
+    fetcher = sibling(str(COUNTRY.dir / "fetch" / "fetch_datos_gob.py"),
+                      "fetch_datos_gob")
+    months = {f"2023-{m:02d}-01": v for m, v in enumerate(
+        [65427, 67743, 69500, 80342, 84512, 87987, 105500, 112500, 118000,
+         132000, 146000, 156000], start=1)}
+    pay = fetcher.year_pay_with_sac(months)[2023]
+    assert pay == pytest.approx(1225511 + 87987 / 2 + 156000 / 2)
+    # an incomplete year has no year's pay
+    del months["2023-12-01"]
+    assert 2023 not in fetcher.year_pay_with_sac(months)
+    wage = column("macro/minimum_wage.csv", "ars_year_pay")
+    assert wage[2023] == pytest.approx(pay, abs=1)
+    assert column("macro/minimum_wage.csv", "ars_december")[2023] == 156000
+
+
+def test_the_minimum_wage_is_the_years_pay_at_ppp():
+    """people.minimum_wage = SMVM year's pay (13 payments in effect) ÷ 12
+    ÷ the IMF's pesos per international dollar, never the December
+    level."""
+    drawn = common("plate_living", "Minimum wage", "people.minimum_wage")
+    pay = column("macro/minimum_wage.csv", "ars_year_pay")
+    ppp = _commented("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    for y, v in drawn.items():
+        assert v == pytest.approx(pay[y] / 12 / ppp[y])
+    assert drawn[2023] == pytest.approx(798.1, abs=0.1)
+    assert drawn[2025] == pytest.approx(596.7, abs=0.1)
+    assert max(drawn, key=drawn.get) == 2013
+    assert sorted(drawn) == list(range(2006, 2026))
 
 
 def test_the_homicide_rate_is_the_published_one():

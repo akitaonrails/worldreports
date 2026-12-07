@@ -90,21 +90,25 @@ def build(ctx):
          T(es=f"Cuatro paneles para 2006–2025. El PIB real cayó 6,1% en 2020 "
               f"y rebotó 11,3% en 2021; la inflación llegó a 11,6% en 2022, "
               f"la más alta de la ventana, y el desempleo modelado marcó "
-              f"11,3% en 2009. El PIB por persona pasó de US$ 9.319 a "
-              f"US$ 17.995 en dólares corrientes: un nivel nominal, no un "
-              f"ingreso disponible.",
+              f"11,3% en 2009. El PIB por persona a paridad de poder "
+              f"adquisitivo, la serie del FMI que el atlas usa en todos los "
+              f"países, pasó de 16.237 a 35.791 dólares internacionales: lo "
+              f"que la producción compra en casa, no al tipo de cambio.",
            en=f"Four panels for 2006–2025. Real GDP fell 6.1% in 2020 and "
               f"rebounded 11.3% in 2021; inflation reached 11.6% in 2022, "
               f"the highest of the window, and modelled unemployment peaked "
-              f"at 11.3% in 2009. GDP per person went from US$9,319 to "
-              f"US$17,995 in current dollars — a nominal level, not "
-              f"disposable income.",
+              f"at 11.3% in 2009. GDP per person at purchasing-power parity, "
+              f"the IMF series the atlas uses for every country, went from "
+              f"16,237 to 35,791 international dollars — what output buys at "
+              f"home, not at the exchange rate.",
            pt=f"Quatro painéis para 2006–2025. O PIB real caiu 6,1% em 2020 e "
               f"rebateu 11,3% em 2021; a inflação chegou a 11,6% em 2022, a "
               f"mais alta da janela, e o desemprego modelado marcou 11,3% em "
-              f"2009. O PIB por pessoa passou de US$ 9.319 a US$ 17.995 em "
-              f"dólares correntes: um nível nominal, não renda disponível."),
-         [E, "world/world.csv"]),
+              f"2009. O PIB por pessoa em paridade de poder de compra, a série "
+              f"do FMI que o atlas usa em todos os países, passou de 16.237 "
+              f"para 35.791 dólares internacionais: o que a produção compra "
+              f"em casa, não à taxa de câmbio."),
+         [E, "common/imf_ppp.csv"]),
 
         ("02-fiscal", "fiscal", MONEY, "fiscal/fiscal.csv", "debt_pct_gdp",
          T(es="Finanzas públicas", en="Public Finances",
@@ -213,61 +217,79 @@ def build(ctx):
          "hh_debt_pct_gdp_q4",
          T(es="Crédito", en="Credit", pt="Crédito"),
          T(es="Deuda de los hogares con todas las fuentes, saldo de fin de "
-              "año, en la serie de crédito total del BIS.",
+              "año, en la serie de crédito total del BIS, y la cartera "
+              "vencida según la definición del FMI.",
            en="Household debt from all sources, the year-end stock, on the "
-              "BIS total-credit series.",
+              "BIS total-credit series, and non-performing loans on the "
+              "IMF's definition.",
            pt="Dívida das famílias com todas as fontes, estoque de fim de "
-              "ano, na série de crédito total do BIS."),
+              "ano, na série de crédito total do BIS, e a inadimplência pela "
+              "definição do FMI."),
          T(es=f"La deuda de los hogares subió de 26,4% del PIB a fines de "
               f"2006 a un máximo de 48,3% en 2020 y bajó a 43,8% en 2025. La "
-              f"tasa de interés de los créditos y la morosidad quedan "
-              f"pendientes: las estadísticas de la CMF son HTML o están tras "
+              f"cartera vencida, en los Indicadores de Solidez Financiera del "
+              f"FMI, fue 0,75% de los créditos en 2006, 2,88% en 2009 y "
+              f"2,40% en 2025. La tasa de interés de los créditos queda "
+              f"pendiente: las estadísticas de la CMF son HTML o están tras "
               f"un 403.",
            en=f"Household debt rose from 26.4% of GDP at the end of 2006 to a "
-              f"peak of 48.3% in 2020 and fell to 43.8% in 2025. The lending "
-              f"rate and the arrears ratio stay pending: the CMF's "
+              f"peak of 48.3% in 2020 and fell to 43.8% in 2025. "
+              f"Non-performing loans, on the IMF's Financial Soundness "
+              f"Indicators, were 0.75% of loans in 2006, 2.88% in 2009 and "
+              f"2.40% in 2025. The lending rate stays pending: the CMF's "
               f"statistics are HTML or behind a 403.",
            pt=f"A dívida das famílias subiu de 26,4% do PIB no fim de 2006 "
               f"para um pico de 48,3% em 2020 e caiu para 43,8% em 2025. A "
-              f"taxa de juros dos créditos e a inadimplência seguem "
-              f"pendentes: as estatísticas da CMF são HTML ou estão atrás de "
-              f"um 403."),
-         ["credit/household_credit.csv"]),
+              f"inadimplência, nos Indicadores de Solidez Financeira do FMI, "
+              f"foi 0,75% dos empréstimos em 2006, 2,88% em 2009 e 2,40% em "
+              f"2025. A taxa de juros dos créditos segue pendente: as "
+              f"estatísticas da CMF são HTML ou estão atrás de um 403."),
+         ["credit/household_credit.csv", "common/wb_npl.csv"]),
 
-        ("07-people", "people", PEOPLE, "people/gini.csv", "gini",
+        ("07-people", "people", PEOPLE, "people/poverty_pip.csv", "gini",
          T(es="Personas", en="People", pt="Pessoas"),
          T(es="La encuesta CASEN, que no es anual: el Gini de ingresos, la "
               "pobreza con la línea común del atlas y, en la lente, con la "
-              "línea nacional de Chile.",
+              "línea nacional de Chile; y el ingreso mínimo legal a paridad "
+              "de poder adquisitivo.",
            en="The CASEN survey, which is not annual: the income Gini, "
               "poverty at the atlas's common line and, in the lens, on "
-              "Chile's own national line.",
+              "Chile's own national line; and the statutory minimum wage at "
+              "purchasing-power parity.",
            pt="A pesquisa CASEN, que não é anual: o Gini de renda, a pobreza "
               "pela linha comum do atlas e, na lente, pela linha nacional do "
-              "Chile."),
+              "Chile; e o salário mínimo legal em paridade de poder de "
+              "compra."),
          T(es=f"El Gini bajó de 47,7 en 2006 a 43,0 en 2024, con un repunte a "
               f"47,0 en 2020. Con la línea común del atlas, US$ 15 diarios por "
               f"persona en PPA de 2021, la pobreza bajó de 63,1% en 2006 a "
               f"22,3% en 2024, y bajo US$ 8,30 de 32,0% a 4,5%. La lente "
               f"muestra la línea nacional, que cayó de 28,7% a 6,5% (2022): "
-              f"es otra pregunta. El salario mínimo queda pendiente y la ruta "
-              f"siguiente es la ley en bcn.cl.",
+              f"es otra pregunta. El ingreso mínimo de 18 a 65 años, el pago "
+              f"legal del año dividido en doce meses (Chile no tiene "
+              f"aguinaldo obligatorio) y convertido a PPA del FMI, subió de "
+              f"427 dólares internacionales al mes en 2006 a 1.103 en 2025.",
            en=f"The Gini fell from 47.7 in 2006 to 43.0 in 2024, with a rise "
               f"to 47.0 in 2020. At the atlas's common line of US$15 a day "
               f"per person in 2021 PPP, poverty fell from 63.1% in 2006 to "
               f"22.3% in 2024, and below US$8.30 from 32.0% to 4.5%. The lens "
               f"shows the national line, which fell from 28.7% to 6.5% "
-              f"(2022) — a different question. The minimum wage stays "
-              f"pending, and the next route is the statutes on bcn.cl.",
+              f"(2022) — a different question. The minimum wage for workers "
+              f"aged 18 to 65, the year's statutory pay over twelve months "
+              f"(Chile has no statutory 13th salary) at the IMF's PPP rate, "
+              f"rose from 427 international dollars a month in 2006 to 1,103 "
+              f"in 2025.",
            pt=f"O Gini caiu de 47,7 em 2006 para 43,0 em 2024, com repique a "
               f"47,0 em 2020. Pela linha comum do atlas, US$ 15 por dia por "
               f"pessoa em PPC de 2021, a pobreza caiu de 63,1% em 2006 para "
               f"22,3% em 2024, e abaixo de US$ 8,30 de 32,0% para 4,5%. A "
               f"lente mostra a linha nacional, que caiu de 28,7% para 6,5% "
-              f"(2022): é outra pergunta. O salário mínimo segue pendente, e "
-              f"a próxima rota é a lei em bcn.cl."),
-         ["people/gini.csv", "people/poverty_pip.csv",
-          "people/poverty.csv"]),
+              f"(2022): é outra pergunta. O salário mínimo de 18 a 65 anos, o "
+              f"pagamento legal do ano dividido por doze meses (o Chile não "
+              f"tem décimo terceiro obrigatório) na PPC do FMI, subiu de 427 "
+              f"dólares internacionais por mês em 2006 para 1.103 em 2025."),
+         ["people/poverty_pip.csv", "people/poverty.csv",
+          "people/minimum_wage.csv", "common/imf_ppp.csv"]),
 
         ("08-world", "world", WORLD, "world/world.csv", "gdp_usd_bn",
          T(es="Chile en el mundo", en="Chile in the World",
@@ -327,44 +349,51 @@ def build(ctx):
         ("10-security", "security", PEOPLE, "security/security.csv",
          "homicide_per_100k",
          T(es="Seguridad", en="Security", pt="Segurança"),
-         T(es="Homicidios, suicidios y muertes en el tránsito: las series de "
-              "UNODC y la OMS que lleva el Banco Mundial, todas por 100 mil "
-              "habitantes.",
-           en="Homicide, suicide and road deaths: the UNODC and WHO series "
-              "the World Bank carries, all per 100,000 people.",
-           pt="Homicídios, suicídios e mortes no trânsito: as séries da UNODC "
-              "e da OMS que o Banco Mundial leva, todas por 100 mil "
-              "habitantes."),
+         T(es="Homicidios en la serie de UNODC que lleva el Banco Mundial; "
+              "suicidios y muertes en el tránsito en las estimaciones de la "
+              "OMS; todo por 100 mil habitantes.",
+           en="Homicide on the UNODC series the World Bank carries; suicide "
+              "and road deaths on the WHO's estimates; all per 100,000 "
+              "people.",
+           pt="Homicídios na série da UNODC que o Banco Mundial leva; "
+              "suicídios e mortes no trânsito nas estimativas da OMS; tudo "
+              "por 100 mil habitantes."),
          T(es="La tasa de homicidios tocó 2,3 en 2015 y subió a 4,8 en 2019 y "
               "6,8 en 2022, antes de 6,4 en 2023, donde termina UNODC. El "
-              "suicidio bajó de 12,8 (2009) a 7,7 (2021) y las muertes en el "
-              "tránsito de 18,7 (2006) a 14,9 (2019). El conteo de "
+              "suicidio estandarizado por edad de la OMS bajó de 12,6 (2009) "
+              "a 7,5 (2021) y fue 9,1 en 2023; las muertes en el tránsito "
+              "estimadas, de 18,6 (2006) a 9,0 (2020) y 10,5 (2023). El "
+              "conteo de "
               "Carabineros y la Fiscalía es otra base y está pendiente.",
            en="The homicide rate bottomed at 2.3 in 2015 and rose to 4.8 in "
               "2019 and 6.8 in 2022, before 6.4 in 2023 where UNODC stops. "
-              "Suicide fell from 12.8 (2009) to 7.7 (2021) and road deaths "
-              "from 18.7 (2006) to 14.9 (2019). The Carabineros and Fiscalía "
+              "The WHO's age-standardised suicide rate fell from 12.6 (2009) "
+              "to 7.5 (2021) and was 9.1 in 2023; its road-death estimate "
+              "went from 18.6 (2006) to 9.0 (2020) and 10.5 (2023). The "
+              "Carabineros and Fiscalía "
               "count is another basis and is pending.",
            pt="A taxa de homicídios tocou 2,3 em 2015 e subiu para 4,8 em "
               "2019 e 6,8 em 2022, antes de 6,4 em 2023, onde a UNODC "
-              "termina. O suicídio caiu de 12,8 (2009) para 7,7 (2021) e as "
-              "mortes no trânsito de 18,7 (2006) para 14,9 (2019). A "
-              "contagem dos Carabineros e da Fiscalía é outra base e está "
-              "pendente."),
-         [G]),
+              "termina. O suicídio padronizado por idade da OMS caiu de 12,6 "
+              "(2009) para 7,5 (2021) e foi 9,1 em 2023; as mortes no "
+              "trânsito estimadas, de 18,6 (2006) para 9,0 (2020) e 10,5 "
+              "(2023). A contagem dos Carabineros e da Fiscalía é outra base "
+              "e está pendente."),
+         [G, "common/who_gho.csv"]),
 
         ("11-mortality", "mortality", PEOPLE, "mortality/mortality.csv",
          "crude_death_rate_national",
          T(es="Mortalidad", en="Mortality", pt="Mortalidade"),
-         T(es="La única serie oficial de esta capa: las muertes registradas "
-              "por el DEIS/MINSAL, con la tasa del Banco Mundial sobre la "
-              "población de la ONU al lado y nunca unida a ella.",
-           en="The one official series in this layer: deaths registered by "
-              "DEIS/MINSAL, with the World Bank's rate on the UN population "
-              "beside it and never joined to it.",
-           pt="A única série oficial desta camada: as mortes registadas pelo "
-              "DEIS/MINSAL, com a taxa do Banco Mundial sobre a população da "
-              "ONU ao lado e nunca unida a ela."),
+         T(es="La única serie estadística oficial de esta capa: las muertes "
+              "registradas por el DEIS/MINSAL, con la tasa del Banco "
+              "Mundial sobre la población de la ONU al lado y nunca unida a "
+              "ella.",
+           en="The one official statistical series in this layer: deaths "
+              "registered by DEIS/MINSAL, with the World Bank's rate on the "
+              "UN population beside it and never joined to it.",
+           pt="A única série estatística oficial desta camada: as mortes "
+              "registadas pelo DEIS/MINSAL, com a taxa do Banco Mundial "
+              "sobre a população da ONU ao lado e nunca unida a ela."),
          T(es="La tasa nacional fue 5,72 por mil en 2019 y 6,98 en 2021; las "
               "muertes registradas corrieron 29,9% sobre el promedio "
               "2015–2019 en 2021 y 21,5% en 2025. El cuarto panel cuenta "
@@ -442,7 +471,6 @@ def _stats(ctx, ident, last, partners, fx25):
     G = "security/security.csv"
     MI = "migration/migration.csv"
     P = "people/poverty.csv"
-    GINI = "people/gini.csv"
 
     def s(label, path, column, spec, year=None, kind="flow"):
         return ctx.stat(T(**label), ctx.col(path, column), spec, year=year,
@@ -456,8 +484,10 @@ def _stats(ctx, ident, last, partners, fx25):
               E, "inflation_pct", "pct"),
             s({"es": "Desempleo", "en": "Unemployment",
                "pt": "Desemprego"}, E, "unemployment_pct", "pct"),
-            s({"es": "PIB por persona", "en": "GDP per person",
-               "pt": "PIB por pessoa"}, W, "gdp_per_person_usd", "count",
+            s({"es": "PIB por persona, $ internacionales (PPA)",
+               "en": "GDP per person, international $ (PPP)",
+               "pt": "PIB por pessoa, $ internacionais (PPC)"},
+              "common/imf_ppp.csv", "gdp_per_person_ppp_intl", "count",
               kind="level"),
         ]
     if ident == "02-fiscal":
@@ -524,11 +554,14 @@ def _stats(ctx, ident, last, partners, fx25):
             s({"es": "Máximo, 2020", "en": "Peak, 2020", "pt": "Pico, 2020"},
               "credit/household_credit.csv", "hh_debt_pct_gdp_q4", "pct_gdp",
               year=2020, kind="level"),
+            s({"es": "Cartera vencida", "en": "Non-performing loans",
+               "pt": "Inadimplência"}, "common/wb_npl.csv",
+              "npl_pct_of_loans", "pct", kind="level"),
         ]
     if ident == "07-people":
         return [
-            s({"es": "Gini", "en": "Gini", "pt": "Gini"}, GINI, "gini",
-              "dec2", kind="level"),
+            s({"es": "Gini", "en": "Gini", "pt": "Gini"},
+              "people/poverty_pip.csv", "gini", "dec2", kind="level"),
             s({"es": "Pobreza bajo US$ 15 al día",
                "en": "Poverty below US$15 a day",
                "pt": "Pobreza abaixo de US$ 15 por dia"},
@@ -553,8 +586,9 @@ def _stats(ctx, ident, last, partners, fx25):
         ]
     if ident == "09-demography":
         return [
-            s({"es": "Población", "en": "Population", "pt": "População"},
-              D, "population", "pop_mn", kind="level"),
+            ctx.stat(T(es="Población", en="Population", pt="População"),
+                     _scaled(ctx, D, "population", 1e6), "pop_mn",
+                     kind="level"),
             s({"es": "Fecundidad", "en": "Fertility", "pt": "Fecundidade"},
               D, "fertility", "dec2"),
             s({"es": "Nacimientos por mil", "en": "Births per 1,000",
@@ -568,11 +602,14 @@ def _stats(ctx, ident, last, partners, fx25):
         return [
             s({"es": "Homicidios", "en": "Homicide", "pt": "Homicídios"},
               G, "homicide_per_100k", "per100k2", kind="level"),
-            s({"es": "Suicidios", "en": "Suicide", "pt": "Suicídios"},
-              G, "suicide_per_100k", "per100k2", kind="level"),
-            s({"es": "Muertes en el tránsito", "en": "Road deaths",
-               "pt": "Mortes no trânsito"}, G, "road_deaths_per_100k",
-              "per100k2", kind="level"),
+            s({"es": "Suicidios (OMS, estandarizado)",
+               "en": "Suicide (WHO, age-standardised)",
+               "pt": "Suicídios (OMS, padronizado)"}, "common/who_gho.csv",
+              "suicide_age_std_per_100k", "per100k2", kind="level"),
+            s({"es": "Muertes en el tránsito (OMS)",
+               "en": "Road deaths (WHO)", "pt": "Mortes no trânsito (OMS)"},
+              "common/who_gho.csv", "road_deaths_per_100k", "per100k2",
+              kind="level"),
         ]
     if ident == "11-mortality":
         return [

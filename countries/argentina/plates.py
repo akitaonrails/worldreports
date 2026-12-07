@@ -173,18 +173,16 @@ def plate_output(ctx, ig) -> None:
          f"Fell in {sum(v < 0 for v in growth.values())} "
          f"of {len(growth)} years.", ha="right")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person")
-    wb = col(ctx, "macro/world.csv", "gdp_per_person_usd")
-    nat = col(ctx, "macro/gdp.csv", "gdp_per_capita_usd")
-    line(ctx, ax, nat, p.FAINT, label="INDEC, current US$", lw=1.6, ms=2.6)
-    line(ctx, ax, wb, p.NAVY, label="World Bank, current US$")
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The dollar figures at
+    # the official rate stay in macro/gdp.csv and world.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         col(ctx, "common/imf_ppp.csv",
+                             "gdp_per_person_ppp_intl"), p.NAVY, p,
+                         loc="lower right")
     finish(ig, ax, ctx, intervened=True)
-    legend(ctx, ax, loc="lower right")
-    gap = {y: (nat[y] / wb[y] - 1) * 100 for y in nat if y in wb}
-    gy, gv = peak(gap)
-    note(ctx, ax, 0.02, 0.97,
-         f"Both at the official rate, which under the cepos most\n"
-         f"people could not buy at. INDEC's is {gv:.0f}% higher in {gy}.")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (Dec/Dec)")
     ipc = col(ctx, "macro/ipc.csv", "official")
@@ -289,20 +287,12 @@ def plate_living(ctx, ig) -> None:
     s1 = col(ctx, "social/poverty.csv", "s1")
     s2 = col(ctx, "social/poverty.csv", "s2")
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (higher = less "
-                                "equal)")
-    gini = {y: v * 100 for y, v in col(ctx, "social/gini.csv",
-                                       "indec").items()}
-    wb = col(ctx, "social/gini_intl.csv", "wb")
-    line(ctx, ax, wb, p.FAINT, label="World Bank (PIP), from the EPH",
-         lw=1.6, ms=2.6)
-    line(ctx, ax, gini, p.PURPLE, label="INDEC, per-capita family income")
+    # Common yardstick: PIP's Gini on the same EPH rows as the poverty
+    # panel. INDEC's own coefficient stays in social/gini.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.PURPLE,
+                         p)
     finish(ig, ax, ctx, intervened=True)
-    legend(ctx, ax, loc="upper right", extra=key(ctx, True))
-    note(ctx, ax, 0.02, 0.06,
-         f"INDEC's coefficient (0–1) × 100. Urban EPH only.\n"
-         f"{gini[FIRST]:.1f} in {FIRST}, {gini[ctx.LAST_FULL_YEAR]:.1f} in "
-         f"{ctx.LAST_FULL_YEAR}.", va="bottom")
 
     # The atlas's common line: US$15 a day is this country's own basket in
     # international dollars (core/spine.py), so here it tracks INDEC's rate
@@ -312,16 +302,20 @@ def plate_living(ctx, ig) -> None:
                             p.NAVY, p)
     finish(ig, ax, ctx, intervened=True)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage, at the official rate")
-    wage = col(ctx, "macro/minimum_wage.csv", "usd_official")
-    bars(ctx, ax, wage, p.CELESTE_D)
+    # Common yardstick: the SMVM a full-time worker is paid over a year,
+    # month by month as it was in force, aguinaldo (SAC, Ley 23.041)
+    # included, ÷ 12, at the IMF's PPP rate for that year. Not the
+    # December level: in 2023 that overstated the year's pay by half. The
+    # December level and its dollar value stay in the CSV.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    smvm = {y: v / 12 for y, v in col(ctx, "macro/minimum_wage.csv",
+                                       "ars_year_pay").items()}
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(smvm, col(ctx, "common/imf_ppp.csv",
+                                                "ppp_lcu_per_intl")),
+                         p.CELESTE_D, p)
     finish(ig, ax, ctx)
-    py, pv = peak(wage)
-    last = ctx.LAST_FULL_YEAR
-    note(ctx, ax, 0.02, 0.97,
-         f"Monthly SMVM at the year's average official rate,\n"
-         f"in US$: {pv:,.0f} in {py}, {wage[last]:,.0f} in {last}. In pesos it\n"
-         f"rises every year; prices rose faster.")
 
     ax = ig.slot("people.lens", "Lens: poverty each half year, %")
     halves = {}
@@ -523,19 +517,13 @@ def plate_credit(ctx, ig) -> None:
          "Nominal, % a year. No policy rate before 2016;\n"
          "the BCRA dropped it in July 2025.")
 
-    ax = ig.slot("credit.npl", "Non-performing loans")
-    npl = col(ctx, "macro/credit_quality.csv", "npl_private_pct")
-    bars(ctx, ax, npl, p.RED)
+    # Common yardstick: the IMF FSI ratio. The BCRA's private-sector
+    # series stays in macro/credit_quality.csv.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         col(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.RED, p)
     finish(ig, ax, ctx)
-    ax.legend(handles=[Patch(color=p.RED,
-                             label="private-sector loans, BCRA, December")],
-              loc="upper left", frameon=False, fontsize=8.4,
-              labelcolor=p.muted)
-    py, pv = peak(npl)
-    prev = npl[py - 1]
-    note(ctx, ax, 0.98, 0.97,
-         f"{prev:.2f}% in {py - 1}, {pv:.2f}% in {py}: the lending\n"
-         f"boom and its bad loans, a year apart.", ha="right")
 
     ax = ig.slot("credit.lens", "Lens: real interest rates, % per year")
     dep = col(ctx, "macro/rates.csv", "deposit_30d_real")
@@ -690,9 +678,7 @@ def plate_people(ctx, ig) -> None:
 # ========================================================== 09 security
 def plate_violence(ctx, ig) -> None:
     p = ctx.p
-    pop = population(ctx)
     intl = "social/security_intl.csv"
-    causes = "social/causes.csv"
 
     ax = ig.slot("security.homicide", "Homicide rate")
     snic = col(ctx, "social/homicides.csv", "rate")
@@ -708,31 +694,22 @@ def plate_violence(ctx, ig) -> None:
          f"{hv:.2f} in {hy}, {snic[last]:.2f} in {last}:\n"
          f"{count[hy]:,.0f} victims, then {count[last]:,.0f}.", ha="right")
 
-    ax = ig.slot("security.suicide", "Suicide rate")
-    sui = dict(zip(*ctx.per_100k(col(ctx, causes, "suicide"), pop)))
-    who = col(ctx, intl, "suicide_per_100k")
-    line(ctx, ax, who, p.FAINT, label="WHO, age-standardised estimate",
-         lw=1.6, ms=2.6)
-    line(ctx, ax, sui, p.PURPLE, label="DEIS deaths X60–X84, crude")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The DEIS register counts stay in the causes
+    # table; the register codes many crash deaths as undetermined.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     finish(ig, ax, ctx)
-    legend(ctx, ax, loc="upper right")
-    last = max(sui)
-    note(ctx, ax, 0.02, 0.97,
-         f"Registered deaths over INDEC's population:\n"
-         f"{sui[last]:.1f} per 100,000 in {last}.")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths")
-    road = dict(zip(*ctx.per_100k(col(ctx, causes, "transport"), pop)))
-    who = col(ctx, intl, "road_deaths_per_100k")
-    line(ctx, ax, who, p.FAINT, label="WHO estimate, road traffic", lw=1.6,
-         ms=2.6)
-    line(ctx, ax, road, p.SUN, label="DEIS deaths V01–V89, all land transport")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         col(ctx, who, "road_deaths_per_100k"), p.SUN, p)
     finish(ig, ax, ctx)
-    legend(ctx, ax, loc="upper right")
-    note(ctx, ax, 0.02, 0.04,
-         "The register codes many crash deaths as undetermined;\n"
-         "WHO models them back in. The two do not measure alike.",
-         va="bottom")
 
     ax = ig.slot("security.lens", "Lens: direct femicide victims, per "
                                   "100,000 women")
@@ -1010,12 +987,14 @@ PLATES = [
          subtitle="Growth, income per head, inflation and unemployment, "
                   "2006–2026",
          source="Sources: INDEC, national accounts (base 2004), IPC and EPH; "
-                "DPEyC San Luis; World Bank WDI",
+                "DPEyC San Luis; IMF World Economic Outlook (PPP); "
+                "World Bank WDI (ILO)",
          alt="Four panels on the Argentine economy, 2006 to 2026. Real GDP "
              "growth swings between -9.9% in 2020 and +10.4% in 2021, and "
-             "output fell in nine of the twenty years. GDP per person in "
-             "current dollars, on a log scale, peaks at US$14,898 in 2025 "
-             "after a trough of US$8,536 in 2020. Consumer price inflation "
+             "output fell in nine of the twenty years. GDP per person at "
+             "purchasing-power parity, from the IMF, on a log scale, rises "
+             "from 17,550 international dollars in 2006 to 31,497 in 2025, "
+             "with a dip to 22,302 in 2020. Consumer price inflation "
              "runs at 18% to 39% a year on the San Luis provincial index "
              "while the national index was intervened, then 25% to 211% on "
              "INDEC's restored index, peaking in 2023, before 31.5% in "
@@ -1040,14 +1019,18 @@ PLATES = [
          title="Work, wages and who is poor",
          subtitle="Inequality, poverty and the minimum wage",
          source="Sources: INDEC, Encuesta Permanente de Hogares; Ministerio "
-                "de Trabajo (SMVM); World Bank PIP",
+                "de Trabajo (SMVM); World Bank PIP; IMF World Economic "
+                "Outlook (PPP)",
          alt="Four panels on Argentine living standards, all from the urban "
-             "household survey. The Gini coefficient, times 100, falls from "
-             "48.1 in 2006 to 41.5 in 2015 and is 42.9 in 2025. Poverty on "
-             "the national basket averages 45.5% in 2024 against 15.2% "
-             "below the World Bank's US$8.30 a day line; the official series "
-             "was withdrawn for 2007 to 2015. The minimum wage at the "
-             "official rate peaks at US$603 in 2015 and is US$269 in 2025. "
+             "household survey. The World Bank's Gini index falls from "
+             "46.4 in 2006 to 41.1 in 2013 and is 42.4 in 2024. At the "
+             "atlas's common line of US$15 a day per person (Argentina's own "
+             "basket in international dollars), 38.1% of city dwellers are "
+             "poor in 2024, and 15.2% fall below the World Bank's US$8.30 "
+             "line. The minimum wage, a "
+             "year's pay with the aguinaldo divided by twelve, at "
+             "purchasing-power parity, peaks at 957 international dollars a "
+             "month in 2013 and falls to 597 in 2025. "
              "Half by half, poverty reaches 52.9% in the first half of 2024, "
              "after the December 2023 devaluation, and 38.1% in the second."),
     dict(id="04", slug="state", topic="fiscal", builder=plate_state,
@@ -1082,14 +1065,15 @@ PLATES = [
          title="A banking system that barely lends",
          subtitle="Household debt, what money costs and what goes bad",
          source="Sources: BIS total credit statistics; BCRA, "
-                "api.bcra.gob.ar and Principales Indicadores del Sistema "
-                "Financiero",
+                "api.bcra.gob.ar; IMF Financial Soundness Indicators via the "
+                "World Bank",
          alt="Four panels on Argentine credit. Household debt, all lenders, "
              "never exceeds 6.9% of GDP; mortgage lending falls from 1.56% "
              "of GDP in 2007 to 0.28% in 2024. The nominal personal-loan "
              "rate runs between 29% and 102% a year against a policy rate "
-             "that exists only from 2016 to mid-2025. Non-performing private "
-             "loans jump from 1.54% in 2024 to 5.54% in 2025. Real deposit "
+             "that exists only from 2016 to mid-2025. Non-performing loans, "
+             "on the IMF's common definition, jump from 1.56% in 2024 to "
+             "5.29% in 2025. Real deposit "
              "rates are negative every year from 2017 to 2024, reaching "
              "-37.1% in 2023, and real borrowing costs pass 30% in 2025."),
     dict(id="07", slug="markets", topic="markets", builder=plate_markets,
@@ -1126,16 +1110,15 @@ PLATES = [
     dict(id="09", slug="violence", topic="security", builder=plate_violence,
          title="Homicide, suicide, the roads and femicide",
          subtitle="Lethal violence and accidents, per 100,000 people",
-         source="Sources: Ministerio de Seguridad, SNIC; Ministerio de "
-                "Salud, DEIS; UNODC and WHO via the World Bank; CSJN, "
-                "Registro Nacional de Femicidios",
+         source="Sources: Ministerio de Seguridad, SNIC; UNODC via the "
+                "World Bank; WHO Global Health Observatory; CSJN, Registro "
+                "Nacional de Femicidios",
          alt="Four panels on lethal violence in Argentina, per 100,000 "
              "people. The homicide rate peaks at 7.62 in 2014 and falls to "
-             "3.61 in 2025, on a log scale beside UNODC's series. Registered "
-             "suicides run at 6.3 to 8.0 per 100,000, below WHO's "
-             "age-standardised estimate. Registered land-transport deaths "
-             "fall from 13.1 in 2013 to 5.2 in 2020, well under WHO's road "
-             "estimate of 13 to 15. The direct femicide rate per 100,000 "
+             "3.61 in 2025, on a log scale beside UNODC's series. WHO's "
+             "age-standardised suicide rate runs at 9.5 to 11.2 per 100,000, "
+             "highest in 2023. WHO's estimated road-death rate falls from "
+             "14.8 in 2008 to 8.0 in 2020 and is 10.3 in 2023. The direct femicide rate per 100,000 "
              "women is near 1.0 to 1.14 until 2023 and falls to 0.85 in "
              "2025, with a method change marked at 2017."),
     dict(id="10", slug="spending", topic="spending", builder=plate_spending,

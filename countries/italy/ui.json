@@ -1,7 +1,7 @@
 {
   "it": {
     "line": "{n} tavole di dati documentati, {window}",
-    "dek": "Le tavole usano soprattutto dati di ISTAT, Eurostat, Banca d'Italia e BCE. I confronti internazionali provengono anche da Banca Mondiale, PNUD, FMI e Transparency International; Yahoo Finance fornisce l'indice di mercato, chiaramente identificato. Ogni tavola viene rigenerata dai CSV versionati, così grafici e dati non possono divergere.",
+    "dek": "Le tavole usano soprattutto dati di ISTAT, Eurostat, Banca d'Italia e BCE. I confronti internazionali provengono anche da Banca Mondiale, PNUD, FMI, OMS e Transparency International; Yahoo Finance fornisce l'indice di mercato, chiaramente identificato. Ogni tavola viene rigenerata dai CSV versionati, così grafici e dati non possono divergere.",
     "notes": [
       "Il 2026 è un anno parziale. Totali e medie annuali si fermano al 2025; i valori davvero correnti sono indicati come <em>ultimo dato</em>.",
       "La popolazione e i tassi usano la serie Eurostat al 1º gennaio, che coincide con la ricostruzione ISTAT dal 2019. I tassi per 1.000 e per 100.000 mantengono sempre lo stesso territorio e la stessa popolazione del conteggio.",
@@ -13,21 +13,20 @@
     "colophon": [
       {"term": "Conti nazionali, lavoro, popolazione e demografia", "detail": "ISTAT ed Eurostat — una sola edizione coerente per ciascuna serie"},
       {"term": "Finanza pubblica e spesa per funzione", "detail": "Eurostat — notifica EDP e conti COFOG"},
-      {"term": "Tassi, credito e sofferenze", "detail": "Banca d'Italia, BCE e IMF Financial Soundness Indicators"},
+      {"term": "Tassi, credito e crediti deteriorati", "detail": "Banca d'Italia, BCE e IMF Financial Soundness Indicators tramite la Banca Mondiale"},
       {"term": "Migrazione, cittadinanza e permessi", "detail": "ISTAT ed Eurostat — flussi, stock ed eventi amministrativi tenuti separati"},
-      {"term": "Confronti internazionali", "detail": "Banca Mondiale · UNDP · IMF · Eurostat"},
+      {"term": "Confronti internazionali", "detail": "Banca Mondiale (PIP) · UNDP · FMI (WEO) · OMS · Eurostat"},
       {"term": "Indice FTSE MIB", "detail": "Yahoo Finance — ridistributore non ufficiale; indice dei prezzi, dividendi esclusi"}
     ],
     "unavailable": [
       {"term": "Salario minimo legale nazionale", "detail": "Non applicabile: l'Italia non ha un salario minimo legale nazionale; i minimi dei CCNL sono misure diverse."},
       {"term": "Omicidi di criminalità organizzata", "detail": "Le colonne ISTAT 73_67 MAFFIAHOM/ATTEMPHOM non sono state recuperabili durante questa edizione; la tavola resta vuota invece di usare un sostituto."},
-      {"term": "Serie annuale delle destinazioni delle esportazioni", "detail": "È stata verificata solo l'istantanea Comtrade del 2023. Lo slot canonico resta in attesa; l'istantanea doganale è conservata nella lente."},
-      {"term": "Morti stradali comparabili", "detail": "La serie disponibile da certificati copre tutti i modi di trasporto. Lo slot stradale resta in attesa dei decessi ISTAT a 30 giorni o di Eurostat tran_sf_roadus."}
+      {"term": "Serie annuale delle destinazioni delle esportazioni", "detail": "È stata verificata solo l'istantanea Comtrade del 2023. Lo slot canonico resta in attesa; l'istantanea doganale è conservata nella lente."}
     ]
   },
   "en": {
     "line": "{n} plates of documented data, {window}",
-    "dek": "The plates draw primarily on ISTAT, Eurostat, the Banca d'Italia and the ECB. International comparisons also come from the World Bank, UNDP, IMF and Transparency International; Yahoo Finance supplies the clearly labelled market index. Every plate is regenerated from committed CSVs, so the charts and the page cannot drift apart.",
+    "dek": "The plates draw primarily on ISTAT, Eurostat, the Banca d'Italia and the ECB. International comparisons also come from the World Bank, UNDP, IMF, WHO and Transparency International; Yahoo Finance supplies the clearly labelled market index. Every plate is regenerated from committed CSVs, so the charts and the page cannot drift apart.",
     "notes": [
       "2026 is a partial year. Annual totals and averages stop at 2025; genuinely current observations are marked <em>latest</em>.",
       "Population and rates use Eurostat's 1 January population, which matches ISTAT's reconstructed series from 2019. Every per-1,000 and per-100,000 rate keeps the count and denominator on the same territory.",
@@ -39,21 +38,20 @@
     "colophon": [
       {"term": "National accounts, labour, population and demography", "detail": "ISTAT and Eurostat — one coherent vintage for each series"},
       {"term": "Public finances and spending by function", "detail": "Eurostat — EDP notification and COFOG accounts"},
-      {"term": "Rates, credit and bad loans", "detail": "Banca d'Italia, ECB and IMF Financial Soundness Indicators"},
+      {"term": "Rates, credit and bad loans", "detail": "Banca d'Italia, ECB and IMF Financial Soundness Indicators via the World Bank"},
       {"term": "Migration, citizenship and permits", "detail": "ISTAT and Eurostat — flows, stocks and administrative events kept separate"},
-      {"term": "International comparisons", "detail": "World Bank · UNDP · IMF · Eurostat"},
+      {"term": "International comparisons", "detail": "World Bank (PIP) · UNDP · IMF (WEO) · WHO · Eurostat"},
       {"term": "FTSE MIB index", "detail": "Yahoo Finance — an unofficial redistributor; price index, dividends excluded"}
     ],
     "unavailable": [
       {"term": "National statutory minimum wage", "detail": "Not applicable: Italy has no national statutory minimum wage; sectoral collective-agreement floors are different measures."},
       {"term": "Organised-crime homicide", "detail": "ISTAT columns 73_67 MAFFIAHOM/ATTEMPHOM could not be retrieved for this edition; the plate remains blank rather than using a substitute."},
-      {"term": "Annual export-destination series", "detail": "Only the reviewed 2023 Comtrade snapshot is staged. The canonical time-series slot remains pending; the customs snapshot is retained in the lens."},
-      {"term": "Comparable road deaths", "detail": "The available death-certificate series covers all transport modes. The road slot remains pending for ISTAT 30-day road deaths or Eurostat tran_sf_roadus."}
+      {"term": "Annual export-destination series", "detail": "Only the reviewed 2023 Comtrade snapshot is staged. The canonical time-series slot remains pending; the customs snapshot is retained in the lens."}
     ]
   },
   "pt": {
     "line": "{n} pranchas de dados documentados, {window}",
-    "dek": "As pranchas usam principalmente dados do ISTAT, Eurostat, Banca d'Italia e BCE. As comparações internacionais também vêm do Banco Mundial, PNUD, FMI e Transparency International; o Yahoo Finance fornece o índice de mercado, claramente identificado. Cada prancha é regenerada a partir dos CSVs versionados, para que os gráficos e a página não possam divergir.",
+    "dek": "As pranchas usam principalmente dados do ISTAT, Eurostat, Banca d'Italia e BCE. As comparações internacionais também vêm do Banco Mundial, PNUD, FMI, OMS e Transparency International; o Yahoo Finance fornece o índice de mercado, claramente identificado. Cada prancha é regenerada a partir dos CSVs versionados, para que os gráficos e a página não possam divergir.",
     "notes": [
       "2026 é um ano parcial. Totais e médias anuais param em 2025; observações realmente correntes são marcadas como <em>mais recentes</em>.",
       "A população e as taxas usam a população do Eurostat em 1º de janeiro, que coincide com a série reconstruída do ISTAT desde 2019. Cada taxa por 1.000 ou por 100.000 mantém contagem e denominador no mesmo território.",
@@ -65,16 +63,15 @@
     "colophon": [
       {"term": "Contas nacionais, trabalho, população e demografia", "detail": "ISTAT e Eurostat — uma edição coerente para cada série"},
       {"term": "Finanças públicas e gasto por função", "detail": "Eurostat — notificação EDP e contas COFOG"},
-      {"term": "Juros, crédito e inadimplência", "detail": "Banca d'Italia, BCE e Indicadores de Solidez Financeira do FMI"},
+      {"term": "Juros, crédito e inadimplência", "detail": "Banca d'Italia, BCE e Indicadores de Solidez Financeira do FMI via Banco Mundial"},
       {"term": "Migração, cidadania e autorizações", "detail": "ISTAT e Eurostat — fluxos, estoques e eventos administrativos mantidos separados"},
-      {"term": "Comparações internacionais", "detail": "Banco Mundial · PNUD · FMI · Eurostat"},
+      {"term": "Comparações internacionais", "detail": "Banco Mundial (PIP) · PNUD · FMI (WEO) · OMS · Eurostat"},
       {"term": "Índice FTSE MIB", "detail": "Yahoo Finance — redistribuidor não oficial; índice de preços, sem dividendos"}
     ],
     "unavailable": [
       {"term": "Salário mínimo legal nacional", "detail": "Não aplicável: a Itália não tem salário mínimo legal nacional; os pisos de acordos coletivos setoriais são medidas diferentes."},
       {"term": "Homicídios ligados ao crime organizado", "detail": "Não foi possível recuperar as colunas 73_67 MAFFIAHOM/ATTEMPHOM do ISTAT nesta edição; a prancha permanece vazia em vez de usar um substituto."},
-      {"term": "Série anual de destinos das exportações", "detail": "Só a fotografia Comtrade de 2023 foi verificada. O slot canônico permanece pendente; a fotografia aduaneira fica na lente."},
-      {"term": "Mortes rodoviárias comparáveis", "detail": "A série disponível por certidões cobre todos os modos de transporte. O slot rodoviário fica pendente até os óbitos do ISTAT em 30 dias ou Eurostat tran_sf_roadus."}
+      {"term": "Série anual de destinos das exportações", "detail": "Só a fotografia Comtrade de 2023 foi verificada. O slot canônico permanece pendente; a fotografia aduaneira fica na lente."}
     ]
   }
 }

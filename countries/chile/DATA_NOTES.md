@@ -34,16 +34,23 @@ every staged source.
 | trade | `trade/partners_2024.csv` | 2024 only | UN Comtrade (Aduanas) |
 | markets | `markets/policy_rate.csv` | 2006-2026 | BIS (BCCh series) |
 | credit | `credit/household_credit.csv` | 2006-2026 | BIS |
-| people | `people/gini.csv` | 9 survey years | World Bank (CASEN) |
+| people | `people/gini.csv` | 9 survey years | World Bank (CASEN); not drawn since 2026-12-07 |
 | people | `people/poverty.csv` | 9 survey years | World Bank (CASEN, PIP) |
-| people | `people/poverty_pip.csv` | 9 survey years | World Bank PIP (CASEN), US$15 and US$8.30 |
+| people | `people/poverty_pip.csv` | 9 survey years | World Bank PIP (CASEN), US$15 and US$8.30, Gini |
+| people | `people/minimum_wage.csv` | 2006-2025 | **Ley Chile (BCN)**, the IMM statutes; year's pay computed |
+| people | `people/minimum_wage_levels.csv` | 2005-2026 changes | **Ley Chile (BCN)**, one row per reajuste |
+| common | `common/imf_ppp.csv` | 2006-2025 | IMF WEO (PPPPC, PPPEX) |
+| common | `common/wb_npl.csv` | 2006-2025 | IMF FSI via World Bank |
+| common | `common/who_gho.csv` | 2006-2023 | WHO GHO (MH_12, RS_198) |
 | demography | `demography/demography.csv` | 2006-2025 | World Bank (UN WPP/INE) |
 | mortality | `mortality/mortality.csv` | **2010-2025** | **MINSAL/DEIS** + WB |
 | security | `security/security.csv` | 2006-2023 | World Bank (UNODC/WHO) |
 | migration | `migration/migration.csv` | 2006-2025 | World Bank (UN) |
 
-Only `mortality/mortality.csv` is `official: true`: MINSAL publishes the
-death counts. Everything else is a harmoniser's republication and is
+`mortality/mortality.csv` is `official: true`: MINSAL publishes the
+death counts. So are the two minimum-wage files, read from the statutes
+the Congress publishes through the BCN (a legal text, not a statistical
+series). Everything else is a harmoniser's republication and is
 flagged accordingly, even where the underlying series is Chilean.
 
 ---
@@ -136,8 +143,10 @@ another denominator would silently disagree with the source.
 - **Government GFCF.** The OECD series stops at 2012 for Chile (the
   series was discontinued). Blank after, not continued from another
   source on another basis.
-- **WHO series.** Suicide ends 2021, road deaths 2019. Carried forward
-  they would draw a flat line that no publisher stands behind.
+- **WHO series.** The World Bank's copies in `security.csv` end 2021
+  (suicide) and 2019 (road deaths); carried forward they would draw a flat
+  line that no publisher stands behind. Since 2026-12-07 the plate reads
+  the WHO's own GHO series instead (`common/who_gho.csv`, to 2023).
 - **UNDP HDI.** One vintage (HDR 2025), recomputed across the whole
   history each report. Never mix vintages: a step between report years is
   methodology.
@@ -172,14 +181,12 @@ differs from them by perimeter (and, in the structural-balance rule, by
 cyclical adjustment). A "close enough" central-government line would be
 the most plausible-looking wrong chart in this country. It stays pending.
 
-**Why the minimum wage stays blank.** Chile's minimum wage exists, is
-statutory and is reajustado annually — this is not a case of absence. No
-machine-readable official series answered (Dirección del Trabajo, OECD
-`MW_CURP`/`RMW`, ILOSTAT, `datos.gob.cl`), and transcribing thirteen
-annual values from memory into a CSV would be exactly the
-plausible-looking number this repository exists to prevent. The next pass
-should pull it from the laws on `bcn.cl` and cite the law number per
-year.
+**How the minimum wage was filled.** The October pass left it pending
+because no machine-readable series answered and the values would not be
+transcribed from memory. The December pass took the route it named: every
+reajuste law since 2005 is fetched from the BCN's XML service and the
+amount cited for each date is checked against the law's text
+(`fetch/fetch_leychile.py`); see "Common yardsticks" below.
 
 **Why the trade partner snapshot is one year.** Comtrade's free preview
 is capped at recent periods. A single well-labelled year in a lens slot
@@ -226,13 +233,12 @@ columns, two denominators, both labelled on the panel.
 
 ## 7. What is not drawn, and why
 
-Twelve pending series are listed in `SOURCES.yaml` `meta.pending` with
-their exact endpoints and failures. On the spine they cost four slots:
+Eleven pending series are listed in `SOURCES.yaml` `meta.pending` with
+their exact endpoints and failures. On the spine they cost three slots:
 
 - markets slot 2 (10-year yield) — BCCh token, no BIS benchmark for Chile.
 - markets slot 4 (equity index) — Bolsa de Santiago captcha, no Yahoo
   symbol, stooq challenge.
-- people slot 3 (minimum wage) — see §5.
 - mortality slot 3 (COVID-19 deaths) — no cause column anywhere
   retrievable.
 
@@ -251,7 +257,7 @@ of them arithmetic invented in `plates.py`):
 | topic | slot | drawn from | conversion |
 |---|---|---|---|
 | economy | 1 growth | `macro/economy.csv: real_growth_pct` | none; bars, recession bands |
-| economy | 2 GDP per person | `world/world.csv: gdp_per_person_usd` | none; log axis, shared ladder |
+| economy | 2 GDP per person | `common/imf_ppp.csv: gdp_per_person_ppp_intl` | common yardstick, IMF WEO PPP; log axis, shared ladder |
 | economy | 3 inflation | `macro/economy.csv: inflation_pct` | none |
 | economy | 4 unemployment | `macro/economy.csv: unemployment_pct` | none; ILO modelled, labelled |
 | fiscal | 1 revenue/expenditure | `fiscal/fiscal.csv` | none |
@@ -272,11 +278,11 @@ of them arithmetic invented in `plates.py`):
 | markets | 4 equities | — | **pending**: Bolsa captcha, no Yahoo/stooq series |
 | credit | 1 household debt | `credit/household_credit.csv: hh_debt_pct_gdp_q4` | the Q4 stock, never the annual mean; 2026 has no Q4 and is not drawn |
 | credit | 2 lending rate | — | **pending**: CMF HTML/403 |
-| credit | 3 NPL | — | **pending**: CMF provisions, not an NPL ratio |
-| people | 1 Gini | `people/gini.csv` | markers only, nine CASEN surveys |
+| credit | 3 NPL | `common/wb_npl.csv: npl_pct_of_loans` | common yardstick, IMF FSI via the WDI |
+| people | 1 Gini | `people/poverty_pip.csv: gini` | common yardstick, PIP on the nine CASEN surveys, one spell |
 | people | 2 poverty | `people/poverty_pip.csv` | the common panel: PIP US$15 and US$8.30, survey years of one spell |
 | people | 4 lens | `people/poverty.csv: poverty_national_pct` | markers only; Chile's national line, rebased 2013 and 2017 |
-| people | 3 minimum wage | — | **pending**: statutory; next route is bcn.cl/leychile |
+| people | 3 minimum wage | `people/minimum_wage.csv: monthly_clp` ÷ `common/imf_ppp.csv: ppp_lcu_per_intl` | `spine.to_ppp`; year's statutory pay ÷ 12 |
 | world | 1 GDP | `world/world.csv: gdp_usd_bn` | none, log |
 | world | 2 HDI | `world/world.csv: hdi` | none; stops 2023 |
 | world | 3 CPI | `world/world.csv: cpi_score` | none; starts 2012 |
@@ -286,8 +292,8 @@ of them arithmetic invented in `plates.py`):
 | demography | 3 birth/death | `demography/demography.csv` | none, two published rates |
 | demography | 4 natural/migration | `demography/demography.csv` + `migration/migration.csv` | none; both already per 1,000 on the UN population |
 | security | 1 homicide | `security/security.csv: homicide_per_100k` | published rate used as published |
-| security | 2 suicide | `security/security.csv: suicide_per_100k` | published rate, age-standardised |
-| security | 3 road deaths | `security/security.csv: road_deaths_per_100k` | published rate |
+| security | 2 suicide | `common/who_gho.csv: suicide_age_std_per_100k` | common yardstick, WHO GHO MH_12 |
+| security | 3 road deaths | `common/who_gho.csv: road_deaths_per_100k` | common yardstick, WHO GHO RS_198 |
 | mortality | 1 death rate | `mortality/mortality.csv` national + WB | national = deaths ÷ DEIS population × 1,000 (in the file); WB = its own published rate on the UN population. Two lines, never one |
 | mortality | 2 excess deaths | `mortality/mortality.csv` | in the file: (deaths ÷ mean 2015-2019 − 1) × 100; baseline 105,681 |
 | mortality | 3 COVID | — | **pending**: no cause column anywhere retrievable |
@@ -301,9 +307,10 @@ No canonical y-scale is set in country code, and no staged value leaves the
 shared range in `core/spine.py`: the widest reading of each slot is
 growth 11.34 / −6.14, expenditure 33.60, fiscal balance 8.00, debt 41.8,
 COFOG total 34.09, investment 26.88, exports 45.13, trade balance 14.02,
-the policy rate's 2023 mean 10.50, household debt 48.3, Gini 47.7, poverty
-at US$15 63.1, GDP US$357.4bn, HDI 0.878, reserves US$51.3bn, population 120.3
-index, homicide 6.80, death rate 6.98, excess deaths 29.9, foreign-born
+the policy rate's 2023 mean 10.50, household debt 48.3, NPL 2.88, Gini
+47.7, poverty at US$15 63.1, GDP per person at PPP 35,791, minimum wage at
+PPP 1,103, GDP US$357.4bn, HDI 0.878, reserves US$51.3bn, population 120.3
+index, homicide 6.80, suicide 12.6, road deaths 18.6, death rate 6.98, excess deaths 29.9, foreign-born
 7.78.
 
 ### Lens choices
@@ -337,13 +344,14 @@ first, at a height each panel's own scale leaves empty (the 2009 name above
 a long Spanish title collided otherwise).
 
 Three events come from `events.py` and nothing else is annotated: the
-October 2019 *estallido social* on the GDP-per-person panel (the year after
-it grew 0.6%), the 2011 copper peak on trade, and the 2022-23 tightening on
+October 2019 *estallido social* on the unemployment panel (it moved
+there from GDP per person on 2026-12-07, when that slot became a common
+yardstick that carries nothing else), the 2011 copper peak on trade, and the 2022-23 tightening on
 the policy-rate panel.
 
 ## 8. Still not drawn, and why
 
-Five canonical slots and four national lines stay visibly pending; each
+Seven canonical slots and four national lines stay visibly pending; each
 carries its route result on the panel and a full entry in `SOURCES.yaml`
 `meta.pending` and `ui.json` `unavailable`:
 
@@ -352,10 +360,8 @@ carries its route result on the panel and a full entry in `SOURCES.yaml`
   symbol, stooq challenge.
 - fiscal slot 4 (interest paid) — no general-government interest indicator
   on DataMapper; Dipres is HTML behind article pages.
-- credit slots 2 and 3 (lending rate, NPL) — CMF HTML/403; provisions are
-  not an arrears ratio.
-- people slot 3 (minimum wage) — statutory but not machine-readable; next
-  route is the laws on bcn.cl/leychile, one per reajuste.
+- credit slot 2 (lending rate) — CMF HTML/403. (Slot 3, NPL, is filled
+  by the common IMF FSI ratio since 2026-12-07.)
 - mortality slot 3 (COVID-19 deaths) — no cause column anywhere
   retrievable.
 - trade slot 3 (annual destinations) — customs HTML; Comtrade's free
@@ -369,3 +375,72 @@ and the Carabineros/PDI and Fiscalía homicide count (UNODC's compromise
 series is drawn and labelled). The spending plate's slot 1 is short
 (2018-2024) and slot 4 short (2007-2012) for the reasons in §4; both
 panels name their window.
+
+## Common yardsticks (2026-12-07)
+
+Six slots now draw one publisher for every country (PLATE_SPINE.md,
+"Common yardsticks") through `core.plotting.common_line`/`common_gini`,
+and carry nothing else: no country note, footer or second line.
+
+| slot | now draws | latest | before |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ (`common/imf_ppp.csv`) | 35,791 (2025); 16,237 in 2006 | World Bank current US$ (17,995 in 2025), now only the headline card |
+| people.gini | PIP Gini × 100 on the same CASEN rows as poverty (`people/poverty_pip.csv`) | 43.0 (2024); 47.0 in 2020 | the WDI copy of the same PIP number, as markers; `gini.csv` no longer drawn |
+| people.minimum_wage | statutory IMM, year's pay ÷ 12, ÷ IMF PPPEX | 1,103 intl $ a month (2025); 427 in 2006 | pending |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS (`common/wb_npl.csv`) | 2.40% (2025); 2.88% peak in 2009; 0.75% in 2006 | pending |
+| security.suicide | WHO GHO MH_12, age-standardised (`common/who_gho.csv`) | 9.1 (2023); 12.6 peak in 2009, 7.5 low in 2021 | the World Bank's copy, to 2021 |
+| security.road_deaths | WHO GHO RS_198, estimate (`common/who_gho.csv`) | 10.5 (2023); 18.6 in 2006, 9.0 low in 2020 | the World Bank's copy, to 2019 |
+
+**The minimum-wage conversion, exactly.** Series: the Ingreso Mínimo
+Mensual for workers aged 18 to 65 (not the under-18/over-65 rate, not the
+rate for non-remunerational purposes), one row per change in
+`people/minimum_wage_levels.csv`, each citing its law; 28 of the 32 amounts
+are printed in the cited law and `fetch/fetch_leychile.py` fails if one is
+not. The other four: March 2020 (320,500, Ley 21.112's GDP formula — no
+statute prints it; derived exactly from the OECD's 2020 annual total of
+3,831,000 less the statutory levels on either side), January 2022 and
+January 2023 (350,000 and 410,000, conditional raises in 21.360 and 21.456
+whose conditions were met; the next law's subsidy band confirms each), and
+January 2025 (510,636, the CPI indexation under 21.578, from the Ministerio
+del Trabajo's announcement of Ley 21.751). Two conditional raises were not
+triggered (145,000 in January 2008; 470,000 in January 2024).
+
+- Year's pay = the sum of the twelve levels in force on the first of each
+  month (`year_pay_clp`). Payments a year: 12. Chile has no statutory 13th
+  salary: the gratificación legal (Código del Trabajo arts. 46-52) is a
+  profit share owed only by firms with profits, and the Dirección del
+  Trabajo rules it cannot be used to reach the minimum; private-sector
+  aguinaldos are voluntary.
+- Monthly = year's pay ÷ 12 (`monthly_clp`). No hours conversion: the IMM
+  is a monthly amount for the ordinary full-time week (45 hours, 44 from
+  April 2024 under Ley 21.561).
+- PPP: `spine.to_ppp(monthly_clp, ppp_lcu_per_intl)`, the IMF WEO PPPEX of
+  the same year; 2026 is not drawn (no PPPEX after 2025; the 2026 year is
+  also unfinished). No year dropped within 2006-2025; maximum 1,103, inside
+  the shared 0-3,000 scale.
+- The December level (`december_level_clp`) is kept for reference only. It
+  would overstate a year with a mid-year rise: 2025 December 529,000
+  against 522,879 a month over the year; 2023 460,000 against 436,667.
+- 2025 by hand: 4 × 510,636 + 8 × 529,000 = 6,274,544; ÷ 12 = 522,879;
+  ÷ 474.08 = 1,102.9 international dollars.
+- The OECD's MW_CURP annual totals (now answering for Chile; they did not
+  on 2026-10-25) match the statutes in 2006-2013 and 2016-2021, are a
+  month off in 2014-2015 (Ley 20.763's July 2014 rise counted from August)
+  and are stale for 2022-2025 (2023 = 410,000 × 12). They are a cross-check
+  in the fetcher, not the series.
+
+**What moved.** Nothing moved to a lens: the people lens stays Chile's
+national poverty line, and credit and security still have no lens. Dropped
+from the plates (files and manifest entries kept): `world.csv`
+`gdp_per_person_usd` on the economy plate, `people/gini.csv`, and
+`security.csv` `suicide_per_100k` and `road_deaths_per_100k`. The
+estallido mark moved to the unemployment panel.
+
+**Pending.** No new pending slot. Two pending slots were filled (minimum
+wage, NPL); the CMF lending rate stays pending.
+
+**Fiscal audit.** All three drawn fiscal slots are general government on
+the IMF's calendar-year basis (`fiscal/fiscal.csv`: Fiscal Monitor revenue,
+expenditure and primary balance; WEO overall balance and gross debt);
+interest stays pending (no general-government interest series on any
+reached route). No central-government line is drawn.

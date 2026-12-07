@@ -6,12 +6,13 @@ a published chart. The four that matter most here:
 
 - the fiscal chapter is a July–June year drawn at its midpoint, and the two
   publishers on it (IMF, ABS GFS) are two labelled lines, never one;
-- the two credit asset-quality measures meet at a definition break and are
-  never spliced, and the household lending rate stays pending because no
-  reachable publisher carries it;
+- the six common-yardstick slots draw only the shared publisher's series
+  (IMF PPP, PIP Gini, the minimum wage at PPP, IMF FSI NPLs, WHO suicide
+  and road deaths), and the household lending rate stays pending because
+  no reachable publisher carries it;
 - every count that became a rate was divided by the ABS 30 June population
   of the same year, which is what the plate says it did;
-- a series that stops (road deaths in 2022, the CPI in 2012, the household
+- a series that stops (BITRE road deaths in 2022, the CPI in 2012, the household
   survey in 2019–20) keeps a hole, never a zero and never an extrapolation.
 """
 
@@ -89,7 +90,7 @@ def test_prices_and_jobs_are_the_calendar_year_readings():
     assert num(e[2025], "unemployment_pct") == pytest.approx(4.21, abs=0.01)
 
 
-def test_gdp_per_person_is_the_world_bank_dollar():
+def test_the_headline_gdp_per_person_is_the_world_bank_dollar():
     w = by_year("world/gdp_and_reserves.csv")
     assert num(w[2012], "gdp_per_person_usd") == pytest.approx(68_301, abs=1)
     assert num(w[2025], "gdp_per_person_usd") == pytest.approx(65_130, abs=1)
@@ -123,15 +124,43 @@ def test_the_fund_and_the_abs_are_two_lines_and_not_one_series():
     assert p.lines().get("Primary balance") is not None
 
 
-def test_interest_is_derived_and_stops_where_its_input_stops():
+def _commented(rel: str) -> dict[int, dict]:
+    """{year: row} of a curated file that opens with '#' provenance lines."""
+    with (DATA / rel).open(encoding="utf-8") as fh:
+        return {int(r["year"]): r for r in csv.DictReader(
+            ln for ln in fh if not ln.startswith("#"))}
+
+
+def test_interest_main_line_is_imf_general_government_net_interest():
+    """fiscal.interest draws general government (PLATE_SPINE.md): the IMF's
+    net interest, primary minus overall balance within one vintage. The old
+    World Bank x IMF mixed-perimeter column stays in fiscal.csv, undrawn."""
+    n = _commented("fiscal/net_interest.csv")
+    assert sorted(n) == list(range(2006, 2026))          # no projections
+    for y, r in n.items():
+        assert num(r, "net_interest_pct_gdp") == pytest.approx(
+            num(r, "primary_balance_pct_gdp") - num(r, "overall_balance_pct_gdp"),
+            abs=0.011)
+    assert num(n[2025], "net_interest_pct_gdp") == pytest.approx(0.95, abs=0.005)
+    # Net, not gross: a net receipt in FY2005/06-FY2007/08, and the note says so.
+    assert [y for y in n if num(n[y], "net_interest_pct_gdp") < 0] == [2006, 2007, 2008]
+    # The inputs are the same IMF balances fiscal.csv carries.
     f = by_year("fiscal/fiscal.csv")
-    for y in sorted(f):
-        i, r = num(f[y], "interest_pct_gdp"), num(f[y], "revenue_pct_gdp")
-        if i == i:
-            assert 0.3 < i < r
-    assert max(y for y in f if num(f[y], "interest_pct_gdp") ==
-               num(f[y], "interest_pct_gdp")) == 2022
+    for y in n:
+        assert num(n[y], "overall_balance_pct_gdp") == pytest.approx(
+            num(f[y], "balance_pct_gdp"), abs=0.011)
     assert num(f[2025], "gfs_interest_pct_gdp") == pytest.approx(1.71, abs=0.01)
+
+    panel = plate(SLUG, "plate_fiscal").panel("Interest paid")
+    labelled = [ln for ln in panel.data_lines()
+                if not ln.get_label().startswith("_")]
+    assert labelled[0].get_label().startswith("Net interest, general government")
+    drawn = panel.points("Net interest")
+    assert drawn[2024.5] == pytest.approx(0.95)          # FY2024/25 at its midpoint
+    assert drawn[2005.5] == pytest.approx(-0.30)
+    assert "ABS GFS interest paid (gross)" in panel.lines()
+    assert not any("Derived" in k for k in panel.lines())
+    assert any("FY2005/06–FY2007/08" in t for t in panel.texts())
 
 
 def test_debt_rises_from_a_debt_free_commonwealth_to_the_pandemic():
@@ -481,3 +510,64 @@ def test_the_headline_leads_with_gdp_then_gdp_per_person_then_population():
 
 def test_a_parked_panel_stays_parked():
     is_pending("plate_credit", "Household lending rate")
+
+
+# ------------------------------------------------------- common yardsticks
+def common_csv(name: str) -> dict[int, dict]:
+    with (DATA / "common" / name).open(encoding="utf-8") as fh:
+        return {int(r["year"]): r for r in csv.DictReader(
+            ln for ln in fh if not ln.startswith("#"))}
+
+
+def common_points(plate_name: str, key: str) -> dict[float, float]:
+    panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+    return panel.points(spine.COMMON[key].label)
+
+
+def test_the_minimum_wage_at_ppp_is_the_weekly_award_over_the_imf_rate():
+    """A$ a week x 52 / 12 (no extra salaries; the award is for the 38-hour
+    week), divided by the IMF PPPEX of the same year."""
+    m = by_year("people/minimum_wage.csv")
+    ppp = common_csv("imf_ppp.csv")
+    y = 2025
+    monthly = num(m[y], "minimum_wage_aud_week") * 52 / 12
+    assert monthly == pytest.approx(4038.45, abs=0.01)
+    expect = monthly / num(ppp[y], "ppp_lcu_per_intl")
+    assert expect == pytest.approx(2828.0, abs=0.5)   # 4,038.45 / 1.428
+    pts = common_points("plate_people", "people.minimum_wage")
+    assert pts[y] == pytest.approx(expect, rel=1e-9)
+    assert pts[2006] == pytest.approx(2109.03 / 1.365, abs=0.1)
+    # The shared scale tops out at 3,000; Australia's peak sits under it.
+    assert max(pts.values()) < 3000
+    assert sorted(pts) == list(range(2006, 2026))
+
+
+def test_the_common_lines_end_on_the_committed_values():
+    ppp = common_csv("imf_ppp.csv")
+    npl = common_csv("wb_npl.csv")
+    who = common_csv("who_gho.csv")
+    gdp = common_points("plate_economy", "economy.gdp_per_person")
+    assert max(gdp) == 2025
+    assert gdp[2025] == num(ppp[2025], "gdp_per_person_ppp_intl") == 72108
+    n = common_points("plate_credit", "credit.npl")
+    assert max(n) == 2025 and n[2025] == num(npl[2025], "npl_pct_of_loans")
+    assert max(n.values()) == pytest.approx(2.15) and n[2010] == 2.15
+    sui = common_points("plate_security", "security.suicide")
+    road = common_points("plate_security", "security.road_deaths")
+    assert max(sui) == max(road) == 2023
+    assert sui[2023] == num(who[2023], "suicide_age_std_per_100k") == 12.6
+    assert road[2023] == num(who[2023], "road_deaths_per_100k") == 4.9
+    gini = common_points("plate_people", "people.gini")
+    assert sorted(gini) == [2008, 2010, 2014, 2016, 2018, 2020]
+    assert gini[2020] == pytest.approx(33.8)
+
+
+def test_a_common_slot_carries_no_national_line():
+    for plate_name, key in (("plate_economy", "economy.gdp_per_person"),
+                            ("plate_people", "people.gini"),
+                            ("plate_people", "people.minimum_wage"),
+                            ("plate_credit", "credit.npl"),
+                            ("plate_security", "security.suicide"),
+                            ("plate_security", "security.road_deaths")):
+        panel = plate(SLUG, plate_name).panel(spine.SLOTS[key].indicator)
+        assert set(panel.lines()) == {spine.COMMON[key].label}, key

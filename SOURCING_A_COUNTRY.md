@@ -92,18 +92,28 @@ and UN Comtrade for trade. Use these for ranking and cross-country
 comparison, never as a substitute for a national number the country itself
 publishes. Where both exist, draw both and label the difference.
 
-Poverty is the one place the spine fixes the comparable reading for every
-country: slot 2 of the people plate is PIP's headcount at the atlas's
-common US$15-a-day line (PLATE_SPINE.md, "people"), fetched by the
-country's own `fetch/fetch_pip.py` at the pinned PIP release. The national
-definition is still researched and staged as usual, and drawn in the lens.
+Seven slots go further and fix the comparable reading for every country
+(PLATE_SPINE.md, "Common yardsticks"): poverty at the US$15-a-day line and
+the Gini from the World Bank PIP, GDP per person and the minimum wage at
+the IMF's purchasing-power parity, non-performing loans from the IMF
+Financial Soundness Indicators, and the WHO's age-standardised suicide and
+estimated road-death rates. A new country copies the four fetchers that
+stage them from `countries/argentina/fetch/` (`fetch_pip.py`,
+`fetch_imf_ppp.py`, `fetch_wb_npl.py`, `fetch_who.py`), sets its ISO3 code
+and known values, and draws the slots with the `core.plotting` helpers.
+The national definitions are still researched and staged as usual: they
+are the series the country argues about, and the lens is where they go.
+The one national input a yardstick needs is the statutory minimum wage in
+national currency, with the number of salaries a year the law pays and,
+for an hourly rate, the statutory full-time week.
 
 ### What to prefer, in order
 
 1. The body that **computes** the number, in its own release.
 2. That body's API or bulk file, over a scraped page.
 3. A supranational body that **harmonises** it (Eurostat, OECD), as a
-   second series beside the national one — never spliced into it.
+   second series beside the national one — never spliced into it. In a
+   common-yardstick slot the harmonised series is the only one drawn.
 4. A redistributor, only where nothing official exists, marked as such.
 
 A number that cannot be traced to (1) or (3) does not go on a plate.

@@ -60,17 +60,16 @@ spine: true
 #   demography.population ref 75..150 as index 2006 = 100: Rosstat's 2025
 #     population is 102 of 2006 (Crimea counted from 2014) and the UN
 #     series is 100 — inside the range either way.
-# TWO SLOTS DO NOT FIT, and neither is widened here:
-#   fiscal.balance ref −35..+8: the IMF general-government primary balance
-#     is +8.49% of GDP in 2006. The plate draws the bars and the labelled
-#     federal line, and states the primary balance in the foot.
-#   security.suicide ref 0..40: the suicide rate is 41.44 per 100,000 in
-#     2006. The canonical line starts in 2007 and the 2006 reading is drawn
-#     in the chapter's lens, which has its own scale, and named on the
-#     panel.
-# Both are core needs reported from the lane: one edit in core/spine.py
-# (to +10 and 45) plus a regeneration of every country carrying the two
-# topics. See DATA_NOTES.md §15.
+#   fiscal.balance ref −35..+10: fits. The IMF general-government primary
+#     balance peaks at +8.49% of GDP in 2006 and is drawn as the slot's
+#     line, with the overall balance as bars and the Minfin federal
+#     non-oil-and-gas balance as a separately labelled second line.
+#   (security.suicide now draws the WHO's age-standardised rate, 38.5 per
+#     100,000 in 2006, inside the shared 0..45; the old crude-vintage 41.4
+#     no longer reaches the plate. See DATA_NOTES.md §15 and "Common
+#     yardsticks".)
+#   people.minimum_wage ref 0..3,000 intl $ a month: the МРОТ at PPP peaks
+#     at 758 in 2025, inside the range.
 
 # Bands drawn behind the data. The dating is on the staged quarterly GDP
 # physical-volume index (Rosstat VVP_kvartal_s-1995-2026.xlsx, sheets 11
@@ -167,6 +166,6 @@ seo:
 
 # Named in the dek, and the institutions SOURCES.yaml must agree with.
 sources:
-  ru: "Росстат и Банк России, а также Всемирный банк, МВФ, БМР и ЮНКТАД для сравнений"
-  en: "Rosstat and the Bank of Russia, plus the World Bank, IMF, BIS and UN Comtrade for comparisons"
-  pt: "o Rosstat e o Banco da Rússia, além de Banco Mundial, FMI, BIS e UN Comtrade para comparações"
+  ru: "Росстат и Банк России, а также Всемирный банк, МВФ, ВОЗ, БМР и ЮНКТАД для сравнений"
+  en: "Rosstat and the Bank of Russia, plus the World Bank, IMF, WHO, BIS and UN Comtrade for comparisons"
+  pt: "o Rosstat e o Banco da Rússia, além de Banco Mundial, FMI, OMS, BIS e UN Comtrade para comparações"

@@ -369,9 +369,65 @@ def test_police_offences_and_assault_deaths_stay_two_definitions():
 def test_the_npl_lens_keeps_two_compilations_apart():
     panel = _panel("plate_credit", "NPL ratio, two compilations")
     eba = panel.points("EBA")
-    world = panel.points("World Bank")
-    assert max(world) == 2020 and min(eba) == 2014
-    assert min(world) == 2006
+    fsi = panel.points("IMF FSI")
+    # points() reads the solid part: 2025 is past last_full_year, dashed
+    assert min(eba) == 2014 and min(fsi) == 2008 and max(fsi) == 2024
+    assert eba[2024] == pytest.approx(3.81)
+    assert fsi[2024] == pytest.approx(1.78)
+
+
+# ------------------------------------------------------ common yardsticks
+def _common(plate: str, key: str) -> dict[float, float]:
+    """{year: value} of the slot's common-yardstick line (all segments)."""
+    ax = _axes_by_key()[key]
+    out = {}
+    for ln in ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update(zip(ln.get_xdata(), ln.get_ydata()))
+    assert out, f"{key}: no common line"
+    return out
+
+
+def test_the_minimum_wage_is_the_pln_rate_at_imf_ppp():
+    """12 payments a year (no statutory extra salary; the 2023-24 mid-year
+    rises are averaged into the year's pay / 12), divided by PPPEX."""
+    pln = _years("people/people.csv", "minimum_wage_pln_month")
+    ppp = _years("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    drawn = _common("plate_people", "people.minimum_wage")
+    assert drawn[2025] == pytest.approx(pln[2025] * 12 / 12 / ppp[2025])
+    assert drawn[2025] == pytest.approx(2435.3, abs=0.1)   # 4,666 / 1.916
+    assert drawn[2006] == pytest.approx(540.6, abs=0.1)    # 899 / 1.663
+    assert 2026 not in drawn          # no IMF actual: a projection only
+    assert max(drawn.values()) < 3000  # inside the shared scale
+
+
+def test_the_common_yardsticks_draw_the_committed_values():
+    gdp = _common("plate_economy", "economy.gdp_per_person")
+    assert gdp[2025] == _at("common/imf_ppp.csv",
+                            "gdp_per_person_ppp_intl", 2025) == 55940
+    gini = _common("plate_people", "people.gini")
+    assert gini[2023] == _at("people/poverty_pip.csv", "gini", 2023) == 28.5
+    assert gini[2006] == pytest.approx(34.7)
+    npl = _common("plate_credit", "credit.npl")
+    assert npl[2025] == _at("common/wb_npl.csv", "npl_pct_of_loans", 2025)
+    assert npl[2025] == pytest.approx(1.59)
+    sui = _common("plate_security", "security.suicide")
+    assert sui[2023] == _at("common/who_gho.csv",
+                            "suicide_age_std_per_100k", 2023) == 13.4
+    road = _common("plate_security", "security.road_deaths")
+    assert road[2023] == _at("common/who_gho.csv",
+                             "road_deaths_per_100k", 2023) == 7.2
+
+
+def test_the_common_slots_carry_nothing_else():
+    axes = _axes_by_key()
+    for key in ("economy.gdp_per_person", "people.gini",
+                "people.minimum_wage", "credit.npl", "security.suicide",
+                "security.road_deaths"):
+        labelled = [ln.get_label() for ln in axes[key].get_lines()
+                    if not ln.get_label().startswith("_")
+                    and ln.get_gid() != f"{key}.common"]
+        assert not labelled, f"{key}: {labelled}"
 
 
 def test_the_mortality_lens_recomputes_its_own_rates():

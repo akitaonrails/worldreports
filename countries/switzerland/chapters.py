@@ -13,8 +13,8 @@ def headline(ctx):
         ctx.stat({"de": "BIP", "en": "GDP", "pt": "PIB"},
                  _bn(ctx.col("international/gdp_usd_wb.csv", "gdp_usd"),
                      1_000_000_000), "usd_bn"),
-        ctx.stat({"de": "BIP pro Person, US$", "en": "GDP per person, US$", "pt": "PIB por pessoa, US$"},
-                 ctx.col("international/gdp_pc_wb.csv", "gdp_per_person_usd"), "count"),
+        ctx.stat({"de": "BIP pro Person, KKP, int. $", "en": "GDP per person, PPP, intl $", "pt": "PIB por pessoa, PPC, US$ int."},
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"), "count"),
         ctx.stat({"de": "Bevölkerung", "en": "Population", "pt": "População"},
                  _bn(ctx.col("demography/balance_bfs.csv", "pop_31dec"), 1_000_000), "pop_mn", kind="level"),
         ctx.stat({"de": "Reales Wachstum", "en": "Real growth", "pt": "Crescimento real"},
@@ -30,7 +30,7 @@ def headline(ctx):
 
 COPY = {
 "economy": ({"de":"Die Wirtschaft","en":"The Economy","pt":"A Economia"},
- {"de":"Wachstum, Preise und Arbeit bleiben stabil, während Dollarwerte auch den starken Franken abbilden.","en":"Growth, prices and work remain stable, while dollar readings also carry the strong franc.","pt":"Crescimento, preços e trabalho seguem estáveis, enquanto as leituras em dólar também refletem o franco forte."}),
+ {"de":"Wachstum, Preise und Arbeit bleiben stabil; das BIP pro Person wird zur Kaufkraftparität gemessen, nicht über den starken Franken.","en":"Growth, prices and work remain stable; GDP per person is measured at purchasing-power parity, not through the strong franc.","pt":"Crescimento, preços e trabalho seguem estáveis; o PIB por pessoa é medido pela paridade do poder de compra, não pelo franco forte."}),
 "fiscal": ({"de":"Öffentliche Finanzen","en":"Public Finances","pt":"Contas Públicas"},
  {"de":"Vier amtliche Schuldenbegriffe werden getrennt; der Primärsaldo wird aus einer Eurostat-Vintage berechnet.","en":"Four official debt concepts stay separate; the primary balance is computed within one Eurostat vintage.","pt":"Quatro conceitos oficiais de dívida ficam separados; o saldo primário é calculado numa única edição do Eurostat."}),
 "spending": ({"de":"Wohin das Geld fliesst","en":"Where the Money Goes","pt":"Para Onde Vai o Dinheiro"},
@@ -63,7 +63,7 @@ SERIES = {
 "trade": ("trade/current_account_snb.csv", "ca_balance", "money_bn"),
 "markets": ("markets/smi_yahoo.csv", "close", "count"),
 "credit": ("credit/household_credit_bis.csv", "household_credit_pct_gdp_q4", "pct_gdp"),
-"people": ("social/gini_estat.csv", "gini", "count"),
+"people": ("social/poverty_pip.csv", "gini", "count"),
 "world": ("international/gdp_usd_wb.csv", "gdp_usd", "usd_bn"),
 "demography": ("demography/fertility_bfs.csv", "tfr", "dec2"),
 "security": ("security/homicide_police_bfs.csv", "homicide_completed_per_100k", "per100k"),

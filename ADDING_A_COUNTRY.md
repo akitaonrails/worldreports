@@ -209,8 +209,12 @@ def plate_economy(ctx, ig):                     # declarative builder
     ctx.bars(ax, yrs, vals, lambda v: ctx.p.GREEN if v >= 0 else ctx.p.alert)
     ig.add_recessions(ax)                        # labelled on slot 1 only
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    ctx.line(ax, *ctx.series(gdp, "gdp_per_capita_usd"), ctx.p.BLUE)
+    # a common yardstick: the shared helper draws, labels and sources it
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    imf = ctx.table("common/imf_ppp.csv")
+    plotting.common_line(ax, key, dict(zip(*ctx.series(
+        imf, "gdp_per_person_ppp_intl"))), ctx.p.BLUE, ctx.p)
     ig.add_recessions(ax, label=False)
 
     ax = ig.slot("economy.inflation", "Consumer prices (% per year)")
@@ -385,6 +389,21 @@ and a person diffs it. A live API that revises its history, or serves an
 error page under HTTP 200, therefore cannot change a published chart. Both
 sidecar conventions are recognised by `tests/test_sources.py`, which also
 fails if any plate draws from one.
+
+Four fetchers are the same in every country, because they stage the
+spine's common yardsticks (PLATE_SPINE.md, "Common yardsticks"):
+`fetch_pip.py` (World Bank PIP poverty and Gini), `fetch_imf_ppp.py` (IMF
+WEO GDP per person at PPP and the PPP conversion rate), `fetch_wb_npl.py`
+(IMF FSI non-performing loans) and `fetch_who.py` (WHO suicide and road
+deaths). Copy them from `countries/argentina/fetch/`, set `ISO3`, the
+output directory of `fetch_pip.py`, `MIN_LAST` and the `KNOWN` values read
+off each API, run them, review the sidecars and copy them to the curated
+files (`poverty_pip.csv`, `data/common/*.csv`). Skip a fetcher whose
+publisher does not cover the country and keep that slot pending. Draw the
+slots with `plotting.common_poverty`, `plotting.common_gini` and
+`plotting.common_line` (the minimum wage through `spine.to_ppp`); the
+English strings they print are in `spine.strings()`, so every locale's
+catalog needs them.
 
 Fetchers need `requests` and sometimes `openpyxl` —
 `requirements-fetch.txt`, deliberately not installed by CI.

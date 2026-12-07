@@ -160,9 +160,9 @@ series. Other residual routes remain itemised in SOURCES.yaml `meta.pending`.
   countries, which is why the 50%-of-median rate moved to the lens; the
   two are never substituted for each other.
 - The statutory minimum wage is the calendar-year mean of the twelve monthly
-  legal ILS levels. Its USD view divides by committed annual-average ILS/USD;
-  it is a nominal conversion, not purchasing power. The incomplete 2026 year
-  is omitted.
+  legal ILS levels. The plate converts it at the IMF's PPP rate (see "Common
+  yardsticks" below); the committed USD column at annual-average ILS/USD is
+  kept in the CSV but no longer drawn. The incomplete 2026 year is omitted.
 
 ## Bank of Israel market and credit normalization
 
@@ -177,9 +177,11 @@ series. Other residual routes remain itemised in SOURCES.yaml `meta.pending`.
   `Q4 debt / (GDP / 1e9) * 100`; the mixed-source ratio is labelled as such.
 - The mortgage rate covers new unindexed-shekel housing loans, fixed and
   variable, and begins with complete years in 2014. The pre-2013 fixed-only
-  sheet is not spliced. The NPL ratio is the deposit-taker banking-system
+  sheet is not spliced. The BoI NPL workbook is the deposit-taker banking-system
   `FSANL` Q4 ratio, not household delinquency, with the November 2022 IMF FSI
-  2006-to-2019 Guide seam retained.
+  2006-to-2019 Guide seam retained in `method_vintage`. Since 2026-12-07 it is
+  not drawn; the credit.npl slot reads the same FSI ratio from the World Bank
+  (common yardstick below).
 
 ## Mortality normalization
 
@@ -197,8 +199,9 @@ blank until the same source vintage advances.
 
 - olim 2006-2014: not on the portal (XLS behind a CloudFront wall); the
   flow panel opens in 2015 and says so — no back-fill.
-- WB suicide series stops 2021 and road deaths 2019 in WB's own coverage
-  — the lines stop; the holes stay holes.
+- The WB-republished suicide (to 2021) and road-death (to 2019) columns in
+  `security/security.csv` are no longer drawn; the WHO GHO series (to 2023)
+  replace them (common yardsticks below).
 - Fertility/crude birth/death for 2025 are blank in the WB vintage — the
   lines stop at 2024.
 - population index 2025 ≈ 143 vs the 80-130 reference: the axis **grows**
@@ -206,3 +209,42 @@ blank until the same source vintage advances.
 - WB reserves 2024 (214.5bn) run 1.2% above the BoI's own release (adds
   IMF-related items) — footered, not reconciled by hand.
 - HDI is one vintage (HDR 2025, series to 2023) throughout.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now draw one publisher for every atlas country, through
+the shared helpers in `core/plotting.py` (PLATE_SPINE.md "Common yardsticks"),
+with nothing else in the slot:
+
+- **economy.gdp_per_person**: IMF WEO PPPPC, GDP per person in current
+  international dollars (`common/imf_ppp.csv`), 26,661 in 2006 to 56,676 in
+  2025 (years after 2025 are WEO projections and are cut). The World Bank
+  current-US$ line is dropped from the plate; `international/world.csv` keeps
+  it for the headline stat.
+- **people.gini**: the World Bank PIP Gini (`social/poverty_pip.csv`, column
+  `gini`), disposable income per person on the HES-LIS rows of the poverty
+  panel, one comparability spell: 41.5 in 2006, 38.3 in 2022. The three OECD
+  IDD Gini segments stay in `social/income_distribution.csv`, not drawn.
+- **people.minimum_wage**: the statutory adult monthly minimum (Bituach
+  Leumi), calendar-year mean of the twelve monthly legal levels in ILS
+  (`social/minimum_wage.csv`, `monthly_ils_avg`). Israel's Minimum Wage Law
+  sets a monthly full-time rate and no statutory 13th salary, so the year's
+  pay ÷ 12 is that mean (12 payments, no hours conversion). It is divided by
+  the IMF WEO PPPEX of the same year (ILS per international $): 3,501.25 /
+  3.743 = 935.4 in 2006; 6,155.76 / 3.709 = 1,659.7 in 2025. No year dropped
+  (2006-2025 all have a rate); the maximum is far inside the 0-3,000 scale.
+  The US$-at-market-rate column is no longer drawn.
+- **credit.npl**: IMF FSI via WDI FB.AST.NPER.ZS (`common/wb_npl.csv`),
+  2012-2024: 3.45% in 2012, 0.72% in 2024. The BoI's own FSI workbook
+  (`credit/npl_ratio.csv`, 2012-2025, with the 2022 guide seam) agrees to two
+  decimals and is no longer drawn. WDI has no 2005-2011 values; the slot
+  starts in 2012.
+- **security.suicide**: WHO GHO MH_12, age-standardised, both sexes
+  (`common/who_gho.csv`), 5.3-7.7 per 100,000 over 2006-2023, 6.9 in 2023.
+- **security.road_deaths**: WHO GHO RS_198, estimated rate, both sexes, 6.3
+  per 100,000 in 2006, 4.0 in 2023.
+
+No slot became pending. No lens changed: the people lens stays the OECD's
+relative poverty by age, and the credit plate still claims no lens. Plate
+footers now name the IMF WEO (PPP), IMF FSI via the World Bank and the WHO
+Global Health Observatory.

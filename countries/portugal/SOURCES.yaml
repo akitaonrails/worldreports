@@ -788,7 +788,7 @@ published:
   causes_of_death_ine.csv:
     source: "INE — Óbitos por causa de morte (lista sucinta europeia), indicators 0008206 and 0013166"
     refreshed_by: "reviewed publication copy of causes_of_death_from_ine.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Drawn for homicide (64) and the mortality lens (06, 33). Since 2026-12-07 suicide (63) and transport accidents (60) are no longer drawn: the security slots draw the WHO estimates (common/who_gho.csv)."
   cpi_ti.csv:
     source: "Transparency International — Corruption Perceptions Index 2025"
     url: https://images.transparencycdn.org/images/CPI2025_Results.xlsx
@@ -843,7 +843,7 @@ published:
     source: "World Bank — NY.GDP.PCAP.CD"
     official: false
     refreshed_by: "reviewed publication copy of gdp_pc_from_wb.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 no longer drawn on any plate: economy.gdp_per_person draws the IMF WEO PPP series (common/imf_ppp.csv). Still the page's 'GDP per person, US$' headline stat."
   gdp_usd_wb.csv:
     source: "World Bank — NY.GDP.MKTP.CD"
     official: false
@@ -852,7 +852,7 @@ published:
   gini_estat.csv:
     source: "Eurostat — ilc_di12 (EU-SILC Gini)"
     refreshed_by: "reviewed publication copy of gini_from_estat.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 no longer drawn: people.gini draws the World Bank PIP Gini (poverty_pip.csv, gini)."
   gini_ine.csv:
     source: "INE — ICOR, indicator 0004212 (Gini of net monetary income per equivalent adult)"
     refreshed_by: "reviewed publication copy of gini_from_ine.csv"
@@ -861,7 +861,7 @@ published:
     source: "World Bank — SI.POV.GINI"
     official: false
     refreshed_by: "reviewed publication copy of gini_from_wb.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 no longer drawn: people.gini draws the World Bank PIP Gini (poverty_pip.csv, gini)."
   goods_trade_ine.csv:
     source: "INE — Comércio Internacional, indicators 0004172 (exports) and 0004169 (imports), CPA 2008"
     refreshed_by: "reviewed publication copy of goods_trade_from_ine.csv"
@@ -907,7 +907,15 @@ published:
     source: "Eurostat — earn_mw_cur (monthly minimum wage, twelve-month basis)"
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/earn_mw_cur?geo=PT&currency=EUR&freq=S
     refreshed_by: "reviewed publication copy of social/minimum_wage_from_estat.csv"
-    notes: "Reviewed 2026-10-23; S2 is the 1 July statutory rate."
+    notes: >-
+      Reviewed 2026-10-23; S2 is the 1 July statutory rate. Euro a month on
+      a twelve-month basis: the legal RMMG x 14 / 12 (2025: EUR 870 x 14 /
+      12 = 1,015), i.e. already the year's pay / 12. Since 2026-12-07 the
+      people.minimum_wage slot draws S1 (eur_month_jan, the rate set on
+      1 January and paid all year; equal to S2 in every year staged)
+      divided by the IMF WEO PPPEX in common/imf_ppp.csv; 2026 has no IMF
+      actual and is not drawn. The earlier US$ conversion at the ECB rate
+      is dropped.
   naturalisation_estat.csv:
     source: "Eurostat — migr_acq (acquisitions of citizenship)"
     refreshed_by: "reviewed publication copy of naturalisation_from_estat.csv"
@@ -919,7 +927,7 @@ published:
   npl_bpstat.csv:
     source: "Banco de Portugal — BPstat series 12504544 (banking-sector NPL ratio)"
     refreshed_by: "reviewed publication copy of npl_from_bpstat.csv"
-    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+    notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar. Since 2026-12-07 no longer drawn: credit.npl draws the IMF FSI ratio via the World Bank (common/wb_npl.csv)."
   openness_wb.csv:
     source: "World Bank — NE.TRD.GNFS.ZS"
     official: false
@@ -963,7 +971,9 @@ published:
       PIP's comparability spell changes at 2021, drawn as a break. US$15
       is Argentina's national line in 2021 PPP, the atlas's common line
       (PLATE_SPINE.md, "people"). Known value: 2023, 8.5% below US$15,
-      2.2% below US$8.30.
+      2.2% below US$8.30. The `gini` column (added 2026-12-07) is PIP's
+      Gini x 100 on the same rows, drawn in people.gini with the same
+      2020/2021 break: 2006 38.1, 2023 33.9.
   psi20_yahoo.csv:
     source: "Yahoo Finance (redistributor) — PSI20.LS, monthly closes"
     official: false
@@ -1014,3 +1024,54 @@ published:
     source: "Eurostat — irt_lt_mcby_a (Maastricht criterion bond yield)"
     refreshed_by: "reviewed publication copy of yield_10y_from_estat.csv"
     notes: "Reviewed 2026-10-23; byte-identical to the staged publisher sidecar."
+
+# The spine's common yardsticks (PLATE_SPINE.md "Common yardsticks"; core/
+# spine.py COMMON): one harmonised publisher for every atlas country.
+# Following this manifest's convention for international publishers
+# (World Bank, UNDP), they are marked official: false here; the national
+# layer stays Banco de Portugal, INE and Eurostat.
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX"
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/PRT
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py
+    sidecar: common/imf_ppp_from_imf.csv
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. Two columns:
+      gdp_per_person_ppp_intl (PPPPC, GDP per person in current
+      international dollars), drawn as published in economy.gdp_per_person;
+      ppp_lcu_per_intl (PPPEX, euro per international dollar, endpoint
+      .../PPPEX/PRT), the divisor of the RMMG in people.minimum_wage.
+      Years after 2025 (core/spine.py IMF_LAST_ACTUAL) are IMF projections
+      and are not written; 2025 itself may still be an IMF estimate.
+      Vintage trap: the IMF's population may not yet carry INE's June-2026
+      revision. Known values: 2025 PPPPC 50,083, PPPEX 0.567.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS"
+    url: https://api.worldbank.org/v2/country/PRT/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py
+    sidecar: common/wb_npl_from_wb.csv
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. Non-performing
+      loans as % of total gross loans, deposit takers, annual, on the FSI
+      Guide definition (90 days past due or unlikely to be repaid),
+      2007–2025. Drawn in credit.npl. It reads 17.68% in 2015 where
+      Banco de Portugal's own quarterly series (npl_bpstat.csv) shows
+      17.5% at 2015Q4; the two are not spliced. Known value: 2025 2.34%.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory, MH_12 and RS_198"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'PRT'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py
+    sidecar: common/who_gho_from_who.csv
+    notes: >-
+      Reviewed 2026-12-07; byte-identical to the sidecar. Both sexes, per
+      100,000: suicide_age_std_per_100k (MH_12, age-standardised to the
+      WHO world population) in security.suicide; road_deaths_per_100k
+      (RS_198, the WHO's estimate, registered deaths corrected for
+      under-reporting; same endpoint with RS_198) in security.road_deaths.
+      2006–2023. Modelled estimates, not INE's certificate counts
+      (causes_of_death_ine.csv), which are not substituted. Known values:
+      2023 suicide 8.6, road deaths 6.6.

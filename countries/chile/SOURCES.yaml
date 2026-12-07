@@ -34,6 +34,10 @@ world:
       convenio/audio cases both sit inside that decline). TI is an
       association, not a statistical office, and the whole file is marked
       not-official for that reason, not only for the World Bank columns.
+      Since 2026-12-07 gdp_per_person_usd is no longer drawn: the
+      economy.gdp_per_person slot is the common IMF PPP yardstick
+      (common/imf_ppp.csv); the column feeds only the headline card,
+      labelled US$.
 
 macro:
   economy.csv:
@@ -192,7 +196,10 @@ people:
       inequality. 2017 = 45.3, 2020 = 47.0 (the pandemic and the
       withdrawals), 2024 = 43.0. Income per capita, before taxes and
       transfers are netted out, which is why it is higher than the OECD's
-      disposable-income Gini.
+      disposable-income Gini. Since 2026-12-07 this file is no longer
+      drawn: people.gini is the common PIP yardstick read from
+      poverty_pip.csv (gini column), the same PIP numbers on the same nine
+      CASEN rows (tests/test_plates.py checks they agree).
   poverty.csv:
     source: "World Bank WDI — SI.POV.NAHC (national poverty line, CASEN) and SI.POV.UMIC (US$8.30/day, 2021 PPP, PIP)"
     url: "https://api.worldbank.org/v2/country/CHL/indicator/SI.POV.NAHC?format=json"
@@ -223,7 +230,52 @@ people:
       (2006, 2009, 2011, 2013, 2015, 2017, 2020, 2022, 2024), all one PIP
       comparability spell; years between surveys stay missing. Not
       Chile's national poverty line, which is a different basket. Known
-      value: 2024 = 22.3% below US$15, 4.5% below US$8.30.
+      value: 2024 = 22.3% below US$15, 4.5% below US$8.30. The gini column
+      (PIP's Gini x 100 on the same rows, income per person) is the common
+      people.gini yardstick: 2006 = 47.7, 2020 = 47.0, 2024 = 43.0.
+  minimum_wage.csv:
+    source: "Ley Chile (Biblioteca del Congreso Nacional) — the reajuste laws of the Ingreso Mínimo Mensual, 18-65 rate; computed: the year's statutory pay"
+    url: "https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=21751"
+    official: true
+    refreshed_by: fetch/fetch_leychile.py (sidecar people/minimum_wage_check.csv)
+    notes: >-
+      VERIFIED 2026-12-07. year_pay_clp is the sum of the twelve monthly
+      levels in force on the first of each month (minimum_wage_levels.csv),
+      CLP, for a full-time worker aged 18 to 65 (the ordinary week the law
+      sets: 45 hours, 44 from April 2024; the IMM is a monthly amount, so
+      no hours conversion). monthly_clp = year_pay_clp / 12; Chile has no
+      statutory 13th salary (the gratificación legal is a profit share not
+      owed by every employer, and the Dirección del Trabajo rules it cannot
+      complete the minimum), so payments per year = 12.
+      december_level_clp is the level in force in December, kept for
+      reference only: with mid-year changes it overstates the year's pay
+      (2025: 529,000 against a year-average 522,879). The
+      people.minimum_wage slot draws monthly_clp / IMF PPPEX
+      (common/imf_ppp.csv). Known values: 2006 = 1,575,000 and 2016,
+      2019, 2021 equal the OECD's MW_CURP annual totals; 2025 = 4 x
+      510,636 + 8 x 529,000 = 6,274,544. The OECD's own totals differ by
+      a month's timing in 2014-15 and are stale for 2022-25 (2023 =
+      410,000 x 12, ignoring the May and September rises), so the
+      statutes, not the OECD, are the series.
+  minimum_wage_levels.csv:
+    source: "Ley Chile (BCN) — Leyes 20.039, 20.204, 20.279, 20.359, 20.449, 20.524, 20.614, 20.689, 20.763, 20.935, 21.112, 21.283, 21.360, 21.456, 21.578, 21.751, 21.830; Ministerio del Trabajo for the January 2025 indexed amount"
+    url: "https://www.leychile.cl/Consulta/obtxml?opt=7&idLey=20039"
+    official: true
+    refreshed_by: fetch/fetch_leychile.py (sidecar people/minimum_wage_levels_check.csv)
+    notes: >-
+      VERIFIED 2026-12-07. One row per change of the IMM for workers aged
+      18 to 65: the date it took force, CLP a month, the law, and the
+      basis. basis = statute: the law prints the amount for that date (the
+      fetcher fails if it does not). Four amounts are set by formula or
+      condition: 2020-03 320,500 (Ley 21.112's GDP formula; not printed in
+      any statute, derived exactly from the OECD MW_CURP 2020 total
+      3,831,000 less the statutory levels either side); 2022-01 350,000
+      and 2023-01 410,000 (conditions in 21.360 and 21.456, confirmed by
+      the next law's subsidy band); 2025-01 510,636 (CPI indexation under
+      21.578; amount from the Ministerio del Trabajo's announcement of
+      21.751). Two conditional raises were not triggered: 145,000 from
+      January 2008 (20.279 raises "de $144.000") and 470,000 from January
+      2024 (21.578's own subsidy band keeps 460,000 to June 2024).
 
 demography:
   demography.csv:
@@ -272,9 +324,12 @@ security:
       between the police record and the death certificates; Chile's own
       Carabineros/PDI and Fiscalía counts are separate series on separate
       bases (meta.pending) and are not spliced into this line. Suicide
-      ends in 2021 and road deaths in 2019: WHO has not refreshed them
-      for Chile since, and the columns are blank rather than carried
-      forward.
+      ends in 2021 and road deaths in 2019: the World Bank has not
+      refreshed its copy since, and the columns are blank rather than
+      carried forward. Since 2026-12-07 those two columns are no longer
+      drawn: the suicide and road-death slots read the WHO's own series
+      (common/who_gho.csv), which run to 2023. Homicide is still drawn
+      from this file.
 
 migration:
   migration.csv:
@@ -292,6 +347,45 @@ migration:
       not foreign-citizen: the 2020-24 naturalisation wave moves the
       second without moving the first. National immigration and
       emigration flows (SERMIG permits, INE estimates) are pending.
+
+common:
+  imf_ppp.csv:
+    source: "IMF — World Economic Outlook (October 2026) via DataMapper: PPPPC (GDP per person, current international $) and PPPEX (implied PPP conversion rate, CLP per international $)"
+    url: "https://www.imf.org/external/datamapper/api/v1/PPPPC/CHL"
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py (sidecar common/imf_ppp_from_imf.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The common economy.gdp_per_person yardstick
+      (PLATE_SPINE.md, "Common yardsticks"): 2006 = 16,237, 2025 = 35,791
+      international dollars. ppp_lcu_per_intl (PPPEX, same vintage,
+      endpoint .../PPPEX/CHL) converts the statutory minimum wage: 2006 =
+      307.163, 2025 = 474.08 pesos per international dollar. Years after
+      2025 are WEO staff projections and are not staged. The market-rate
+      US$ level stays in world/world.csv.
+  wb_npl.csv:
+    source: "IMF — Financial Soundness Indicators via World Bank WDI FB.AST.NPER.ZS (bank non-performing loans to total gross loans, %)"
+    url: "https://api.worldbank.org/v2/country/CHL/indicator/FB.AST.NPER.ZS?format=json"
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py (sidecar common/wb_npl_from_wb.csv)
+    notes: >-
+      VERIFIED 2026-12-07. The common credit.npl yardstick: deposit
+      takers, loans 90 days past due or unlikely to be repaid, the FSI
+      Guide definition, 2006-2025. 2006 = 0.75, 2009 = 2.88, 2025 = 2.40.
+      The CMF's own arrears and provisions statistics remain unreachable
+      (meta.pending) and would be a different definition.
+  who_gho.csv:
+    source: "WHO — Global Health Observatory: MH_12 (age-standardised suicide rate) and RS_198 (estimated road traffic death rate), both sexes, per 100,000"
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'CHL'"
+    official: false
+    refreshed_by: fetch/fetch_who.py (sidecar common/who_gho_from_who.csv; RS_198 at the same endpoint)
+    notes: >-
+      VERIFIED 2026-12-07. The common security.suicide and
+      security.road_deaths yardsticks, 2006-2023. Suicide is standardised
+      to the WHO world population (12.6 in 2009, 7.5 in 2021, 9.1 in
+      2023); road deaths are the WHO's estimate, registered deaths
+      corrected for under-registration (18.6 in 2006, 9.0 in 2020, 10.5
+      in 2023). The World Bank's copies in security/security.csv stop at
+      2021 and 2019 and are no longer drawn.
 
 meta:
   research_date: "2026-10-25"
@@ -351,8 +445,8 @@ meta:
       failure: >-
         HTML listing; workbooks behind article pages, no enumerable
         index. Attempted 2026-10-25 with fetch/fetch_dipres.py.
-    - series: "Bank delinquency / non-performing loans"
-      slot: "credit.slot3"
+    - series: "Bank delinquency / non-performing loans, CMF national definition"
+      slot: "none since 2026-12-07 — credit.npl draws the common IMF FSI ratio (common/wb_npl.csv); a CMF series would be a national definition for the lens"
       endpoint: "https://www.cmfchile.cl/portal/estadisticas/626/w4-propertyname-619.html ; /institucional/estadisticas/..."
       failure: >-
         The statistics pages answer HTML with client-side grids; the
@@ -379,20 +473,6 @@ meta:
         statistics path answers 404 and its cause-of-death tables are
         annual PDFs. Pending rather than proxied by all-cause excess
         deaths.
-    - series: "Statutory minimum wage (Ingreso Mínimo Mensual), CLP per month"
-      slot: "people.slot3"
-      endpoint: "https://www.dt.gob.cl/ ; https://www.mintrab.gob.cl/ ; OECD DSD_EARNINGS@MW_CURP ; ILOSTAT"
-      failure: >-
-        Chile has a statutory minimum wage — this is not a case of
-        absence. It is set by law and reajustado annually, and no
-        machine-readable official series was found on 2026-10-25: the
-        Dirección del Trabajo's site is HTML, mintrab.gob.cl is a
-        WordPress site of news posts, chileatiende's ficha answers 404,
-        the OECD's minimum-wage-at-current-prices flow returns
-        NoRecordsFound for CHL, the OECD real-minimum-wage flow likewise,
-        and ILOSTAT's bulk download answers 403. Left pending rather than
-        transcribed from memory; the next route is the statutes on
-        bcn.cl/leychile, one law per reajuste, cited by law number.
     - series: "Immigration and emigration flows (people per year)"
       slot: "migration.slot1"
       endpoint: "https://serviciomigraciones.cl/ ; INE migration estimates"

@@ -6,13 +6,14 @@ plate cannot disagree; nothing below is typed in.
 
 Twelve chapters on the shared spine. Six rest on Hong Kong's own publishers —
 C&SD, the HKMA and the Department of Health — and several carry the harmonised
-international reading beside them on a plate. Three chapters say plainly that
-a canonical panel is pending: the Gini, the poverty rate and the statutory
-minimum wage are published in reports and Gazette notices with no machine-
-readable official series (and the World Bank's PIP, the source of the common
-poverty line, does not cover Hong Kong); the ten-year yield has no continuous benchmark;
-gross migration, the foreign-born share, suicide and road deaths are not
-published as series at all. Trade slot 1, net migration and the demography
+international reading beside them on a plate. Several chapters say plainly
+that a canonical panel is pending: the Gini and the poverty rate are common
+yardsticks from the World Bank's PIP, which does not cover Hong Kong; suicide
+and road deaths are the WHO's estimates, and the WHO publishes none for Hong
+Kong; the ten-year yield has no continuous benchmark; gross migration and the
+foreign-born share are not published as series at all. GDP per person, the
+minimum wage and non-performing loans are drawn on their common yardsticks
+(IMF PPP, the Labour Department's hourly rate at PPP, the IMF FSI ratio). Trade slot 1, net migration and the demography
 components panel wait on the atlas's shared scales, and say so.
 
 `kind` says whether a figure is current: 'flow' for an annual total, 'level'
@@ -50,25 +51,16 @@ def _gce_total(ctx):
     return sorted(out.items())
 
 
-def _q4(ctx, path, col):
-    """(year, value) at each year-end, from a quarterly file.
-
-    The HKMA's table is ordered Q4, Q2, Q1, Q3 within a year, so reading a
-    column by position would publish the third quarter as the year-end.
-    """
-    t = ctx.c.table(path)
-    return sorted((y, v) for y, q, v in zip(t["year"], t["quarter"], t[col])
-                  if q == "Q4" and v == v)
-
-
 def headline(ctx) -> list[dict]:
     """The figures the page leads with, above the plates."""
     return [
         ctx.stat(S("GDP", "PIB", "本地生產總值"),
                  ctx.col("world/gdp_usd.csv", "gdp_usd_bn"), "usd_bn"),
-        ctx.stat(S("GDP per person, US$", "PIB por pessoa, US$",
-                   "人均本地生產總值（美元）"),
-                 ctx.col("world/gdp_usd.csv", "gdp_per_person_usd"), "count"),
+        ctx.stat(S("GDP per person at PPP, int'l $",
+                   "PIB por pessoa em PPC, US$ internacionais",
+                   "人均本地生產總值（購買力平價，國際元）"),
+                 ctx.col("common/imf_ppp.csv", "gdp_per_person_ppp_intl"),
+                 "count"),
         ctx.stat(S("Population", "População", "人口"),
                  [(y, v / 1e6) for y, v in
                   ctx.col("demography/population.csv", "population")],
@@ -117,10 +109,11 @@ def build(ctx) -> list[dict]:
                 ctx.stat(S("Real growth", "Crescimento real", "實質增長"),
                          ctx.col("macro/gdp.csv", "real_growth_pct"),
                          "pct_s"),
-                ctx.stat(S("GDP per person, US$", "PIB por pessoa, US$",
-                           "人均本地生產總值（美元）"),
-                         ctx.col("world/gdp_usd.csv", "gdp_per_person_usd"),
-                         "count"),
+                ctx.stat(S("GDP per person at PPP, int'l $",
+                           "PIB por pessoa em PPC, US$ internacionais",
+                           "人均本地生產總值（購買力平價，國際元）"),
+                         ctx.col("common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), "count"),
                 ctx.stat(S("Unemployment", "Desemprego", "失業率"),
                          ctx.col("macro/labour.csv",
                                  "unemployment_rate_pct"), "pct"),
@@ -260,13 +253,13 @@ def build(ctx) -> list[dict]:
             "blurb": T(
                 ctx,
                 "Household debt rose 45 points of GDP in sixteen years and has "
-                "turned; classified loans are still under 2%. A savings "
+                "turned; non-performing loans are still under 2%. A savings "
                 "account paid a hundredth of a percentage point for a decade.",
                 "A dívida das famílias subiu 45 pontos do PIB em dezasseis "
-                "anos e já virou; os créditos classificados continuam abaixo "
+                "anos e já virou; o crédito malparado continua abaixo "
                 "de 2%. Uma conta poupança pagou um centésimo de ponto durante "
                 "uma década.",
-                "住戶債務十六年間升了45個百分點，現已回落；特定分類貸款仍在2%"
+                "住戶債務十六年間升了45個百分點，現已回落；不良貸款仍在2%"
                 "以下。儲蓄存款利率曾連續十年只有百分之一厘。"),
             "spark": ctx.col("credit/household_debt.csv",
                              "household_debt_pct_gdp"),
@@ -274,10 +267,10 @@ def build(ctx) -> list[dict]:
                 ctx.stat(S("Household debt", "Dívida das famílias", "住戶債務"),
                          ctx.col("credit/household_debt.csv",
                                  "household_debt_pct_gdp"), "pct_gdp"),
-                ctx.stat(S("Classified loans", "Créditos classificados",
-                           "特定分類貸款"),
-                         _q4(ctx, "credit/classified_loans.csv",
-                             "classified_loans_pct"), "pct2"),
+                ctx.stat(S("Non-performing loans", "Crédito malparado",
+                           "不良貸款"),
+                         ctx.col("common/wb_npl.csv", "npl_pct_of_loans"),
+                         "pct2"),
                 ctx.stat(S("Best lending rate", "Taxa preferencial",
                            "最優惠利率"),
                          ctx.col("markets/lending_rate.csv",
@@ -291,24 +284,19 @@ def build(ctx) -> list[dict]:
             "title": T(ctx, "People", "Pessoas", "人民"),
             "blurb": T(
                 ctx,
-                "Hong Kong publishes a Gini, a poverty rate and a minimum "
-                "wage — in a census report, a poverty report and a Gazette "
-                "notice. None has a machine-readable official series, so the "
-                "three panels say so (the poverty panel's common US$15 line is "
-                "also missing because the World Bank's PIP does not cover Hong "
-                "Kong), and the lens carries the median household income that "
-                "does.",
-                "Hong Kong publica um Gini, uma taxa de pobreza e um salário "
-                "mínimo — num relatório censitário, num relatório de pobreza e "
-                "num aviso da Gazette. Nenhum tem série oficial legível por "
-                "máquina, por isso os três painéis dizem-no (a linha comum de "
-                "US$ 15 do painel de pobreza também falta, porque o PIP do Banco "
-                "Mundial não cobre Hong Kong), e a lente leva a mediana dos "
-                "agregados, que tem.",
-                "香港有堅尼系數、貧窮率和最低工資——分別在普查報告、貧窮報告和"
-                "憲報公告裡。三者都沒有機器可讀的官方系列，所以三格如實說明"
-                "（貧窮格的統一 15 美元貧窮線亦欠奉，因為世界銀行 PIP 不涵蓋"
-                "香港），透鏡格則載有確實存在的住戶收入中位數。"),
+                "The atlas reads inequality and poverty from the World Bank's "
+                "PIP, which does not cover Hong Kong, so both panels say so. "
+                "The hourly minimum wage, at 40 hours a week and purchasing-"
+                "power parity, rose by half since 2012; the household median "
+                "barely moved in real terms.",
+                "O atlas lê a desigualdade e a pobreza no PIP do Banco "
+                "Mundial, que não cobre Hong Kong, por isso os dois painéis "
+                "dizem-no. O salário mínimo horário, a 40 horas por semana e "
+                "em paridade de poder de compra, subiu metade desde 2012; a "
+                "mediana dos agregados quase não se moveu em termos reais.",
+                "本圖集的不平等和貧窮數字取自世界銀行 PIP，而 PIP 不涵蓋香港，"
+                "所以兩格如實說明。以每週 40 小時及購買力平價計，法定最低時薪"
+                "自2012年起升了一半；住戶收入中位數的實質水平幾乎不動。"),
             "spark": ctx.col("people/income.csv",
                              "median_household_income_real_2024_hkd"),
             "stats": [

@@ -164,7 +164,7 @@ quotes as a level and indexes (2006 = 100).
 |---|---|---|
 | demography 3 | MNP births, deaths | per 1,000 |
 | demography 4 | births − deaths; Eurostat immigration − emigration | per 1,000 |
-| security 1–3 | ECM X85–Y09, suicide, road traffic | per 100,000 |
+| security 1, lens | ECM X85–Y09, suicide, road traffic | per 100,000 |
 | mortality 1 | MNP deaths | per 1,000 |
 | mortality 3–4 | ECM COVID (identified, suspected), tumours, circulatory | per 100,000 |
 | migration 1–2, 4 | Eurostat flows; INE EM 2021; permits, asylum, acquisitions | per 1,000 |
@@ -176,8 +176,9 @@ Spot check, pinned in the tests: 324 homicides in 2024 ÷ 48,821,936 ×
 **Homicide** is computed, not taken from an INE published rate: INE's
 tasas por causa are not staged, and the computed rate on INE's own
 denominator reproduces them. UNODC's harmonised series rides beside it.
-Suicide's WHO line is age-standardised and the INE line crude, and the
-legend says so; they agree within a few tenths.
+Suicide and road deaths in slots 2–3 are now the WHO's own estimates
+alone (see "Common yardsticks" below); INE's crude rates are drawn in the
+lens.
 
 **Excess deaths** are drawn from 2015, the first baseline year, rather
 than across the whole window: a bar for 2008 against a 2015–19 baseline
@@ -197,7 +198,8 @@ already rises when the euro strengthens, so it is not inverted). The
 IBEX is converted to US$ at the **year-end** ECB rate (it is a year-end
 close) and rebased; the S&P 500 beside it is also a price index.
 
-**Minimum wage.** Eurostat's earn_mw_cur, the rate in force on 1 July,
+**Minimum wage** (superseded 2026-12-07: now at PPP, see "Common
+yardsticks"). Eurostat's earn_mw_cur, the rate in force on 1 July,
 € per month on a twelve-month basis (the SMI is paid in fourteen: 2024
 €1,134 × 14 ÷ 12 = €1,323), times the year's average ECB US$ rate. July,
 not January, because the decree is usually approved in February and
@@ -209,7 +211,8 @@ disposable income (141% in 2008), is in the note; the two have different
 denominators and are not drawn on one axis. The € loan stock is no longer
 drawn.
 
-**Gini.** Eurostat's ilc_di12 for Spain starts in 2014 (re-checked against
+**Gini** (superseded 2026-12-07: the slot now draws PIP's Gini only, see
+"Common yardsticks"). Eurostat's ilc_di12 for Spain starts in 2014 (re-checked against
 the live API); the World Bank's EU-SILC-derived line covers 2006–2023.
 The axis is no longer inverted.
 
@@ -251,6 +254,62 @@ from the World Bank Poverty and Inequality Platform at the pinned release
   longer drawn; `macro/employment.csv` still feeds the chapter's
   Employment stat. `wb_830` in `poverty.csv` feeds nothing on the plate
   and stays as the WDI cross-check.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now draw one harmonised publisher for every country and
+nothing else (PLATE_SPINE.md, "Common yardsticks"; the line, legend and
+source note come from `core/spine.py` `COMMON`). Inputs are fetched into
+`data/common/` sidecars and promoted unchanged.
+
+| slot | draws | latest |
+|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $, `common/imf_ppp.csv` | 57,282 in 2025 (32,554 in 2006) |
+| people.gini | PIP Gini × 100, same EU-SILC rows as the poverty panel, `social/poverty_pip.csv` `gini` | 33.4 in 2023; peak 36.2 in 2013 and 2015 |
+| people.minimum_wage | SMI ÷ IMF WEO PPPEX | 2,313 international $ a month in 2025 (916 in 2006) |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS, `common/wb_npl.csv` | 2.58% in 2025; peak 7.12% in 2013; series starts 2012 |
+| security.suicide | WHO GHO MH_12, age-standardised, `common/who_gho.csv` | 7.1 per 100,000 in 2023 |
+| security.road_deaths | WHO GHO RS_198, estimated rate, `common/who_gho.csv` | 3.9 per 100,000 in 2023 (9.5 in 2006) |
+
+**Minimum wage, exactly.** Series: `social/minimum_wage.csv`
+`eur_month_jul` (Eurostat earn_mw_cur, rate in force on 1 July). Eurostat
+already quotes the SMI on a twelve-month basis — the BOE's monthly figure
+is paid fourteen times a year, so Eurostat's value is BOE × 14 ÷ 12 (2025:
+€1,184 × 14 ÷ 12 = €1,381) — which *is* the year's pay ÷ 12; no further
+factor is applied. Hours do not enter: the SMI is a monthly rate for the
+full-time (40-hour) week. July is the year's own decree, back-dated to
+1 January, so it is the rate paid all year. Each year is divided by that
+year's PPPEX (euro per international $): 2025, 1,381 ÷ 0.597 = 2,313.
+2026 (€1,425) has no actual PPP rate (IMF years after 2025 are
+projections) and is not drawn. The 2019 step (+22% in one decree) shows
+as the jump from 1,359 to 1,738.
+
+**What moved or was dropped.**
+- GDP per person in current US$ (World Bank, `macro/gdp.csv`
+  `gdp_per_capita_usd`): no longer drawn; still the world card's US$
+  figure. The page headline now quotes the PPP series.
+- Eurostat's EU-SILC Gini and the World Bank's WDI Gini
+  (`social/gini.csv`): no longer drawn.
+- SMI in US$ at the ECB rate: dropped; the people card now quotes the
+  PPP figure.
+- Banco de España doubtful-loan ratio (`credit/npl.csv`, 13.6% at the
+  December 2013 peak, all resident-sector credit): no longer drawn; the
+  FSI ratio is narrower (deposit takers' gross loans) and lower. The
+  credit card now quotes the FSI ratio. The credit lens (BIS debt
+  service) is unchanged.
+- INE death-certificate suicide and road-death rates (crude, over the
+  mid-year ECP) left slots 2–3 and remain in the security lens, now
+  titled as death-certificate crude rates. The WHO columns of
+  `social/security.csv` (World Bank republication) are no longer drawn.
+
+**Pending.** None: all six slots are filled for Spain.
+
+**Fiscal perimeter audit.** All four fiscal slots draw general
+government (Eurostat EDP / gov_10a_main, S13, Maastricht): revenue and
+expenditure (TR, TE), net lending (B9) with the computed primary balance,
+gross debt (GD, consolidated) and interest paid (D41PAY). No central-
+government line is drawn; the Tesoro's state-only debt is named in a
+footnote only.
 
 ## What is not here yet
 

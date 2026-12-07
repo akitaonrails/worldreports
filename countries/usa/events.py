@@ -78,9 +78,6 @@ BREAKS = {
     "education_outlays": (
         2023, "FY2023 reads -$2.2bn: the student-loan forgiveness accrual "
               "booked in FY2022 was reversed, not spent"),
-    "student_delinquency": (
-        2025, "reporting resumes after the pandemic pause — a reporting "
-              "change, not a change in borrowers"),
     "population_vintage": (
         2020, "2020 Census re-bases the estimate; growth across this line "
               "is not comparable"),

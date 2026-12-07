@@ -514,5 +514,58 @@ from the World Bank Poverty and Inequality Platform at the pinned release
 - **The national measure** (INSEE 60% and 50% of median, Eurostat AROP 60%)
   moved to people.lens, labelled as relative lines. The SMIC-in-real-euros
   lens it displaced is no longer drawn; `macro/inflation.csv` and
-  `macro/smic.csv` still feed other panels. `poverty_wb.csv` (WDI's
+  `macro/smic.csv` still feed other panels (since 2026-12-07 `smic.csv`
+  feeds only the people card; see "Common yardsticks"). `poverty_wb.csv` (WDI's
   US$8.30 republication) is kept as a cross-check and feeds nothing.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every atlas country
+(PLATE_SPINE.md, "Common yardsticks") and draw nothing else.
+
+| slot | draws | file | readings |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 35,706 (2006), 66,559 (2025) |
+| people.gini | World Bank PIP Gini × 100, EU-SILC disposable income per person | `social/poverty_pip.csv` (`gini`) | 31.8 (2023); spells break at 2008, 2020, 2022 |
+| people.minimum_wage | SMIC, year's gross pay ÷ 12, at IMF PPP | `macro/smic_avg.csv` + `common/imf_ppp.csv` | 1,511 (2006), 2,755 (2025) international $ |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS, % of gross loans | `common/wb_npl.csv` | 4.89% (2011 peak), 2.09% (2024) |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 17.3 (2006), 13.9 (2023) |
+| security.road_deaths | WHO GHO RS_198, estimated rate, both sexes | `common/who_gho.csv` | 8.0 (2006), 4.9 (2023) |
+
+- **Minimum wage, exactly.** Series: INSEE's *Smic horaire brut en
+  moyenne annuelle* (workbook behind insee.fr/fr/statistiques/1375188,
+  sheet "Figure 4"), staged by the new `fetch/fetch_insee_smic.py` into
+  `macro/smic_avg_from_insee.csv` and promoted unchanged to
+  `macro/smic_avg.csv`. Hours: the legal 35-hour week × 52 / 12 =
+  151.67 h a month, INSEE's own monthly basis. Payments: 12 (no statutory
+  13th month in France), so year's pay ÷ 12 = hourly average × 151.67.
+  PPP: ÷ IMF PPPEX for the same year. Example 2025: 11.88 × 151.67 =
+  €1,801.80 ÷ 0.654 = 2,755. The rate-in-force series in `macro/smic.csv`
+  is not used for the slot: it is the rate in force for most days of the
+  year, which overstates the year's pay in years with in-year
+  revaluations (2022: €1,678.95, August rate, against €1,645.6 average,
+  −2.0%). The fetcher cross-checks INSEE's averages against the
+  revaluation table weighted by days in force; every year 2006–2025
+  agrees within 1.5 cents. 2026 is a part year with no PPP rate and is
+  not drawn. The old US$ panel (SMIC × ECB average EUR/USD,
+  `macro/eurusd.csv`) is no longer drawn.
+- **GDP per person.** The World Bank current-US$ line
+  (`international/world_wb.csv`), its "euro slump" mark and the note
+  about the years GDP per person fell in euros are no longer drawn; the
+  headline card now shows the IMF PPP figure.
+- **Gini.** INSEE's ERFS and Eurostat's SILC coefficients (`social/gini.csv`)
+  are no longer drawn; the people card's Gini stat now reads PIP. The
+  plate subtitle no longer says "slowly rising inequality": on PIP the
+  2008–2019 spell drifts from 33.0 to 31.2.
+- **NPL.** The FSI ratio is the same series the slot drew before
+  (identical values in `credit/npl.csv` npl_fsi_pct); the ECB SSM line for
+  significant banks is no longer drawn.
+- **Suicide and road deaths.** CépiDc's crude suicide rate, ONISR's
+  30-day road rate (`social/causes.csv`) and the WDI WHO copies
+  (`social/security_wb.csv`, an older GHE vintage ending 2019/2021) are no
+  longer drawn. The security card's suicide stat reads the WHO rate.
+- No lens changed and no slot is pending. Footers name the IMF WEO
+  (economy, people), the IMF FSI via the World Bank (credit), World Bank
+  PIP (people) and WHO GHO (security); the ECB (people) and ONISR (security)
+  and the ECB supervisory statistics (credit) were dropped from footers
+  because nothing on those plates draws them any more.

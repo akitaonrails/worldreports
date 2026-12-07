@@ -335,8 +335,8 @@ took, and the judgement calls behind it.
   weekly rest day, 48 × 365 / 7 / 12 ≈ 209 — and it is used for every
   year. Before the 40-hour week reached every workplace (2011), the
   government also quoted a 226-hour figure for 44-hour workplaces; the
-  plate does not switch, so the series measures one thing throughout. 2026
-  is the decided wage over a part-year average rate, drawn dashed.
+  plate does not switch, so the series measures one thing throughout.
+  (Superseded 2026-12-07: the slot is now at PPP; see "Common yardsticks".)
 - **Net migration.** Statistics Korea's international migration count
   (new file social/migration.csv, index.go.kr 1014) covers Koreans and
   foreigners, so it is divided by the mid-year total population of the
@@ -448,3 +448,53 @@ unchanged to `social/poverty_pip.csv`). PLATE_SPINE.md explains why US$15.
 - Korea's own relative poverty (below half the median, all ages) moved
   from slot 2 to the lens, beside the 65-and-over series it shares a
   survey with. Nothing was displaced: the lens was already poverty.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now read one publisher for every country and draw
+nothing else (PLATE_SPINE.md, "Common yardsticks"; `core/spine.py`
+`COMMON`). The inputs are the curated `common/imf_ppp.csv`,
+`common/wb_npl.csv`, `common/who_gho.csv` and the `gini` column of
+`social/poverty_pip.csv`, each promoted unchanged from its sidecar.
+
+| slot | now draws | latest drawn |
+|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | 65,685 in 2025 (IMF estimate); 26,278 in 2006 |
+| people.gini | World Bank PIP Gini, same rows as the poverty panel, broken at the 2014→2016 survey change | 32.9 in 2021 (31.7 in 2006, 35.2 in 2016) |
+| people.minimum_wage | statutory minimum, monthly, ÷ IMF PPPEX | 2,659 international $ in 2025 |
+| credit.npl | IMF FSI NPL ratio via WDI FB.AST.NPER.ZS | 0.26% in 2023 (0.58% in 2009) |
+| security.suicide | WHO GHO MH_12, age-standardised | 23.4 per 100,000 in 2023 (peak 38.3 in 2009) |
+| security.road_deaths | WHO GHO RS_198, estimate | 5.9 per 100,000 in 2023 (16.9 in 2006) |
+
+**Minimum wage conversion.** `macro/minimum_wage.csv` `value`, the
+statutory hourly rate in force from 1 January (one rate per calendar
+year). Monthly = hourly × 209, the Minimum Wage Commission's own monthly
+figure: a 40-hour week plus the paid weekly rest day (주휴수당; Labor
+Standards Act art. 55 makes it paid time), 48 × 365 / 7 / 12 ≈ 209. That
+is what a full-time adult on the minimum is paid a month by law. Twelve
+payments a year: Korea has no statutory 13th salary (bonuses are
+contractual). Then ÷ `common/imf_ppp.csv` `ppp_lcu_per_intl`
+(`spine.to_ppp`). 2025: ₩10,030 × 209 = ₩2,096,270 ÷ 788.445 = 2,659. 2026
+(₩10,320) has no IMF rate yet and is not drawn. The largest step is 2018
+(+16.4% in won, 1,550 → 1,841 at PPP). The old US$ line at the average
+₩/US$ rate is no longer drawn; `macro/won.csv` is still used by markets.
+
+**What moved, what was dropped.** No lens changed (the people lens is
+already relative poverty, the credit lens debt service, the security
+lens workplace deaths). No longer drawn, kept in their CSVs with
+manifest notes: GDP per person in current US$ (`intl/world.csv`), the
+two Statistics Korea Gini surveys (`social/gini.csv`) and the WDI Gini
+(`social/gini_wb.csv`), the Bank of Korea delinquency rates (a month
+overdue, deposit banks; `macro/credit_terms.csv`), the crude suicide rate
+(`social/mortality.csv`, still the page's headline suicide figure) and
+the police 30-day road count (`social/road.csv`), and the WHO columns of
+`social/security_intl.csv` (WDI republication; the plate reads the GHO
+API directly now).
+
+**Pending.** None: PIP, the IMF, WDI and the WHO all cover Korea.
+
+**Readings worth knowing.** The crude Statistics Korea suicide rate
+(27.8 in 2025) sits above the WHO age-standardised one (23.4 in 2023)
+because Korea is old; the WHO road estimate sits above the police count.
+The FSI NPL ratio and the BOK delinquency rate measure different
+arrears and are not interchangeable.

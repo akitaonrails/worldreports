@@ -66,9 +66,11 @@ def build(ctx) -> list[dict]:
         {
             "id": "01_economy", "topic": "economy", "n": "01", "family": MONEY,
             "title": ctx.text(en="The Brazilian Economy", pt="A Economia Brasileira"),
-            "blurb": ctx.text(en="Real growth, income per person in dollars, inflation "
-                "against the target and unemployment at a series low.", pt="Crescimento real, renda por pessoa em dólares, inflação "
-                "contra a meta e desemprego na mínima da série."),
+            "blurb": ctx.text(en="Real growth, income per person at purchasing-power "
+                "parity, inflation against the target and unemployment at a "
+                "series low.", pt="Crescimento real, renda por pessoa em paridade "
+                "do poder de compra, inflação contra a meta e desemprego na "
+                "mínima da série."),
             "spark": ctx.col("macro/gdp.csv", "nominal_rbi"),
             "stats": [
                 ctx.stat({"en": "GDP", "pt": "PIB"},
@@ -159,12 +161,13 @@ def build(ctx) -> list[dict]:
             "id": "08_people", "topic": "people", "n": "08", "family": PEOPLE,
             "title": ctx.text(en="Inequality, Poverty & Wages", pt="Desigualdade, Pobreza e Salários"),
             "blurb": ctx.text(en="Inequality, how far poverty actually fell, and a "
-                "minimum wage that gained far more in reais than in dollars.", pt="A desigualdade, quanto a pobreza realmente caiu e "
-                "um salário mínimo que ganhou muito mais em reais do que em dólares."),
+                "minimum wage that doubled in purchasing power.", pt="A desigualdade, quanto a pobreza realmente caiu e "
+                "um salário mínimo que dobrou em poder de compra."),
             "spark": ctx.col("social/poverty.csv", "poverty_pct"),
             "stats": [
-                ctx.stat({"en": "Gini (IBGE)", "pt": "Gini (IBGE)"},
-                     ctx.col("social/gini.csv", "ibge"), "dec3"),
+                ctx.stat({"en": "Gini (World Bank PIP)",
+                          "pt": "Gini (PIP, Banco Mundial)"},
+                     ctx.col("social/poverty_pip.csv", "gini"), "dec1"),
                 ctx.stat({"en": "Poverty, US$8.30 a day", "pt": "Pobreza, US$ 8,30 por dia"},
                      ctx.col("social/poverty.csv", "poverty_pct"), "pct"),
                 ctx.stat({"en": "Minimum wage, R$ a month", "pt": "Salário mínimo, R$ por mês"},

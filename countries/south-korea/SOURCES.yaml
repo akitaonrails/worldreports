@@ -149,9 +149,18 @@ files:
         determination year was realigned to the calendar year that year, and
         2006 is the rate that applied from January 2006.
       - >-
-        The real line on plate 06 is this series deflated by macro/cpi.csv,
-        chained backwards from the latest year, so a reader can check it
-        against the inflation panel of plate 01.
+        The rate applies from 1 January for the whole calendar year, so
+        each year has one rate.
+      - >-
+        Drawn on plate 06 (people slot 3, 2026-12-07) as the common
+        yardstick: ₩/hour × 209 hours, the Commission's own monthly
+        figure (a 40-hour week plus the paid weekly rest day, 주휴수당,
+        which the Labor Standards Act art. 55 makes paid time: 48 h ×
+        365/7 ÷ 12 ≈ 209), twelve payments a year (no statutory extra
+        salary), divided by the IMF WEO PPP rate in common/imf_ppp.csv.
+        2025: ₩10,030 × 209 = ₩2,096,270 a month ÷ 788.445 = 2,659
+        international $. 2026 has no IMF rate yet and is not drawn. The
+        old US$ line at the average ₩/US$ rate is no longer drawn.
 
   macro/household_credit.csv:
     title: Household credit — loans and card/instalment credit
@@ -188,6 +197,11 @@ files:
         Delinquency covers deposit banks only. Arrears at non-bank lenders,
         where the riskiest household credit sits, are higher and are not in
         this series.
+      - >-
+        The delinquency columns (a month or more overdue) are no longer
+        drawn (2026-12-07): the credit plate's non-performing-loan slot is
+        the IMF FSI ratio in common/wb_npl.csv, 90 days past due, the same
+        definition for every country. The lending rates are still drawn.
 
   # ------------------------------------------------------------ fiscal
   fiscal/government.csv:
@@ -528,6 +542,11 @@ files:
         The whole table is one consistent cut of one release, which is why it
         is used in preference to the portal's standalone 자살률 indicator —
         that one lags this one by several years.
+      - >-
+        The crude `suicide` rate is no longer drawn on plate 09
+        (2026-12-07): the suicide slot is the WHO age-standardised rate in
+        common/who_gho.csv. It still feeds the page's headline suicide
+        figure; `all_causes` still sets the homicide denominator.
 
   social/covid.csv:
     title: COVID-19 deaths
@@ -585,6 +604,9 @@ files:
         Deaths on the road within 30 days of the crash, counted by the
         police. See the note on social/mortality.csv for why this is not the
         same as the 운수사고 cause-of-death rate.
+      - >-
+        No longer drawn (2026-12-07): the road-deaths slot is the WHO
+        estimate in common/who_gho.csv, the same measure for every country.
 
   social/workplace.csv:
     title: Industrial accidents — injury rate, fatal accident rate, deaths, disease cases
@@ -620,6 +642,10 @@ files:
         they differ by survey universe, not by income concept — and they
         differ by about 0.05, which is most of the apparent improvement in
         any chart that joins them.
+      - >-
+        No longer drawn (2026-12-07): the Gini slot is the World Bank PIP
+        Gini in social/poverty_pip.csv, read off the same survey rows as
+        the poverty panel.
 
   social/poverty.csv:
     title: Relative poverty, whole population and at 65 and over
@@ -712,6 +738,10 @@ files:
         Copied across from the sidecar after review, GDP rescaled to
         billions. GDP per person matches the Bank of Korea construction in
         macro/gdp.csv within 1% (36,227 against 36,441 in 2025).
+      - >-
+        GDP per person in US$ is no longer drawn (2026-12-07): the economy
+        slot is GDP per person at PPP from common/imf_ppp.csv. GDP in US$
+        bn is still drawn on the world plate.
 
   fiscal/general_government_imf.csv:
     title: General government revenue, expenditure, balances and gross debt
@@ -771,10 +801,10 @@ files:
     unit: per 100,000 people
     caveats:
       - >-
-        Drawn beside the national series as the comparison line. WHO's
-        suicide estimate is modelled and age-standardised, so it runs
-        above Statistics Korea's crude rate; its road-death estimate runs
-        above the police count. Both end before the national series do.
+        The UNODC homicide column is drawn beside the national series as
+        the comparison line. The WHO suicide and road columns (WDI
+        republication) are no longer drawn (2026-12-07): plate 09 reads
+        the WHO's own GHO API in common/who_gho.csv.
 
   social/poverty_pip.csv:
     title: Poverty at the atlas's common line, US$15 and US$8.30 a day (2021 PPP)
@@ -798,6 +828,11 @@ files:
         yearly 2016-2021. The panel breaks the line between them. Survey
         years only; nothing after 2021 in this release.
       - Verified 2021 = 2.2% below US$15 and 0.5% below US$8.30; 2006 = 9.9% and 2.7%.
+      - >-
+        The `gini` column (PIP Gini × 100, same rows, per person,
+        disposable income) is people slot 1, drawn by plotting.common_gini
+        and broken at the same survey change: 31.7 in 2006, 31.2 in 2014,
+        then 35.2 in 2016 and 32.9 in 2021.
 
   social/poverty_wb.csv:
     title: Poverty headcount at US$8.30 a day (2021 PPP)
@@ -822,7 +857,10 @@ files:
     official: false
     unit: index, 0 to 100
     caveats:
-      - Irregular years; drawn as a thin comparison line beside the two national surveys.
+      - >-
+        Irregular years. No longer drawn (2026-12-07): the Gini slot reads
+        the `gini` column of social/poverty_pip.csv, the PIP release the
+        poverty panel uses.
 
   # ------------------------------------------- filled for the spine
   markets/bond_10y.csv:
@@ -1060,3 +1098,61 @@ files:
         basis, % of GDP — not a customs goods series. The trade balance
         is their difference and is not stored. Columns: exports_pct_gdp,
         imports_pct_gdp.
+
+  # ------------------------------------------- common yardsticks (2026-12-07)
+  common/imf_ppp.csv:
+    title: GDP per person at PPP, and the implied PPP conversion rate
+    publisher: IMF — World Economic Outlook (October 2026), DataMapper
+    url: https://www.imf.org/external/datamapper/api/v1/PPPPC/KOR
+    series: PPPPC (GDP per capita, current international $); PPPEX (implied PPP conversion rate, ₩ per international $) — https://www.imf.org/external/datamapper/api/v1/PPPEX/KOR
+    fetcher: curated, from common/imf_ppp_from_imf.csv (fetch/fetch_imf_ppp.py)
+    official: false
+    unit: international $ per person, current; ₩ per international $
+    caveats:
+      - >-
+        Economy slot 2 (GDP per person at PPP) and the converter for the
+        minimum wage (people slot 3), the same IMF series in every country.
+      - >-
+        DataMapper serves the latest WEO with projections; the fetcher
+        keeps years up to spine.IMF_LAST_ACTUAL (2025), so 2025 can be an
+        IMF staff estimate. A WEO revision moves the whole history.
+      - Verified 2025 = 65,685 international $ per person and 788.445 ₩ per international $; 2006 = 26,278 and 821.507.
+
+  common/wb_npl.csv:
+    title: Non-performing loans, % of gross loans, deposit takers
+    publisher: IMF — Financial Soundness Indicators, via World Bank WDI
+    url: https://api.worldbank.org/v2/country/KOR/indicator/FB.AST.NPER.ZS?format=json
+    series: FB.AST.NPER.ZS
+    fetcher: curated, from common/wb_npl_from_wb.csv (fetch/fetch_wb_npl.py)
+    official: false
+    unit: "% of total gross loans"
+    caveats:
+      - >-
+        Credit slot 3, the same definition in every country: loans 90 days
+        or more past due or unlikely to be repaid, deposit takers, FSI
+        Guide. Not the Bank of Korea delinquency rate (a month overdue) in
+        macro/credit_terms.csv, which is no longer drawn.
+      - >-
+        2009–2023 only; WDI carries nothing earlier or later for Korea.
+        Missing years are left missing.
+      - Verified 2019 = 0.25%; 2009 = 0.58%, 2023 = 0.26%.
+
+  common/who_gho.csv:
+    title: Suicide (age-standardised) and road traffic death rates, WHO estimates
+    publisher: WHO — Global Health Observatory
+    url: https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'KOR'%20and%20Dim1%20eq%20'SEX_BTSX'
+    series: MH_12 (age-standardised suicide rate), RS_198 (estimated road traffic death rate) — https://ghoapi.azureedge.net/api/RS_198?$filter=SpatialDim%20eq%20'KOR'%20and%20Dim1%20eq%20'SEX_BTSX'
+    fetcher: curated, from common/who_gho_from_who.csv (fetch/fetch_who.py)
+    official: false
+    unit: per 100,000 people, both sexes
+    caveats:
+      - >-
+        Security slots 2 and 3, the same publisher in every country. The
+        suicide rate is standardised to the WHO world population, so it
+        reads below Statistics Korea's crude rate (social/mortality.csv,
+        an older population); the road rate corrects registered deaths for
+        under-reporting and reads above the police 30-day count
+        (social/road.csv). Neither national series is drawn any more.
+      - >-
+        Global Health Estimates end in 2023; the panels stop there.
+      - Verified 2023 = 23.4 (suicide) and 5.9 (road); suicide peaks at 38.3 in 2009.

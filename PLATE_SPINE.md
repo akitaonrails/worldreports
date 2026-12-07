@@ -50,20 +50,25 @@ executable form, and `tests/test_spine.py` holds every country to it.
 7. **Same direction everywhere.** Higher is more on every axis, with no
    inverted Gini or rank axes. The title says which way is good when it
    matters.
-8. **Same marks.** Every time-series panel uses `ctx.line` or `ctx.bars`,
+8. **Same marks.** Every time-series panel uses `ctx.line` or `ctx.bars`
+   (a common-yardstick slot uses its `core.plotting` helper instead),
    so the running year is dashed or hatched the same way everywhere.
    Recession bands from country.yaml go on every time-series panel, via
    `add_recessions`, labelled on slot 1 only. Events come from
    `events.py` via `add_event`.
-9. **Commentary per country.** Each canonical panel carries at most two
-   short notes that say what this country's line means, such as the
+9. **Commentary per country.** Each canonical panel except a common
+   yardstick, whose only text is the helper's shared note, carries at
+   most two short notes that say what this country's line means, such as the
    bailout year, the method break or the target. Breaks and definitional
    seams are drawn as seams (separate segments plus a note), never spliced.
 10. **Same series definition across countries.** Where national
     definitions differ, the canonical slot uses the harmonised series
     (Eurostat, IMF, World Bank, BIS, OECD, WHO/UNODC). The national series
     rides beside it as a second line when it differs in a way worth
-    showing. Which one is which is said in the legend.
+    showing. Which one is which is said in the legend. Seven slots go
+    further and are **common yardsticks**: one publisher for every country,
+    drawn by a shared helper, with no national line beside it (see
+    "Common yardsticks" below).
 11. **Gaps are fetched, not left.** If a country lacks a canonical
     indicator, check its SOURCES.yaml and the harmonised publishers
     first. Fetch it if it exists, through the country's fetchers with
@@ -99,8 +104,8 @@ country-local extension.
 ### economy — growth, income, prices, jobs
 | slot | indicator | unit | ref scale | preferred source |
 |---|---|---|---|---|
-| 1 | Real GDP growth | % per year, bars | −18 … +18 symmetric | national accounts / Eurostat |
-| 2 | GDP per person | US$ current, line | log 500 … 200,000 | World Bank NY.GDP.PCAP.CD |
+| 1 | Real GDP growth | % per year, bars | −35 … +18 | national accounts / Eurostat |
+| 2 | GDP per person at PPP | current international $, line | log 500 … 200,000 | **common yardstick**: IMF WEO PPPPC |
 | 3 | Consumer price inflation (+ target line) | % per year | −5 … 225 | national CPI; HICP beside it in the EU |
 | 4 | Unemployment rate | % of labour force | 0 … 30 ↑ | national LFS; Eurostat/ILO beside it |
 The nominal GDP size moves to **world** slot 1.
@@ -108,19 +113,22 @@ The nominal GDP size moves to **world** slot 1.
 ### fiscal — general government, calendar years
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Revenue and expenditure | % of GDP, two lines | 0 … 70 | Eurostat / OECD / IMF WEO |
-| 2 | Overall balance (bars), primary balance (line) | % of GDP | −16 … +8 ↕ | same |
+| 1 | Revenue and expenditure | % of GDP, two lines | 0 … 80 | Eurostat / OECD / IMF WEO |
+| 2 | Overall balance (bars), primary balance (line) | % of GDP | −35 … +10 ↕ | same |
 | 3 | Gross debt | % of GDP | 0 … 300 | Eurostat EDP / IMF GGXWDG_NGDP |
-| 4 | Interest paid | % of GDP | 0 … 10 | Eurostat D41PAY / IMF / OECD |
+| 4 | Interest paid (gross, or net where only net exists; the label says) | % of GDP | −2 … 10, zero line (net interest can be negative) | Eurostat D41PAY / IMF / OECD |
 A federal or fiscal-year national perimeter (US, Canada, Brazil central
 government) is drawn as a second, labelled line where it is the series the
 country argues about. The general-government line stays canonical.
+Interest is not yet a common yardstick: EU members draw gross interest
+paid (Eurostat D41PAY), several others the IMF's net interest (primary
+minus overall balance); the label says which.
 
 ### spending
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Spending by function, stacked | % of GDP | 0 … 65 | COFOG (Eurostat / OECD table 11) |
-| 2 | Social protection vs everything else | % of GDP | 0 … 45 | COFOG |
+| 1 | Spending by function, stacked | % of GDP | 0 … 75 | COFOG (Eurostat / OECD table 11) |
+| 2 | Social protection vs everything else | % of GDP | 0 … 70 | COFOG |
 | 3 | Investment rate, whole economy (GFCF) | % of GDP | 0 … 50 | national accounts / WB NE.GDI.FTOT.ZS |
 | 4 | Public investment (government GFCF) | % of GDP | 0 … 12 | Eurostat P51G / OECD |
 COFOG groups (seven): social protection, health, education, general public
@@ -132,7 +140,7 @@ those seven where the mapping is clean, and the note says so.
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
 | 1 | Exports and imports | % of GDP, two lines | 0 … 100 ↑ | national accounts / WB NE.EXP/IMP.GNFS.ZS |
-| 2 | Trade balance | % of GDP, bars | −15 … +15 ↕ | same |
+| 2 | Trade balance | % of GDP, bars | −30 … +40 ↕ | same |
 | 3 | Top export destinations | % of goods exports | 0 … 90 | customs / Comtrade |
 | 4 | lens (products, energy share, two official deficits, …) | | | |
 US$ or local-currency levels go in the annotations.
@@ -150,15 +158,15 @@ US$ or local-currency levels go in the annotations.
 |---|---|---|---|---|
 | 1 | Household debt | % of GDP | 0 … 140 | BIS total credit WS_TC Q.CC.H.A.M.770.A (year-end Q4) |
 | 2 | Household lending rate vs policy rate | % | −2 … 110 | central bank (new mortgage loans where possible) |
-| 3 | Non-performing / delinquent loans | % of loans | 0 … 20 ↑ | central bank (definition in the legend) |
+| 3 | Non-performing loans | % of gross loans, deposit takers | 0 … 20 ↑ | **common yardstick**: IMF FSI via WDI FB.AST.NPER.ZS |
 | 4 | lens (debt service ratio, stock in local currency, arrears, …) | | | BIS WS_DSR where available |
 
 ### people
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Income inequality, Gini | 0 … 100 points, not inverted | 20 … 60 | national survey + WB/SILC beside it |
+| 1 | Inequality, Gini index | 0 … 100 points, not inverted | 20 … 60 | **common yardstick**: WB PIP Gini, same rows as slot 2 |
 | 2 | Poverty at a common line: share of people below US$15 a day (2021 PPP, per person), US$8.30 dashed beside it | % of people | 0 … 100 | WB PIP, pinned release (`core/spine.py`) |
-| 3 | Minimum wage | US$ per month at the annual average exchange rate | 0 … 3,000 ↑ | national; converted with the staged FX |
+| 3 | Minimum wage at PPP | international $ per month | 0 … 3,000 ↑ | **common yardstick**: national statutory rate ÷ IMF WEO PPPEX |
 | 4 | lens (median income, child or old-age poverty, employment, …) | | | |
 Slot 2 is one absolute line for every country, because national poverty
 lines are not comparable: they range from a fixed basket (Argentina, Chile)
@@ -178,9 +186,112 @@ measure, where it has one, moves to the lens (slot 4), which is where a
 definition that is not shared belongs. A country PIP does not cover
 (Hong Kong, Singapore) keeps the slot visibly pending.
 
-A country with no statutory national minimum wage (Italy, Switzerland)
-says exactly that in slot 3 via `ctx.pending`, which is a true statement,
+A country with no statutory national minimum wage (Italy, Switzerland,
+Singapore, China, Canada) says exactly that in slot 3 via `ctx.pending`, which is a true statement,
 not a gap.
+
+Slots 1 and 3 are common yardsticks too (below). The Gini is PIP's, read
+off the same survey rows as slot 2, so inequality and poverty share one
+survey, one welfare basis and one set of breaks. The minimum wage is what
+a full-time adult on the statutory national rate is paid over a year,
+extra statutory salaries included (Brazil's and Argentina's 13th, Spain's
+and Portugal's 14 payments), divided by 12 and then by that year's IMF
+PPP conversion rate. An hourly rate becomes monthly at the statutory
+full-time week (`hours × 52 ÷ 12`), or at the publisher's own monthly
+basis where the law defines one (Korea's 209 hours, which include the paid
+weekly rest day; France's 151.67); where no statutory week exists (the UK,
+Hong Kong) the country's DATA_NOTES names the week used.
+
+"A year's pay" means the rates actually in force across the calendar
+year: an average weighted by the days or months each rate applied, or the
+publisher's own annual average, plus any statutory extra salary. A
+December or end-of-period level is not a year's pay: in a high-inflation
+year it overstates it badly (Argentina's 2023 read 1,201 instead of 798).
+Each country builds the national-currency series from the decrees or the
+publisher of record and states its method in DATA_NOTES; ILOSTAT and OECD
+copies are cross-checks only, because they lag decrees and miss mid-year
+changes. Where a minimum varies by region under one national decree
+(Vietnam), the panel draws the lowest rate, the floor no full-time worker
+anywhere may be paid below, and the country's notes say so. A minimum
+set wholly by provinces (China, Canada) has no national reading. Converting at the exchange rate
+measured what the wage buys in New York; PPP measures what it buys at
+home.
+
+## Common yardsticks
+
+Poverty showed the general problem: a national series and a harmonised one
+can share a name and a unit and still not measure the same thing, so a
+reader wiping one country over another compares definitions, not
+countries. For the slots below the spine therefore reads **one publisher
+for every country** and draws nothing else in the slot.
+
+| slot | yardstick | publisher, code | fetcher → curated file | helper |
+|---|---|---|---|---|
+| people.poverty | headcount below US$15 and US$8.30 a day, 2021 PPP | WB PIP, pinned release | `fetch_pip.py` → `poverty_pip.csv` | `plotting.common_poverty` |
+| people.gini | Gini × 100, per person | WB PIP, same rows | `fetch_pip.py` → `poverty_pip.csv` (`gini`) | `plotting.common_gini` |
+| economy.gdp_per_person | GDP per person, current international $ | IMF WEO DataMapper PPPPC | `fetch_imf_ppp.py` → `common/imf_ppp.csv` | `plotting.common_line` |
+| people.minimum_wage | statutory monthly minimum (year's pay ÷ 12) ÷ PPP rate | national rate; IMF WEO PPPEX | `fetch_imf_ppp.py` → `common/imf_ppp.csv` | `spine.to_ppp` + `plotting.common_line` |
+| credit.npl | NPLs, % of gross loans, deposit takers | IMF FSI via WDI FB.AST.NPER.ZS | `fetch_wb_npl.py` → `common/wb_npl.csv` | `plotting.common_line` |
+| security.suicide | suicide rate, age-standardised, both sexes | WHO GHO MH_12 | `fetch_who.py` → `common/who_gho.csv` | `plotting.common_line` |
+| security.road_deaths | estimated road traffic death rate, both sexes | WHO GHO RS_198 | `fetch_who.py` → `common/who_gho.csv` | `plotting.common_line` |
+
+Why each one:
+
+- **GDP per person at PPP.** At the exchange rate a country "gets richer"
+  in a year its currency is overvalued and poorer when it devalues, though
+  nothing was produced differently. The IMF series is the only PPP one
+  that covers every atlas country (the World Bank omits Taiwan). The
+  market-rate size stays on world slot 1.
+- **Gini.** National Gini coefficients mix income and consumption, gross
+  and disposable income, household and per-person bases; a consumption
+  Gini reads several points lower. PIP states its welfare basis, which the
+  panel prints.
+- **Minimum wage at PPP.** See the people section.
+- **Non-performing loans.** "Non-performing" ranges from 90 days past due
+  to looser national arrears and classified-loan definitions; the IMF FSI
+  Guide fixes one.
+- **Suicide, age-standardised.** A crude rate counts an older population
+  as a more suicidal one; the WHO rate is standardised to the WHO world
+  population.
+- **Road deaths, WHO estimate.** Police counts (30-day rule) and cause-of-
+  death registers that code crash deaths as undetermined undercount
+  unevenly; the WHO corrects registered deaths for that.
+
+The rules:
+
+1. **The slot carries only the yardstick.** Its line is drawn by the
+   helper, which labels it and prints its source note from
+   `core/spine.py` `COMMON`, the same words in every country; no country
+   adds another labelled series, legend or note to the slot.
+   `tests/test_spine.py` (`COMMON_GIDS`) fails a plate whose slot lacks
+   the helper's line gid or carries another labelled line.
+2. **The national series moves, it is not lost.** It stays in its CSV and
+   manifest entry; if it tells the country's story it can be the topic's
+   lens. The manifest and DATA_NOTES say where it is drawn, or that it is
+   not drawn.
+3. **No stand-ins.** A country the publisher does not cover keeps the slot
+   `ctx.pending`, with the reason in every locale's `unavailable` list.
+   Today: Hong Kong and Singapore (poverty, Gini: not in PIP); Taiwan and
+   Hong Kong (suicide, road deaths: the WHO publishes no estimates for
+   them); Taiwan and Venezuela (NPL: no FSI data); Singapore, China, Italy,
+   Switzerland and Canada (minimum wage: no statutory national rate, a
+   finding rather than a gap; Canada's federal rate covers only federally
+   regulated employers, and an average of provincial rates is a statistic
+   nobody is paid).
+4. **Projections are not data.** DataMapper serves the latest WEO with
+   projections to 2031; the fetcher keeps years up to
+   `spine.IMF_LAST_ACTUAL` only, so the last point can be an IMF estimate.
+   DataMapper rounds to three decimals, so a PPP rate below 0.1 (the
+   bolívar before 2021) is too coarse to convert with and is left missing.
+5. **Manifest status.** Every common-yardstick file is `official: false`
+   in SOURCES.yaml: it is an international body's harmonised, modelled or
+   redistributed figure, not the country's own official statistic.
+6. **Fetchers are copied, not shared.** Network code lives only in a
+   country's `fetch/`. A new country copies the four fetchers from
+   `countries/argentina/fetch/` and changes `ISO3`, the output directory
+   for `fetch_pip.py`, `MIN_LAST` and the `KNOWN` values, which it reads
+   off the API itself. Each writes a `_from_*` sidecar that is reviewed
+   and then copied to the curated file.
 
 ### world — the country among the others
 | slot | indicator | unit | ref | source |
@@ -194,26 +305,26 @@ The WEF competitiveness rank was discontinued after 2019 and leaves the spine.
 ### demography
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Population | index 2006 = 100, level in the note | 80 … 150 | national statistics |
+| 1 | Population | index 2006 = 100, level in the note | 75 … 150 | national statistics |
 | 2 | Total fertility rate (+2.1 line) | children per woman | 0 … 3.5 | national / WB |
 | 3 | Crude birth and death rates | per 1,000 people | 0 … 25 | national / WB / Eurostat |
-| 4 | Natural increase and net migration | per 1,000 people | −10 … +40 | national / Eurostat CNMIGRATRT / WB SM.POP.NETM |
+| 4 | Natural increase and net migration | per 1,000 people | −30 … +45 | national / Eurostat CNMIGRATRT / WB SM.POP.NETM |
 Projections are a note on slot 1 (e.g. projected peak and year), not a
 panel with its own axis.
 
 ### security
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Homicide rate: national series, plus UNODC/WHO where it differs | per 100,000 | log 0.1 … 100 | national; UNODC VC.IHR.PSRC.P5 |
-| 2 | Suicide rate | per 100,000 | 0 … 40 | national cause-of-death / WHO |
-| 3 | Road traffic deaths | per 100,000 | 0 … 40 | national / WHO |
+| 1 | Homicide rate: national series, plus UNODC/WHO where it differs | per 100,000 | log 0.05 … 100 | national; UNODC VC.IHR.PSRC.P5 |
+| 2 | Suicide rate, age-standardised | per 100,000 | 0 … 45 | **common yardstick**: WHO GHO MH_12 |
+| 3 | Road traffic deaths | per 100,000 | 0 … 40 | **common yardstick**: WHO GHO RS_198 |
 | 4 | lens (femicide per 100k women, police killings, overdoses, workplace deaths, …) | | | |
 
 ### mortality
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
-| 1 | Crude death rate | per 1,000 people | 0 … 16 | national vital statistics |
-| 2 | Excess deaths | % above the 2015–2019 average | −20 … +40 | computed from slot 1's counts |
+| 1 | Crude death rate | per 1,000 people | 0 … 22 | national vital statistics |
+| 2 | Excess deaths | % above the 2015–2019 average | −25 … +40 | computed from slot 1's counts |
 | 3 | COVID-19 deaths, underlying cause | per 100,000 | 0 … 300 ↑ | national cause-of-death |
 | 4 | lens (influenza, dengue, the big killers, …) | per 100,000 | | |
 Korea's cause-of-death content moves from security to a new mortality
@@ -223,7 +334,7 @@ chapter, and Argentina's from demography to a new mortality chapter.
 | slot | indicator | unit | ref | source |
 |---|---|---|---|---|
 | 1 | Immigration and emigration | per 1,000 people | 0 … 50 | national / Eurostat |
-| 2 | Net migration | per 1,000 people | −10 … +40 | national / Eurostat / WB |
+| 2 | Net migration | per 1,000 people | −30 … +45 | national / Eurostat / WB |
 | 3 | Foreign-born share of the population (+ foreign-citizen share) | % of population | 0 … 50 ↑ | national / Eurostat |
 | 4 | lens (asylum, permits, citizenship, regimes, …) | | | |
 

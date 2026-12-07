@@ -70,14 +70,14 @@ consolidation confirmed: 2024 deaths 1,605,378 ÷ 120.296mn Japanese =
 13.35‰. That matches the published 13.3. Divided by the total population
 it would be 12.97.
 
-The rule this sets for every drawn per-100k slot (homicide, suicide, COVID):
+The rule this sets for every drawn per-100k slot built from MHLW counts
+(homicide, COVID; suicide until 2026-12-07, now the WHO rate):
 **the count's population is `japanese_k`** in
 `population_from_stat.csv`.
 
 MHLW cause code 20100 is not a road-death series: it covers the broader
-accident category and its 2011 jump includes disaster deaths. It therefore
-stays out of the canonical road-traffic slot, which remains visibly pending
-until an NPA or WHO road-only history is staged.
+accident category and its 2011 jump includes disaster deaths. It was kept
+out of the road-traffic slot, which now draws the WHO estimate (below).
 
 - 2006–2024: the estimates' Japanese population on 1 October. The
   2006–2020 values are intercensally adjusted. The 2021–2024 values are
@@ -95,7 +95,7 @@ Rates on the right denominator, from the staged counts:
 | Homicide deaths per 100k (MHLW ÷ Japanese pop) | 0.46 | 0.25 | 0.20 | 0.18 | 0.19 | 0.19 |
 | World Bank / UNODC per 100k | 0.48 | 0.29 | 0.25 | 0.23 | 0.23 | — |
 | Police 殺人 incl. attempts per 100k (NPA ÷ total pop) | 1.02 | 0.73 | 0.74 | 0.68 | 0.73 | 0.78 |
-| Suicide per 100k (MHLW 20200) | 23.7 | 18.5 | 16.4 | 17.4 | 17.4 | 16.3 |
+| Suicide per 100k (MHLW 20200, crude; not drawn since 2026-12-07) | 23.7 | 18.5 | 16.4 | 17.4 | 17.4 | 16.3 |
 | COVID-19 per 100k (22200 to 2022, 22201 from 2023) | — | — | 2.8 | 39.1 | 31.4 | 29.8 |
 
 The police count covers everyone in Japan by place of occurrence, so it
@@ -159,6 +159,64 @@ the foreign population grows.
   March–August, so the year is a supplementary estimate (flagged).
 - **Effective exchange rates** start in 2010 on CY2020=100. The
   discontinued March-1973 base is not spliced.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now draw one publisher for every country
+(PLATE_SPINE.md, "Common yardsticks"), with nothing else in the slot.
+
+| Slot | Draws | File | Latest |
+|---|---|---|---|
+| economy 2 | IMF WEO GDP per person at PPP (PPPPC), current international $ | `common/imf_ppp.csv` | 57,043 in 2025 (33,032 in 2006) |
+| people 1 | World Bank PIP Gini × 100, LIS-harmonised JHPS/KHPS income, per person | `published/poverty_pip.csv` (`gini`) | 32.3 in 2020 (34.6 in 2008) |
+| people 3 | statutory minimum at PPP (below) | `published/minimum_wage_mhlw.csv` + `common/imf_ppp.csv` | 1,960 international $ a month in 2025 (906 in 2006) |
+| credit 3 | IMF FSI non-performing loans, % of gross loans, deposit takers (WDI FB.AST.NPER.ZS) | `common/wb_npl.csv` | 1.23% in 2022 (2.46% in 2010) |
+| security 2 | WHO suicide rate, age-standardised, both sexes (MH_12) | `common/who_gho.csv` | 14.4 per 100k in 2023 |
+| security 3 | WHO estimated road traffic death rate (RS_198) | `common/who_gho.csv` | 2.7 per 100k in 2023 |
+
+**The minimum wage, and why Japan has one in the spine's sense.** Japan
+has no single national rate: every prefecture has an hourly 地域別最低賃金.
+But all 47 are statutory under one national law (最低賃金法) and fixed by
+the national government — the Directors of the Prefectural Labour Bureaus,
+MHLW's own offices — on the Central Minimum Wages Council's annual
+guideline, and they cover every worker. The ministry itself publishes the
+national weighted average (全国加重平均額) as the headline rate, and the
+spread is narrow (FY2025 ¥1,023–1,226, Tokyo 1.20× the lowest). That is a
+national statutory system with regional rates, unlike China (provincial
+governments set multi-tier floors and no national average is published),
+so Japan draws it; the series is the weighted average and the copy says
+so wherever it is named.
+
+The conversion, exactly:
+
+1. MHLW's 全国加重平均額 by fiscal year (April start; revisions take effect
+   from about 1 October), from the ministry's workbook
+   (`fetch_mhlw.py --minimum-wage`).
+2. Calendar year = 9/12 of the previous fiscal year's average + 3/12 of
+   this one's (a 1 October change): 2025 = (9 × 1,055 + 3 × 1,121) / 12 =
+   ¥1,071.5 an hour. The real effective dates lag this in FY2025
+   (unweighted mean 1.8 of the 3 months; Akita not until 2026-03-31), so
+   2025 is overstated by less than ¥7 an hour (0.6%). FY2021–FY2024 sit
+   within 0.1 month of the convention.
+3. Monthly = hourly × 40 × 52 ÷ 12 (the Labour Standards Act's 40-hour
+   statutory week, art. 32): ¥185,727 in 2025.
+4. Twelve payments a year: Japan has no statutory 13th salary; bonuses
+   are contractual.
+5. ÷ IMF WEO PPPEX (yen per international $; 94.761 in 2025) → 1,960.
+   2026 has no PPP rate (projection) and is not drawn.
+
+**What moved.** The World Bank current-US$ GDP per person (`gdp_pc_wb.csv`)
+is no longer drawn; it remains the page's headline stat, labelled US$. The
+OECD two-method Gini (`gini_oecd.csv`) and the WDI Gini (`gini_wb.csv`)
+are not drawn. MHLW's registered suicides (cause 20200, crude, Japanese
+nationals) stay in `causes_mhlw.csv`, not drawn: a crude rate reads an old
+population as a more suicidal one (16.3 crude against WHO's 14.4
+age-standardised). The road slot, pending until now because cause 20100 is
+all accidents, is filled by WHO. The NPL slot, pending until now, is
+filled by the IMF FSI ratio; the FSA's Financial Reconstruction Act
+disclosure ratio is a different definition and is not staged. No lens
+changed. The only pending slot left on these plates is the household
+lending rate (credit 2).
 
 ## Poverty at the common line, and the national measure on the lens
 

@@ -1027,9 +1027,9 @@
     "pl": "choroby krążenia zabiły 1,7 razy więcej osób",
     "pt": "as doenças circulatórias mataram 1,7 vezes mais pessoas"
   },
-  "data pending — run fetchers / add CSV": {
-    "pl": "dane oczekują — uruchom fetchery lub dodaj CSV",
-    "pt": "dados pendentes — rode os fetchers ou adicione o CSV"
+  "data not available": {
+    "pl": "brak danych",
+    "pt": "dados indisponíveis"
   },
   "deaths rose from 9.7 to 14.0 in 2020": {
     "pl": "zgony wzrosły z 9,7 do 14,0 w 2020",
@@ -1299,21 +1299,184 @@
     "pl": "−26,2 mld EUR",
     "pt": "−EUR 26,2 bi"
   },
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "pl": "Ubóstwo według wspólnej granicy"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "pl": "poniżej 15 USD dziennie (wspólna granica)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "pl": "poniżej 8,30 USD dziennie (Bank Światowy)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "pl": "Bank Światowy, PIP · PSN 2021 · na osobę\npunkty to lata badań; przerwa to zmiana badania"},
- "income surveys": {"pt": "pesquisas de renda", "pl": "badania dochodów"},
- "consumption surveys": {"pt": "pesquisas de consumo", "pl": "badania konsumpcji"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "pl": "badania dochodów i konsumpcji"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "pl": "badania dochodów, tylko obszary miejskie"},
- "People — Inequality and Poverty Falling": {"pl": "Ludzie — nierówność i ubóstwo spadają", "pt": "Pessoas — Desigualdade e Pobreza em Queda"},
- "The Gini, poverty at the atlas's common line and on the EU definition, and the statutory minimum wage.": {"pl": "Gini, ubóstwo według wspólnej granicy atlasu i według definicji unijnej oraz ustawowa płaca minimalna.", "pt": "O Gini, a pobreza pela linha comum do atlas e pela definição da UE, e o salário mínimo legal."},
- "Sources: Eurostat EU-SILC (ilc_di12, ilc_li02) · GUS EU-SILC at-risk-of-poverty rates · World Bank PIP and Gini · NBP exchange rates": {"pl": "Źródła: Eurostat EU-SILC (ilc_di12, ilc_li02) · stopy zagrożenia ubóstwem GUS z EU-SILC · Bank Światowy, PIP i Gini · kursy NBP", "pt": "Fontes: Eurostat EU-SILC (ilc_di12, ilc_li02) · taxas de risco de pobreza do GUS no EU-SILC · Banco Mundial, PIP e Gini · câmbio do NBP"},
- "Lens — poverty on the EU definition, 60% of median (% of people)": {"pl": "Soczewka — ubóstwo według definicji unijnej, 60% mediany (% ludności)", "pt": "Lente — pobreza pela definição da UE, 60% da mediana (% da população)"},
- "before social transfers (GUS)": {"pl": "przed transferami socjalnymi (GUS)", "pt": "antes das transferências sociais (GUS)"},
- "after social transfers (Eurostat, GUS)": {"pl": "po transferach socjalnych (Eurostat, GUS)", "pt": "depois das transferências sociais (Eurostat, GUS)"},
- "transfers cut the at-risk rate from 43.9%": {"pl": "transfery obniżają stopę zagrożenia z 43,9%", "pt": "as transferências cortam a taxa de risco de 43,9%"},
- "to 13.2% in 2025": {"pl": "do 13,2% w 2025", "pt": "para 13,2% em 2025"},
- "EU-SILC at-risk-of-poverty rate, 60% of median equivalised income — a line set by each country's own median": {"pl": "Stopa zagrożenia ubóstwem z EU-SILC, 60% mediany dochodu ekwiwalentnego — granica wyznaczana przez medianę każdego kraju", "pt": "Taxa de risco de pobreza do EU-SILC, 60% da mediana do rendimento equivalente — uma linha fixada pela mediana de cada país"}
+  "Poverty at a common line": {
+    "pt": "Pobreza por uma linha comum",
+    "pl": "Ubóstwo według wspólnej granicy"
+  },
+  "below US$15 a day (common line)": {
+    "pt": "abaixo de US$ 15 por dia (linha comum)",
+    "pl": "poniżej 15 USD dziennie (wspólna granica)"
+  },
+  "below US$8.30 a day (World Bank)": {
+    "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)",
+    "pl": "poniżej 8,30 USD dziennie (Bank Światowy)"
+  },
+  "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa",
+    "pl": "Bank Światowy, PIP · PSN 2021 · na osobę\npunkty to lata badań; przerwa to zmiana badania"
+  },
+  "income surveys": {
+    "pt": "pesquisas de renda",
+    "pl": "badania dochodów"
+  },
+  "consumption surveys": {
+    "pt": "pesquisas de consumo",
+    "pl": "badania konsumpcji"
+  },
+  "income and consumption surveys": {
+    "pt": "pesquisas de renda e de consumo",
+    "pl": "badania dochodów i konsumpcji"
+  },
+  "income surveys, urban areas only": {
+    "pt": "pesquisas de renda, só áreas urbanas",
+    "pl": "badania dochodów, tylko obszary miejskie"
+  },
+  "People — Inequality and Poverty Falling": {
+    "pl": "Ludzie — nierówność i ubóstwo spadają",
+    "pt": "Pessoas — Desigualdade e Pobreza em Queda"
+  },
+  "The Gini, poverty at the atlas's common line and on the EU definition, and the statutory minimum wage.": {
+    "pl": "Gini, ubóstwo według wspólnej granicy atlasu i według definicji unijnej oraz ustawowa płaca minimalna.",
+    "pt": "O Gini, a pobreza pela linha comum do atlas e pela definição da UE, e o salário mínimo legal."
+  },
+  "Sources: Eurostat EU-SILC (ilc_di12, ilc_li02) · GUS EU-SILC at-risk-of-poverty rates · World Bank PIP and Gini · NBP exchange rates": {
+    "pl": "Źródła: Eurostat EU-SILC (ilc_di12, ilc_li02) · stopy zagrożenia ubóstwem GUS z EU-SILC · Bank Światowy, PIP i Gini · kursy NBP",
+    "pt": "Fontes: Eurostat EU-SILC (ilc_di12, ilc_li02) · taxas de risco de pobreza do GUS no EU-SILC · Banco Mundial, PIP e Gini · câmbio do NBP"
+  },
+  "Lens — poverty on the EU definition, 60% of median (% of people)": {
+    "pl": "Soczewka — ubóstwo według definicji unijnej, 60% mediany (% ludności)",
+    "pt": "Lente — pobreza pela definição da UE, 60% da mediana (% da população)"
+  },
+  "before social transfers (GUS)": {
+    "pl": "przed transferami socjalnymi (GUS)",
+    "pt": "antes das transferências sociais (GUS)"
+  },
+  "after social transfers (Eurostat, GUS)": {
+    "pl": "po transferach socjalnych (Eurostat, GUS)",
+    "pt": "depois das transferências sociais (Eurostat, GUS)"
+  },
+  "transfers cut the at-risk rate from 43.9%": {
+    "pl": "transfery obniżają stopę zagrożenia z 43,9%",
+    "pt": "as transferências cortam a taxa de risco de 43,9%"
+  },
+  "to 13.2% in 2025": {
+    "pl": "do 13,2% w 2025",
+    "pt": "para 13,2% em 2025"
+  },
+  "EU-SILC at-risk-of-poverty rate, 60% of median equivalised income — a line set by each country's own median": {
+    "pl": "Stopa zagrożenia ubóstwem z EU-SILC, 60% mediany dochodu ekwiwalentnego — granica wyznaczana przez medianę każdego kraju",
+    "pt": "Taxa de risco de pobreza do EU-SILC, 60% da mediana do rendimento equivalente — uma linha fixada pela mediana de cada país"
+  },
+  "GDP per person at PPP": {
+    "pt": "PIB por pessoa em PPC",
+    "pl": "PKB na osobę według PSN"
+  },
+  "IMF FSI, non-performing loans": {
+    "pt": "FMI, FSI: empréstimos inadimplentes",
+    "pl": "MFW, FSI: kredyty zagrożone"
+  },
+  "IMF WEO, GDP per person at PPP": {
+    "pt": "FMI, WEO: PIB por pessoa em PPC",
+    "pl": "MFW, WEO: PKB na osobę według PSN"
+  },
+  "Inequality, Gini index": {
+    "pt": "Desigualdade, índice de Gini",
+    "pl": "Nierówności, współczynnik Giniego"
+  },
+  "Minimum wage at PPP": {
+    "pt": "Salário mínimo em PPC",
+    "pl": "Płaca minimalna według PSN"
+  },
+  "Non-performing loans": {
+    "pt": "Empréstimos inadimplentes",
+    "pl": "Kredyty zagrożone"
+  },
+  "Road traffic deaths": {
+    "pt": "Mortes no trânsito",
+    "pl": "Ofiary śmiertelne wypadków drogowych"
+  },
+  "Suicide rate, age-standardised": {
+    "pt": "Taxa de suicídio, padronizada por idade",
+    "pl": "Współczynnik samobójstw, standaryzowany wiekiem"
+  },
+  "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS",
+    "pl": "Globalne szacunki zdrowotne WHO · obie płcie\nstandaryzowane według populacji światowej WHO"
+  },
+  "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+    "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro",
+    "pl": "Globalne szacunki zdrowotne WHO · obie płcie\nzarejestrowane zgony skorygowane o niedorejestrowanie"
+  },
+  "WHO, age-standardised": {
+    "pt": "OMS, padronizada por idade",
+    "pl": "WHO, standaryzowany wiekiem"
+  },
+  "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+    "pl": "Bank Światowy, PIP · na osobę\npunkty to lata badań; przerwa to zmiana badania",
+    "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+  },
+  "World Bank PIP, Gini": {
+    "pt": "Banco Mundial, PIP: Gini",
+    "pl": "Bank Światowy, PIP: Gini"
+  },
+  "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+    "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio",
+    "pl": "bieżące dolary międzynarodowe według parytetu siły nabywczej:\nile produkcja kupuje w kraju, nie po kursie walutowym"
+  },
+  "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+    "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial",
+    "pl": "instytucje depozytowe, 90 dni opóźnienia lub mało prawdopodobna spłata\nwskaźniki stabilności finansowej MFW, za Bankiem Światowym"
+  },
+  "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+    "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI",
+    "pl": "dorosły, pełny etat, ustawowe roczne wynagrodzenie ÷ 12\nprzeliczone według parytetu siły nabywczej WEO MFW"
+  },
+  "international $ per month": {
+    "pt": "dólares internacionais por mês",
+    "pl": "dolary międzynarodowe miesięcznie"
+  },
+  "international $, current PPP": {
+    "pt": "dólares internacionais, PPC corrente",
+    "pl": "dolary międzynarodowe, bieżący PSN"
+  },
+  "statutory minimum at PPP": {
+    "pt": "mínimo legal em PPC",
+    "pl": "ustawowe minimum według PSN"
+  },
+  "3.59% against 1.59% in 2025:": {
+    "pl": "3,59% wobec 1,59% w 2025:",
+    "pt": "3,59% contra 1,59% em 2025:"
+  },
+  "EBA, large reporting banks": {
+    "pl": "EBA, duże banki sprawozdające",
+    "pt": "EBA, grandes bancos declarantes"
+  },
+  "IMF FSI, all deposit takers": {
+    "pl": "MFW FSI, wszystkie instytucje depozytowe",
+    "pt": "FMI FSI, todas as instituições de depósito"
+  },
+  "not one ratio, two definitions and two sets of banks": {
+    "pl": "nie jeden wskaźnik: dwie definicje i dwie grupy banków",
+    "pt": "não uma taxa: duas definições e dois conjuntos de bancos"
+  },
+  "Sources: BIS total credit · IMF Financial Soundness Indicators via the World Bank · EBA Risk Dashboard": {
+    "pl": "Źródła: BIS total credit · wskaźniki stabilności finansowej MFW za Bankiem Światowym · EBA Risk Dashboard",
+    "pt": "Fontes: BIS total credit · Indicadores de Solidez Financeira do FMI via Banco Mundial · EBA Risk Dashboard"
+  },
+  "Sources: GUS national accounts, prices and labour · Eurostat harmonised growth, HICP and LFS · IMF World Economic Outlook (GDP per person at PPP)": {
+    "pl": "Źródła: rachunki narodowe, ceny i rynek pracy GUS · zharmonizowany wzrost, HICP i LFS Eurostatu · World Economic Outlook MFW (PKB na osobę według PSN)",
+    "pt": "Fontes: contas nacionais, preços e trabalho do GUS · crescimento harmonizado, IHPC e LFS do Eurostat · World Economic Outlook do FMI (PIB por pessoa em PPC)"
+  },
+  "Sources: Polish Police · UNODC via the World Bank · WHO Global Health Observatory · Eurostat cause-of-death statistics": {
+    "pl": "Źródła: Policja · UNODC przez Bank Światowy · Global Health Observatory WHO · statystyka przyczyn zgonów Eurostatu",
+    "pt": "Fontes: Polícia · UNODC via Banco Mundial · Global Health Observatory da OMS · estatísticas de causas de morte do Eurostat"
+  },
+  "Sources: World Bank PIP (poverty and Gini) · Eurostat EU-SILC (ilc_li02) · GUS EU-SILC at-risk-of-poverty rates · statutory minimum wage · IMF WEO PPP rates": {
+    "pl": "Źródła: Bank Światowy, PIP (ubóstwo i Gini) · Eurostat EU-SILC (ilc_li02) · stopy zagrożenia ubóstwem GUS z EU-SILC · ustawowa płaca minimalna · parytety siły nabywczej WEO MFW",
+    "pt": "Fontes: Banco Mundial, PIP (pobreza e Gini) · Eurostat EU-SILC (ilc_li02) · taxas de risco de pobreza do GUS no EU-SILC · salário mínimo legal · taxas de PPC do WEO do FMI"
+  },
+  "Total credit to households from the BIS, bad loans on the IMF's definition and the EBA's, and the lending-rate slot the publishers will not answer.": {
+    "pl": "Całkowity kredyt dla gospodarstw domowych według BIS, złe kredyty według definicji MFW i EBA oraz slot stopy kredytowej, na który wydawcy nie odpowiadają.",
+    "pt": "O crédito total às famílias segundo o BIS, o crédito malparado pela definição do FMI e pela da EBA, e o espaço da taxa de crédito a que os publicadores não respondem."
+  }
 }

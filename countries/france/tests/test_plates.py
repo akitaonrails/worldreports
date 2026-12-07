@@ -295,14 +295,68 @@ def test_recorded_assault_is_per_1000_and_carries_its_caveat():
     assert "reporting" in texts.lower()
 
 
-def test_road_deaths_are_eurostats_published_rate():
-    pts = plate(SLUG, "fig_security").panel("road").points("ONISR")
-    per_m = col("social/causes.csv", "road_per_million")
-    assert all(near(v, per_m[int(y)] / 10) for y, v in pts.items())
+def common_points(panel, key: str) -> dict[int, float]:
+    """{year: value} of a slot's common-yardstick line (gid key.common)."""
+    return {int(x): float(y) for ln in panel.ax.get_lines()
+            if ln.get_gid() == f"{key}.common"
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
+def test_suicide_and_road_deaths_are_the_who_estimates():
+    """Both slots read the WHO GHO (both sexes, 2006-2023) and nothing
+    else: CépiDc's crude rate and ONISR's 30-day toll stay in causes.csv."""
+    fig = plate(SLUG, "fig_security")
+    who = "common/who_gho.csv"
+    sui = fig.panel("Suicide rate, age-standardised")
+    want = col(who, "suicide_age_std_per_100k")
+    assert common_points(sui, "security.suicide") == pytest.approx(want)
+    assert (want[2006], want[2023]) == (17.3, 13.9)
+    assert sui.legend_labels() == ["WHO, age-standardised"]
+    road = fig.panel("Road traffic deaths")
+    want = col(who, "road_deaths_per_100k")
+    assert common_points(road, "security.road_deaths") == pytest.approx(want)
+    assert (want[2006], want[2023]) == (8.0, 4.9)
+    assert road.legend_labels() == ["WHO estimate"]
 
 
 # ------------------------------------------------------- demographics
 # ------------------------------------------------------------- people
+def test_the_minimum_wage_is_the_years_smic_at_ppp():
+    """people.minimum_wage = INSEE's annual-average gross hourly SMIC ×
+    151.67 h (35 h × 52 / 12), twelve payments, ÷ the IMF PPPEX rate."""
+    hourly = col("macro/smic_avg.csv", "hourly_avg_eur")
+    ppp = col("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    want = {y: hourly[y] * 35 * 52 / 12 * 12 / 12 / ppp[y]
+            for y in hourly if y in ppp}
+    panel = plate(SLUG, "fig_people").panel("Minimum wage at PPP")
+    got = common_points(panel, "people.minimum_wage")
+    assert got == pytest.approx(want)
+    # By hand: 11.88 €/h × 151.67 h = €1,801.80 a month; ÷ 0.654 €/$.
+    assert got[2025] == pytest.approx(1801.80 / 0.654, abs=0.5)
+    assert round(got[2025]) == 2755
+    # 2022 had three revaluations: the year's average (10.85), not the
+    # August rate in force for most days (11.07, macro/smic.csv).
+    assert got[2022] == pytest.approx(10.85 * 35 * 52 / 12 / 0.659)
+    assert max(got) == 2025 and max(got.values()) < 3000
+
+
+def test_the_common_slots_draw_the_common_files():
+    econ = plate(SLUG, "fig_economy").panel("GDP per person at PPP")
+    want = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert common_points(econ, "economy.gdp_per_person") == pytest.approx(
+        want)
+    assert want[2025] == 66_559
+    gini = plate(SLUG, "fig_people").panel("Inequality, Gini")
+    want = col("social/poverty_pip.csv", "gini")
+    assert common_points(gini, "people.gini") == pytest.approx(want)
+    assert want[2023] == pytest.approx(31.8)
+    npl = plate(SLUG, "fig_credit").panel("Non-performing loans")
+    want = col("common/wb_npl.csv", "npl_pct_of_loans")
+    assert common_points(npl, "credit.npl") == pytest.approx(want)
+    assert want == pytest.approx(col("credit/npl.csv", "npl_fsi_pct"))
+    assert max(want) == 2024 and want[2024] == pytest.approx(2.09)
+
+
 def test_the_common_poverty_line_is_pips_and_insee_lives_in_the_lens():
     """people.poverty draws PIP's US$15 line, latest 2023 = 1.5%, in four
     comparability spells never joined; INSEE's

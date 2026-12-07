@@ -131,11 +131,50 @@ def test_currency_direction_is_stronger_up_and_equity_is_converted_to_usd():
     assert equity.points("SSE Composite")[2025] == pytest.approx(expected)
 
 
-def test_npl_is_bank_wide_and_not_household_arrears():
-    npl = col("credit/npl_intl.csv", "npl_pct")
+def common_points(panel, key):
+    """{year: value} of a common-yardstick line, all its segments."""
+    return {int(x): float(y) for ln in panel.ax.get_lines()
+            if ln.get_gid() == f"{key}.common"
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
+def only_common_lines(panel, key):
+    labelled = [ln for ln in panel.data_lines()
+                if not ln.get_label().startswith("_")]
+    return all(ln.get_gid() == f"{key}.common" for ln in labelled)
+
+
+def test_npl_is_the_common_imf_fsi_ratio():
+    npl = col("common/wb_npl.csv", "npl_pct_of_loans")
     panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
-    assert panel.data_lines()[0].get_ydata()[-1] == pytest.approx(npl[2024])
-    assert any("bank-wide, not households" in t for t in panel.texts())
+    drawn = common_points(panel, "credit.npl")
+    assert drawn == pytest.approx(npl)
+    assert max(drawn) == 2024 and drawn[2024] == pytest.approx(1.50)
+    assert only_common_lines(panel, "credit.npl")
+
+
+def test_gdp_per_person_is_the_imf_ppp_yardstick():
+    ppp = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    panel = plate(SLUG, "plate_economy").panel("GDP per person at PPP")
+    drawn = common_points(panel, "economy.gdp_per_person")
+    # IMF projections after 2025 are never drawn.
+    assert max(drawn) == 2025 and drawn[2025] == pytest.approx(29369)
+    assert drawn == pytest.approx(ppp)
+    assert only_common_lines(panel, "economy.gdp_per_person")
+    assert not any("US$" in t for t in panel.texts())
+
+
+def test_gini_is_pip_on_the_poverty_rows_broken_at_2013():
+    pip = col("people/poverty_pip.csv", "gini")
+    panel = plate(SLUG, "plate_people").panel("Inequality, Gini index")
+    segs = [[int(x) for x in ln.get_xdata()] for ln in panel.ax.get_lines()
+            if ln.get_gid() == "people.gini.common"]
+    assert [(min(s), max(s)) for s in segs] == [(2008, 2012), (2013, 2022)]
+    drawn = common_points(panel, "people.gini")
+    assert drawn == pytest.approx(pip)
+    assert drawn[2022] == pytest.approx(36.0)
+    assert any("consumption" in t for t in panel.texts())
+    assert only_common_lines(panel, "people.gini")
 
 
 def test_bis_household_credit_and_private_dsr_are_not_conflated():
@@ -175,8 +214,11 @@ def test_poverty_slot_is_the_common_line_broken_at_the_2013_spell():
 
 
 def test_minimum_wage_is_pending_with_its_reason():
-    wage = plate(SLUG, "plate_people").panel("Minimum wage")
+    # No statutory national rate exists to convert at PPP (provincial
+    # floors), so the common yardstick is a finding, not a gap.
+    wage = plate(SLUG, "plate_people").panel("Minimum wage at PPP")
     assert not wage.data_lines()
+    assert getattr(wage.ax, "spine_pending", False)
     assert any("provinces and municipalities" in t for t in wage.texts())
 
 
@@ -195,8 +237,21 @@ def test_security_series_end_where_harmonised_publishers_end():
     assert max(panel.points("UNODC")) == 2020
     assert any("No accessible comparable national police series" in t
                for t in panel.texts())
-    road = plate(SLUG, "plate_security").panel("Road traffic")
-    assert max(road.points("WHO")) == 2019
+
+
+def test_suicide_and_road_deaths_are_the_who_gho_yardsticks():
+    who = by_year("common/who_gho.csv")
+    security = plate(SLUG, "plate_security")
+    for title, key, column, latest in (
+            ("Suicide rate", "security.suicide",
+             "suicide_age_std_per_100k", 8.0),
+            ("Road traffic", "security.road_deaths",
+             "road_deaths_per_100k", 17.5)):
+        panel = security.panel(title)
+        drawn = common_points(panel, key)
+        assert max(drawn) == 2023 == max(who)
+        assert drawn[2023] == pytest.approx(float(who[2023][column])) == latest
+        assert only_common_lines(panel, key)
 
 
 def test_mortality_does_not_invent_counts_from_a_crude_rate():

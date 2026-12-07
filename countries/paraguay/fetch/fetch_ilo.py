@@ -11,11 +11,12 @@ the national open-data portal, has been on a "Sitio en Mantenimiento"
 page all through this discovery. ILOSTAT's SDMX API carries the same
 statutory rate as the country reports it, in local currency, annually.
 
-This fetcher stages the national-currency series ONLY. The plate's unit
-is US$ per month at the annual average exchange rate, and that
-conversion belongs to the plate from the staged FX
-(markets/fx_from_imf.csv / markets/fx_from_wb.csv), not to this file:
-converting here would bury the exchange-rate convention in a fetcher.
+Since 2026-12-07 this file is a CROSS-CHECK ONLY. The plate reads the
+decree schedule in data/people/minimum_wage_decrees.csv (MTESS), because
+ILOSTAT's annual value is a single level per year, not the year's pay,
+and its 2022 and 2023 values repeat the July-2021 rate (2,289,324) when
+Decretos 7.270/2022 and 9.584/2023 had raised it to 2,550,307 and
+2,680,373. Compare the sidecar with the decree table; do not promote it.
 
 The rate is in guaraníes per month and the guaraní has no minor unit in
 practice; no redenomination took place (the 2023 proposal was abandoned).
@@ -43,8 +44,8 @@ COMMENTS = [
     "Paraguay, annual: the statutory national minimum wage in guaranies",
     "per month, as the country reports it. The national publisher (MTESS)",
     "has no machine series and the open-data portal datos.gov.py is down.",
-    "NOT converted to US$ here: the plate converts with the staged annual",
-    "average exchange rate, and the guaraní has no minor unit in practice.",
+    "CROSS-CHECK ONLY: the plate reads people/minimum_wage_decrees.csv;",
+    "ILOSTAT's 2022-2023 values repeat the July-2021 rate.",
 ]
 
 

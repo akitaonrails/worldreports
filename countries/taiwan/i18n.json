@@ -51,10 +51,6 @@
   "zh-Hant": "各類意外(DGBAS證書)",
   "pt": "Acidentes, todos os tipos (certidões da DGBAS)"
  },
- "All-levels accrual final accounts with the treasury's cash ledger as a labelled second reading; central-government debt is the published stock.": {
-  "zh-Hant": "全政府層級之權責發生制決算,國庫現金帳另為標示清楚的第二次紀錄;中央政府債務是公佈的存量。",
-  "pt": "Contas finais de competência de todos os níveis, com o caixa do Tesouro como segunda leitura rotulada; a dívida do governo central é o estoque publicado."
- },
  "Banks' overdue-to-loan ratio (CBC)": {
   "zh-Hant": "銀行逾期放款比率(央行)",
   "pt": "Índice de atraso bancário (CBC)"
@@ -122,10 +118,6 @@
  "Consumer loans (CBC EF99Y01)": {
   "zh-Hant": "消費信貸(央行 EF99Y01)",
   "pt": "Crédito ao consumidor (CBC EF99Y01)"
- },
- "Consumer loans near half of GDP and falling bad debt, on the CBC's own definitions (BIS does not carry Taiwan); the lens panel is the developers' boom.": {
-  "zh-Hant": "消費信貸接近GDP之半,壞帳不斷下降,採央行自訂定義(國際清算銀行不收錄臺灣);視野面板是建商的多頭循環。",
-  "pt": "Crédito ao consumidor perto de metade do PIB e inadimplência em queda, pelas definições do CBC (o BIS não cobre Taiwan); o painel-lente é o boom das construtoras."
  },
  "Consumer price inflation (% per year)": {
   "zh-Hant": "消費者物價通膨率(每年%)",
@@ -339,10 +331,6 @@
   "zh-Hant": "財政部 i0121 決算除以 GDP;總支出與財政面板的歲出線一致",
   "pt": "contas finais i0121 da Fazenda ÷ PIB; a despesa total segue a linha de despesa da prancha fiscal"
  },
- "MOF i0232, central government only — no general-government debt stock is published (labelled per the spine's perimeter rule)": {
-  "zh-Hant": "財政部 i0232,只含中央政府——沒有公佈的一般政府債務存量(依骨格的邊界規則標示)",
-  "pt": "i0232 da Fazenda, só governo central — nenhum estoque de dívida do governo geral é publicado (rotulado pela regra de perímetro da espinha)"
- },
  "MOF/DGBAS all-levels accrual final accounts, calendar years; the treasury's cash ledger is the second reading in DATA_NOTES": {
   "zh-Hant": "財政部/主計總處全層級權責發生制決算,歷年制;國庫現金帳是 DATA_NOTES 裡的第二次紀錄",
   "pt": "contas finais de competência de todos os níveis da Fazenda/DGBAS, anos civis; o caixa do Tesouro é a segunda leitura nos DATA_NOTES"
@@ -455,10 +443,6 @@
   "zh-Hant": "來源:DGBAS A018101010 國民所得關鍵表 · DGBAS CPI(2021=100)· CBC EF07M01 CPI 年增率",
   "pt": "Fontes: tabela-chave de renda nacional da DGBAS A018101010 · CPI da DGBAS (2021=100) · CPI interanual CBC EF07M01"
  },
- "Sources: DGBAS A018101010 national-income key table · DGBAS CPI (2021=100) · DGBAS A040107010 unemployment · CBC EF07M01 CPI y/y": {
-  "zh-Hant": "來源：DGBAS A018101010國民所得主要指標 · DGBAS CPI（2021=100） · DGBAS A040107010失業率 · CBC EF07M01 CPI年增率",
-  "pt": "Fontes: quadro-chave de renda nacional DGBAS A018101010 · CPI DGBAS (2021=100) · desemprego DGBAS A040107010 · CPI a/a CBC EF07M01"
- },
  "Sources: DGBAS A018101010 population · DGBAS A170101020 deaths by cause": {
   "zh-Hant": "來源:DGBAS A018101010 人口 · A170101020 死因統計",
   "pt": "Fontes: população DGBAS A018101010 · óbitos por causa DGBAS A170101020"
@@ -471,10 +455,6 @@
   "zh-Hant": "來源:財政部 i0121 功能別支出 · GDP:DGBAS A018101010",
   "pt": "Fontes: despesa por função i0121 da Fazenda · PIB: DGBAS A018101010"
  },
- "Sources: MOF i2101 / i0121 final accounts · MOF i0232 central debt · GDP: DGBAS A018101010": {
-  "zh-Hant": "來源:財政部 i2101 / i0121 決算 · 財政部 i0232 中央債務 · GDP:DGBAS A018101010",
-  "pt": "Fontes: contas finais i2101 / i0121 da Fazenda · dívida central i0232 da Fazenda · PIB: DGBAS A018101010"
- },
  "Sources: MOF trade database (customs records) · CBC balance of payments · GDP: DGBAS A018101010": {
   "zh-Hant": "來源:財政部貿易資料庫(海關紀錄)· 中央銀行國際收支 · GDP:DGBAS A018101010",
   "pt": "Fontes: base de comércio da Fazenda (registros aduaneiros) · balanço de pagamentos do CBC · PIB: DGBAS A018101010"
@@ -486,10 +466,6 @@
  "Spending by function, stacked (% of GDP)": {
   "zh-Hant": "功能別支出,堆疊(佔GDP的%)",
   "pt": "Gasto por função, empilhado (% do PIB)"
- },
- "Suicide never falls for good; all accidental deaths fall; the homicide and road panels say exactly which police series is missing.": {
-  "zh-Hant": "自殺從未一路下降;各類意外死亡都在下降;殺人與道路交通事故面板說明瞭缺的是哪條警方序列。",
-  "pt": "O suicídio nunca cai de vez; todas as mortes acidentais caem; os painéis de homicídio e trânsito dizem exatamente qual série policial falta."
  },
  "Suicide rate (per 100,000)": {
   "zh-Hant": "自殺率(每十萬人)",
@@ -575,10 +551,6 @@
   "zh-Hant": "準備資產名列世界最大之列,而且每當美元走強",
   "pt": "entre as maiores reservas do mundo, e sobem a cada"
  },
- "and down again: {0}% peak to {1}% in {2} — the debt ratio is shrinking": {
-  "zh-Hant": "然後再往下:從峯值 {0}% 到 {2} 年的 {1}%——債務比率正在收縮",
-  "pt": "e de novo para baixo: do pico de {0}% para {1}% em {2} — a proporção da dívida encolhe"
- },
  "annual average and year-end close are two different quantities;": {
   "zh-Hant": "年平均與年底收盤是兩種不同的量;",
   "pt": "média anual e fechamento de fim de ano são grandezas diferentes;"
@@ -615,9 +587,9 @@
   "zh-Hant": "按夥伴分的海關紀錄,經財政部;以 {0} 年排序;對岸佔比只算直接貿易",
   "pt": "registros aduaneiros por parceiro, via Fazenda; ranqueados em {0}; a fatia da parte continental conta só o comércio direto"
  },
- "data pending — run fetchers / add CSV": {
-  "zh-Hant": "資料待補——執行抓取器 / 加入 CSV",
-  "pt": "dados pendentes — rodar coletores / adicionar CSV"
+ "data not available": {
+  "zh-Hant": "暫無資料",
+  "pt": "dados indisponíveis"
  },
  "death certificates by underlying cause; the police place-of-occurrence series will be a second column, not a splice": {
   "zh-Hant": "按根本死因的死因證書;警方的發生地序列將來會另開一欄,不會接合",
@@ -917,7 +889,6 @@
  "In the World, on Uneven Statistical Ground": {"zh-Hant": "在世界之中，統計地位不均", "pt": "No Mundo, em Terreno Estatístico Desigual"},
  "Real growth and income from the DGBAS national accounts; inflation published twice, by the DGBAS and by the Central Bank; unemployment is DGBAS's annual total rate.": {"zh-Hant": "實質成長與所得來自DGBAS國民帳；通膨由DGBAS與中央銀行分別發布；失業是DGBAS年度總失業率。", "pt": "Crescimento real e renda pelas contas nacionais da DGBAS; inflação publicada pela DGBAS e pelo Banco Central; desemprego é a taxa total anual da DGBAS."},
  "Size and reserves from Taiwan's own publishers; HDI is absent, while Transparency International does cover Taiwan.": {"zh-Hant": "規模與準備資產來自臺灣自有發布者；HDI缺席，但透明國際收錄臺灣。", "pt": "Tamanho e reservas pelos publicadores de Taiwan; o IDH está ausente, mas a Transparência Internacional cobre Taiwan."},
- "Sources: CBC EF99Y01 loan balances · CBC EH45M01 housing rate · CBC EF07M01 overdue ratio · GDP: DGBAS A018101010": {"zh-Hant": "來源：CBC EF99Y01貸款餘額 · CBC EH45M01購屋貸款利率 · CBC EF07M01逾放比率 · GDP：DGBAS A018101010", "pt": "Fontes: saldos de empréstimos CBC EF99Y01 · taxa habitacional CBC EH45M01 · índice de atraso CBC EF07M01 · PIB: DGBAS A018101010"},
  "Sources: DGBAS A018101010 GDP · CBC EF07M01 reserves · Transparency International CPI 2025": {"zh-Hant": "來源：DGBAS A018101010 GDP · CBC EF07M01準備資產 · 透明國際CPI 2025", "pt": "Fontes: PIB DGBAS A018101010 · reservas CBC EF07M01 · CPI 2025 da Transparência Internacional"},
  "MOF customs goods exports, imports and destinations; services are outside that dataset, and the lens panel shows the same flow counted twice.": {"zh-Hant": "MOF海關商品出口、進口與目的地；服務不在該資料集中，視野面板則顯示同一流量的兩種計算。", "pt": "Exportações, importações e destinos de bens aduaneiros do MOF; serviços ficam fora dessa base, e o painel-lente mostra o mesmo fluxo contado duas vezes."},
  "MOF customs goods only; services are outside this dataset;": {"zh-Hant": "MOF海關資料只含商品；服務不在這個資料集中；", "pt": "a base aduaneira do MOF cobre apenas bens; serviços ficam fora desta base;"},
@@ -959,9 +930,6 @@
  "deaths only: the audited birth endpoint returned no data — the gap to the bottom of the axis is\nthe shape of the crisis, drawn honestly": {"zh-Hant": "僅死亡：經審核的出生端點回傳查無資料——與座標軸底部的距離\n如實呈現危機形狀", "pt": "somente mortes: a rota auditada de nascimentos não trouxe dados — a distância até a base do eixo\nmostra honestamente a forma da crise"},
  "natural increase needs births, still unavailable; registered international movement is kept on the migration plate": {"zh-Hant": "自然增加需要仍不可得的出生數；戶籍國際遷徙保留於遷徙圖板", "pt": "o crescimento natural exige nascimentos, ainda indisponíveis; o movimento internacional registrado fica na prancha de migração"},
  "Income, the Floor, and the Distance Between": {"zh-Hant": "所得、底線與其間的距離", "pt": "Renda, o Piso e a Distância Entre Eles"},
- "Survey inequality, poverty at the atlas's common US$15-a-day line and the statutory monthly wage, with Taiwan's official relative poverty as the lens.": {"zh-Hant": "調查所得不均、全球統一每天15美元貧窮線下的貧窮率與法定月薪，並以臺灣官方相對貧窮率為視野。", "pt": "Desigualdade da pesquisa, pobreza pela linha comum de US$ 15 por dia e o salário mensal legal, com a pobreza relativa oficial de Taiwan como lente."},
- "Sources: DGBAS household income survey and National Well-being Indicators · World Bank PIP (LIS-harmonised DGBAS survey) · Ministry of Labor minimum-wage history · DGBAS FX": {"zh-Hant": "來源：主計總處家庭收支調查與福祉衡量指標 · 世界銀行PIP（經LIS調和的主計總處調查） · 勞動部最低工資沿革 · 主計總處匯率", "pt": "Fontes: pesquisa de renda domiciliar e Indicadores de Bem-Estar da DGBAS · Banco Mundial, PIP (pesquisa da DGBAS harmonizada pelo LIS) · histórico do salário mínimo do Ministério do Trabalho · câmbio DGBAS"},
- "Four panels on income distribution and the wage floor. The disposable-income Gini stays near 34 points; on the World Bank's common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the calendar-average statutory wage reaches US$917 a month in 2025; the lens shows relative poverty at 7.57% in 2024 on the official 50%-of-median definition.": {"zh-Hant": "所得分配與工資底線的四個面板。可支配所得吉尼係數維持約34點；依世界銀行的統一貧窮線，2021年每天低於15美元的人口占1.8%，低於8.30美元占0.3%；曆年平均法定月薪在2025年達917美元；視野面板依官方中位數50%定義，2024年相對貧窮率為7.57%。", "pt": "Quatro painéis sobre distribuição de renda e piso salarial. O Gini da renda disponível fica perto de 34 pontos; na linha comum do Banco Mundial, 1,8% das pessoas estavam abaixo de US$ 15 por dia em 2021 e 0,3% abaixo de US$ 8,30; o salário legal médio no ano chega a US$ 917 por mês em 2025; a lente mostra a pobreza relativa de 7,57% em 2024 pela definição oficial de 50% da mediana."},
  "Movement on the Household Register — and the ARC Stock Beside It": {"zh-Hant": "戶籍移動——以及旁邊的居留證存量", "pt": "Movimento no Registro Domiciliar — e o Estoque ARC ao Lado"},
  "International registrations in and out are register events; valid ARC holders are a separate month-end legal stock, never relabelled foreign-born.": {"zh-Hant": "國際遷入與遷出是戶籍登記事件；有效居留證持有人是另一個月底法律存量，絕不改標為外國出生人口。", "pt": "Entradas e saídas internacionais são eventos de registro; portadores de ARC válido são um estoque jurídico separado no fim do mês, nunca rebatizado como nascidos no exterior."},
  "Sources: MOI Household Registration Department RIS ODRP011 · National Immigration Agency foreign-resident statistics": {"zh-Hant": "來源：內政部戶政司 RIS ODRP011 · 移民署外僑居留統計", "pt": "Fontes: Departamento de Registro Domiciliar do MOI, RIS ODRP011 · estatísticas de residentes estrangeiros da NIA"},
@@ -976,5 +944,143 @@
  "consumption surveys": {"pt": "pesquisas de consumo", "zh-Hant": "消費調查"},
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "zh-Hant": "收入與消費調查"},
  "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "zh-Hant": "收入調查，僅城鎮地區"},
- "Lens — relative poverty on Taiwan's official definition (% of people)": {"zh-Hant": "視野——臺灣官方定義的相對貧窮率（人口百分比）", "pt": "Lente — pobreza relativa pela definição oficial de Taiwan (% das pessoas)"}
+ "Lens — relative poverty on Taiwan's official definition (% of people)": {"zh-Hant": "視野——臺灣官方定義的相對貧窮率（人口百分比）", "pt": "Lente — pobreza relativa pela definição oficial de Taiwan (% das pessoas)"},
+ "Accidents, all kinds": {
+  "zh-Hant": "各類意外",
+  "pt": "Acidentes, todos os tipos"
+ },
+ "DGBAS A170101020 death certificates ÷ the DGBAS mid-year population; crude rates, not the WHO measures": {
+  "zh-Hant": "主計總處 A170101020 死亡證明 ÷ 主計總處年中人口;粗率,不是世界衛生組織的指標",
+  "pt": "Certidões de óbito DGBAS A170101020 ÷ população de meio de ano da DGBAS; taxas brutas, não as medidas da OMS"
+ },
+ "GDP per person at PPP": {
+  "pt": "PIB por pessoa em PPC",
+  "zh-Hant": "按購買力平價計算的人均GDP"
+ },
+ "IMF FSI, non-performing loans": {
+  "pt": "FMI, FSI: empréstimos inadimplentes",
+  "zh-Hant": "IMF金融穩健指標，不良貸款"
+ },
+ "IMF WEO, GDP per person at PPP": {
+  "pt": "FMI, WEO: PIB por pessoa em PPC",
+  "zh-Hant": "IMF《世界經濟展望》，按購買力平價的人均GDP"
+ },
+ "Inequality, Gini index": {
+  "pt": "Desigualdade, índice de Gini",
+  "zh-Hant": "不平等，基尼係數"
+ },
+ "Lens — death certificates: suicide and all accidents (crude, per 100,000)": {
+  "zh-Hant": "視野——死亡證明:自殺與全部意外(粗率,每十萬人)",
+  "pt": "Lente — certidões de óbito: suicídio e todos os acidentes (bruta, por 100.000)"
+ },
+ "Minimum wage at PPP": {
+  "pt": "Salário mínimo em PPC",
+  "zh-Hant": "按購買力平價計算的最低工資"
+ },
+ "Non-performing loans": {
+  "pt": "Empréstimos inadimplentes",
+  "zh-Hant": "不良貸款"
+ },
+ "Road traffic deaths": {
+  "pt": "Mortes no trânsito",
+  "zh-Hant": "道路交通死亡"
+ },
+ "Suicide": {
+  "zh-Hant": "自殺",
+  "pt": "Suicídio"
+ },
+ "Suicide rate, age-standardised": {
+  "pt": "Taxa de suicídio, padronizada por idade",
+  "zh-Hant": "自殺率（年齡標準化）"
+ },
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS",
+  "zh-Hant": "世衛組織全球衛生估計 · 男女合計\n按世衛組織世界標準人口進行年齡標準化"
+ },
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro",
+  "zh-Hant": "世衛組織全球衛生估計 · 男女合計\n經漏報校正的登記死亡"
+ },
+ "WHO estimate": {
+  "pt": "estimativa da OMS",
+  "zh-Hant": "世衛組織估計"
+ },
+ "WHO, age-standardised": {
+  "pt": "OMS, padronizada por idade",
+  "zh-Hant": "世衛組織，年齡標準化"
+ },
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+  "zh-Hant": "世界銀行PIP · 按人計\n圓點為調查年份；斷開處為調查更換",
+  "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "World Bank PIP, Gini": {
+  "pt": "Banco Mundial, PIP: Gini",
+  "zh-Hant": "世界銀行PIP，基尼係數"
+ },
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+  "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio",
+  "zh-Hant": "現價國際元，按購買力平價折算：\n衡量產出在本地能買到多少，而非按匯率"
+ },
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+  "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial",
+  "zh-Hant": "存款機構，逾期90天或不大可能償還\nIMF金融穩健指標，經世界銀行發布"
+ },
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+  "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI",
+  "zh-Hant": "成年全職標準，法定全年工資÷12\n按IMF《世界經濟展望》購買力平價折算"
+ },
+ "international $ per month": {
+  "pt": "dólares internacionais por mês",
+  "zh-Hant": "國際元/月"
+ },
+ "international $, current PPP": {
+  "pt": "dólares internacionais, PPC corrente",
+  "zh-Hant": "國際元，現價購買力平價"
+ },
+ "statutory minimum at PPP": {
+  "pt": "mínimo legal em PPC",
+  "zh-Hant": "法定最低工資（購買力平價）"
+ },
+ "the IMF Financial Soundness Indicators carry no non-performing-loan ratio for Taiwan; the CBC's ratio is not substituted": {
+  "zh-Hant": "國際貨幣基金金融穩健指標沒有臺灣的不良放款比率;不以央行的比率代替",
+  "pt": "Os Indicadores de Solidez Financeira do FMI não trazem índice de crédito inadimplente para Taiwan; o índice do CBC não o substitui"
+ },
+ "the WHO publishes no estimate for Taiwan; the national register rate is a different measure and is not substituted": {
+  "zh-Hant": "世界衛生組織未發布臺灣的估計;國內登記率是不同的指標,不予代替",
+  "pt": "A OMS não publica estimativa para Taiwan; a taxa do registro nacional é outra medida e não a substitui"
+ },
+ "Sources: DGBAS A018101010 national-income key table · IMF WEO GDP per person at PPP · DGBAS CPI (2021=100) · DGBAS A040107010 unemployment · CBC EF07M01 CPI y/y": {
+  "zh-Hant": "來源:主計總處 A018101010 國民所得重要指標 · IMF WEO 購買力平價每人GDP · 主計總處 CPI(2021=100) · 主計總處 A040107010 失業率 · 央行 EF07M01 CPI年增率",
+  "pt": "Fontes: tabela-chave de renda nacional DGBAS A018101010 · FMI WEO, PIB por pessoa em PPC · IPC DGBAS (2021=100) · desemprego DGBAS A040107010 · IPC a/a CBC EF07M01"
+ },
+ "Consumer loans near half of GDP, on the CBC's own definitions; the IMF's bad-loan ratio has no Taiwan row; the lens is the developers' boom.": {
+  "zh-Hant": "消費信貸接近GDP之半,採央行自訂定義;國際貨幣基金的不良放款比率沒有臺灣;視野是建商的多頭循環。",
+  "pt": "Crédito ao consumidor perto de metade do PIB, pelas definições do CBC; o índice de inadimplência do FMI não traz Taiwan; a lente é o boom das construtoras."
+ },
+ "Sources: CBC EF99Y01 loan balances · CBC EH45M01 housing rate · GDP: DGBAS A018101010": {
+  "zh-Hant": "來源:CBC EF99Y01貸款餘額 · CBC EH45M01購屋貸款利率 · GDP:DGBAS A018101010",
+  "pt": "Fontes: saldos de empréstimos CBC EF99Y01 · taxa habitacional CBC EH45M01 · PIB: DGBAS A018101010"
+ },
+ "Inequality and poverty on the World Bank's PIP survey rows, the statutory monthly wage at purchasing-power parity, and Taiwan's official relative poverty as the lens.": {
+  "zh-Hant": "不均與貧窮採世界銀行PIP的同一批調查資料,法定月薪以購買力平價換算,並以臺灣官方相對貧窮率為視野。",
+  "pt": "Desigualdade e pobreza pela pesquisa do PIP do Banco Mundial, o salário mensal legal em PPC e a pobreza relativa oficial de Taiwan como lente."
+ },
+ "Sources: World Bank PIP (LIS-harmonised DGBAS survey) · Ministry of Labor minimum-wage history · IMF WEO PPP rate · DGBAS National Well-being Indicators": {
+  "zh-Hant": "來源:世界銀行PIP(經LIS調和的主計總處調查) · 勞動部最低工資沿革 · IMF WEO 購買力平價匯率 · 主計總處福祉衡量指標",
+  "pt": "Fontes: Banco Mundial, PIP (pesquisa da DGBAS harmonizada pelo LIS) · histórico do salário mínimo do Ministério do Trabalho · taxa de PPC do FMI WEO · Indicadores de Bem-Estar da DGBAS"
+ },
+ "Four panels on income distribution and the wage floor. The World Bank PIP Gini runs between 31.2 and 33.2 points and is 31.6 in 2021; on the common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the statutory monthly wage at the IMF's purchasing-power parity rises from 858 international dollars in 2006 to 2,094 in 2025; the lens shows relative poverty at 7.57% in 2024 on the official 50%-of-median definition.": {
+  "zh-Hant": "所得分配與工資底線的四個面板。世界銀行PIP吉尼係數介於31.2至33.2點,2021年為31.6;依統一貧窮線,2021年每天低於15美元的人口占1.8%,低於8.30美元占0.3%;法定月薪按IMF購買力平價換算,由2006年的858國際元升至2025年的2,094國際元;視野面板依官方中位數50%定義,2024年相對貧窮率為7.57%。",
+  "pt": "Quatro painéis sobre distribuição de renda e piso salarial. O Gini do PIP do Banco Mundial fica entre 31,2 e 33,2 pontos e é 31,6 em 2021; na linha comum, 1,8% das pessoas estavam abaixo de US$ 15 por dia em 2021 e 0,3% abaixo de US$ 8,30; o salário mensal legal, na paridade de poder de compra do FMI, sobe de 858 dólares internacionais em 2006 para 2.094 em 2025; a lente mostra a pobreza relativa de 7,57% em 2024 pela definição oficial de 50% da mediana."
+ },
+ "The WHO publishes no suicide or road-death estimate for Taiwan and the police homicide series is missing; the death certificates' own lines ride in the lens.": {
+  "zh-Hant": "世界衛生組織未發布臺灣的自殺與道路死亡估計,警方殺人序列也缺;死亡證明本身的曲線放在視野面板。",
+  "pt": "A OMS não publica estimativa de suicídio nem de mortes no trânsito para Taiwan e falta a série policial de homicídios; as linhas das próprias certidões de óbito ficam na lente."
+ },
+ "All-levels accrual accounts with the treasury's cash ledger beside them; IMF general-government debt with the MOF's central debt beside it.": {"zh-Hant": "全政府層級權責發生制決算並列國庫現金帳;國際貨幣基金一般政府債務並列財政部中央政府債務。", "pt": "Contas de competência de todos os níveis com o caixa do Tesouro ao lado; dívida do governo geral do FMI com a dívida central da Fazenda ao lado."},
+ "General government gross debt (IMF WEO)": {"zh-Hant": "一般政府債務餘額(IMF WEO)", "pt": "Dívida bruta do governo geral (FMI WEO)"},
+ "IMF WEO GGXWDG_NGDP, general government; MOF i0232 central government beside it as a labelled second perimeter": {"zh-Hant": "IMF WEO GGXWDG_NGDP,一般政府;財政部 i0232 中央政府並列,為標示清楚的第二個範圍", "pt": "FMI WEO GGXWDG_NGDP, governo geral; i0232 da Fazenda, governo central, ao lado como segundo perímetro rotulado"},
+ "Sources: MOF i2101 / i0121 final accounts · IMF WEO GGXWDG_NGDP · MOF i0232 central debt · GDP: DGBAS A018101010": {"zh-Hant": "來源:財政部 i2101 / i0121 決算 · IMF WEO GGXWDG_NGDP · 財政部 i0232 中央債務 · GDP:DGBAS A018101010", "pt": "Fontes: contas finais i2101 / i0121 da Fazenda · FMI WEO GGXWDG_NGDP · dívida central i0232 da Fazenda · PIB: DGBAS A018101010"},
+ "central government: {0}% to {1}% — two perimeters, never spliced": {"zh-Hant": "中央政府:從 {0}% 到 {1}%——兩個範圍,從不拼接", "pt": "governo central: de {0}% para {1}% — dois perímetros, nunca emendados"},
+ "general government: {0}% peak to {1}% in {2};": {"zh-Hant": "一般政府:從峯值 {0}% 到 {2} 年的 {1}%;", "pt": "governo geral: do pico de {0}% para {1}% em {2};"}
 }

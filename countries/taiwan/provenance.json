@@ -1,5 +1,6 @@
 {
  "01-economy": [
+  "common/imf_ppp.csv",
   "economy/cpi.csv",
   "economy/cpi_yoy_cbc.csv",
   "economy/gdp.csv",
@@ -9,6 +10,7 @@
   "economy/gdp.csv",
   "fiscal/budget.csv",
   "fiscal/debt_central.csv",
+  "fiscal/debt_gg.csv",
   "spending/function.csv"
  ],
  "03-spending": [
@@ -31,12 +33,11 @@
  "06-credit": [
   "credit/household_credit.csv",
   "credit/new_housing_rate.csv",
-  "credit/npl.csv",
   "economy/gdp.csv",
   "markets/policy_rate.csv"
  ],
  "07-people": [
-  "people/gini.csv",
+  "common/imf_ppp.csv",
   "people/minimum_wage.csv",
   "people/poverty.csv",
   "people/poverty_pip.csv"

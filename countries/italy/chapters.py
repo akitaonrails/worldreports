@@ -11,10 +11,9 @@ for an annual total or average, which stops at the last complete year;
 'level' for a stock or a rate read at a moment; 'total' for a cumulative
 count that belongs to no single year.
 
-Two Italian quirks show up in the card figures. The crude rates and the
-suicide rate are computed here from the same register counts and the same
-1-January population the plates divide, so card and plate print the same
-decimal; the COVID count is a cumulative certificate total (code 20,
+Two Italian quirks show up in the card figures. The suicide rate is the
+WHO's age-standardised one the security plate draws (common/who_gho.csv),
+not a crude rate from the certificates; the COVID count is a cumulative certificate total (code 20,
 2020–23) and carries its span, not a year; and there is no minimum-wage
 stat to put on the people card, because Italy has no statutory one.
 """
@@ -52,23 +51,17 @@ def _causes(ctx, code: str) -> list[tuple[int, float]]:
     return sorted(out)
 
 
-def _per_pop(ctx, pairs, scale: float) -> list[tuple[int, float]]:
-    """Counts over the Eurostat 1-January population — the same division
-    the plates make, so card and plate print the same decimal."""
-    pop = dict(ctx.col("social/demography.csv", "population"))
-    return [(y, v / pop[y] * scale) for y, v in pairs if y in pop]
-
-
 def headline(ctx) -> list[dict]:
     """The figures the page leads with, above the plates."""
     return [
         ctx.stat({"it": "PIL", "en": "GDP", "pt": "PIB"},
                  ctx.col("macro/gdp.csv", "nominal_eurbn"),
                  "money_bn"),
-        ctx.stat({"it": "PIL pro capite, US$", "en": "GDP per person, US$",
-                  "pt": "PIB por pessoa, US$"},
-                 ctx.col("international/gdp_pc.csv",
-                         "gdp_per_person_usd"), "count"),
+        ctx.stat({"it": "PIL pro capite, PPA, $ int.",
+                  "en": "GDP per person, PPP, intl $",
+                  "pt": "PIB por pessoa, PPC, US$ int."},
+                 ctx.col("common/imf_ppp.csv",
+                         "gdp_per_person_ppp_intl"), "count"),
         ctx.stat({"it": "Popolazione", "en": "Population", "pt": "População"},
                  [(y, v / 1e6) for y, v in
                   ctx.col("social/demography.csv", "population")],
@@ -110,13 +103,16 @@ def build(ctx) -> list[dict]:
                 pt="Crescimento, preços e o longo estancamento"),
             "blurb": ctx.text(
                 it="La crescita reale che si ferma dopo la crisi del 2008, "
-                   "il PIL pro capite in dollari e la disoccupazione ISTAT "
+                   "il PIL pro capite a parità di potere d'acquisto e la "
+                   "disoccupazione ISTAT "
                    "che dimezza solo a metà anni Venti.",
                 en="Real growth that never recovers the 2008 loss, income "
-                   "per person in dollars, and an unemployment rate that "
+                   "per person at purchasing-power parity, and an "
+                   "unemployment rate that "
                    "halves only in the late 2020s.",
                 pt="O crescimento real que nunca recupera a perda de 2008, "
-                   "a renda per pessoa em dólares e um desemprego que só "
+                   "a renda por pessoa em paridade de poder de compra e um "
+                   "desemprego que só "
                    "cai pela metade no fim dos anos 2020."),
             "spark": ctx.col("macro/gdp.csv", "nominal_eurbn"),
             "stats": [
@@ -286,7 +282,7 @@ def build(ctx) -> list[dict]:
                 pt="Crédito e dívida das famílias"),
             "blurb": ctx.text(
                 it="Quanto costa mutui, quanto devono le famiglie sul loro "
-                   "reddito disponibile, e le sofferenze bancarie che scende "
+                   "reddito disponibile, e i crediti deteriorati che scendono "
                    "dai picchi della crisi.",
                 en="What borrowing costs, how much households owe against "
                    "their own disposable income, and the NPL ratio sliding "
@@ -308,11 +304,11 @@ def build(ctx) -> list[dict]:
                           "pt": "Juros de novos imóveis (média anual)"},
                          ctx.col("credit/lending_rate.csv",
                                  "house_new_avg"), "pct2"),
-                ctx.stat({"it": "Sofferenze su prestiti",
-                          "en": "NPL share of loans",
-                          "pt": "Inadimplência sobre empréstimos"},
-                         ctx.col("credit/npl.csv",
-                                 "npl_gross_ratio_fsi"), "pct"),
+                ctx.stat({"it": "Crediti deteriorati su prestiti (FMI FSI)",
+                          "en": "NPL share of loans (IMF FSI)",
+                          "pt": "Inadimplência sobre empréstimos (FMI FSI)"},
+                         ctx.col("common/wb_npl.csv",
+                                 "npl_pct_of_loans"), "pct"),
             ],
         },
         {
@@ -323,14 +319,17 @@ def build(ctx) -> list[dict]:
                 en="Inequality and Poverty",
                 pt="Desigualdade e pobreza"),
             "blurb": ctx.text(
-                it="Il Gini EU-SILC dal 2014, la soglia europea di rischio e "
+                it="Il Gini della Banca Mondiale su EU-SILC, la soglia "
+                   "europea di rischio e "
                    "la povertà assoluta ISTAT che sale dopo il 2019. Nessun "
                    "salario minimo per legge: contano i contratti collettivi.",
-                en="The EU-SILC Gini from 2014, Europe's at-risk line and "
+                en="The World Bank's Gini on EU-SILC, Europe's at-risk "
+                   "line and "
                    "ISTAT's absolute poverty climbing after 2019. No "
                    "statutory minimum wage: the collective agreements set "
                    "the floors.",
-                pt="O Gini EU-SILC desde 2014, a linha europeia de risco e a "
+                pt="O Gini do Banco Mundial sobre o EU-SILC, a linha "
+                   "europeia de risco e a "
                    "pobreza absoluta do ISTAT que sobe após 2019. Sem "
                    "salário mínimo legal: os pisos vêm dos acordos "
                    "coletivos."),
@@ -341,10 +340,11 @@ def build(ctx) -> list[dict]:
                           "pt": "Em risco de pobreza (60%)"},
                          ctx.col("social/poverty.csv", "arop60"),
                          "pct"),
-                ctx.stat({"it": "Gini (EU-SILC)", "en": "Gini (EU-SILC)",
-                          "pt": "Gini (EU-SILC)"},
-                         ctx.col("social/gini.csv", "silc"),
-                         "dec2"),
+                ctx.stat({"it": "Gini (Banca Mondiale, PIP)",
+                          "en": "Gini (World Bank PIP)",
+                          "pt": "Gini (Banco Mundial, PIP)"},
+                         ctx.col("social/poverty_pip.csv", "gini"),
+                         "dec1"),
                 ctx.stat({"it": "Povertà assoluta (ISTAT)",
                           "en": "Absolute poverty (ISTAT)",
                           "pt": "Pobreza absoluta (ISTAT)"},
@@ -456,10 +456,11 @@ def build(ctx) -> list[dict]:
                           "pt": "Taxa de homicídios registrados pela polícia"},
                          ctx.col("security/homicide_police.csv",
                                  "intenhom_per100k"), "per100k"),
-                ctx.stat({"it": "Tasso di suicidi",
-                          "en": "Suicide rate", "pt": "Taxa de suicídios"},
-                         _per_pop(ctx, _causes(ctx, "17_2"), 1e5),
-                         "per100k"),
+                ctx.stat({"it": "Tasso di suicidi, standardizzato (OMS)",
+                          "en": "Suicide rate, age-standardised (WHO)",
+                          "pt": "Taxa de suicídios, padronizada (OMS)"},
+                         ctx.col("common/who_gho.csv",
+                                 "suicide_age_std_per_100k"), "per100k"),
             ],
         },
         {

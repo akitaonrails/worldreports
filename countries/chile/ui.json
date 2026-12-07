@@ -1,7 +1,7 @@
 {
  "es": {
   "line": "{n} planchas de datos, {window}",
-  "dek": "Cada cifra de esta página sale de un editor que nombra su definición — el DEIS/MINSAL para las muertes registradas, y la capa armonizada del Banco Mundial, el FMI, el BIS, la OCDE, el PNUD y Transparencia Internacional para el resto — y cada plancha se regenera desde CSV versionados, así que los gráficos y los números no pueden separarse. Chile es el país donde la capa nacional quedó más corta: la API de series del Banco Central pide credenciales, el INE entrega PDF mensuales, y Dipres, la CMF, Aduanas, el SII y SERMIG responden con HTML o muros. Lo que se dibuja es la serie armonizada que republica la serie chilena, y cada pie de panel dice de quién es. Nada se empalma: gobierno general y gobierno central, dos denominadores de población, encuesta y registro, aduana y balanza de pagos.",
+  "dek": "Cada cifra de esta página sale de un editor que nombra su definición — el DEIS/MINSAL para las muertes registradas, las leyes del ingreso mínimo (BCN Ley Chile) para el salario mínimo, y la capa armonizada del Banco Mundial, el FMI, el BIS, la OCDE, el PNUD y Transparencia Internacional para el resto — y cada plancha se regenera desde CSV versionados, así que los gráficos y los números no pueden separarse. Chile es el país donde la capa nacional quedó más corta: la API de series del Banco Central pide credenciales, el INE entrega PDF mensuales, y Dipres, la CMF, Aduanas, el SII y SERMIG responden con HTML o muros. Lo que se dibuja es la serie armonizada que republica la serie chilena, y cada pie de panel dice de quién es. Nada se empalma: gobierno general y gobierno central, dos denominadores de población, encuesta y registro, aduana y balanza de pagos.",
   "notes": [
    "2026 es un año incompleto. Los totales anuales se detienen en 2025, el último año completo en cada fuente preparada; la tasa de política de 2026 (201 días hábiles) y el crédito de los hogares de 2026 (un trimestre) se dibujan punteados o rayados y nunca como resultado del año.",
    "La capa nacional es corta por una razón registrada, no por ausencia de datos: el Banco Central, el INE, Dipres, la CMF, Aduanas y el SII respondieron a esta red con HTML, credenciales o muros (DISCOVERY.md y SOURCES.yaml, meta.pending). Donde existe una serie armonizada que republica la serie chilena, se usa esa y el pie lo dice; donde no existe, el panel queda visiblemente pendiente.",
@@ -10,7 +10,8 @@
    "La CASEN no es anual y se rebasó dos veces: el Gini, la pobreza según la línea nacional y el stock de nacidos en el exterior se dibujan como puntos, sin interpolar y sin convertir un año sin encuesta en un año sin dato. El panel común de pobreza, US$ 15 y US$ 8,30 diarios del PIP del Banco Mundial, une con una línea solo los años de encuesta de un mismo tramo comparable, marcados con puntos, igual que en todos los países.",
    "COFOG empieza en 2018, cuando Chile comenzó a reportar la tabla a la OCDE, y la inversión pública del gobierno termina en 2012, cuando la OCDE discontinuó la serie. Ambas planchas rotulan su ventana en vez de estirar otra serie sobre los años que faltan.",
    "El comercio de bienes y servicios de las cuentas nacionales y el retrato aduanero de 2024 por destino son dos objetos distintos: el segundo es un año y vive en la lente, no en la serie canónica.",
-   "Las planchas se dibujan en los tres idiomas que publica este país — español, inglés y portugués — y esta página también."
+   "Las planchas se dibujan en los tres idiomas que publica este país — español, inglés y portugués — y esta página también.",
+   "Seis paneles usan la vara común del atlas, el mismo editor en todos los países: PIB por persona a PPA (FMI WEO), Gini (PIP del Banco Mundial), salario mínimo a PPA, cartera vencida (FMI), suicidio estandarizado por edad y muertes en el tránsito (OMS). El salario mínimo es el pago legal del año dividido por doce: en 2025, $510.636 de enero a abril y $529.000 desde mayo, 522.879 pesos al mes, 1.103 dólares internacionales."
   ],
   "unavailable": [
    {
@@ -22,10 +23,6 @@
     "detail": "La API de la Bolsa de Santiago responde con un captcha, Yahoo Finance no tiene símbolo ^IPSA y stooq plantea un desafío. No se encontró un redistribuidor con una ruta estable; el panel queda pendiente."
    },
    {
-    "term": "Salario mínimo",
-    "detail": "Chile tiene salario mínimo legal y se reajusta cada año: no es un caso de ausencia. Ninguna serie oficial legible respondió (Dirección del Trabajo, mintrab, el flujo MW_CURP de la OCDE, ILOSTAT). La ruta siguiente es la ley en bcn.cl/leychile, una ley por reajuste, citada por número; no se transcribe de memoria."
-   },
-   {
     "term": "Muertes por COVID-19 como causa básica",
     "detail": "El CSV global de la OMS ahora sirve el HTML del tablero; el archivo semanal del DEIS no trae columna de causa y las tablas de causas de muerte del INE son PDF anuales. El panel no se sustituye por el exceso de mortalidad total, que es otra pregunta."
    },
@@ -34,8 +31,8 @@
     "detail": "DataMapper del FMI no trae un indicador de intereses para Chile, y las estadísticas de Dipres son HTML tras páginas de artículos, sin índice de archivos. El panel queda pendiente."
    },
    {
-    "term": "Tasa de los créditos y morosidad (CMF)",
-    "detail": "Las páginas de estadísticas de la CMF responden en HTML con grillas del lado del cliente y el archivo histórico devuelve 403; datos.gob.cl trae tasas de colocación pero ninguna serie de mora. Los dos paneles quedan pendientes."
+    "term": "Tasa de los créditos (CMF)",
+    "detail": "Las páginas de estadísticas de la CMF responden en HTML con grillas del lado del cliente y el archivo histórico devuelve 403; datos.gob.cl trae tasas de colocación de directorio pero no una serie de tasas a hogares. El panel queda pendiente. La cartera vencida ya no está pendiente: se dibuja el índice común del FMI (Indicadores de Solidez Financiera, vía el Banco Mundial)."
    },
    {
     "term": "IPC y encuesta de empleo del INE",
@@ -57,11 +54,11 @@
   "colophon": [
    {
     "term": "Muertes registradas",
-    "detail": "MINSAL/DEIS, archivo semanal por semana epidemiológica vía datos.gob.cl, sumado al año (2010–2025). Es la única serie oficial de esta página."
+    "detail": "MINSAL/DEIS, archivo semanal por semana epidemiológica vía datos.gob.cl, sumado al año (2010–2025). Es la única serie estadística oficial de esta página; el salario mínimo se lee de las propias leyes."
    },
    {
     "term": "Cuentas nacionales, precios y empleo",
-    "detail": "Banco Mundial (WDI), que republica las cuentas, el IPC del INE y el desempleo modelado por la OIT; FMI WEO como contraste independiente del crecimiento."
+    "detail": "Banco Mundial (WDI), que republica las cuentas, el IPC del INE y el desempleo modelado por la OIT; FMI WEO como contraste independiente del crecimiento. PIB por persona a paridad de poder adquisitivo del FMI WEO."
    },
    {
     "term": "Finanzas públicas y gasto por función",
@@ -69,7 +66,7 @@
    },
    {
     "term": "Mercados y crédito",
-    "detail": "BIS (WS_CBPOL para la tasa de política diaria del Banco Central y WS_TC para el crédito de los hogares); Banco Mundial PA.NUS.FCRF para el tipo de cambio."
+    "detail": "BIS (WS_CBPOL para la tasa de política diaria del Banco Central y WS_TC para el crédito de los hogares); Banco Mundial PA.NUS.FCRF para el tipo de cambio. Cartera vencida: FMI, Indicadores de Solidez Financiera, vía el Banco Mundial (FB.AST.NPER.ZS)."
    },
    {
     "term": "Comercio",
@@ -85,13 +82,17 @@
    },
    {
     "term": "Seguridad",
-    "detail": "UNODC (homicidio intencional) y OMS (suicidio estandarizado por edad y muertes en el tránsito) vía el Banco Mundial."
+    "detail": "UNODC (homicidio intencional) vía el Banco Mundial; la OMS, Observatorio Mundial de la Salud (MH_12 suicidio estandarizado por edad, RS_198 muertes en el tránsito estimadas), directamente."
+   },
+   {
+    "term": "Salario mínimo",
+    "detail": "El Ingreso Mínimo Mensual de 18 a 65 años, de cada ley de reajuste en BCN Ley Chile (verificado contra el texto de la ley), sumado mes a mes en el pago legal del año y dividido por doce: Chile no tiene aguinaldo ni gratificación obligatorios para todos. Convertido con el tipo PPA del FMI WEO."
    }
   ]
  },
  "en": {
   "line": "{n} plates of data, {window}",
-  "dek": "Every figure on this page comes from a publisher that names its definition — DEIS/MINSAL for registered deaths, and the harmonised World Bank, IMF, BIS, OECD, UNDP and Transparency International layer for the rest — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. Chile is the country where the national layer came up shortest: the Banco Central's series API is credentialled, INE delivers monthly PDFs, and Dipres, the CMF, Aduanas, the SII and SERMIG answer with HTML or walls. What is drawn is the harmonised series that republishes the Chilean one, and every panel footer says whose it is. Nothing is spliced: general and central government, two population denominators, survey and register, customs and balance of payments.",
+  "dek": "Every figure on this page comes from a publisher that names its definition — DEIS/MINSAL for registered deaths, the minimum-wage statutes (BCN Ley Chile) for the minimum wage, and the harmonised World Bank, IMF, BIS, OECD, UNDP and Transparency International layer for the rest — and every plate is regenerated from committed CSVs, so the charts and the numbers here cannot drift apart. Chile is the country where the national layer came up shortest: the Banco Central's series API is credentialled, INE delivers monthly PDFs, and Dipres, the CMF, Aduanas, the SII and SERMIG answer with HTML or walls. What is drawn is the harmonised series that republishes the Chilean one, and every panel footer says whose it is. Nothing is spliced: general and central government, two population denominators, survey and register, customs and balance of payments.",
   "notes": [
    "2026 is a partial year. Annual totals stop at 2025, the last complete year in every staged source; the 2026 policy rate (201 trading days) and 2026 household credit (one quarter) are dashed or hatched and never drawn as the year's result.",
    "The national layer is short for a recorded reason, not for absence of data: the Banco Central, INE, Dipres, the CMF, Aduanas and the SII answered this network with HTML, credentials or walls (DISCOVERY.md and SOURCES.yaml, meta.pending). Where a harmonised series republishes the Chilean one it is used and the footer says so; where none exists the panel stays visibly pending.",
@@ -100,7 +101,8 @@
    "CASEN is not annual and was rebased twice: the Gini, poverty on the national line and the foreign-born stock are drawn as points, never interpolated and never turning a year without a survey into a year without data. The common poverty panel, US$15 and US$8.30 a day from the World Bank's PIP, joins only the survey years of one comparable spell with a line, each marked, as in every country.",
    "COFOG begins in 2018, when Chile started reporting the table to the OECD, and government investment ends in 2012, when the OECD discontinued the series. Both plates label their window instead of stretching another series across the missing years.",
    "Goods-and-services trade on the national-accounts basis and the 2024 customs snapshot by destination are different objects: the second is one year and lives in the lens, not in the canonical series.",
-   "The plates are drawn in the three languages this country publishes — Spanish, English and Portuguese — and so is this page."
+   "The plates are drawn in the three languages this country publishes — Spanish, English and Portuguese — and so is this page.",
+   "Six panels use the atlas's common yardstick, the same publisher in every country: GDP per person at PPP (IMF WEO), the Gini (World Bank PIP), the minimum wage at PPP, non-performing loans (IMF), age-standardised suicide and road deaths (WHO). The minimum wage is the year's statutory pay over twelve months: in 2025, $510,636 from January to April and $529,000 from May, 522,879 pesos a month, 1,103 international dollars."
   ],
   "unavailable": [
    {
@@ -112,10 +114,6 @@
     "detail": "The Bolsa de Santiago's API answers a captcha page, Yahoo Finance has no ^IPSA symbol and stooq a challenge. No redistributor with a stable endpoint was found; the panel stays pending."
    },
    {
-    "term": "Minimum wage",
-    "detail": "Chile has a statutory minimum wage, reajustado every year: this is not absence. No machine-readable official series answered (Dirección del Trabajo, mintrab, the OECD's MW_CURP flow, ILOSTAT). The next route is the statutes on bcn.cl/leychile, one law per reajuste, cited by law number; it is not transcribed from memory."
-   },
-   {
     "term": "COVID-19 deaths as underlying cause",
     "detail": "The WHO global CSV now serves the dashboard's HTML; DEIS's weekly file carries no cause column and INE's cause-of-death tables are annual PDFs. The panel is not replaced by all-cause excess mortality, which answers a different question."
    },
@@ -124,8 +122,8 @@
     "detail": "IMF DataMapper carries no interest indicator for Chile, and Dipres' statistics are HTML behind article pages with no file index. The panel stays pending."
    },
    {
-    "term": "Lending rate and non-performing loans (CMF)",
-    "detail": "The CMF's statistics pages answer HTML with client-side grids and the historical archive returns 403; datos.gob.cl carries placement rates but no arrears series. Both panels stay pending."
+    "term": "Lending rate (CMF)",
+    "detail": "The CMF's statistics pages answer HTML with client-side grids and the historical archive returns 403; datos.gob.cl carries board placement rates but no household lending-rate series. The panel stays pending. Non-performing loans are no longer pending: the panel draws the atlas's common IMF ratio (Financial Soundness Indicators, via the World Bank)."
    },
    {
     "term": "INE's CPI and labour-force survey",
@@ -147,11 +145,11 @@
   "colophon": [
    {
     "term": "Registered deaths",
-    "detail": "MINSAL/DEIS, the weekly epidemiological-week file via datos.gob.cl, summed to the year (2010–2025). The only official series on this page."
+    "detail": "MINSAL/DEIS, the weekly epidemiological-week file via datos.gob.cl, summed to the year (2010–2025). The only official statistical series on this page; the minimum wage is read from the statutes themselves."
    },
    {
     "term": "National accounts, prices and jobs",
-    "detail": "World Bank WDI, which republishes Chile's accounts, the INE CPI and ILO-modelled unemployment; IMF WEO as the independent growth check."
+    "detail": "World Bank WDI, which republishes Chile's accounts, the INE CPI and ILO-modelled unemployment; IMF WEO as the independent growth check. GDP per person at purchasing-power parity from the IMF WEO."
    },
    {
     "term": "Public finances and spending by function",
@@ -159,7 +157,7 @@
    },
    {
     "term": "Markets and credit",
-    "detail": "BIS (WS_CBPOL for the Banco Central's daily target, WS_TC for household credit); World Bank PA.NUS.FCRF for the exchange rate."
+    "detail": "BIS (WS_CBPOL for the Banco Central's daily target, WS_TC for household credit); World Bank PA.NUS.FCRF for the exchange rate. Non-performing loans: IMF Financial Soundness Indicators via the World Bank (FB.AST.NPER.ZS)."
    },
    {
     "term": "Trade",
@@ -175,13 +173,17 @@
    },
    {
     "term": "Security",
-    "detail": "UNODC (intentional homicide) and WHO (age-standardised suicide, road deaths) via the World Bank."
+    "detail": "UNODC (intentional homicide) via the World Bank; the WHO Global Health Observatory (MH_12 age-standardised suicide, RS_198 estimated road deaths) directly."
+   },
+   {
+    "term": "Minimum wage",
+    "detail": "The Ingreso Mínimo Mensual for workers aged 18 to 65, from each reajuste law on BCN Ley Chile (checked against the law's text), summed month by month into the year's statutory pay and divided by twelve: Chile has no statutory 13th salary, and the profit-linked gratificación is not owed by every employer. Converted at the IMF WEO PPP rate."
    }
   ]
  },
  "pt": {
   "line": "{n} pranchas de dados, {window}",
-  "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o DEIS/MINSAL para as mortes registadas, e a camada harmonizada do Banco Mundial, do FMI, do BIS, da OCDE, do PNUD e da Transparência Internacional para o resto — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. O Chile é o país onde a camada nacional ficou mais curta: a API de séries do Banco Central exige credenciais, o INE entrega PDFs mensais, e a Dipres, a CMF, a Aduanas, o SII e a SERMIG respondem com HTML ou muros. O que se desenha é a série harmonizada que republica a série chilena, e cada pé de painel diz de quem é. Nada é emendado: governo geral e governo central, dois denominadores de população, inquérito e registro, alfândega e balança de pagamentos.",
+  "dek": "Todo número desta página vem de um editor que nomeia a sua definição — o DEIS/MINSAL para as mortes registadas, as leis do salário mínimo (BCN Ley Chile) para o salário mínimo, e a camada harmonizada do Banco Mundial, do FMI, do BIS, da OCDE, do PNUD e da Transparência Internacional para o resto — e cada prancha é regenerada a partir de CSVs versionados, de modo que os gráficos e os números daqui não podem divergir. O Chile é o país onde a camada nacional ficou mais curta: a API de séries do Banco Central exige credenciais, o INE entrega PDFs mensais, e a Dipres, a CMF, a Aduanas, o SII e a SERMIG respondem com HTML ou muros. O que se desenha é a série harmonizada que republica a série chilena, e cada pé de painel diz de quem é. Nada é emendado: governo geral e governo central, dois denominadores de população, inquérito e registro, alfândega e balança de pagamentos.",
   "notes": [
    "2026 é um ano incompleto. Os totais anuais param em 2025, o último ano completo em cada fonte preparada; a taxa de política de 2026 (201 dias úteis) e o crédito das famílias de 2026 (um trimestre) são desenhados tracejados ou hachurados e nunca como resultado do ano.",
    "A camada nacional é curta por uma razão registada, não por ausência de dados: o Banco Central, o INE, a Dipres, a CMF, a Aduanas e o SII responderam a esta rede com HTML, credenciais ou muros (DISCOVERY.md e SOURCES.yaml, meta.pending). Onde existe uma série harmonizada que republica a série chilena, usa-se essa e o pé o diz; onde não existe, o painel fica visivelmente pendente.",
@@ -190,7 +192,8 @@
    "A CASEN não é anual e foi rebaseada duas vezes: o Gini, a pobreza pela linha nacional e o estoque de nascidos no exterior são desenhados como pontos, sem interpolação e sem transformar um ano sem inquérito num ano sem dado. O painel comum de pobreza, US$ 15 e US$ 8,30 por dia do PIP do Banco Mundial, une com uma linha só os anos de pesquisa de um mesmo trecho comparável, marcados com pontos, como em todos os países.",
    "O COFOG começa em 2018, quando o Chile passou a reportar a tabela à OCDE, e o investimento público do governo termina em 2012, quando a OCDE descontinuou a série. Ambas as pranchas rotulam a sua janela em vez de esticar outra série sobre os anos que faltam.",
    "O comércio de bens e serviços das contas nacionais e o retrato aduaneiro de 2024 por destino são dois objetos distintos: o segundo é um ano e vive na lente, não na série canônica.",
-   "As pranchas são desenhadas nas três línguas em que este país publica — espanhol, inglês e português — como esta página."
+   "As pranchas são desenhadas nas três línguas em que este país publica — espanhol, inglês e português — como esta página.",
+   "Seis painéis usam a régua comum do atlas, o mesmo editor em todos os países: PIB por pessoa em PPC (FMI WEO), Gini (PIP do Banco Mundial), salário mínimo em PPC, inadimplência (FMI), suicídio padronizado por idade e mortes no trânsito (OMS). O salário mínimo é o pagamento legal do ano dividido por doze: em 2025, $510.636 de janeiro a abril e $529.000 desde maio, 522.879 pesos por mês, 1.103 dólares internacionais."
   ],
   "unavailable": [
    {
@@ -202,10 +205,6 @@
     "detail": "A API da Bolsa de Santiago responde com um captcha, o Yahoo Finance não tem símbolo ^IPSA e o stooq apresenta um desafio. Não se encontrou um redistribuidor com rota estável; o painel fica pendente."
    },
    {
-    "term": "Salário mínimo",
-    "detail": "O Chile tem salário mínimo legal, reajustado todo ano: não é um caso de ausência. Nenhuma série oficial legível respondeu (Direção do Trabalho, mintrab, o fluxo MW_CURP da OCDE, a ILOSTAT). A próxima rota é a lei em bcn.cl/leychile, uma lei por reajuste, citada pelo número; não é transcrita de memória."
-   },
-   {
     "term": "Mortes por COVID-19 como causa básica",
     "detail": "O CSV global da OMS agora serve o HTML do painel; o arquivo semanal do DEIS não traz coluna de causa e as tabelas de causas de morte do INE são PDFs anuais. O painel não é substituído pelo excesso de mortalidade total, que responde a outra pergunta."
    },
@@ -214,8 +213,8 @@
     "detail": "O DataMapper do FMI não traz um indicador de juros para o Chile, e as estatísticas da Dipres são HTML atrás de páginas de artigos, sem índice de arquivos. O painel fica pendente."
    },
    {
-    "term": "Taxa dos empréstimos e inadimplência (CMF)",
-    "detail": "As páginas de estatísticas da CMF respondem em HTML com grades do lado do cliente e o arquivo histórico devolve 403; o datos.gob.cl traz taxas de colocação mas nenhuma série de atraso. Ambos os painéis ficam pendentes."
+    "term": "Taxa dos empréstimos (CMF)",
+    "detail": "As páginas de estatísticas da CMF respondem em HTML com grades do lado do cliente e o arquivo histórico devolve 403; o datos.gob.cl traz taxas de colocação da diretoria mas nenhuma série de taxas às famílias. O painel fica pendente. A inadimplência já não está pendente: o painel desenha o índice comum do FMI (Indicadores de Solidez Financeira, via o Banco Mundial)."
    },
    {
     "term": "IPC e pesquisa de emprego do INE",
@@ -237,11 +236,11 @@
   "colophon": [
    {
     "term": "Mortes registadas",
-    "detail": "MINSAL/DEIS, o arquivo semanal por semana epidemiológica via datos.gob.cl, somado ao ano (2010–2025). É a única série oficial desta página."
+    "detail": "MINSAL/DEIS, o arquivo semanal por semana epidemiológica via datos.gob.cl, somado ao ano (2010–2025). É a única série estatística oficial desta página; o salário mínimo é lido das próprias leis."
    },
    {
     "term": "Contas nacionais, preços e emprego",
-    "detail": "Banco Mundial (WDI), que republica as contas chilenas, o IPC do INE e o desemprego modelado pela OIT; FMI WEO como contraste independente do crescimento."
+    "detail": "Banco Mundial (WDI), que republica as contas chilenas, o IPC do INE e o desemprego modelado pela OIT; FMI WEO como contraste independente do crescimento. PIB por pessoa em paridade de poder de compra do FMI WEO."
    },
    {
     "term": "Finanças públicas e gasto por função",
@@ -249,7 +248,7 @@
    },
    {
     "term": "Mercados e crédito",
-    "detail": "BIS (WS_CBPOL para a meta diária do Banco Central, WS_TC para o crédito das famílias); Banco Mundial PA.NUS.FCRF para o câmbio."
+    "detail": "BIS (WS_CBPOL para a meta diária do Banco Central, WS_TC para o crédito das famílias); Banco Mundial PA.NUS.FCRF para o câmbio. Inadimplência: FMI, Indicadores de Solidez Financeira, via o Banco Mundial (FB.AST.NPER.ZS)."
    },
    {
     "term": "Comércio",
@@ -265,7 +264,11 @@
    },
    {
     "term": "Segurança",
-    "detail": "UNODC (homicídio intencional) e OMS (suicídio padronizado por idade e mortes no trânsito) via o Banco Mundial."
+    "detail": "UNODC (homicídio intencional) via o Banco Mundial; a OMS, Observatório Global da Saúde (MH_12 suicídio padronizado por idade, RS_198 mortes no trânsito estimadas), diretamente."
+   },
+   {
+    "term": "Salário mínimo",
+    "detail": "O Ingreso Mínimo Mensual de 18 a 65 anos, de cada lei de reajuste no BCN Ley Chile (verificado contra o texto da lei), somado mês a mês no pagamento legal do ano e dividido por doze: o Chile não tem décimo terceiro obrigatório, e a gratificación ligada ao lucro não é devida por todo empregador. Convertido pela taxa de PPC do FMI WEO."
    }
   ]
  }

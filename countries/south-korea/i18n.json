@@ -135,14 +135,6 @@
   "ko": "2.1 = 인구 대체 수준",
   "pt": "2,1 = reposição"
  },
- "2011: new survey basis": {
-  "ko": "2011년: 새 조사 기준",
-  "pt": "2011: nova base de pesquisa"
- },
- "209 hours a month, at the year's average ₩/US$": {
-  "ko": "월 209시간, 연평균 원/달러 환율로 환산",
-  "pt": "209 horas por mês, ao câmbio médio do ano"
- },
  "A rich country with a poor old age.": {
   "ko": "부유한 나라의 가난한 노년.",
   "pt": "Um país rico com uma velhice pobre."
@@ -190,10 +182,6 @@
  "Births per 1,000": {
   "ko": "인구 1천 명당 출생",
   "pt": "Nascimentos por 1.000"
- },
- "Businesses": {
-  "ko": "기업",
-  "pt": "Empresas"
  },
  "COVID-19": {
   "ko": "코로나19",
@@ -371,14 +359,6 @@
   "ko": "가계부채와 신용의 가격, 2006–2026",
   "pt": "Endividamento das Famílias e o Preço do Crédito, 2006–2026"
  },
- "Household Finance and Welfare Survey (2011–)": {
-  "ko": "가계금융복지조사(2011–)",
-  "pt": "Pesquisa de Finanças e Bem-Estar das Famílias (2011–)"
- },
- "Household Income and Expenditure Survey (–2016)": {
-  "ko": "가계동향조사(–2016)",
-  "pt": "Pesquisa de Renda e Despesa das Famílias (–2016)"
- },
  "Household debt": {
   "ko": "가계부채",
   "pt": "Dívida das famílias"
@@ -543,10 +523,6 @@
   "ko": "폐렴",
   "pt": "Pneumonia"
  },
- "Police count, death within 30 days": {
-  "ko": "경찰 집계, 사고 후 30일 내 사망",
-  "pt": "Contagem policial, morte em até 30 dias"
- },
  "Policy rate vs inflation": {
   "ko": "기준금리와 물가",
   "pt": "Taxa básica contra inflação"
@@ -619,13 +595,13 @@
   "ko": "사회보호 대 나머지 전부",
   "pt": "Proteção social contra todo o resto"
  },
- "Sources: BIS total credit and debt service statistics · Bank of Korea ECOS": {
-  "ko": "출처: 국제결제은행(BIS) 총신용·부채상환비율 통계 · 한국은행 ECOS",
-  "pt": "Fontes: BIS, estatísticas de crédito total e de serviço da dívida · Banco da Coreia, ECOS"
+ "Sources: BIS total credit and debt service statistics · Bank of Korea ECOS · IMF Financial Soundness Indicators via the World Bank": {
+  "ko": "출처: 국제결제은행(BIS) 총신용·부채상환비율 통계 · 한국은행 ECOS · IMF 금융건전성지표(세계은행 경유)",
+  "pt": "Fontes: BIS, estatísticas de crédito total e de serviço da dívida · Banco da Coreia, ECOS · FMI, Indicadores de Solidez Financeira, via Banco Mundial"
  },
- "Sources: Bank of Korea ECOS (national accounts) · Statistics Korea (CPI, labour force survey) · World Bank": {
-  "ko": "출처: 한국은행 ECOS(국민계정) · 통계청(소비자물가, 경제활동인구조사) · 세계은행",
-  "pt": "Fontes: Banco da Coreia, ECOS (contas nacionais) · Statistics Korea (IPC, pesquisa da força de trabalho) · Banco Mundial"
+ "Sources: Bank of Korea ECOS (national accounts) · Statistics Korea (CPI, labour force survey) · IMF World Economic Outlook (GDP per person at PPP)": {
+  "ko": "출처: 한국은행 ECOS(국민계정) · 통계청(소비자물가, 경제활동인구조사) · IMF 세계경제전망(구매력평가 1인당 GDP)",
+  "pt": "Fontes: Banco da Coreia, ECOS (contas nacionais) · Statistics Korea (IPC, pesquisa da força de trabalho) · FMI, World Economic Outlook (PIB por pessoa em PPC)"
  },
  "Sources: Bank of Korea ECOS · KRX and S&P DJI via Yahoo Finance (not official)": {
   "ko": "출처: 한국은행 ECOS · 한국거래소, S&P DJI(야후 파이낸스 경유, 공식 통계 아님)",
@@ -639,17 +615,17 @@
   "ko": "출처: IMF 세계경제전망·재정모니터 · 한국은행 ECOS(국민계정) · 기획재정부 / e-나라지표(D1)",
   "pt": "Fontes: FMI, World Economic Outlook e Fiscal Monitor · Banco da Coreia, ECOS (contas nacionais) · Ministério da Economia e Finanças / e-National Indicators (D1)"
  },
- "Sources: Statistics Korea (Causes of Death) · National Police Agency · MOEL via e-National Indicators · UNODC and WHO via the World Bank": {
-  "ko": "출처: 통계청(사망원인통계) · 경찰청 · 고용노동부(e-나라지표) · UNODC·WHO(세계은행 경유)",
-  "pt": "Fontes: Statistics Korea (causas de morte) · Agência Nacional de Polícia · Ministério do Emprego e Trabalho, via e-National Indicators · UNODC e OMS, via Banco Mundial"
+ "Sources: Statistics Korea (Causes of Death) · UNODC via the World Bank · WHO Global Health Observatory · MOEL via e-National Indicators": {
+  "ko": "출처: 통계청(사망원인통계) · UNODC(세계은행 경유) · WHO 세계보건관측소 · 고용노동부(e-나라지표)",
+  "pt": "Fontes: Statistics Korea (causas de morte) · UNODC, via Banco Mundial · OMS, Global Health Observatory · Ministério do Emprego e Trabalho, via e-National Indicators"
  },
  "Sources: Statistics Korea (vital statistics, international migration, population projections) via e-National Indicators and Bank of Korea ECOS": {
   "ko": "출처: 통계청(인구동향, 국제인구이동, 장래인구추계), e-나라지표와 한국은행 ECOS 경유",
   "pt": "Fontes: Statistics Korea (estatísticas vitais, migração internacional, projeções populacionais), via e-National Indicators e Banco da Coreia ECOS"
  },
- "Sources: Statistics Korea via e-National Indicators · Minimum Wage Commission · Bank of Korea ECOS · World Bank": {
-  "ko": "출처: 통계청(e-나라지표) · 최저임금위원회 · 한국은행 ECOS · 세계은행",
-  "pt": "Fontes: Statistics Korea, via e-National Indicators · Comissão do Salário Mínimo · Banco da Coreia, ECOS · Banco Mundial"
+ "Sources: World Bank PIP (Gini, common poverty line) · Minimum Wage Commission · IMF World Economic Outlook (PPP) · Statistics Korea via e-National Indicators": {
+  "ko": "출처: 세계은행 PIP(지니계수, 공통 빈곤선) · 최저임금위원회 · IMF 세계경제전망(구매력평가) · 통계청(e-나라지표)",
+  "pt": "Fontes: Banco Mundial, PIP (Gini, linha comum de pobreza) · Comissão do Salário Mínimo · FMI, World Economic Outlook (PPC) · Statistics Korea, via e-National Indicators"
  },
  "Sources: Statistics Korea — Causes of Death and Birth and Death Statistics, via e-National Indicators": {
   "ko": "출처: 통계청 — 사망원인통계, 출생·사망통계(e-나라지표)",
@@ -670,10 +646,6 @@
  "Statistics Korea": {
   "ko": "통계청",
   "pt": "Statistics Korea"
- },
- "Statistics Korea, crude": {
-  "ko": "통계청, 조사망률 기준",
-  "pt": "Statistics Korea, taxa bruta"
  },
  "Steel": {
   "ko": "철강",
@@ -751,10 +723,6 @@
   "ko": "베트남",
   "pt": "Vietnã"
  },
- "WHO estimate": {
-  "ko": "WHO 추정",
-  "pt": "Estimativa da OMS"
- },
  "Where the Money Goes, 2006–2026": {
   "ko": "돈이 가는 곳, 2006–2026",
   "pt": "Para Onde Vai o Dinheiro, 2006–2026"
@@ -782,10 +750,6 @@
  "bank lending rates on new loans, annual average": {
   "ko": "예금은행 신규취급액 기준 대출금리, 연평균",
   "pt": "juros bancários de novos empréstimos, média anual"
- },
- "bank loans overdue a month or more (delinquency rate)": {
-  "ko": "1개월 이상 연체된 은행 대출(연체율)",
-  "pt": "empréstimos bancários com mais de um mês de atraso (inadimplência)"
  },
  "bars: births minus deaths, -{} per {} in {}": {
   "ko": "막대: 출생에서 사망을 뺀 값, {2}년 인구 1천 명당 -{0}명",
@@ -819,10 +783,6 @@
   "ko": "{0}–{1}년 연평균 사망자 {2}명 대비",
   "pt": "óbitos contra a média de {0}–{1}, de {2} por ano"
  },
- "disposable income; two surveys, never joined": {
-  "ko": "처분가능소득 기준, 두 조사는 잇지 않았다",
-  "pt": "renda disponível; duas pesquisas, nunca emendadas"
- },
  "general government; the IMF series starts in {}, the Bank of Korea's own covers the years before": {
   "ko": "일반정부 기준. IMF 시계열은 {0}년부터이고, 그 이전은 한국은행 자체 통계다",
   "pt": "governo geral; a série do FMI começa em {0}, a do Banco da Coreia cobre os anos anteriores"
@@ -842,10 +802,6 @@
  "higher = cleaner": {
   "ko": "높을수록 청렴",
   "pt": "mais alto = mais limpo"
- },
- "households peaked at {}% in {}": {
-  "ko": "가계 연체율은 {1}년 {0}%로 정점",
-  "pt": "as famílias chegaram ao pico de {0}% em {1}"
  },
  "index 2006 = 100": {
   "ko": "지수, 2006 = 100",
@@ -923,17 +879,9 @@
   "ko": "조세수입만으로는 {1}년 정점에서 GDP의 {0}%",
   "pt": "só a receita tributária: {0}% do PIB no pico de {1}"
  },
- "the OECD's highest rate": {
-  "ko": "OECD 최고 수준",
-  "pt": "a taxa mais alta da OCDE"
- },
  "the count includes occupational disease, the rate accidents only": {
   "ko": "사망자 수에는 업무상 질병이 포함되고, 비율은 사고만 센다",
   "pt": "a contagem inclui doença ocupacional; a taxa, só acidentes"
- },
- "the dips in 2009 and 2022 are the won, not output": {
-  "ko": "2009년과 2022년의 하락은 생산이 아니라 환율 때문",
-  "pt": "as quedas de 2009 e 2022 são o câmbio, não a produção"
  },
  "the gap is what pensions and benefits do": {
   "ko": "이 격차가 연금과 급여의 효과다",
@@ -963,10 +911,6 @@
   "ko": "{0}년: 10만 명당 {1}명, 사망자 {3}명",
   "pt": "{0}: {1} por 100 mil, {3} mortes"
  },
- "{}: {} to {}: {}": {
-  "ko": "{0}년 {1} → {2}년 {3}",
-  "pt": "{0}: {1} → {2}: {3}"
- },
  "{}: {}% to {}: {}%": {
   "ko": "{0}년 {1}% → {2}년 {3}%",
   "pt": "{0}: {1}% → {2}: {3}%"
@@ -991,21 +935,9 @@
   "ko": "{0}년: {1}%, 경기부양의 해",
   "pt": "{0}: {1}%, o ano do estímulo"
  },
- "{}: {}, the peak": {
-  "ko": "{0}년: {1}, 정점",
-  "pt": "{0}: {1}, o pico"
- },
  "{}: {}, the world's lowest": {
   "ko": "{0}년: {1}, 세계 최저",
   "pt": "{0}: {1}, a menor do mundo"
- },
- "{}: ₩{} an hour": {
-  "ko": "{0}년: 시간당 {1}원",
-  "pt": "{0}: ₩{1} por hora"
- },
- "{}: ₩{} an hour = ₩{} a month": {
-  "ko": "{0}년: 시간당 {1}원 = 월 {2}원",
-  "pt": "{0}: ₩{1} por hora = ₩{2} por mês"
  },
  "{}: ₩{} per US$, against ₩{} in {}": {
   "ko": "{0}년: 달러당 {1}원, {3}년에는 {2}원",
@@ -1019,15 +951,120 @@
   "ko": "{1}년 말 잔액 {0}조 원",
   "pt": "₩{0} tri devidos no fim de {1}"
  },
- "Poverty at a common line": {"pt": "Pobreza por uma linha comum", "ko": "공통 기준선의 빈곤율"},
- "below US$15 a day (common line)": {"pt": "abaixo de US$ 15 por dia (linha comum)", "ko": "하루 15달러 미만(공통 기준선)"},
- "below US$8.30 a day (World Bank)": {"pt": "abaixo de US$ 8,30 por dia (Banco Mundial)", "ko": "하루 8.30달러 미만(세계은행)"},
- "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {"pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa", "ko": "세계은행 PIP · 2021년 PPP · 1인당\n점은 조사 연도, 끊김은 조사 변경"},
- "income surveys": {"pt": "pesquisas de renda", "ko": "소득 조사"},
- "consumption surveys": {"pt": "pesquisas de consumo", "ko": "소비 조사"},
- "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "ko": "소득 및 소비 조사"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "ko": "소득 조사, 도시 지역만"},
- "Lens: relative poverty, all ages and 65 and over": {"ko": "한국의 시선: 상대적 빈곤, 전체 연령과 65세 이상", "pt": "Lente: pobreza relativa, todas as idades e 65 anos ou mais"},
- "% of people in each group": {"ko": "각 집단 인구 대비 %", "pt": "% das pessoas de cada grupo"},
- "All ages, below half the median income (national)": {"ko": "전체 연령, 중위소득 50% 미만(국내 기준)", "pt": "Todas as idades, abaixo de metade da renda mediana (nacional)"}
+ "Poverty at a common line": {
+  "pt": "Pobreza por uma linha comum",
+  "ko": "공통 기준선의 빈곤율"
+ },
+ "below US$15 a day (common line)": {
+  "pt": "abaixo de US$ 15 por dia (linha comum)",
+  "ko": "하루 15달러 미만(공통 기준선)"
+ },
+ "below US$8.30 a day (World Bank)": {
+  "pt": "abaixo de US$ 8,30 por dia (Banco Mundial)",
+  "ko": "하루 8.30달러 미만(세계은행)"
+ },
+ "World Bank PIP · 2021 PPP · per person\nmarkers are survey years; a break is a change of survey": {
+  "pt": "Banco Mundial, PIP · PPC de 2021 · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa",
+  "ko": "세계은행 PIP · 2021년 PPP · 1인당\n점은 조사 연도, 끊김은 조사 변경"
+ },
+ "income surveys": {
+  "pt": "pesquisas de renda",
+  "ko": "소득 조사"
+ },
+ "consumption surveys": {
+  "pt": "pesquisas de consumo",
+  "ko": "소비 조사"
+ },
+ "income and consumption surveys": {
+  "pt": "pesquisas de renda e de consumo",
+  "ko": "소득 및 소비 조사"
+ },
+ "income surveys, urban areas only": {
+  "pt": "pesquisas de renda, só áreas urbanas",
+  "ko": "소득 조사, 도시 지역만"
+ },
+ "Lens: relative poverty, all ages and 65 and over": {
+  "ko": "한국의 시선: 상대적 빈곤, 전체 연령과 65세 이상",
+  "pt": "Lente: pobreza relativa, todas as idades e 65 anos ou mais"
+ },
+ "% of people in each group": {
+  "ko": "각 집단 인구 대비 %",
+  "pt": "% das pessoas de cada grupo"
+ },
+ "All ages, below half the median income (national)": {
+  "ko": "전체 연령, 중위소득 50% 미만(국내 기준)",
+  "pt": "Todas as idades, abaixo de metade da renda mediana (nacional)"
+ },
+ "GDP per person at PPP": {
+  "pt": "PIB por pessoa em PPC",
+  "ko": "구매력평가 기준 1인당 GDP"
+ },
+ "IMF FSI, non-performing loans": {
+  "pt": "FMI, FSI: empréstimos inadimplentes",
+  "ko": "IMF 금융건전성지표, 부실대출"
+ },
+ "IMF WEO, GDP per person at PPP": {
+  "pt": "FMI, WEO: PIB por pessoa em PPC",
+  "ko": "IMF WEO, 구매력평가 기준 1인당 GDP"
+ },
+ "Inequality, Gini index": {
+  "pt": "Desigualdade, índice de Gini",
+  "ko": "불평등, 지니계수"
+ },
+ "Minimum wage at PPP": {
+  "pt": "Salário mínimo em PPC",
+  "ko": "구매력평가 기준 최저임금"
+ },
+ "Suicide rate, age-standardised": {
+  "pt": "Taxa de suicídio, padronizada por idade",
+  "ko": "자살률(연령표준화)"
+ },
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS",
+  "ko": "WHO 세계보건추계 · 남녀 전체\nWHO 세계 표준인구로 연령표준화"
+ },
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {
+  "pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro",
+  "ko": "WHO 세계보건추계 · 남녀 전체\n과소 보고를 보정한 등록 사망"
+ },
+ "WHO, age-standardised": {
+  "pt": "OMS, padronizada por idade",
+  "ko": "WHO, 연령표준화"
+ },
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {
+  "ko": "세계은행 PIP · 1인당\n점은 조사 연도, 끊김은 조사 변경",
+  "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"
+ },
+ "World Bank PIP, Gini": {
+  "pt": "Banco Mundial, PIP: Gini",
+  "ko": "세계은행 PIP, 지니계수"
+ },
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {
+  "pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio",
+  "ko": "당해 국제달러, 구매력평가로 환산:\n환율이 아니라 국내에서 실제로 살 수 있는 양"
+ },
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {
+  "pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial",
+  "ko": "예금취급기관, 90일 이상 연체 또는 상환 가능성 낮음\nIMF 금융건전성지표, 세계은행 경유"
+ },
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {
+  "pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI",
+  "ko": "성인 전일제 기준, 법정 연간 임금 ÷ 12\nIMF WEO 구매력평가로 환산"
+ },
+ "international $ per month": {
+  "pt": "dólares internacionais por mês",
+  "ko": "국제달러/월"
+ },
+ "international $, current PPP": {
+  "pt": "dólares internacionais, PPC corrente",
+  "ko": "국제달러, 당해 PPP"
+ },
+ "statutory minimum at PPP": {
+  "pt": "mínimo legal em PPC",
+  "ko": "법정 최저임금(PPP)"
+ },
+ "WHO estimate": {
+  "ko": "WHO 추정",
+  "pt": "Estimativa da OMS"
+ }
 }

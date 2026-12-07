@@ -82,7 +82,6 @@ def build(ctx):
     growth09 = _at(ctx, E, "gdp_growth_pct", 2009)
     cpi22 = _at(ctx, E, "cpi_pct", 2022)
     cpi15 = _at(ctx, E, "cpi_pct", 2015)
-    pct06 = _at(ctx, "macro/gdp_per_person.csv", "gdp_per_capita_usd", 2006)
     exp25 = _at(ctx, F, "expenditure_pct_gdp", 2025)
     rev25 = _at(ctx, F, "revenue_pct_gdp", 2025)
     bal25 = _at(ctx, F, "deficit_pct_gdp", 2025)
@@ -102,16 +101,22 @@ def build(ctx):
     hd06 = _at(ctx, C, "household_debt_pct_gdp", 2006)
     hd15 = _at(ctx, C, "household_debt_pct_gdp", 2015)
     hd25 = _at(ctx, C, "household_debt_pct_gdp", 2025)
-    npl14 = _at(ctx, C, "npl_ratio_pct_q4", 2014)
-    npl25 = _at(ctx, C, "npl_ratio_pct_q4", 2025)
-    gini14 = _at(ctx, P, "gini_eurostat", 2014)
-    gini25 = _at(ctx, P, "gini_eurostat", 2025)
+    NPL = "common/wb_npl.csv"
+    npl12 = _at(ctx, NPL, "npl_pct_of_loans", 2012)
+    npl25 = _at(ctx, NPL, "npl_pct_of_loans", 2025)
+    PIP = "people/poverty_pip.csv"
+    gini06 = _at(ctx, PIP, "gini", 2006)
+    gini23 = _at(ctx, PIP, "gini", 2023)
     pov_before = _at(ctx, P, "relative_poverty_before_transfers_pct", 2025)
     pov_after = _at(ctx, P, "arop60_pct", 2025)
     pip06 = _at(ctx, "people/poverty_pip.csv", "below_15_pct", 2006)
     pip23 = _at(ctx, "people/poverty_pip.csv", "below_15_pct", 2023)
-    wage06 = _at(ctx, P, "minimum_wage_pln_month", 2006)
-    wage25 = _at(ctx, P, "minimum_wage_pln_month", 2025)
+    IMF = "common/imf_ppp.csv"
+    # the minimum wage at PPP, as the plate draws it: 12 payments a year
+    wage06 = (_at(ctx, P, "minimum_wage_pln_month", 2006)
+              / _at(ctx, IMF, "ppp_lcu_per_intl", 2006))
+    wage25 = (_at(ctx, P, "minimum_wage_pln_month", 2025)
+              / _at(ctx, IMF, "ppp_lcu_per_intl", 2025))
     gdp25 = _at(ctx, "macro/gdp_per_person.csv", "gdp_usd_bn", 2025)
     hdi23 = _at(ctx, W, "hdi", 2023)
     pop06 = _at(ctx, D, "population_jan", 2006) / 1e6
@@ -120,8 +125,6 @@ def build(ctx):
     tfr25 = _at(ctx, D, "tfr", 2025)
     hom06 = _at(ctx, SEC, "homicides_police_per_100k", 2006)
     hom23 = _at(ctx, SEC, "homicides_police_per_100k", 2023)
-    road11 = _at(ctx, SEC, "transport_deaths_per_100k", 2011)
-    road24 = _at(ctx, SEC, "transport_deaths_per_100k", 2024)
     dr21 = _at(ctx, MO, "death_rate_per_1000", 2021)
     exc21 = _at(ctx, MO, "excess_deaths_pct_vs_2015_2019", 2021)
     cov21 = _at(ctx, MO, "covid_deaths_per_100k", 2021)
@@ -163,21 +166,22 @@ def build(ctx):
                   f"{_num(cpi22, 'pt')}% em 2022, após a deflação de "
                   f"{_num(cpi15, 'pt')}% em 2015."),
              T(pl="Cztery panele o polskiej gospodarce. Wzrost jest dodatni "
-                  "w każdym roku poza 2020; PKB na osobę rośnie z 9 069 USD "
-                  "do 28 420 USD; inflacja szczytuje na 14,4% w 2022 roku; "
+                  "w każdym roku poza 2020; PKB na osobę według PSN rośnie z "
+                  "16 915 do 55 940 dolarów międzynarodowych; inflacja szczytuje na 14,4% w 2022 roku; "
                   "bezrobocie rejestrowe spada z 14,8% do około 5%.",
                en="Four panels on the Polish economy. Growth is positive in "
-                  "every year but 2020; GDP per person rises from US$9,069 "
-                  "to US$28,420; inflation peaks at 14.4% in 2022; the "
+                  "every year but 2020; GDP per person at PPP rises from "
+                  "16,915 to 55,940 international dollars; inflation peaks at 14.4% in 2022; the "
                   "registered unemployment rate falls from 14.8% to about "
                   "5%.",
                pt="Quatro painéis sobre a economia polonesa. O crescimento é "
-                  "positivo em todos os anos menos 2020; o PIB por pessoa "
-                  "sobe de US$ 9.069 para US$ 28.420; a inflação atinge o "
+                  "positivo em todos os anos menos 2020; o PIB por pessoa em "
+                  "PPC sobe de 16.915 para 55.940 dólares internacionais; a "
+                  "inflação atinge o "
                   "pico de 14,4% em 2022; o desemprego registrado cai de "
                   "14,8% para cerca de 5%."),
              E, "cpi_pct", "pct",
-             [E, "macro/gdp_per_person.csv"]),
+             [E, "macro/gdp_per_person.csv", "common/imf_ppp.csv"]),
 
         card("02-fiscal", "fiscal", MONEY,
              T(pl="Finanse publiczne — sektor instytucji rządowych i "
@@ -330,86 +334,97 @@ def build(ctx):
              T(pl=f"Zadłużenie gospodarstw domowych wzrosło z "
                   f"{_num(hd06, 'pl')}% PKB w 2006 do {_num(hd15, 'pl')}% w "
                   f"2015 i spadło do {_num(hd25, 'pl')}% w 2025 — jedyne "
-                  f"dogonienie biegnące w drugą stronę. Złe kredyty: "
-                  f"{_num(npl14, 'pl', 2)}% w 2014, {_num(npl25, 'pl', 2)}% "
-                  f"w 2025.",
+                  f"dogonienie biegnące w drugą stronę. Złe kredyty według "
+                  f"MFW (FSI): {_num(npl12, 'pl', 2)}% w 2012, "
+                  f"{_num(npl25, 'pl', 2)}% w 2025.",
                en=f"Household debt rose from {_num(hd06, 'en')}% of GDP in "
                   f"2006 to {_num(hd15, 'en')}% in 2015 and fell to "
                   f"{_num(hd25, 'en')}% in 2025 — the one convergence running "
-                  f"backwards. Non-performing loans: {_num(npl14, 'en', 2)}% "
-                  f"in 2014, {_num(npl25, 'en', 2)}% in 2025.",
+                  f"backwards. Non-performing loans on the IMF's FSI "
+                  f"definition: {_num(npl12, 'en', 2)}% in 2012, "
+                  f"{_num(npl25, 'en', 2)}% in 2025.",
                pt=f"A dívida das famílias subiu de {_num(hd06, 'pt')}% do "
                   f"PIB em 2006 para {_num(hd15, 'pt')}% em 2015 e caiu para "
                   f"{_num(hd25, 'pt')}% em 2025 — a única convergência a "
-                  f"correr ao contrário. Crédito malparado: "
-                  f"{_num(npl14, 'pt', 2)}% em 2014, "
+                  f"correr ao contrário. Crédito malparado pela definição "
+                  f"FSI do FMI: {_num(npl12, 'pt', 2)}% em 2012, "
                   f"{_num(npl25, 'pt', 2)}% em 2025."),
              T(pl="Cztery panele o kredycie gospodarstw domowych. Dług w "
                   "procencie PKB rośnie do 35,9% w 2015 i spada do 22,1%; "
                   "panel stopy kredytowej pozostaje pusty, bo żadna oficjalna "
-                  "seria nie jest dostępna maszynowo; złe kredyty spadają z "
-                  "7,25% do 3,59%.",
+                  "seria nie jest dostępna maszynowo; złe kredyty według MFW "
+                  "spadają z 4,92% w 2012 do 1,59% w 2025, a według EBA "
+                  "(duże banki) z 7,25% do 3,59%.",
                en="Four panels on household credit. Debt as a share of GDP "
                   "rises to 35.9% in 2015 and falls to 22.1%; the lending-rate "
                   "panel stays empty because no official series is on a "
-                  "machine feed; non-performing loans fall from 7.25% to "
-                  "3.59%.",
+                  "machine feed; non-performing loans on the IMF's FSI "
+                  "definition fall from 4.92% in 2012 to 1.59% in 2025, and "
+                  "the EBA's large-bank ratio from 7.25% to 3.59%.",
                pt="Quatro painéis sobre o crédito às famílias. A dívida em "
                   "percentagem do PIB sobe a 35,9% em 2015 e cai a 22,1%; o "
                   "painel da taxa de crédito fica vazio porque nenhuma série "
                   "oficial está disponível por via automática; o crédito "
-                  "malparado cai de 7,25% para 3,59%."),
-             C, "household_debt_pct_gdp", "pct_gdp", [C]),
+                  "malparado pela definição do FMI cai de 4,92% em 2012 "
+                  "para 1,59% em 2025, e o da EBA (grandes bancos) de "
+                  "7,25% para 3,59%."),
+             C, "household_debt_pct_gdp", "pct_gdp", [C, NPL]),
 
         card("07-people", "people", PEOPLE,
              T(pl="Ludzie — nierówność i ubóstwo spadają",
                en="People — Inequality and Poverty Falling",
                pt="Pessoas — Desigualdade e Pobreza em Queda"),
-             T(pl=f"Wskaźnik Giniego z EU-SILC spadł z {_num(gini14, 'pl')} "
-                  f"w 2014 do {_num(gini25, 'pl')} w 2025. Poniżej wspólnej "
+             T(pl=f"Wskaźnik Giniego Banku Światowego (PIP, EU-SILC) spadł "
+                  f"z {_num(gini06, 'pl')} w 2006 do {_num(gini23, 'pl')} w "
+                  f"2023. Poniżej wspólnej "
                   f"granicy 15 USD dziennie żyło {_num(pip06, 'pl')}% ludzi "
                   f"w 2006 i {_num(pip23, 'pl')}% w 2023. Transfery "
                   f"obniżają stopę zagrożenia ubóstwem (60% mediany) z "
                   f"{_num(pov_before, 'pl')}% do {_num(pov_after, 'pl')}% w "
                   f"2025 roku, a płaca "
-                  f"minimalna rośnie z {_num(wage06, 'pl', 0)} do "
-                  f"{_num(wage25, 'pl', 0)} zł miesięcznie.",
-               en=f"The EU-SILC Gini fell from {_num(gini14, 'en')} in 2014 "
-                  f"to {_num(gini25, 'en')} in 2025. Below the common US$15 "
+                  f"minimalna według PSN rośnie z {_num(wage06, 'pl', 0)} do "
+                  f"{_num(wage25, 'pl', 0)} dolarów międzynarodowych "
+                  f"miesięcznie.",
+               en=f"The World Bank's Gini (PIP, on EU-SILC) fell from "
+                  f"{_num(gini06, 'en')} in 2006 to {_num(gini23, 'en')} in "
+                  f"2023. Below the common US$15 "
                   f"a day line were {_num(pip06, 'en')}% of people in 2006 "
                   f"and {_num(pip23, 'en')}% in 2023. Transfers cut the "
                   f"at-risk-of-poverty rate (60% of median) from "
                   f"{_num(pov_before, 'en')}% to {_num(pov_after, 'en')}% in "
                   f"2025, and the minimum wage "
-                  f"rises from {_num(wage06, 'en', 0)} to "
-                  f"{_num(wage25, 'en', 0)} zloty a month.",
-               pt=f"O Gini do EU-SILC caiu de {_num(gini14, 'pt')} em 2014 "
-                  f"para {_num(gini25, 'pt')} em 2025. Abaixo da linha comum "
+                  f"at PPP rises from {_num(wage06, 'en', 0)} to "
+                  f"{_num(wage25, 'en', 0)} international dollars a month.",
+               pt=f"O Gini do Banco Mundial (PIP, sobre o EU-SILC) caiu de "
+                  f"{_num(gini06, 'pt')} em 2006 para {_num(gini23, 'pt')} "
+                  f"em 2023. Abaixo da linha comum "
                   f"de US$ 15 por dia estavam {_num(pip06, 'pt')}% das "
                   f"pessoas em 2006 e {_num(pip23, 'pt')}% em 2023. As "
                   f"transferências reduzem a taxa de risco de pobreza (60% "
                   f"da mediana) de {_num(pov_before, 'pt')}% para "
                   f"{_num(pov_after, 'pt')}% em 2025, e o salário mínimo "
-                  f"sobe de "
+                  f"em PPC sobe de "
                   f"{_num(wage06, 'pt', 0)} para {_num(wage25, 'pt', 0)} "
-                  f"zlóti por mês."),
+                  f"dólares internacionais por mês."),
              T(pl="Cztery panele o dochodach. Gini spada, ubóstwo według "
                   "wspólnej granicy 15 USD dziennie spada z 37,2% do 4,5%, "
-                  "płaca minimalna w dolarach rośnie z 290 do 1 241 USD, a "
+                  "płaca minimalna według PSN rośnie z 541 do 2 435 dolarów "
+                  "międzynarodowych miesięcznie, a "
                   "soczewka pokazuje unijną stopę zagrożenia ubóstwem przed "
                   "transferami socjalnymi i po nich.",
                en="Four panels on incomes. The Gini falls, poverty at the "
                   "common US$15 a day line falls from 37.2% to 4.5%, the "
-                  "minimum wage in dollars rises from US$290 to US$1,241, "
+                  "minimum wage at PPP rises from 541 to 2,435 "
+                  "international dollars a month, "
                   "and the lens shows the EU at-risk-of-poverty rate before "
                   "and after social transfers.",
                pt="Quatro painéis sobre rendimentos. O Gini cai, a pobreza "
                   "pela linha comum de US$ 15 por dia cai de 37,2% para "
-                  "4,5%, o salário mínimo em dólares sobe de US$ 290 para "
-                  "US$ 1.241 e a lente mostra a taxa de risco de pobreza da "
+                  "4,5%, o salário mínimo em PPC sobe de 541 para 2.435 "
+                  "dólares internacionais por mês e a lente mostra a taxa de risco de pobreza da "
                   "UE antes e depois das transferências sociais."),
-             P, "gini_eurostat", "dec2",
-             [P, "people/poverty_pip.csv", "macro/economy.csv"]),
+             PIP, "gini", "dec1",
+             [P, PIP, IMF]),
 
         card("08-world", "world", WORLD,
              T(pl="Polska w świecie — rozmiar, rozwój, reputacja, rezerwy",
@@ -497,21 +512,25 @@ def build(ctx):
                   f"{_num(hom23, 'pt', 2)} em 2023. As mortes por agressão "
                   f"são outro número — e outra linha."),
              T(pl="Cztery panele o przemocy i wypadkach. Zabójstwa według "
-                  "policji spadają z 2,14 do 1,52 na 100 tys.; samobójstwa z "
-                  "16,7 do 12,0; zgony w transporcie z 12,9 do 6,9; soczewka "
+                  "policji spadają z 2,14 do 1,52 na 100 tys.; standaryzowany "
+                  "wskaźnik samobójstw WHO z 16,0 do 13,4; ofiary wypadków "
+                  "drogowych według WHO z 14,7 do 7,2; soczewka "
                   "pokazuje, że liczba policyjna jest około trzykrotnie "
                   "wyższa od liczby zgonów.",
                en="Four panels on violence and accidents. Police homicides "
-                  "fall from 2.14 to 1.52 per 100,000; suicides from 16.7 to "
-                  "12.0; transport deaths from 12.9 to 6.9; the lens shows "
+                  "fall from 2.14 to 1.52 per 100,000; the WHO's "
+                  "age-standardised suicide rate from 16.0 to 13.4; the "
+                  "WHO's road-death estimate from 14.7 to 7.2; the lens shows "
                   "the police count running about three times the death "
                   "count.",
                pt="Quatro painéis sobre violência e acidentes. Os homicídios "
                   "registados pela polícia caem de 2,14 para 1,52 por "
-                  "100.000; os suicídios de 16,7 para 12,0; as mortes no "
-                  "transporte de 12,9 para 6,9; a lente mostra a contagem "
+                  "100.000; a taxa de suicídio padronizada da OMS de 16,0 "
+                  "para 13,4; a estimativa de mortes no trânsito da OMS de "
+                  "14,7 para 7,2; a lente mostra a contagem "
                   "policial cerca de três vezes superior à das mortes."),
-             SEC, "homicides_police_per_100k", "per100k2", [SEC]),
+             SEC, "homicides_police_per_100k", "per100k2",
+             [SEC, "common/who_gho.csv"]),
 
         card("11-mortality", "mortality", PEOPLE,
              T(pl="Śmiertelność — fala pandemii i główni zabójcy",

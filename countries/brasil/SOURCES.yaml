@@ -50,7 +50,10 @@ macro:
       begin in March 2011, when BCB rebuilt the credit statistics on SCR
       microdata. stock_brl_mn exists back to 1988 in SGS but crosses four
       currency redenominations with no unit column, so this file starts at
-      1995. 2026 is partial (August).
+      1995. 2026 is partial (August). Since 2026-12-07 the npl_pf and
+      npl_total arrears columns are no longer drawn: credit.npl reads the
+      IMF FSI ratio (common/wb_npl.csv), the common yardstick. The rate
+      and credit_gdp columns are still drawn.
     refreshed_by: fetch/fetch_credit.py
   household_debt.csv:
     source: Banco Central — SGS 29037, 29038, 29034 (household indebtedness)
@@ -85,7 +88,17 @@ macro:
     compiled: sub-agent research 2026-10-21, verified against IBGE releases
   minimum_wage.csv:
     source: planalto.gov.br legal acts (Decreto 12.797/2025 for 2026; Lei 11.321/2006 etc.)
-    notes: value in force for most of each year (pre-2010 adjustments were not on Jan 1)
+    notes: >-
+      R$ per month, the national salário mínimo in force for most of each
+      year (pre-2010 adjustments were not on 1 January: e.g. 2006's R$350
+      ran from April, R$300 before). Since 2026-12-07 people.minimum_wage
+      draws it at PPP: value × 13 / 12 (twelve monthly payments plus the
+      13th salary, Lei 4.090/1962) ÷ common/imf_ppp.csv ppp_lcu_per_intl
+      of the same year; the "most of the year" rate is taken as the
+      year's rate, not month-weighted. 2025: 1,518 × 13/12 ÷ 2.555 =
+      643.6 international $. 2026 has no IMF actual and is not drawn at
+      PPP. The people lens draws the reais series, nominal and in IPCA
+      reais.
     compiled: sub-agent research 2026-10-21
   economy_from_wb.csv:
     source: 'World Bank — World Development Indicators (NE.GDI.FTOT.ZS, SL.UEM.TOTL.ZS)'
@@ -219,7 +232,11 @@ social:
   gini.csv:
     source: IBGE SIDRA 7435 (column ibge, 2012+) and World Bank PIP SI.POV.GINI (column wb)
     url: https://sidra.ibge.gov.br/tabela/7435
-    notes: two vintages kept separate — do not splice; 2010 missing (census year, no survey)
+    notes: >-
+      two vintages kept separate — do not splice; 2010 missing (census
+      year, no survey). No longer drawn since 2026-12-07: people.gini
+      reads PIP's Gini from poverty_pip.csv (the common yardstick); IBGE's
+      coefficient is a different calculation and does not stand in for it.
     compiled: sub-agent research 2026-10-21
   poverty.csv:
     source: World Bank PIP — SI.POV.UMIC (US$ 8.30/day) and SI.POV.DDAY (US$ 3.00/day), PPP 2021 vintage
@@ -248,6 +265,9 @@ social:
       read from the fifth-visit file PNADC-E5); the plate breaks the line at
       the seam. 2010 is a census year with no survey and stays missing.
       Known value: 44.6% below US$15 and 20.6% below US$8.30 in 2024.
+      The gini column (PIP's Gini × 100, per person, same rows) is the
+      people.gini common yardstick, drawn on the same survey spells;
+      known value 50.3 in 2024, 48.8 in 2020. Also the people card stat.
     compiled: fetched 2026-12-07
   demography_from_wb.csv:
     source: 'World Bank — World Development Indicators (SP.POP.TOTL, SP.POP.TOTL.FE.IN, SP.DYN.TFRT.IN, SP.DYN.CBRT.IN, SP.DYN.CDRT.IN, SM.POP.NETM), from the UN World Population Prospects and national vital statistics'
@@ -290,7 +310,10 @@ social:
       year. Final data to 2024; 2025 is preliminary (TabNet extraction
       28/07/2026); 2026 is a preview and is not taken. Spot value 2019 =
       1,349,801, read by hand off TabNet. Curated from
-      deaths_from_sim.csv on 2026-10-22.
+      deaths_from_sim.csv on 2026-10-22. Since 2026-12-07 the suicide and
+      road columns are no longer drawn (security.suicide and
+      security.road_deaths read the WHO's rates in common/who_gho.csv);
+      registered still feeds the mortality plate.
   demography.csv:
     source: 'World Bank — World Development Indicators (SP.POP.TOTL, SP.POP.TOTL.FE.IN, SP.DYN.TFRT.IN, SP.DYN.CBRT.IN, SP.DYN.CDRT.IN, SM.POP.NETM), from the UN World Population Prospects'
     url: 'https://api.worldbank.org/v2/country/BRA/indicator/SP.POP.TOTL.FE.IN?format=json'
@@ -306,8 +329,9 @@ social:
     official: false
     notes: >-
       Curated copy of security_from_wb.csv, accepted unchanged on
-      2026-10-22. The WHO suicide and road-death estimates are drawn thin
-      beside the SIM crude rates. UNODC's homicide rate is not drawn: it
+      2026-10-22. No longer drawn since 2026-12-07: the WHO suicide and
+      road-death rates come from the WHO's own API in
+      common/who_gho.csv. UNODC's homicide rate is not drawn: it
       is built on the same SIM counts and sits within a point of the
       IPEA registered rate every year.
 
@@ -571,6 +595,52 @@ international:
     official: false
     notes: >-
       Curated copy of world_from_wb.csv, accepted unchanged on 2026-10-22.
-      GDP and GDP per person in current US$ (economy slot 2, world slot
-      1). Reserves are drawn from the BCB's own macro/reserves.csv, which
+      GDP in current US$ (world slot 1). gdp_per_person_usd is no longer
+      drawn since 2026-12-07: economy.gdp_per_person reads the IMF's PPP
+      series (common/imf_ppp.csv). Reserves are drawn from the BCB's own macro/reserves.csv, which
       agrees with reserves_usd to within US$1bn.
+
+common:
+  imf_ppp.csv:
+    source: 'IMF — World Economic Outlook (October 2026), DataMapper PPPPC and PPPEX'
+    url: 'https://www.imf.org/external/datamapper/api/v1/PPPPC/BRA'
+    official: false
+    refreshed_by: fetch/fetch_imf_ppp.py
+    sidecar: common/imf_ppp_from_imf.csv
+    notes: >-
+      Reviewed 2026-12-07; identical to the sidecar. gdp_per_person_ppp_intl
+      (PPPPC, GDP per person in current international dollars) is drawn as
+      published in economy.gdp_per_person; ppp_lcu_per_intl (PPPEX, reais
+      per international dollar, endpoint .../PPPEX/BRA) divides the
+      minimum wage in people.minimum_wage. Years after 2025 (core/spine.py
+      IMF_LAST_ACTUAL) are IMF projections and are not written; 2025 may
+      still be an IMF estimate. Calendar years. Known values: 2025 PPPPC
+      23,363, PPPEX 2.555; 2006 PPPPC 10,762.
+  wb_npl.csv:
+    source: 'IMF — Financial Soundness Indicators, via World Bank WDI FB.AST.NPER.ZS'
+    url: 'https://api.worldbank.org/v2/country/BRA/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100'
+    official: false
+    refreshed_by: fetch/fetch_wb_npl.py
+    sidecar: common/wb_npl_from_wb.csv
+    notes: >-
+      Reviewed 2026-12-07; identical to the sidecar. Non-performing loans
+      as % of total gross loans, deposit takers, annual, FSI Guide
+      definition (90 days past due or unlikely to be repaid), 2006–2025.
+      Drawn in credit.npl. Not the BCB's own arrears ratios in
+      macro/credit.csv (SFN, 90+ days, December), which read differently
+      and are not spliced. Known values: 2019 2.66%, 2025 3.88%.
+  who_gho.csv:
+    source: 'WHO — Global Health Observatory, MH_12 and RS_198'
+    url: "https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'BRA'%20and%20Dim1%20eq%20'SEX_BTSX'"
+    official: false
+    refreshed_by: fetch/fetch_who.py
+    sidecar: common/who_gho_from_who.csv
+    notes: >-
+      Reviewed 2026-12-07; identical to the sidecar. Both sexes, per
+      100,000: suicide_age_std_per_100k (MH_12, age-standardised to the
+      WHO world population) in security.suicide; road_deaths_per_100k
+      (RS_198, the WHO's estimated road traffic death rate, registered
+      deaths corrected for under-registration and miscoding) in
+      security.road_deaths. 2006–2023; the WHO has published nothing
+      later. Not the SIM crude rates (social/deaths.csv). Known values
+      2019: 8.2 and 16.4; 2023: 8.8 and 15.4.

@@ -687,9 +687,9 @@
     "uk": "культура і спорт",
     "pt": "cultura e esporte"
   },
-  "data pending — run fetchers / add CSV": {
-    "uk": "дані відсутні — запустіть збирачі / додайте CSV",
-    "pt": "dados pendentes — rode os coletores / adicione o CSV"
+  "data not available": {
+    "uk": "дані недоступні",
+    "pt": "dados indisponíveis"
   },
   "dated, and the NBU API carries no yield curve.": {
     "uk": "строковими, а API НБУ не має кривої дохідності.",
@@ -990,5 +990,25 @@
  "income surveys": {"pt": "pesquisas de renda", "uk": "обстеження доходів"},
  "consumption surveys": {"pt": "pesquisas de consumo", "uk": "обстеження споживання"},
  "income and consumption surveys": {"pt": "pesquisas de renda e de consumo", "uk": "обстеження доходів і споживання"},
- "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "uk": "обстеження доходів, лише міські території"}
+ "income surveys, urban areas only": {"pt": "pesquisas de renda, só áreas urbanas", "uk": "обстеження доходів, лише міські території"},
+ "GDP per person at PPP": {"pt": "PIB por pessoa em PPC", "uk": "ВВП на особу за ПКС"},
+ "IMF FSI, non-performing loans": {"pt": "FMI, FSI: empréstimos inadimplentes", "uk": "МВФ, FSI: непрацюючі кредити"},
+ "IMF WEO, GDP per person at PPP": {"pt": "FMI, WEO: PIB por pessoa em PPC", "uk": "МВФ, WEO: ВВП на особу за ПКС"},
+ "Inequality, Gini index": {"pt": "Desigualdade, índice de Gini", "uk": "Нерівність, індекс Джині"},
+ "Minimum wage at PPP": {"pt": "Salário mínimo em PPC", "uk": "Мінімальна зарплата за ПКС"},
+ "Non-performing loans": {"pt": "Empréstimos inadimplentes", "uk": "Непрацюючі кредити"},
+ "Road traffic deaths": {"pt": "Mortes no trânsito", "uk": "Смерті в ДТП"},
+ "Suicide rate, age-standardised": {"pt": "Taxa de suicídio, padronizada por idade", "uk": "Рівень самогубств, стандартизований за віком"},
+ "WHO Global Health Estimates · both sexes\nage-standardised to the WHO world population": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\npadronizada pela população mundial da OMS", "uk": "Глобальні оцінки здоров'я ВООЗ · обидві статі\nстандартизовано за світовим населенням ВООЗ"},
+ "WHO Global Health Estimates · both sexes\nregistered deaths corrected for under-reporting": {"pt": "Estimativas Globais de Saúde da OMS · ambos os sexos\nmortes registradas corrigidas para sub-registro", "uk": "Глобальні оцінки здоров'я ВООЗ · обидві статі\nзареєстровані смерті з поправкою на недооблік"},
+ "WHO estimate": {"pt": "estimativa da OMS", "uk": "оцінка ВООЗ"},
+ "WHO, age-standardised": {"pt": "OMS, padronizada por idade", "uk": "ВООЗ, стандартизований за віком"},
+ "World Bank PIP · per person\nmarkers are survey years; a break is a change of survey": {"uk": "Світовий банк, PIP · на особу\nточки — роки обстежень; розрив — зміна обстеження", "pt": "Banco Mundial, PIP · por pessoa\nos pontos são anos de pesquisa; uma quebra é uma troca de pesquisa"},
+ "World Bank PIP, Gini": {"pt": "Banco Mundial, PIP: Gini", "uk": "Світовий банк, PIP: Джині"},
+ "current international dollars, converted at purchasing-power parity:\nwhat the output buys at home, not at the exchange rate": {"pt": "dólares internacionais correntes, convertidos pela paridade do poder de compra:\no que a produção compra no país, não ao câmbio", "uk": "поточні міжнародні долари за паритетом купівельної спроможності:\nщо продукція купує вдома, а не за обмінним курсом"},
+ "deposit takers, 90 days past due or unlikely to be repaid\nIMF Financial Soundness Indicators, via the World Bank": {"pt": "instituições de depósito, 90 dias de atraso ou pagamento improvável\nIndicadores de Solidez Financeira do FMI, via Banco Mundial", "uk": "депозитні установи, прострочення 90 днів або малоймовірне погашення\nпоказники фінансової стійкості МВФ, через Світовий банк"},
+ "full-time adult rate, a year's statutory pay ÷ 12\nconverted at the IMF WEO purchasing-power parity": {"pt": "adulto em tempo integral, pagamento legal do ano ÷ 12\nconvertido pela paridade do poder de compra do WEO do FMI", "uk": "дорослий, повний робочий час, законна річна оплата ÷ 12\nза паритетом купівельної спроможності WEO МВФ"},
+ "international $ per month": {"pt": "dólares internacionais por mês", "uk": "міжнародних доларів на місяць"},
+ "international $, current PPP": {"pt": "dólares internacionais, PPC corrente", "uk": "міжнародні долари, поточна ПКС"},
+ "statutory minimum at PPP": {"pt": "mínimo legal em PPC", "uk": "законодавчий мінімум за ПКС"}
 }

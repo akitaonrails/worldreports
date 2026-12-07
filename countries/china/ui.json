@@ -9,7 +9,7 @@
       "财政部预算内债务的范围比IMF广义一般政府债务窄，并且不包括地方融资平台。现阶段只绘制IMF序列，并明确其范围。",
       "贸易开放度是世界银行货物与服务的国际收支口径；伙伴图是2023年联合国Comtrade海关货物快照。两者不是同一总体，Comtrade响应中也没有台湾伙伴代码。",
       "人口、出生、死亡和迁移使用世界银行/联合国人口展望的中国大陆口径。人口普查换基、户口人口和流动人口是不同概念，恢复后也不会拼接。",
-      "BIS住户信贷覆盖住户与非营利机构；偿债率是更广义的私人非金融部门口径。不良贷款覆盖整个银行体系，不是住户拖欠。基尼和贫困线来自国际调查体系；中国也没有单一全国最低工资。"
+      "BIS住户信贷覆盖住户与非营利机构；偿债率是更广义的私人非金融部门口径。不良贷款率是IMF金融稳健指标中存款机构的比率，不是住户拖欠。基尼和贫困线来自世界银行PIP的同一批调查；中国也没有单一全国最低工资。"
     ],
     "colophon": [
       {"term": "经济、人口、贫困与可比比率", "detail": "世界银行世界发展指标和PIP；国家统计局国家序列受阻时的统一口径层"},
@@ -18,9 +18,11 @@
       {"term": "货物贸易伙伴", "detail": "联合国Comtrade 2023年中国报告方快照；不与海关总署序列拼接"},
       {"term": "人类发展与清廉指数", "detail": "UNDP《人类发展报告2025》；透明国际CPI 2025工作簿"},
       {"term": "市场指数", "detail": "雅虎金融再分发的上证综合指数和标普500，标为非官方"},
+      {"term": "共同尺度", "detail": "IMF《世界经济展望》按购买力平价的人均GDP；经世界银行发布的IMF金融稳健指标不良贷款率；世卫组织全球卫生观察站的年龄标准化自杀率与道路交通死亡估计；世界银行PIP基尼系数"},
       {"term": "待恢复的国家层", "detail": "国家统计局、海关总署、中国人民银行、国家外汇管理局和财政部；阻断情况记录于SOURCES.yaml"}
     ],
     "unavailable": [
+      {"term": "按购买力平价的最低工资", "detail": "中国没有全国统一的法定最低工资：各省、自治区和直辖市分别制定本地标准，因此没有可按IMF购买力平价折算的全国数值。这是事实结论，不是抓取失败。"},
       {"term": "国家季度与官方宏观层", "detail": "国家统计局机器接口返回403，季度GDP、城镇调查失业率、国家基尼与人口普查序列无法可靠取得。"},
       {"term": "职能支出与公共投资", "detail": "尚未找到可比的COFOG映射或单独政府固定资本形成序列。"},
       {"term": "央行利率与债券收益率", "detail": "人民银行门户可访问，但LPR/旧贷款基准制度、住户贷款利率和10年期国债收益率的机器端点尚未定位。"},
@@ -38,7 +40,7 @@
       "MOF on-budget debt has a narrower perimeter than IMF broad general-government debt and excludes local-government financing vehicles. Only the IMF line is currently drawn, with its perimeter stated.",
       "Trade openness is World Bank goods and services on a balance-of-payments basis; the partner panels are a 2023 UN Comtrade customs-goods snapshot. They are not the same universe, and Taiwan has no partner code in the Comtrade response.",
       "Population, births, deaths and migration use the World Bank/UN Population Prospects mainland-China perimeter. Census rebases, hukou population and floating population are different concepts and will not be spliced when available.",
-      "BIS household credit covers households and NPISH; its debt-service reading has the broader private non-financial-sector perimeter. The NPL ratio covers the banking system, not household arrears. China also has no single national minimum wage."
+      "BIS household credit covers households and NPISH; its debt-service reading has the broader private non-financial-sector perimeter. The NPL ratio is the IMF Financial Soundness Indicators ratio for deposit takers, not household arrears. China also has no single national minimum wage."
     ],
     "colophon": [
       {"term": "Economy, population, poverty, comparable rates", "detail": "World Bank WDI and PIP — the harmonised layer while NBS national series are blocked"},
@@ -47,9 +49,11 @@
       {"term": "Goods-trade partners", "detail": "UN Comtrade 2023 China-reporter snapshot; never spliced to the Customs series"},
       {"term": "Human development and corruption index", "detail": "UNDP Human Development Report 2025; Transparency International's CPI 2025 workbook"},
       {"term": "Market indexes", "detail": "Yahoo Finance redistribution of the SSE Composite and S&P 500, marked non-official"},
+      {"term": "Common yardsticks", "detail": "IMF World Economic Outlook GDP per person at PPP; IMF Financial Soundness Indicators non-performing loans via the World Bank; WHO Global Health Observatory age-standardised suicide and road-death estimates; World Bank PIP Gini"},
       {"term": "National layer still pending", "detail": "NBS, Customs, PBoC, SAFE and MOF; blocking evidence is recorded in SOURCES.yaml"}
     ],
     "unavailable": [
+      {"term": "Minimum wage at PPP", "detail": "China has no statutory national minimum wage: provinces, autonomous regions and municipalities each set their own floors, so there is no national rate to convert at the IMF's purchasing-power parity. This is a finding, not a fetch failure."},
       {"term": "Quarterly and national macro layer", "detail": "The NBS machine API returned 403, preventing a reliable pull of quarterly GDP, surveyed urban unemployment, the national Gini and census-vintage series."},
       {"term": "Functional spending and public investment", "detail": "No comparable COFOG mapping or separately identified government fixed-capital-formation series could be obtained."},
       {"term": "Central-bank rates and bond yield", "detail": "The PBoC portal is reachable, but endpoints for the LPR/old benchmark regimes, household lending and the 10-year government yield were not isolated."},
@@ -67,7 +71,7 @@
       "A dívida orçamentária do Ministério tem perímetro mais estreito que a dívida ampla do governo geral do FMI e exclui veículos de financiamento local. Só a linha do FMI é desenhada, com o perímetro declarado.",
       "Abertura comercial é bens e serviços do Banco Mundial em base de balanço de pagamentos; os painéis de parceiros são um retrato de bens aduaneiros do UN Comtrade em 2023. Não são o mesmo universo, e Taiwan não tem código de parceiro na resposta.",
       "População, nascimentos, mortes e migração usam o perímetro da China continental do Banco Mundial/ONU. Revisões censitárias, população hukou e população flutuante são conceitos distintos e não serão emendados.",
-      "O crédito familiar do BIS cobre famílias e instituições sem fins lucrativos; a leitura de serviço da dívida tem o perímetro mais amplo do setor privado não financeiro. A taxa de NPL cobre o sistema bancário. A China também não tem um único salário mínimo nacional."
+      "O crédito familiar do BIS cobre famílias e instituições sem fins lucrativos; a leitura de serviço da dívida tem o perímetro mais amplo do setor privado não financeiro. A taxa de NPL é a dos Indicadores de Solidez Financeira do FMI para instituições de depósito, não a inadimplência das famílias. A China também não tem um único salário mínimo nacional."
     ],
     "colophon": [
       {"term": "Economia, população, pobreza, taxas comparáveis", "detail": "WDI e PIP do Banco Mundial — camada harmonizada enquanto as séries nacionais do NBS estão bloqueadas"},
@@ -76,9 +80,11 @@
       {"term": "Parceiros do comércio de bens", "detail": "Retrato UN Comtrade 2023 com China declarante; nunca emendado à série aduaneira"},
       {"term": "Desenvolvimento humano e corrupção", "detail": "Relatório de Desenvolvimento Humano 2025 do PNUD; planilha IPC 2025 da Transparência Internacional"},
       {"term": "Índices de mercado", "detail": "Redistribuição Yahoo Finance do SSE Composite e S&P 500, marcada como não oficial"},
+      {"term": "Medidas comuns", "detail": "PIB por pessoa em PPC do World Economic Outlook do FMI; empréstimos inadimplentes dos Indicadores de Solidez Financeira do FMI, via Banco Mundial; estimativas de suicídio padronizado por idade e de mortes no trânsito do Observatório Global de Saúde da OMS; Gini do PIP do Banco Mundial"},
       {"term": "Camada nacional ainda pendente", "detail": "NBS, Alfândega, PBoC, SAFE e Ministério; evidência dos bloqueios em SOURCES.yaml"}
     ],
     "unavailable": [
+      {"term": "Salário mínimo em PPC", "detail": "A China não tem salário mínimo legal nacional: províncias, regiões autônomas e municípios fixam cada um o seu piso, então não há taxa nacional a converter pela paridade do poder de compra do FMI. É uma constatação, não uma falha de coleta."},
       {"term": "Camada trimestral e macro nacional", "detail": "A API automatizada do NBS respondeu 403, impedindo coleta confiável de PIB trimestral, desemprego urbano pesquisado, Gini nacional e séries com base censitária."},
       {"term": "Gasto por função e investimento público", "detail": "Não foi possível obter um mapeamento COFOG comparável nem uma série separada de formação de capital fixo do governo."},
       {"term": "Juros do banco central e rendimento soberano", "detail": "O portal do PBoC responde, mas os endpoints dos regimes LPR/benchmark antigo, crédito familiar e título público de 10 anos não foram isolados."},

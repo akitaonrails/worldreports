@@ -237,11 +237,11 @@ denominator. The census and the estimates both give it.
 | markets 4 | Equity index in US$ vs S&P 500 in US$ | staged / **fetch** | Nikkei ÷ USD/JPY staged. The S&P 500 line needs a fetch (use whatever the other lanes standardise on) |
 | credit 1 | Household debt, % GDP (BIS) | **fetch** | BIS WS_TC Q.JP.H.A.M.770.A (61.8% at 2024 Q4, verified live). FoF loans ÷ GDP (59.2%) is the national line |
 | credit 2 | Household lending rate vs policy | **fetch** | BoJ IR04 new-loan/housing rates (codes not yet pinned) |
-| credit 3 | NPL ratio | **fetch** | FSA 金融再生法開示債権 ratio or IMF FSI. Nothing staged |
+| credit 3 | NPL ratio | **fetch** (done 2026-12-07: IMF FSI via WDI, `common/wb_npl.csv`) | FSA 金融再生法開示債権 ratio or IMF FSI. Nothing staged |
 | credit 4 | lens (DSR, stock …) | staged / **fetch** | the FoF stocks are staged. BIS WS_DSR needs a fetch |
-| people 1 | Gini | staged | OECD IDD (two methods) + WB. A national MHLW 所得再分配調査 Gini is optional |
+| people 1 | Gini | staged (since 2026-12-07 the common PIP Gini) | OECD IDD (two methods) + WB. A national MHLW 所得再分配調査 Gini is optional |
 | people 2 | Poverty (national) + WB $8.30 line | staged / **fetch** | MHLW relative poverty staged. WB PIP $8.30 for JPN needs a fetch (sparse) |
-| people 3 | Minimum wage, US$/month | **fetch** | Japan has a statutory, prefecture-set hourly minimum. The national weighted average (MHLW 地域別最低賃金 全国加重平均, e.g. ¥1,055 FY2024) needs a fetch, and an hours convention for "per month" |
+| people 3 | Minimum wage, US$/month | **fetch** (done 2026-12-07: MHLW weighted average at PPP, DATA_NOTES "Common yardsticks") | Japan has a statutory, prefecture-set hourly minimum. The national weighted average (MHLW 地域別最低賃金 全国加重平均, e.g. ¥1,055 FY2024) needs a fetch, and an hours convention for "per month" |
 | people 4 | lens | staged | LFS participation and employment, child poverty |
 | world 1 | GDP, US$ bn | staged | `gdp_usd_from_wb` |
 | world 2 | HDI | staged | `hdi_from_undp` |

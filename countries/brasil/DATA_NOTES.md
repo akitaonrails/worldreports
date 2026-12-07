@@ -239,14 +239,14 @@ French one. What that took, and the judgement calls in it:
 
 | Panel | Count | Population (same year, same scope) |
 |---|---|---|
-| Security: suicide, road deaths | SIM by residence (`social/deaths.csv`: X60–X84, V01–V89) | IBGE resident population, 1 July, projection rev. 2024 (`social/population.csv : pop_mn`) |
+| Security: suicide, road deaths (not drawn since 2026-12-07; see "Common yardsticks") | SIM by residence (`social/deaths.csv`: X60–X84, V01–V89) | IBGE resident population, 1 July, projection rev. 2024 (`social/population.csv : pop_mn`) |
 | Security lens: deaths resulting from police intervention | FBSP `police_killings` | the same IBGE population. FBSP's own MVI rate implies 213.37M for 2025 against IBGE's 213.42M, so it is the denominator FBSP uses |
 | Security lens: homicides of women, femicides | FBSP `women_homicides`, `femicides` | female population, mid-year, UN WPP via the World Bank (`social/demography.csv : population_female`). IBGE's projection by sex is not staged; the WPP total runs about 0.3% under IBGE's, so these rates are, if anything, a hair high |
 | Mortality: crude death rate, excess | SIM registered deaths (`social/deaths.csv : registered`) | IBGE population as above |
 | Mortality: COVID-19, influenza, dengue | SIM, B34 / J09–J11 / A90+A91+A97 | IBGE population as above |
 | Demography: births, deaths, natural increase | IBGE projection model (`social/population.csv`) | the same file's `pop_mn`, so numerator and denominator are one model |
 | Demography: net migration | WPP count (`social/demography.csv : net_migration`) | the WPP population of the same year, same file |
-| People: minimum wage in US$ | R$ a month (`macro/minimum_wage.csv`) | ÷ the year's average PTAX (`macro/dollar.csv : avg`) |
+| People: minimum wage (at PPP since 2026-12-07; see "Common yardsticks") | R$ a month (`macro/minimum_wage.csv`) × 13 / 12 | ÷ the IMF PPP rate of the same year (`common/imf_ppp.csv : ppp_lcu_per_intl`) |
 
 Published rates are drawn as published, never recomputed: IPEA's homicide
 rates, FBSP's MVI rate.
@@ -328,7 +328,8 @@ on offer matured within 1.5 years of ten.
 - Total credit to GDP is a note on the BIS household-debt panel; the
   BCB's debt-to-income and debt-service ratios are the credit lens.
 - The minimum wage in reais, nominal and real, is the people lens; the
-  canonical slot is the same wage in US$.
+  canonical slot is the same wage at PPP (it was in US$ until
+  2026-12-07).
 - The demography plate no longer runs to 2070. The projection lives in
   slot 1's note (peak 220.4M in 2041) and slot 4's (deaths overtake births
   in 2042).
@@ -357,6 +358,57 @@ lens (the minimum wage in reais) is unchanged.
   and SI.POV.DDAY) is no longer drawn; its US$8.30 column agrees with
   PIP's to within 0.1 point (2011: 32.2 against 32.1) and still feeds
   the people chapter's card stat and spark.
+
+### Common yardsticks (2026-12-07)
+
+Six more canonical slots now read one publisher for every country and
+draw nothing else (PLATE_SPINE.md, "Common yardsticks"; core/spine.py
+`COMMON`). Brazil is covered by all four publishers, so no slot is
+pending.
+
+| Slot | Now draws | File | Latest drawn |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, GDP per person, current international $ (log axis) | `common/imf_ppp.csv` | 23,363 in 2025 (10,762 in 2006) |
+| people.gini | World Bank PIP Gini × 100, income per person, same rows as poverty; PNAD to 2011 and PNAD Contínua from 2012 as two segments | `social/poverty_pip.csv : gini` | 50.3 in 2024 (48.8 in 2020, 55.6 in 2006) |
+| people.minimum_wage | the national minimum at PPP, international $ a month | `macro/minimum_wage.csv` ÷ `common/imf_ppp.csv` | 643.6 in 2025 (317.6 in 2006) |
+| credit.npl | IMF FSI NPLs, % of gross loans, deposit takers (WDI FB.AST.NPER.ZS) | `common/wb_npl.csv` | 3.88% in 2025, the highest since 2009 (4.21%); low 1.87% in 2020 |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes, per 100,000 | `common/who_gho.csv` | 8.8 in 2023 (6.6 in 2006) |
+| security.road_deaths | WHO GHO RS_198, estimated road traffic death rate, per 100,000 | `common/who_gho.csv` | 15.4 in 2023 (peak 23.2 in 2012) |
+
+The minimum-wage conversion, exactly: `macro/minimum_wage.csv : value`
+(R$ a month, the rate in force for most of the year) × 13 payments
+(twelve months plus the 13th salary, Lei 4.090/1962) ÷ 12, so the
+monthly average of a year's pay, divided by the IMF WEO implied PPP rate
+(PPPEX, reais per international dollar) of the same year,
+`spine.to_ppp`. No hours enter: the rate is monthly. 2025: R$1,518 ×
+13/12 = R$1,644.50; ÷ 2.555 = 643.6. 2026 (R$1,621) is not drawn: the
+IMF has no actual PPP rate for it (core/spine.py IMF_LAST_ACTUAL = 2025).
+Pre-2010 raises did not fall on 1 January (2006's R$350 ran from April),
+so those years slightly overstate the year's pay; the rate is not
+month-weighted.
+
+What moved or was dropped (every CSV stays committed, with its manifest
+entry saying so):
+
+- GDP per person in current US$ (World Bank, `international/world.csv`)
+  is no longer drawn; the market-rate size of the economy stays on world
+  slot 1.
+- IBGE's own Gini (`social/gini.csv`) and the WDI copy of PIP's are no
+  longer drawn. The people card stat now reads PIP's Gini, so card and
+  plate agree.
+- The minimum wage in US$ at the average PTAX is gone; the reais series
+  stays the people lens.
+- The BCB's arrears ratios (`macro/credit.csv : npl_pf, npl_total`, 90+
+  days, SFN, December) are no longer drawn. The credit lens (household
+  debt and debt service over income) was the stronger story and is
+  unchanged.
+- The SIM crude suicide (X60–X84) and land-transport (V01–V89) rates over
+  IBGE's population, and the WDI copies of the WHO rates
+  (`social/security.csv`), are no longer drawn. The security lens (police
+  intervention, homicides of women) is unchanged.
+- Plate footers now name the IMF WEO, the IMF FSI via the World Bank and
+  the WHO GHO; the Banco Central PTAX and SIM/DATASUS left the people and
+  security footers.
 
 # Migration
 

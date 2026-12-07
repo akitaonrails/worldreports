@@ -135,9 +135,32 @@ def test_the_silc_lines_start_where_italys_silc_starts():
             assert not (r["silc"] or "").strip(), f"{y}: SILC Gini back-filled"
         elif y <= 2025:  # 2026 is the staged blank tail of the file
             assert (r["silc"] or "").strip(), f"{y}: SILC Gini blank"
-    panel = plate(SLUG, "plate_people").panel("Income inequality")
-    pts = panel.points("EU-SILC via Eurostat")
-    assert min(pts) == 2014
+
+
+
+def common_points(panel, key: str) -> dict[int, float]:
+    """{year: value} of a slot's common-yardstick line (gid key.common)."""
+    return {int(x): float(y) for ln in panel.ax.get_lines()
+            if ln.get_gid() == f"{key}.common"
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
+def col(rel: str, field: str) -> dict[int, float]:
+    return {y: fnum(r, field) for y, r in by_year(rel).items()
+            if fnum(r, field) is not None}
+
+
+def test_the_gini_slot_is_pips_and_equals_the_banks_silc_cut():
+    """people.gini draws PIP's Gini on the poverty rows (2006-2023, 34.3
+    in 2023) and nothing else; it is within 0.1 point of the World Bank's
+    WDI Gini (gini.csv `wb`), a different release of the same estimate."""
+    panel = plate(SLUG, "plate_people").panel("Inequality, Gini")
+    pip = col("social/poverty_pip.csv", "gini")
+    assert common_points(panel, "people.gini") == pytest.approx(pip)
+    assert pip[2023] == pytest.approx(34.3)
+    wdi = col("social/gini.csv", "wb")
+    assert all(abs(pip[y] - wdi[y]) <= 0.11 for y in pip)
+    assert panel.legend_labels() == ["World Bank PIP, Gini"]
 
 
 def test_the_common_poverty_line_is_pips_and_arop_lives_in_the_lens():
@@ -159,19 +182,23 @@ def test_the_common_poverty_line_is_pips_and_arop_lives_in_the_lens():
     assert lens[2025] == pytest.approx(18.6)
 
 
-def test_the_sofferenze_series_stops_at_its_end():
-    """BdI's sofferenze ratio (bad_loans_ratio_computed) ended in March
-    2024: the 2024 row is a mixed part-year and is NOT drawn, and the
-    FSI ratio (harmonised, 2011+) is never joined to it."""
-    npl = by_year("credit/npl.csv")
-    for y in (2025, 2026):
-        assert not (npl[y]["bad_loans_ratio_computed"] or "").strip()
+def test_the_npl_slot_is_the_common_fsi_series():
+    """credit.npl draws the IMF FSI ratio through the World Bank, 2006-2025
+    (peak 18.06% in 2015, 2.46% in 2025), and nothing else. From 2015 it
+    matches BdI's own FSI column to its one decimal; for 2011-14 the WDI
+    reads 0.2-0.7 point higher (another vintage of the back years). The
+    discontinued sofferenze ratio stays in the CSV, undrawn."""
     panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
-    assert max(panel.points("sofferenze ratio")) == 2023, (
-        "the discontinued series' mixed 2024 row got drawn")
-    assert min(panel.points("Gross NPL ratio")) == 2011
-    assert any("the 2024 mixed row of the discontinued series is not drawn" in s
-               for s in panel.texts())
+    wb = col("common/wb_npl.csv", "npl_pct_of_loans")
+    assert common_points(panel, "credit.npl") == pytest.approx(wb)
+    assert min(wb) == 2006 and wb[2025] == pytest.approx(2.46)
+    assert max(wb, key=wb.get) == 2015 and wb[2015] == pytest.approx(18.06)
+    bdi = col("credit/npl.csv", "npl_gross_ratio_fsi")
+    for y in range(2015, 2026):
+        assert wb[y] == pytest.approx(bdi[y], abs=0.11), y
+    for y in range(2011, 2015):
+        assert 0.2 <= wb[y] - bdi[y] <= 0.7, y
+    assert not any("sofferenze" in ln.get_label() for ln in panel.data_lines())
 
 
 # ------------------------------------------------------------ migration
@@ -263,12 +290,33 @@ def test_the_two_homicide_counts_are_both_drawn_and_never_spliced():
     assert any("341 against 239" in s for s in panel.texts())
 
 
-def test_the_road_panel_rejects_the_all_transport_proxy():
-    """All-transport deaths cannot occupy the canonical road-only slot."""
-    panel = plate(SLUG, "plate_security").panel("Road traffic deaths")
-    assert not panel.data_lines()
-    assert any("road-only series is not staged" in s for s in panel.texts())
-    assert any("all transport modes" in s for s in panel.texts())
+def test_the_suicide_and_road_slots_draw_the_who_estimates():
+    """security.suicide and security.road_deaths read the WHO GHO, both
+    sexes, 2006-2023; the all-transport certificate count (17_1_1) is
+    still never drawn as a road series."""
+    fig = plate(SLUG, "plate_security")
+    who = "common/who_gho.csv"
+    suicide = fig.panel("Suicide rate, age-standardised")
+    want = col(who, "suicide_age_std_per_100k")
+    assert common_points(suicide, "security.suicide") == pytest.approx(want)
+    assert want[2023] == pytest.approx(5.7)
+    assert (min(want.values()), max(want.values())) == (5.5, 6.4)
+    road = fig.panel("Road traffic deaths")
+    want = col(who, "road_deaths_per_100k")
+    assert common_points(road, "security.road_deaths") == pytest.approx(want)
+    assert want[2006] == pytest.approx(10.0)
+    assert want[2023] == pytest.approx(5.3)
+    assert road.legend_labels() == ["WHO estimate"]
+    assert not any("transport" in s for s in road.texts())
+
+
+def test_gdp_per_person_is_the_imf_ppp_series():
+    panel = plate(SLUG, "plate_economy").panel("GDP per person at PPP")
+    want = col("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert common_points(panel, "economy.gdp_per_person") == pytest.approx(
+        want)
+    assert max(want) == 2025 and want[2025] == pytest.approx(63_508)
+    assert want[2008] == pytest.approx(39_476)
 
 
 def test_the_mafia_slot_is_pending_and_draws_nothing():
@@ -277,7 +325,7 @@ def test_the_mafia_slot_is_pending_and_draws_nothing():
     holds no data line, no substituted number."""
     panel = plate(SLUG, "plate_security").panel("Lens — mafia")
     assert not panel.data_lines()
-    assert any("data pending" in s for s in panel.texts())
+    assert any("data not available" in s for s in panel.texts())
     assert any("73_67 MAFFIAHOM/ATTEMPHOM" in s for s in panel.texts())
 
 
@@ -364,7 +412,8 @@ def test_cpi_is_the_complete_comparable_2012_2025_run():
 
 
 def test_minimum_wage_remains_explicitly_not_applicable():
-    panel = plate(SLUG, "plate_people").panel("Minimum wage")
+    panel = plate(SLUG, "plate_people").panel("Minimum wage at PPP")
+    assert panel.ax.spine_pending
     assert not panel.data_lines()
     assert any("no statutory minimum wage" in text.lower()
                for text in panel.texts())

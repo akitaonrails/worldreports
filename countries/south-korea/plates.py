@@ -22,8 +22,10 @@ import numpy as np
 from core import plotting, spine
 
 # The Minimum Wage Commission's monthly conversion: a 40-hour week plus
-# the paid weekly rest day, 48 hours × 365/7/12 ≈ 209. The government
-# quotes the monthly minimum wage at exactly this many hours.
+# the paid weekly rest day (주휴수당, Labor Standards Act art. 55, paid by
+# law), 48 hours × 365/7/12 ≈ 209. The Commission quotes the monthly
+# minimum wage at exactly this many hours, so it is the statutory pay of a
+# full-time month; there is no statutory 13th salary.
 MONTHLY_HOURS = 209
 # The excess-deaths baseline the spine fixes for every country.
 BASELINE = range(2015, 2020)
@@ -106,17 +108,19 @@ def homicide_rate(ctx) -> tuple[list[int], list[float]]:
                         kostat_population(ctx))
 
 
-def minimum_wage_usd(ctx) -> dict[int, float]:
-    """The hourly minimum wage as US$ a month.
+def minimum_wage_ppp(ctx) -> dict[int, float]:
+    """The statutory minimum wage a month, in international dollars.
 
-    ₩ per hour × 209 hours (the government's own monthly conversion),
-    over the year's average won-dollar rate. The running year's rate is
-    an average of the months published so far, which is why ctx.line
-    draws that year dashed.
+    The hourly rate (in force from 1 January, so the calendar year has one
+    rate) × 209 hours, the Commission's own monthly figure, over the IMF
+    WEO PPP conversion rate of that year (spine.to_ppp). Twelve payments a
+    year: Korea has no statutory extra salary. A year without an IMF rate
+    (2026) is left out, never filled.
     """
     hourly = _series(ctx, "macro/minimum_wage.csv", "value")
-    fx = _series(ctx, "macro/won.csv", "avg")
-    return {y: hourly[y] * MONTHLY_HOURS / fx[y] for y in hourly if y in fx}
+    monthly = {y: v * MONTHLY_HOURS for y, v in hourly.items()}
+    return spine.to_ppp(monthly, _series(ctx, "common/imf_ppp.csv",
+                                         "ppp_lcu_per_intl"))
 
 
 def excess_deaths(ctx) -> dict[int, float]:
@@ -224,7 +228,6 @@ def _finish(ig, ax, slot_one=False, band_y=0.035):
 def plate_economy(ctx, ig):
     p = ctx.p
     growth = _series(ctx, "macro/gdp.csv", "real_growth")
-    percap = _series(ctx, "intl/world.csv", "gdp_per_person_usd")
     cpi = _series(ctx, "macro/cpi.csv", "value")
     unemp = _series(ctx, "macro/unemployment.csv", "value")
 
@@ -240,14 +243,16 @@ def plate_economy(ctx, ig):
             if len(slower) == 2 else f"{y}: {v:.1f}%")
     _note(ctx, ax, 0.98, 0.16, text, ha="right", axes=True)
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person")
-    ctx.line(ax, *_xy(percap), p.BLUE, label="World Bank, current US$")
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # PPP, the same series in every country. The World Bank's current-US$
+    # figure stays in intl/world.csv and is no longer drawn.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _series(ctx, "common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower right")
     _finish(ig, ax)
-    y, v = _last(percap)
-    _note(ctx, ax, 0.98, 0.30, f"{y}: US${v:,.0f}", ha="right", axes=True,
-          color=p.BLUE_D, weight="bold", size=9)
-    _note(ctx, ax, 0.98, 0.20, "the dips in 2009 and 2022 are the won, "
-          "not output", ha="right", axes=True)
 
     ax = ig.slot("economy.inflation", "Consumer price inflation")
     ax.plot([2015.5, 2026.6], [2.0, 2.0], color=p.TEAL, lw=1.3,
@@ -579,8 +584,6 @@ def plate_credit(ctx, ig):
     mortgage = _series(ctx, rel, "mortgage_rate")
     unsecured = _series(ctx, rel, "unsecured_rate")
     base = _series(ctx, "macro/base_rate.csv", "value")
-    hh_late = _series(ctx, rel, "household_late")
-    co_late = _series(ctx, rel, "corporate_late")
 
     ax = ig.slot("credit.household_debt", "Household debt")
     ctx.line(ax, *_xy(bis), p.BLUE, label="BIS: households and NPISHs, "
@@ -608,16 +611,13 @@ def plate_credit(ctx, ig):
     _note(ctx, ax, 0.02, 0.92, "bank lending rates on new loans, annual "
           "average", axes=True, size=7.8)
 
-    ax = ig.slot("credit.npl", "Non-performing loans")
-    ctx.line(ax, *_xy(co_late), p.PURPLE, label="Businesses")
-    ctx.line(ax, *_xy(hh_late), p.RED, label="Households")
+    # Common yardstick: the IMF FSI ratio. The FSS delinquency rates (a
+    # month overdue) stay in macro/credit_terms.csv and are not drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _series(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.RED, p)
     _finish(ig, ax)
-    _legend(ax, loc="upper right")
-    _note(ctx, ax, 0.02, 0.92, "bank loans overdue a month or more "
-          "(delinquency rate)", axes=True, size=7.8)
-    y, v = _peak(hh_late)
-    _note(ctx, ax, y, 3.0, f"households peaked at {v:.1f}% in {y}",
-          ha="center", va="bottom", color=p.RED)
 
     ax = ig.slot("credit.lens", "Lens: debt service, households")
     ctx.line(ax, *_xy(dsr), p.TEAL,
@@ -637,29 +637,16 @@ def plate_credit(ctx, ig):
 # ----------------------------------------------------------------- people
 def plate_people(ctx, ig):
     p = ctx.p
-    hfws = {y: v * 100 for y, v in _series(ctx, "social/gini.csv",
-                                           "hfws").items()}
-    hies = {y: v * 100 for y, v in _series(ctx, "social/gini.csv",
-                                           "hies").items()}
-    wb = _series(ctx, "social/gini_wb.csv", "gini_wb")
     rel_pov = _series(ctx, "social/poverty.csv", "relative")
-    wage = minimum_wage_usd(ctx)
-    hourly = _series(ctx, "macro/minimum_wage.csv", "value")
     old = _series(ctx, "social/poverty.csv", "elderly_65")
     old_mkt = _series(ctx, "social/poverty.csv", "elderly_65_market")
 
-    ax = ig.slot("people.gini", "Income inequality, Gini")
-    ctx.line(ax, *_xy(hfws), p.BLUE,
-             label="Household Finance and Welfare Survey (2011–)")
-    ctx.line(ax, *_xy(hies), p.YELLOW, lw=1.8, ms=3,
-             label="Household Income and Expenditure Survey (–2016)")
-    ctx.line(ax, *_xy(wb), p.MUTED, lw=1.2, ms=3, ls=(0, (2, 2)),
-             label="World Bank")
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel. Statistics Korea's two national Gini series stay in
+    # social/gini.csv and are not drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.BLUE, p)
     _finish(ig, ax, slot_one=True)
-    ig.add_event(ax, 2011, "2011: new survey basis", dy=0.97)
-    _legend(ax, loc="upper left", size=7.8, bbox_to_anchor=(0.0, 0.9))
-    _note(ctx, ax, 0.98, 0.93, "disposable income; two surveys, never "
-          "joined", ha="right", axes=True, size=7.8)
 
     # The atlas's common line (core/spine.py). Korea's relative measure
     # (half the median) is not comparable across countries: it is the lens.
@@ -668,18 +655,13 @@ def plate_people(ctx, ig):
                             p.BLUE, p)
     _finish(ig, ax)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage")
-    ctx.line(ax, *_xy(wage), p.TEAL,
-             label="209 hours a month, at the year's average ₩/US$")
+    # Common yardstick: the statutory hourly rate × the Commission's 209
+    # paid hours a month, at the IMF's PPP rate (minimum_wage_ppp).
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage", minimum_wage_ppp(ctx),
+                         p.TEAL, p, loc="lower right")
     _finish(ig, ax)
-    _legend(ax, loc="upper left")
-    y, v = _last(hourly)
-    _note(ctx, ax, 0.98, 0.83, f"{y}: ₩{v:,.0f} an hour = "
-          f"₩{v * MONTHLY_HOURS:,.0f} a month", ha="right", axes=True,
-          color=p.TEAL, weight="bold")
-    y0 = min(hourly)
-    _note(ctx, ax, 0.98, 0.75, f"{y0}: ₩{hourly[y0]:,.0f} an hour",
-          ha="right", axes=True)
 
     ax = ig.slot("people.lens", "Lens: relative poverty, all ages and 65 "
                  "and over")
@@ -842,11 +824,10 @@ def plate_demography(ctx, ig):
 def plate_safety(ctx, ig):
     p = ctx.p
     intl = {c: _series(ctx, "social/security_intl.csv", c)
-            for c in ("homicide_unodc", "suicide_who", "road_who")}
+            for c in ("homicide_unodc",)}
+    who = "common/who_gho.csv"
     yrs, hom = homicide_rate(ctx)
     count = _series(ctx, "social/homicide.csv", "deaths")
-    suicide = _series(ctx, "social/mortality.csv", "suicide")
-    road = _series(ctx, "social/road.csv", "road_rate")
     work = {y: v * 10 for y, v in
             _series(ctx, "social/workplace.csv", "fatal_rate").items()}
     work_n = _series(ctx, "social/workplace.csv", "deaths")
@@ -862,27 +843,23 @@ def plate_safety(ctx, ig):
     _note(ctx, ax, 0.98, 0.12, f"{y}: {v:.2f} per 100k, {count[y]:,.0f} "
           f"deaths", ha="right", axes=True, color=p.NAVY, weight="bold")
 
-    ax = ig.slot("security.suicide", "Suicide rate")
-    ctx.line(ax, *_xy(suicide), p.RED, label="Statistics Korea, crude")
-    ctx.line(ax, *_xy(intl["suicide_who"]), p.MUTED, lw=1.6, ms=3,
-             ls=(0, (2, 2)), label="WHO estimate")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. Statistics Korea's crude suicide rate
+    # (social/mortality.csv) and the police 30-day road count
+    # (social/road.csv) stay in their CSVs and are not drawn.
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _series(ctx, who, "suicide_age_std_per_100k"),
+                         p.RED, p)
     _finish(ig, ax)
-    _legend(ax, loc="lower right")
-    y, v = _peak(suicide)
-    _note(ctx, ax, y, 37.0, f"{y}: {v:.1f}, the peak", ha="center",
-          va="bottom", color=p.RED, weight="bold")
-    _note(ctx, ax, 0.02, 0.12, "the OECD's highest rate", axes=True)
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths")
-    ctx.line(ax, *_xy(road), p.YELLOW,
-             label="Police count, death within 30 days")
-    ctx.line(ax, *_xy(intl["road_who"]), p.MUTED, lw=1.6, ms=3,
-             ls=(0, (2, 2)), label="WHO estimate")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _series(ctx, who, "road_deaths_per_100k"),
+                         p.YELLOW, p)
     _finish(ig, ax)
-    _legend(ax, loc="upper right")
-    a, b = min(road), ctx.LAST_FULL_YEAR
-    _note(ctx, ax, 0.98, 0.62, f"{a}: {road[a]:.1f} to {b}: {road[b]:.1f}",
-          ha="right", axes=True, color=p.INK, weight="bold")
 
     ax = ig.slot("security.lens", "Lens: workplace accident deaths")
     ctx.line(ax, *_xy(work), p.PURPLE,
@@ -1031,10 +1008,12 @@ PLATES = (
          subtitle="Real growth, income per person, prices and jobs. The "
                   "economy's size in dollars is in the world chapter.",
          source="Sources: Bank of Korea ECOS (national accounts) · "
-                "Statistics Korea (CPI, labour force survey) · World Bank",
+                "Statistics Korea (CPI, labour force survey) · IMF World "
+                "Economic Outlook (GDP per person at PPP)",
          alt="Four panels on the Korean economy from 2006 to 2026: real "
-             "growth, positive every year except 2020; GDP per person in "
-             "current dollars on a log scale; consumer price inflation "
+             "growth, positive every year except 2020; GDP per person at "
+             "purchasing-power parity (IMF) on a log scale; consumer price "
+             "inflation "
              "against the 2% target; and the unemployment rate."),
     dict(slug="02_fiscal", topic="fiscal", builder=plate_fiscal,
          title="Public Finances, 2006–2026",
@@ -1080,12 +1059,12 @@ PLATES = (
     dict(slug="06_people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty & Wages, 2006–2026",
          subtitle="A rich country with a poor old age.",
-         source="Sources: Statistics Korea via e-National Indicators · "
-                "Minimum Wage Commission · Bank of Korea ECOS · World Bank",
-         alt="Four panels on living standards in Korea: the Gini "
-             "coefficient from two surveys drawn separately, poverty at the "
-             "atlas's common US$15-a-day line, the minimum wage in dollars a "
-             "month, and relative poverty for all ages and among people aged "
+         source="Sources: World Bank PIP (Gini, common poverty line) · "
+                "Minimum Wage Commission · IMF World Economic Outlook (PPP) "
+                "· Statistics Korea via e-National Indicators",
+         alt="Four panels on living standards in Korea: the World Bank PIP "
+             "Gini, poverty at the atlas's common US$15-a-day line, the "
+             "minimum wage a month at purchasing-power parity, and relative poverty for all ages and among people aged "
              "65 and over before and after transfers."),
     dict(slug="07_world", topic="world", builder=plate_world,
          title="Korea in the World, 2006–2026",
@@ -1111,21 +1090,24 @@ PLATES = (
          title="Safety — Homicide, Suicide, Roads & Work, 2006–2026",
          subtitle="One of the safest countries in the world from other "
                   "people, and the most dangerous in the OECD from oneself.",
-         source="Sources: Statistics Korea (Causes of Death) · National "
-                "Police Agency · MOEL via e-National Indicators · UNODC and "
-                "WHO via the World Bank",
+         source="Sources: Statistics Korea (Causes of Death) · UNODC via "
+                "the World Bank · WHO Global Health Observatory · MOEL via "
+                "e-National Indicators",
          alt="Four panels on violent and accidental death in Korea: the "
-             "homicide rate on a log scale, the suicide rate, road deaths, "
+             "homicide rate on a log scale, the WHO's age-standardised "
+             "suicide rate, the WHO's road-death estimate, "
              "and workplace accident deaths per 100,000 insured workers."),
     dict(slug="10_credit", topic="credit", builder=plate_credit,
          title="Household Debt & the Price of Credit, 2006–2026",
          subtitle="Korean households owe almost as much as the economy "
                   "produces in a year.",
          source="Sources: BIS total credit and debt service statistics · "
-                "Bank of Korea ECOS",
+                "Bank of Korea ECOS · IMF Financial Soundness Indicators via "
+                "the World Bank",
          alt="Four panels on Korean household credit: household debt as a "
              "share of GDP on the BIS and the Bank of Korea measures, new "
-             "lending rates against the base rate, loan delinquency, and "
+             "lending rates against the base rate, the IMF's non-performing "
+             "loan ratio, and "
              "the household debt service ratio."),
     dict(slug="11_mortality", topic="mortality", builder=plate_mortality,
          title="Mortality — the Pandemic and an Ageing Country, 2006–2026",

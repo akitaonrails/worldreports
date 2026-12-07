@@ -260,7 +260,8 @@ The ONS Gini (equivalised disposable income, FYE, top-income adjusted)
 runs 1–3 points above the World Bank's (2019: 35.4 vs 32.8). They come
 from the same survey family, read through different definitions, and they
 are not two measurements of one number. The WB series has no 2022+, and
-those holes stay holes. HBAI has a seam at 2021/22, where the survey was
+those holes stay holes. Since 2026-12-07 neither is drawn: the Gini slot is
+PIP's (see "Common yardsticks"). HBAI has a seam at 2021/22, where the survey was
 integrated with administrative records. 2020/21 was collected under COVID
 restrictions on a reduced sample.
 
@@ -294,13 +295,13 @@ method seam; the line is never joined across it. The previous lens, the top
 1% income share (`social/gini.csv`, `top1_share_pct`), was displaced; the
 column stays in the CSV.
 
-The minimum-wage panel starts from the Low Pay Commission workbook's complete
-effective-date history. It day-weights the highest statutory adult hourly rate
-within each calendar year, then computes a monthly equivalent at 40 hours per
-week × 52 ÷ 12 and converts it with the staged Bank of England annual-average
-USD/GBP. UK law defines an hourly floor; the monthly value is only the plate's
-common-hours convention. The adult eligibility age changed several times, so
-"adult rate" follows the applicable highest-rate band rather than one fixed age.
+The minimum-wage series starts from the Low Pay Commission workbook's complete
+effective-date history. The fetcher day-weights the highest statutory adult
+hourly rate within each calendar year (rates change in April, October before
+2016). The adult eligibility age changed several times, so "adult rate"
+follows the applicable highest-rate band rather than one fixed age. Its
+40-hour, US-dollar monthly columns are no longer drawn; the panel's
+conversion is under "Common yardsticks" below.
 
 ## Fertility and corruption have explicit source seams
 
@@ -323,6 +324,49 @@ reweighted the outputs and is moving to the Transformed LFS, so the
 unemployment, employment and AWE-adjacent figures from 2023 onward are
 annotated rather than smoothed. Eurostat has no UK `une_rt_a`, so there
 is no harmonised twin.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now draw one publisher's series for every atlas country
+(`PLATE_SPINE.md`, "Common yardsticks"; `core/spine.py` `COMMON`), and
+nothing else in the slot.
+
+| slot | now draws | latest drawn | displaced national/older series |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ (`common/imf_ppp.csv`) | 65,758 (2025) | World Bank current US$ (`international/gdp_pc.csv`): not drawn |
+| people.gini | World Bank PIP Gini, FRS-LIS income rows (`social/poverty_pip.csv`, `gini`) | 32.4 (2021) | ONS disposable-income Gini (`social/gini.csv`) and WDI copy (`international/gini.csv`): not drawn |
+| people.minimum_wage | statutory adult rate at PPP (below) | 2,933 intl $ a month (2025) | US$ at 40 h (`social/minimum_wage.csv` columns): not drawn |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS (`common/wb_npl.csv`) | 0.95% (2025) | `credit/npl.csv`, identical values: not drawn |
+| security.suicide | WHO GHO MH_12, age-standardised (`common/who_gho.csv`) | 9.6 per 100,000 (2023) | WDI SH.STA.SUIC.P5 copy (`international/suicide.csv`): not drawn |
+| security.road_deaths | WHO GHO RS_198, estimate (`common/who_gho.csv`) | 2.5 per 100,000 (2023) | WDI SH.STA.TRAF.P5 copy (`international/road_deaths.csv`): not drawn |
+
+No lens changed: the national series were not the story of their topics
+(the people lens stays DWP HBAI poverty, the credit lens household debt to
+income, the security lens the homicide revisions). No slot is pending; the
+UK is covered by every one of the four publishers.
+
+**Minimum wage, the conversion exactly.** `social/minimum_wage.csv`
+`adult_rate_gbp_hour_avg` (the LPC's highest adult hourly rate, NMW to
+March 2016 and NLW after, day-weighted over the calendar year) × 37.5 hours
+× 52 ÷ 12 = 162.5 hours a month, with no extra salaries (the UK has no
+statutory 13th payment), ÷ IMF WEO PPPEX (pounds per international dollar,
+`common/imf_ppp.csv`). UK law sets an hourly floor and no statutory
+full-time week; 37.5 hours is the full-time week the Low Pay Commission
+itself uses: its rates announcement of 29 October 2024 prices the April 2025
+rise "for an NLW worker working 37.5 hours per week". The old plate
+convention of 40 hours is dropped. 2026 has a rate but no IMF PPP rate
+(projection years are cut at 2025) and is not drawn. Worked value: 2024
+£11.1864 × 162.5 = £1,817.79 ÷ 0.66 = 2,754 international dollars. The
+series runs from 1,243 (2006) to 2,933 (2025), close under the shared
+3,000 ceiling; at 40 hours 2025 would read 3,128 and leave the scale.
+
+**Vintages.** The GHO now carries UK estimates to 2023, on a newer Global
+Health Estimates vintage than the WDI copies the plate used before (2021
+suicide 9.2 here against 9.55; 2019 road deaths 2.7 against 3.2). The two
+vintages are never mixed. The PIP Gini matches WDI SI.POV.GINI in every
+year but 2020 (32.6 against 32.7). PIP and the IMF PPP series are
+`official: false` in `SOURCES.yaml`, as every IMF, World Bank and WHO entry
+in this manifest is.
 
 ## Revisions seen during this one day
 
@@ -351,5 +395,5 @@ moves one should be diffed and explained, never "corrected" back.
 | Police vs certificate homicide | both directions; 2006/07 Y33.9→U50.9 break |
 | ONS S.14 loans vs BoE MFI lending | ONS £253bn higher (scope: student loans, non-banks) |
 | HMRC customs vs ONS BoP, US exports 2024 | £57.5bn vs £59.3bn (basis) |
-| ONS Gini vs WB Gini | ONS 1–3pt higher (definition) |
+| ONS Gini vs WB Gini | ONS 1–3pt higher (definition); neither drawn since 2026-12-07 |
 | BoE 10y gilt | **no second source in the lane** (Eurostat yield pending) |

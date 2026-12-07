@@ -137,6 +137,32 @@ def half_columns(sid: str, label: str, factor: float = 1.0
     return s1, s2, avg
 
 
+def year_pay_with_sac(points: dict[str, float]) -> dict[int, float]:
+    """A full-time worker's year of SMVM pay, aguinaldo included, in pesos.
+
+    The twelve monthly minimums in force, plus the sueldo anual
+    complementario (Ley 23.041 art. 1): half of the highest monthly pay of
+    each semester, paid in June and December. Complete years only: a year
+    with a month missing has no year's pay.
+
+    The December level (the "eop" column) is not this. In a year the
+    minimum rose 150% it overstates the year's pay by half: 2023 closed at
+    156,000 pesos a month, the year paid 1,347,504 with the SAC, an average
+    of 112,292 a month.
+    """
+    months: dict[int, dict[int, float]] = {}
+    for date, value in points.items():
+        months.setdefault(int(date[:4]), {})[int(date[5:7])] = value
+    out = {}
+    for year, m in months.items():
+        if sorted(m) != list(range(1, 13)):
+            continue
+        first = max(m[i] for i in range(1, 7))
+        second = max(m[i] for i in range(7, 13))
+        out[year] = sum(m.values()) + first / 2 + second / 2
+    return out
+
+
 def drop_zeros(points: dict[str, float], label: str) -> dict[str, float]:
     """Treat an exact 0.0 as "not measured" for a price or a rate.
 
@@ -361,8 +387,11 @@ def build_prices_and_rates() -> None:
         unemp.setdefault(year, value)
     table("macro/unemployment_check.csv", [("value", scale(unemp, 100), ".1f")])
 
-    table("macro/minimum_wage_check.csv",
-          [("value", annual(SMVM, "eop", "month", "SMVM"), ".0f")])
+    smvm = fetch(SMVM)
+    table("macro/minimum_wage_check.csv", [
+        ("ars_december", annual(SMVM, "eop", "month", "SMVM"), ".0f"),
+        ("ars_year_pay", year_pay_with_sac(smvm), ".0f"),
+    ])
     table("macro/reserves_check.csv",
           [("eop_usbi", scale(annual(RESERVES, "eop", "month", "reservas"),
                               1 / 1000), ".2f")])

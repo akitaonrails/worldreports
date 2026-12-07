@@ -1,7 +1,7 @@
 {
   "en": {
     "line": "{n} plates of documented data, {window}",
-    "dek": "The plates draw primarily on INE, Banco de Portugal, Eurostat, the ECB, IGCP and DGO. International comparisons also come from the World Bank, UNDP and Transparency International; Yahoo Finance supplies the clearly labelled market index. Every plate is regenerated from committed CSVs.",
+    "dek": "The plates draw primarily on INE, Banco de Portugal, Eurostat, the ECB, IGCP and DGO. International comparisons also come from the World Bank, UNDP and Transparency International, and the atlas's common yardsticks (GDP per person and the minimum wage at purchasing-power parity, non-performing loans, the Gini, suicide and road deaths) from the IMF, the World Bank and the WHO; Yahoo Finance supplies the clearly labelled market index. Every plate is regenerated from committed CSVs.",
     "notes": [
       "2026 is partial. Annual totals and averages stop at 2025; genuine current levels are marked as the latest point.",
       "INE revised population and migration from 2021 in June 2026. The plates use the revised population for same-year rates and mark the flow seam.",
@@ -13,7 +13,7 @@
       {"term": "National accounts, prices, labour, demography and migration", "detail": "INE and Eurostat"},
       {"term": "Public finances", "detail": "Eurostat, Banco de Portugal, IGCP and DGO"},
       {"term": "Rates, credit and the euro", "detail": "Banco de Portugal and ECB"},
-      {"term": "International comparables", "detail": "World Bank and UNDP"},
+      {"term": "International comparables", "detail": "World Bank, UNDP, IMF and WHO"},
       {"term": "PSI", "detail": "Yahoo Finance — non-official market redistributor"}
     ],
     "unavailable": [
@@ -23,7 +23,7 @@
   },
   "pt": {
     "line": "{n} pranchas de dados documentados, {window}",
-    "dek": "As pranchas usam principalmente dados do INE, Banco de Portugal, Eurostat, BCE, IGCP e DGO. As comparações internacionais também vêm do Banco Mundial, PNUD e Transparency International; o Yahoo Finance fornece o índice de mercado, claramente identificado. Cada prancha é regenerada a partir de CSVs versionados.",
+    "dek": "As pranchas usam principalmente dados do INE, Banco de Portugal, Eurostat, BCE, IGCP e DGO. As comparações internacionais também vêm do Banco Mundial, PNUD e Transparency International, e as medidas comuns do atlas (PIB por pessoa e salário mínimo em paridade do poder de compra, crédito em incumprimento, Gini, suicídio e mortes na estrada) do FMI, do Banco Mundial e da OMS; o Yahoo Finance fornece o índice de mercado, claramente identificado. Cada prancha é regenerada a partir de CSVs versionados.",
     "notes": [
       "2026 é parcial. Os totais e médias anuais terminam em 2025; os níveis verdadeiramente atuais são assinalados como o ponto mais recente.",
       "O INE reviu a população e a migração desde 2021 em junho de 2026. As pranchas usam a população revista nas taxas do mesmo ano e assinalam a rutura dos fluxos.",
@@ -35,7 +35,7 @@
       {"term": "Contas nacionais, preços, trabalho, demografia e migração", "detail": "INE e Eurostat"},
       {"term": "Finanças públicas", "detail": "Eurostat, Banco de Portugal, IGCP e DGO"},
       {"term": "Taxas, crédito e euro", "detail": "Banco de Portugal e BCE"},
-      {"term": "Comparáveis internacionais", "detail": "Banco Mundial e PNUD"},
+      {"term": "Comparáveis internacionais", "detail": "Banco Mundial, PNUD, FMI e OMS"},
       {"term": "PSI", "detail": "Yahoo Finance — redistribuidor de mercado não oficial"}
     ],
     "unavailable": [

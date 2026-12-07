@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 import pytest
 
 from core.country import Country
@@ -60,7 +59,7 @@ def test_trade_destinations_use_all_goods_exports():
 def test_equity_slot_does_not_publish_a_2013_base_as_2006_base():
     panel = plate(SLUG, "plate_markets").panel("Main equity index")
     assert not panel.data_lines()
-    assert any("data pending" in text.lower() for text in panel.texts())
+    assert any("data not available" in text.lower() for text in panel.texts())
 
 
 def test_credit_keeps_the_stock_and_ratio_concepts():
@@ -78,14 +77,65 @@ def test_silc_year_convention_is_not_spliced_to_ine():
     assert num(ine[2024], "gini") == pytest.approx(num(estat[2025], "silc"))
 
 
-def test_minimum_wage_uses_eurostats_twelve_month_equivalent():
-    wages, fx = years("minimum_wage_estat"), years("eurusd_ecb")
-    assert num(wages[2024], "eur_month_jul") == pytest.approx(957)
-    panel = plate(SLUG, "plate_people").panel("Minimum wage")
-    line = panel.data_lines()[0]
-    points = dict(zip(map(int, line.get_xdata()), map(float, line.get_ydata())))
-    assert points[2024] == pytest.approx(
-        num(wages[2024], "eur_month_jul") * num(fx[2024], "avg"))
+def common(name):
+    path = Country.load(SLUG).data_dir / "common" / f"{name}.csv"
+    with path.open(encoding="utf-8") as fh:
+        got = csv.DictReader(x for x in fh if not x.startswith("#"))
+        return {int(r["year"]): r for r in got}
+
+
+def common_points(plate_fn, title, key):
+    ax = plate(SLUG, plate_fn).panel(title).ax
+    lines = [ln for ln in ax.get_lines() if ln.get_gid() == f"{key}.common"]
+    assert lines, f"{key}: no common line"
+    return {int(x): float(y) for ln in lines
+            for x, y in zip(ln.get_xdata(), ln.get_ydata())}
+
+
+def test_minimum_wage_is_the_fourteen_payment_rmmg_at_ppp():
+    """Eurostat quotes the RMMG on a twelve-month basis (legal monthly
+    amount x 14 / 12), so the column is already the year's pay / 12; the
+    slot divides it by the IMF PPPEX. 2025: EUR 870 x 14 / 12 = 1,015,
+    / 0.567 = 1,790 international $ a month."""
+    wages, ppp = years("minimum_wage_estat"), common("imf_ppp")
+    assert num(wages[2025], "eur_month_jan") == pytest.approx(870 * 14 / 12,
+                                                              abs=0.01)
+    pts = common_points("plate_people", "Minimum wage at PPP",
+                        "people.minimum_wage")
+    for y in (2006, 2025):
+        assert pts[y] == pytest.approx(num(wages[y], "eur_month_jan")
+                                       / num(ppp[y], "ppp_lcu_per_intl"))
+    assert pts[2025] == pytest.approx(1790.1, abs=0.1)
+    # 2026 has a statutory rate but no IMF actual PPP rate: not drawn.
+    assert 2026 in wages and 2026 not in pts and max(pts) == 2025
+
+
+def test_common_yardsticks_draw_the_csv_values():
+    ppp, npl, who = common("imf_ppp"), common("wb_npl"), common("who_gho")
+    gdp = common_points("plate_economy", "GDP per person at PPP",
+                        "economy.gdp_per_person")
+    assert max(gdp) == 2025
+    assert gdp[2025] == pytest.approx(num(ppp[2025],
+                                          "gdp_per_person_ppp_intl"))
+    assert gdp[2025] == pytest.approx(50083)
+    bad = common_points("plate_credit", "Non-performing loans", "credit.npl")
+    assert max(bad) == 2025 and bad[2025] == pytest.approx(2.34)
+    assert bad[2015] == pytest.approx(num(npl[2015], "npl_pct_of_loans"))
+    sui = common_points("plate_security", "Suicide rate", "security.suicide")
+    road = common_points("plate_security", "Road traffic deaths",
+                         "security.road_deaths")
+    assert max(sui) == max(road) == 2023
+    assert sui[2023] == pytest.approx(num(who[2023],
+                                          "suicide_age_std_per_100k")) == 8.6
+    assert road[2023] == pytest.approx(num(who[2023],
+                                           "road_deaths_per_100k")) == 6.6
+
+
+def test_gini_is_pips_on_the_poverty_rows():
+    pts = common_points("plate_people", "Inequality, Gini", "people.gini")
+    pip = years("poverty_pip")
+    assert pts == pytest.approx({y: num(r, "gini") for y, r in pip.items()})
+    assert max(pts) == 2023
 
 
 def test_common_poverty_is_pips_line_and_arop_lives_in_the_lens():

@@ -95,9 +95,9 @@ name goes in the panel note.
 
 ## Seams and holes
 
-- WB Gini stops at 2022; 2006–07 and 2009 are holes in the WB series.
-  Holes stay holes; the NBS Gini (different definition) would be its own
-  labelled column when the block lifts.
+- The PIP Gini (people slot 1, from poverty_pip.csv) stops at 2022; 2006–07
+  and 2009 are not survey years and stay holes. The NBS Gini (different
+  definition) is not drawn in that slot; it would go to a lens.
 - UN DESA migrant stock exists only at five-year vintages (2010, 2015,
   2020, 2024) — a stepped line, not interpolated.
 - HDI is ONE vintage (HDR25) and ends 2023 (2024 not published for CHN).
@@ -144,3 +144,53 @@ World Bank PIP API at release 20260922_2021_01_02_PROD via
   now broken at the 2012/2013 spell change like the canonical panel: each
   line is drawn once per PIP comparability spell (read from
   poverty_pip.csv), so the survey redesign is never joined.
+
+## Common yardsticks (2026-12-07)
+
+Six slots now draw one publisher for every country and nothing else
+(PLATE_SPINE.md "Common yardsticks"); each line is drawn by the shared
+helper, which labels it and prints its source note.
+
+- **Economy slot 2, GDP per person at PPP:** IMF WEO (October 2026) PPPPC,
+  current international dollars, `common/imf_ppp.csv`, 2006–2025 (years
+  after 2025 are projections and are not kept). 5,302 in 2006, 29,369 in
+  2025. The World Bank current-US$ line (US$13,862 in 2025) is no longer
+  drawn; `economy/gdp_pc_usd.csv` stays and still feeds the headline
+  figure, which says US$.
+- **People slot 1, Gini:** PIP's Gini, the `gini` column of
+  `people/poverty_pip.csv`, consumption per person on the synthetic
+  national rows, broken at the 2013 spell like the poverty panel. 42.9 in
+  2008, 36.0 in 2022. The WDI copy (`people/gini_intl.csv`, same numbers)
+  is no longer drawn; the people card now reads the PIP column.
+- **People slot 3, minimum wage at PPP:** stays `ctx.pending`. China has no
+  statutory national minimum wage: provinces, autonomous regions and
+  municipalities set their own floors (the 2004 Minimum Wage Provisions
+  delegate the level to them), so there is no national rate to divide by
+  PPPEX. A finding, not a fetch failure; disclosed in every locale's
+  `unavailable` list. `ppp_lcu_per_intl` is staged but unused.
+- **Credit slot 3, NPLs:** IMF FSI via WDI FB.AST.NPER.ZS,
+  `common/wb_npl.csv`, deposit takers, 2010–2024: 1.13% in 2010, a 1.86%
+  high in 2019, 1.50% in 2024. Same code as `credit/npl_intl.csv`, which
+  is no longer drawn; the "bank-wide, not households" footnote is gone
+  because the slot carries only the helper's note. The credit card now
+  reads the common file.
+- **Security slots 2 and 3, suicide and road deaths:** WHO GHO MH_12
+  (age-standardised) and RS_198 (estimate), `common/who_gho.csv`,
+  2006–2023: suicide 15.4 → 8.0 per 100,000, road deaths 21.3 → 17.5.
+  These replace the WDI republications in `security/security_intl.csv`
+  (suicide to 2021, road deaths to 2019), which now feed only the homicide
+  panel.
+- Nothing moved to a lens: China has no national series for any of these
+  six slots (the NBS layer is blocked), so the lenses are unchanged. The
+  plate footer adds WHO.
+
+### Fiscal perimeter (audit, 2026-12-07)
+
+All four fiscal slots are IMF general government as WEO and the Fiscal
+Monitor publish it for China (not the IMF's wider "augmented" perimeter
+with LGFVs, which is not staged): revenue and
+expenditure, overall and primary balance (Fiscal Monitor,
+`fiscal/finance_intl.csv`), gross debt (WEO GGXWDG_NGDP,
+`fiscal/debt_intl_pct_gdp.csv`), interest (primary minus overall balance,
+one vintage). No central-government or MOF line is drawn; the MOF budget
+perimeter is pending with the national layer.

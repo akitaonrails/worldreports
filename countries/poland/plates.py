@@ -53,6 +53,11 @@ def _yr(ctx, rel: str, col: str, since: int = W0, until: int | None = None):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+def _col(ctx, rel: str, col: str, since: int = W0) -> dict[int, float]:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col, since)))
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -111,15 +116,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "GUS national accounts (ESA 2010); Eurostat's harmonised "
           "growth agrees to the decimal")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "macro/gdp_per_person.csv", "gdp_per_capita_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The World Bank's
+    # current-US$ figure stays in macro/gdp_per_person.csv, not drawn.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _col(ctx, "common/imf_ppp.csv",
+                              "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.96, f"US${_at(py, pv, 2006):,.0f} in 2006, "
-          f"US${pv[-1]:,.0f} in {py[-1]}:\nnominal dollars at market rates")
-    _foot(p, ax, "World Bank, current US$ per resident — the revised "
-          "population, not the old register balance")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -438,27 +444,25 @@ def plate_credit(ctx, ig) -> None:
              "table has no Polish series, and the World Bank's is empty.")
     _foot(p, ax, "SOURCES.yaml meta.pending — five routes tried and recorded")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, C, "npl_ratio_pct_q4")
-    ctx.line(ax, ny, nv, p.NAVY)
+    # Common yardstick: the IMF FSI ratio for all deposit takers. The EBA's
+    # large-bank ratio moves to the lens beside it.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _col(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.NAVY, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ny, nv, p.NAVY, lambda v: f"{v:.2f}%", dy=8)
-    _note(p, ax, 0.02, 0.96, f"{max(nv):.2f}% in "
-          f"{ny[nv.index(max(nv))]}, {nv[-1]:.2f}% in {ny[-1]} —\n"
-          "EBA reporting banks, not the whole sector")
-    _foot(p, ax, "EBA Risk Dashboard AQT_3.2, year-end; large banks only, "
-          "so it sits below the NBP's sector ratio")
 
     ax = ig.slot("credit.lens", "NPL ratio, two compilations (%)")
     ey, ev = _yr(ctx, C, "npl_ratio_pct_q4")
-    wy, wv = _yr(ctx, C, "npl_pct_wb_crosscheck")
-    ctx.line(ax, ey, ev, p.NAVY, label="EBA, reporting banks")
-    ctx.line(ax, wy, wv, p.GOLD, label="World Bank FSI, all banks",
-             split_year=2020)
+    wy, wv = _yr(ctx, "common/wb_npl.csv", "npl_pct_of_loans")
+    ctx.line(ax, ey, ev, p.NAVY, label="EBA, large reporting banks")
+    ctx.line(ax, wy, wv, p.GOLD, label="IMF FSI, all deposit takers")
     ig.add_recessions(ax, label=False)
     ax.set_ylim(0, 9.5)
-    _note(p, ax, 0.02, 0.96, f"the Bank's figure stops in {wy[-1]}; the\n"
-          "EBA's starts in 2014 — never one line")
+    both = max(set(ey) & set(wy))
+    _note(p, ax, 0.02, 0.96, f"{_at(ey, ev, both):.2f}% against "
+          f"{_at(wy, wv, both):.2f}% in {both}:\nnot one ratio, two "
+          "definitions and two sets of banks")
     _legend(ax, "upper right", size=7.4)
     _foot(p, ax, "Two compilations, two reporting populations, two scopes")
     _finish(ctx, ig)
@@ -469,17 +473,12 @@ def plate_people(ctx, ig) -> None:
     p = ctx.p
     P = "people/people.csv"
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    ey, ev = _yr(ctx, P, "gini_eurostat")
-    wy, wv = _yr(ctx, P, "gini_wb")
-    ctx.line(ax, wy, wv, p.GOLD, label="World Bank compilation")
-    ctx.line(ax, ey, ev, p.PURPLE, label="EU-SILC")
+    # Common yardstick: PIP's Gini on the same EU-SILC rows as the poverty
+    # panel. Eurostat's ilc_di12 Gini stays in people.csv, not drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"EU-SILC {ev[0]:.1f} in {ey[0]}, "
-          f"{ev[-1]:.1f} in {ey[-1]};\nthe Bank's compilation runs lower")
-    _legend(ax, "center right", size=7.4)
-    _foot(p, ax, "Eurostat ilc_di12 and the World Bank's harmonised Gini — "
-          "two compilations, never spliced")
 
     # The atlas's common absolute line (core/spine.py). Poland's own
     # relative measures are a different definition and live in the lens.
@@ -488,16 +487,18 @@ def plate_people(ctx, ig) -> None:
                             p.ALERT, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    my, mv = _yr(ctx, P, "minimum_wage_usd_month")
-    ctx.line(ax, my, mv, p.GREEN)
+    # Common yardstick: the statutory monthly gross minimum (12 payments a
+    # year, no statutory extra salary; the 2023-24 mid-year rises are
+    # averaged in the CSV, so the column is the year's pay / 12) at the
+    # IMF's PPP rate for that year. The US$ column stays in the CSV.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(_col(ctx, P, "minimum_wage_pln_month"),
+                                      _col(ctx, "common/imf_ppp.csv",
+                                           "ppp_lcu_per_intl")),
+                         p.GREEN, p, loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, my, mv, p.GREEN, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.96, f"US${_at(my, mv, 2006):,.0f} a month in 2006, "
-          f"US${mv[-1]:,.0f} in {my[-1]} —\nstatutory gross, converted at "
-          "the annual mean rate")
-    _foot(p, ax, "Statutory monthly gross minimum at NBP's mean USD/PLN; "
-          "the 2023 and 2024 mid-year rises are averaged")
 
     # GUS's "relative poverty" columns are its EU-SILC at-risk-of-poverty
     # rates (60% of median): after transfers they equal Eurostat's ilc_li02
@@ -644,30 +645,22 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "Polish Police (confirmed offences, attempts included) and "
           "UNODC's homicide count — different definitions")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicides_per_100k")
-    wy, wv = _yr(ctx, S, "suicide_who_per_100k")
-    ctx.line(ax, wy, wv, p.GOLD, label="WHO estimate", split_year=2021)
-    ctx.line(ax, sy, sv, p.PURPLE, label="National cause of death")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The Eurostat cause-of-death rates (crude
+    # suicides; all transport accidents) stay in security.csv, not drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"{sv[0]:.1f} in {sy[0]}, {sv[-1]:.1f} in "
-          f"{sy[-1]}:\nthe national count, from the cause-of-death table")
-    _legend(ax, "lower left", size=7.2)
-    _foot(p, ax, "Eurostat hlth_cd_aro (ICD X60–X84) and the WHO estimate "
-          "via the World Bank")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ty, tv = _yr(ctx, S, "transport_deaths_per_100k")
-    wy, wv = _yr(ctx, S, "road_deaths_who_per_100k")
-    ctx.line(ax, wy, wv, p.GOLD, label="WHO, road only", split_year=2019)
-    ctx.line(ax, ty, tv, p.NAVY, label="National, all transport")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _col(ctx, who, "road_deaths_per_100k"), p.NAVY, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96, f"all transport accidents, V–Y85: {tv[0]:.1f} in "
-          f"{ty[0]},\n{tv[-1]:.1f} in {ty[-1]}; the WHO line stops in 2019")
-    _legend(ax, "center right", size=7.2)
-    _foot(p, ax, "Eurostat transport accidents (road, rail, air, water) and "
-          "the WHO's road-only estimate")
 
     ax = ig.slot("security.lens", "Homicide, two definitions (per 100,000)")
     py, pv = _yr(ctx, S, "homicides_police_per_100k")
@@ -832,12 +825,13 @@ PLATES = (
          subtitle="Growth, income, prices and jobs from GUS, with the "
                   "Eurostat layer beside each national series.",
          source="Sources: GUS national accounts, prices and labour · "
-                "Eurostat harmonised growth, HICP and LFS · World Bank GDP "
-                "per person",
+                "Eurostat harmonised growth, HICP and LFS · IMF World "
+                "Economic Outlook (GDP per person at PPP)",
          alt="Four panels on the Polish economy, 2006–2026. Real growth is "
              "positive in every year except 2020, which falls 2.0%, and "
-             "reaches 6.9% in 2021. GDP per person rises from US$9,069 in "
-             "2006 to US$28,420 in 2025. Inflation runs low through the "
+             "reaches 6.9% in 2021. GDP per person at purchasing-power "
+             "parity, the IMF's series, rises from 16,915 international "
+             "dollars in 2006 to 55,940 in 2025. Inflation runs low through the "
              "2010s, turns negative in 2015, and peaks at 14.4% in 2022 "
              "with the harmonised HICP close beside it. The registered "
              "unemployment rate falls from 14.8% in 2006 to about 5%, with "
@@ -899,36 +893,37 @@ PLATES = (
              "because no official WIG20 series could be assembled."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — Household Debt That Fell While the Economy Grew",
-         subtitle="Total credit to households from the BIS, the banks' own "
-                  "non-performing ratio, and the lending-rate slot the "
-                  "publishers will not answer.",
-         source="Sources: BIS total credit · EBA Risk Dashboard · World "
-                "Bank / IMF Financial Soundness Indicators",
+         subtitle="Total credit to households from the BIS, bad loans on "
+                  "the IMF's definition and the EBA's, and the lending-rate "
+                  "slot the publishers will not answer.",
+         source="Sources: BIS total credit · IMF Financial Soundness "
+                "Indicators via the World Bank · EBA Risk Dashboard",
          alt="Four panels on household credit. Household debt rises from "
              "18.3% of GDP in 2006 to 35.9% in 2015 and falls to 22.1% in "
              "2025, the one convergence in this country running backwards. "
              "The lending-rate panel is pending: no official Polish "
-             "new-business series exists on a machine feed. Bank "
-             "non-performing loans fall from 7.25% in 2014 to 3.59% in "
-             "2025, and the World Bank's wider cross-check, which stops in "
-             "2020, sits above the banks' own figure."),
+             "new-business series exists on a machine feed. Non-performing "
+             "loans on the IMF's Financial Soundness definition, all "
+             "deposit takers, peak at 4.92% in 2012 and fall to 1.59% in "
+             "2025. The lens sets the EBA's large-bank ratio, 7.25% in "
+             "2014 and 3.59% in 2025, above that line."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality and Poverty Falling",
          subtitle="The Gini, poverty at the atlas's common line and on the "
                   "EU definition, and the statutory minimum wage.",
-         source="Sources: Eurostat EU-SILC (ilc_di12, ilc_li02) · GUS "
-                "EU-SILC at-risk-of-poverty rates · World Bank PIP and Gini "
-                "· NBP exchange rates",
-         alt="Four panels on incomes. The EU-SILC Gini falls from 30.8 in "
-             "2014 to 24.9 in 2025 while the World Bank's compilation runs "
-             "lower and stops in 2023. At the atlas's common line, the share "
+         source="Sources: World Bank PIP (poverty and Gini) · Eurostat "
+                "EU-SILC (ilc_li02) · GUS EU-SILC at-risk-of-poverty rates · "
+                "statutory minimum wage · IMF WEO PPP rates",
+         alt="Four panels on incomes. The World Bank's Gini on EU-SILC "
+             "income falls from 34.7 in 2006 to 28.5 in 2023, broken where "
+             "PIP changes survey spell in 2022. At the atlas's common line, the share "
              "of people below US$15 a day (2021 PPP, EU-SILC income) falls "
              "from 37.2% in 2006 to 4.5% in 2023, and below US$8.30 from "
              "11.1% to 1.1%. The lens keeps the EU definition: the "
              "at-risk-of-poverty rate at 60% of median is 19.1% in 2006 and "
              "13.2% in 2025, against 43.9% before social transfers. The "
-             "minimum wage rises from US$290 a month in 2006 to US$1,241 in "
-             "2025."),
+             "statutory minimum wage at purchasing-power parity rises from "
+             "541 international dollars a month in 2006 to 2,435 in 2025."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Poland in the World — Size, Development, Reputation, "
                "Reserves",
@@ -962,14 +957,15 @@ PLATES = (
          title="Security — Two Homicide Counts and a Falling Suicide Rate",
          subtitle="Crime and death from the police, the vital register and "
                   "the WHO, each on its own definition.",
-         source="Sources: Polish Police · Eurostat cause-of-death statistics "
-                "· UNODC and WHO via the World Bank",
+         source="Sources: Polish Police · UNODC via the World Bank · "
+                "WHO Global Health Observatory · Eurostat cause-of-death "
+                "statistics",
          alt="Four panels on violence and accidents. Police-confirmed "
              "homicide offences fall from 2.14 per 100,000 in 2006 to 1.52 "
              "in 2023 on a log scale, with the UNODC count below them. The "
-             "suicide rate falls from 16.7 in 2011 to 12.0 in 2024. "
-             "Transport deaths fall from 12.9 to 6.9 per 100,000, while the "
-             "WHO's road-only estimate ends in 2019. The lens shows the "
+             "WHO's age-standardised suicide rate falls from 16.0 in 2006 "
+             "(17.5 at its 2009 peak) to 13.4 in 2023, and its road-death "
+             "estimate from 14.7 to 7.2 per 100,000. The lens shows the "
              "police count running about three times the assault-death "
              "count."),
     dict(id="11", slug="mortality", topic="mortality",

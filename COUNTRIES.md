@@ -94,15 +94,18 @@ and says in the notes where the two disagree and by how much. Quarterly NBS
 evidence remains unavailable, so the recession-band decision is explicitly
 pending rather than inferred from positive annual growth.
 
-**Taiwan is missing from the international layer.** The World Bank, the
-IMF and the UN do not carry it, so the comparables that make every other
-country legible are mostly unavailable. DGBAS and the central bank publish
+**Taiwan is missing from most of the international layer.** The World
+Bank, the WHO and the UN do not carry it, so the comparables that make
+every other country legible are mostly unavailable. DGBAS and the central bank publish
 well and in depth; the `World` chapter is built from what Taiwan publishes
 about itself plus the bodies that do carry it (the WTO and its own customs
 administration). Unsupported comparison slots remain visibly pending.
 Coverage differs by dataset, though: the World Bank's Poverty and
 Inequality Platform does carry Taiwan (FIDES via LIS, 2007–2021), so the
-people plate's common poverty line is drawn for it.
+people plate's common poverty line and Gini are drawn for it, and the IMF
+World Economic Outlook carries it, so GDP per person and the minimum wage
+at PPP are too. The WHO's suicide and road-death estimates and the IMF FSI
+non-performing-loan ratio do not, and those slots stay pending.
 
 **Fiscal years that are not calendar years.** Japan's starts in April;
 so do the United Kingdom's, Australia's (July), and Singapore's and Hong

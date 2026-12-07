@@ -129,12 +129,11 @@ def test_the_two_population_denominators_are_two_lines():
     assert len(labels) == 2, f"two population lines expected, got {labels}"
 
 
-def test_gdp_per_person_uses_the_un_denominator_and_says_so():
-    p = plate(SLUG, "plate_economy").panel("GDP per person")
-    assert any("UN population" in t for t in p.texts())
+def test_the_headline_gdp_per_person_uses_the_un_denominator():
     e = by_year("macro/economy.csv")
-    # The staged per-person column is the World Bank's, divided by the UN
-    # series — not by INE's population, which gives about 9% more.
+    # The staged US$ per-person column (the headline strip, no longer a
+    # plate slot) is the World Bank's, divided by the UN series — not by
+    # INE's population, which gives about 9% more.
     world = by_year("world/gdp_usd.csv")
     gdp_usd = num(world[2025], "gdp_usd_bn") * 1e9
     un_pop = num(by_year("demography/population_un_wpp.csv")[2025],
@@ -195,21 +194,81 @@ def test_the_hydro_revenue_is_fiscal_revenue_not_a_share_of_gdp():
 
 
 # --------------------------------------------------------- the conversions
-def test_the_minimum_wage_conversion_uses_the_same_year_rate():
-    p = plate(SLUG, "plate_people").panel("Minimum wage")
-    inc = by_year("people/income.csv")
-    fx = by_year("markets/fx.csv")
-    for year in (2006, 2019, 2024):
-        expected = num(inc[year], "minimum_wage_pyg_month") / \
-            num(fx[year], "pyg_per_usd")
-        assert num(inc[year], "minimum_wage_usd_month") == \
-            pytest.approx(expected, abs=0.01)
-        line = p.data_lines()[0]
-        drawn = dict(zip(line.get_xdata(), line.get_ydata()))
-        assert float(drawn[year]) == pytest.approx(expected, abs=0.01)
-    # 2025 is blank, not carried forward from 2024.
-    assert num(inc[2025], "minimum_wage_usd_month") != \
-        num(inc[2025], "minimum_wage_usd_month")
+def _common_points(name: str, panel: str, key: str) -> dict[int, float]:
+    """Every point of a slot's common-yardstick line, all segments."""
+    ax = plate(SLUG, name).panel(panel).ax
+    out = {}
+    for ln in ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update({int(x): float(y) for x, y in
+                        zip(ln.get_xdata(), ln.get_ydata())})
+    assert out, f"{name}/{panel}: no {key}.common line"
+    return out
+
+
+def _in_force(decrees: list[dict], year: int, month: int) -> float:
+    return [num(r, "pyg_month") for r in decrees
+            if (int(r["year"]), int(r["month"])) <= (year, month)][-1]
+
+
+def test_the_decree_table_chains_its_own_percentages():
+    decrees = rows("people/minimum_wage_decrees.csv")
+    for prev, cur in zip(decrees, decrees[1:]):
+        assert num(cur, "pyg_month") == pytest.approx(
+            num(prev, "pyg_month") * (1 + num(cur, "adjustment_pct") / 100),
+            abs=2), cur["decree"]
+    # The two decrees ILOSTAT missed: it repeats 2,289,324 for 2022-2023.
+    assert _in_force(decrees, 2022, 12) == 2_550_307
+    assert _in_force(decrees, 2023, 12) == 2_680_373
+
+
+def test_the_minimum_wage_is_the_years_pay_at_ppp():
+    decrees = rows("people/minimum_wage_decrees.csv")
+    ppp = by_year("common/imf_ppp.csv")
+    drawn = _common_points("plate_people", "Minimum wage",
+                           "people.minimum_wage")
+    assert sorted(drawn) == list(range(2006, 2026))
+    for year in (2006, 2016, 2022, 2025):
+        months = [_in_force(decrees, year, m) for m in range(1, 13)]
+        # the year's pay with the aguinaldo (one twelfth more), ÷ 12
+        monthly = sum(months) * 13 / 12 / 12
+        assert drawn[year] == pytest.approx(
+            monthly / num(ppp[year], "ppp_lcu_per_intl"), rel=1e-9)
+    # Worked by hand: 2024 = six months at 2,680,373 and six at
+    # 2,798,309, × 13/12 = 2,967,619 a month, ÷ 2,615.97.
+    assert drawn[2024] == pytest.approx(2_967_619 / 2615.97, abs=0.5)
+    assert round(drawn[2024]) == 1134
+    assert max(drawn.values()) < 3000   # the shared scale's ceiling
+
+
+def test_the_common_yardsticks_draw_the_committed_values():
+    imf = by_year("common/imf_ppp.csv")
+    npl = by_year("common/wb_npl.csv")
+    who = by_year("common/who_gho.csv")
+    pip = by_year("people/poverty_pip.csv")
+    gdp = _common_points("plate_economy", "GDP per person",
+                         "economy.gdp_per_person")
+    assert gdp[2025] == num(imf[2025], "gdp_per_person_ppp_intl") == 22053
+    gini = _common_points("plate_people", "Gini", "people.gini")
+    assert max(gini) == 2024 and gini[2024] == num(pip[2024], "gini") == 44.2
+    nl = _common_points("plate_credit", "Non-performing", "credit.npl")
+    assert nl[2025] == num(npl[2025], "npl_pct_of_loans") == 2.22
+    sui = _common_points("plate_security", "Suicide", "security.suicide")
+    assert max(sui) == 2023
+    assert sui[2023] == num(who[2023], "suicide_age_std_per_100k") == 10.6
+    road = _common_points("plate_security", "Road traffic deaths",
+                          "security.road_deaths")
+    assert road[2023] == num(who[2023], "road_deaths_per_100k") == 21.3
+
+
+def test_the_security_lens_uses_the_panels_own_series():
+    p = plate(SLUG, "plate_security").panel("side by side")
+    who = by_year("common/who_gho.csv")
+    assert p.points("Suicide")[2023] == num(who[2023],
+                                            "suicide_age_std_per_100k")
+    assert p.points("Road")[2023] == num(who[2023], "road_deaths_per_100k")
+    road, hom = p.points("Road"), p.points("Homicide")
+    assert all(road[y] > hom[y] for y in road if y in hom)
 
 
 def test_the_common_poverty_panel_is_pip_split_at_its_own_seam():
@@ -326,7 +385,7 @@ def test_every_locale_discloses_the_gaps_and_the_currency():
     ui = json.loads((COUNTRY.dir / "ui.json").read_text(encoding="utf-8"))
     assert set(ui) == set(COUNTRY.locale_codes)
     for code in COUNTRY.locale_codes:
-        assert len(ui[code]["unavailable"]) == 10, code
+        assert len(ui[code]["unavailable"]) == 9, code
         assert ui[code]["notes"], code
         # The guaraní's missing minor unit and the absence of a
         # redenomination are stated on the page, not only in the notes.

@@ -97,45 +97,52 @@ def build(ctx) -> list[dict]:
                               pt="A Economia"),
             "blurb": ctx.text(
                 en="Three contractions and a long stagnation: output fell "
-                   "7.8% in 2009, 2.0% in 2015 and 1.4% in 2022, and the "
-                   "dollar value of a Russian income halved between 2013 "
-                   "and 2015 without anyone's rouble pay falling.",
+                   "7.8% in 2009, 2.0% in 2015 and 1.4% in 2022. At "
+                   "purchasing-power parity, the IMF puts output per person "
+                   "at 18,197 international dollars in 2006 and 50,241 in "
+                   "2025.",
                 ru="Три спада и долгая стагнация: выпуск упал на 7,8% в "
-                   "2009, на 2,0% в 2015 и на 1,4% в 2022 году, а долларовая "
-                   "величина российского дохода упала вдвое между 2013 и "
-                   "2015 годами, хотя рублёвая зарплата не уменьшалась.",
+                   "2009, на 2,0% в 2015 и на 1,4% в 2022 году. По паритету "
+                   "покупательной способности МВФ оценивает выпуск на "
+                   "человека в 18 197 международных долларов в 2006 году и "
+                   "в 50 241 в 2025-м.",
                 pt="Três contrações e uma longa estagnação: o produto caiu "
-                   "7,8% em 2009, 2,0% em 2015 e 1,4% em 2022, e o valor em "
-                   "dólares da renda russa caiu pela metade entre 2013 e "
-                   "2015 sem que o salário em rublos caísse."),
+                   "7,8% em 2009, 2,0% em 2015 e 1,4% em 2022. Em paridade "
+                   "de poder de compra, o FMI estima o produto por pessoa "
+                   "em 18.197 dólares internacionais em 2006 e 50.241 em "
+                   "2025."),
             "alt": {
                 "en": "Four panels on the Russian economy. Real GDP growth "
                       "is negative in 2009, 2015, 2020 and 2022. GDP per "
-                      "person in dollars halves between 2013 and 2015. Two "
+                      "person at purchasing-power parity, the IMF's "
+                      "estimate, rises from 18,197 international dollars in "
+                      "2006 to 50,241 in 2025. Two "
                       "inflation lines, Rosstat's December-to-December and "
                       "the World Bank's annual average, never merge. "
                       "Unemployment is the ILO modelled estimate.",
                 "ru": "Четыре панели об экономике России. Реальный рост ВВП "
                       "отрицателен в 2009, 2015, 2020 и 2022 годах. ВВП на "
-                      "человека в долларах падает вдвое между 2013 и 2015 "
-                      "годами. Две линии инфляции — ИПЦ Росстата «декабрь к "
+                      "человека по паритету покупательной способности, "
+                      "оценка МВФ, растёт с 18 197 международных долларов в "
+                      "2006 до 50 241 в 2025 году. Две линии инфляции — ИПЦ Росстата «декабрь к "
                       "декабрю» и среднегодовой Всемирного банка — не "
                       "сливаются. Безработица — модельная оценка МОТ.",
                 "pt": "Quatro painéis sobre a economia russa. O crescimento "
                       "real do PIB é negativo em 2009, 2015, 2020 e 2022. O "
-                      "PIB por pessoa em dólares cai pela metade entre 2013 "
-                      "e 2015. Duas linhas de inflação, a do Rosstat de "
+                      "PIB por pessoa em paridade de poder de compra, "
+                      "estimativa do FMI, sobe de 18.197 dólares "
+                      "internacionais em 2006 para 50.241 em 2025. Duas linhas de inflação, a do Rosstat de "
                       "dezembro a dezembro e a média anual do Banco "
                       "Mundial, nunca se juntam. O desemprego é a "
                       "estimativa modelada da OIT.",
             },
             "spark": ctx.col("macro/gdp.csv", "real_growth_pct"),
             "stats": [
-                ctx.stat({"en": "GDP per person, US$",
-                          "ru": "ВВП на человека, долл.",
-                          "pt": "PIB por pessoa, US$"},
-                         ctx.col("world/gdp_per_person.csv",
-                                 "gdp_per_person_usd"), "count"),
+                ctx.stat({"en": "GDP per person, PPP intl $",
+                          "ru": "ВВП на человека, ППС, межд. долл.",
+                          "pt": "PIB por pessoa, PPC, US$ intl."},
+                         ctx.col("common/imf_ppp.csv",
+                                 "gdp_per_person_ppp_intl"), "count"),
                 ctx.stat({"en": "Real growth", "ru": "Реальный рост",
                           "pt": "Crescimento real"},
                          ctx.col("macro/gdp.csv", "real_growth_pct"),
@@ -428,7 +435,8 @@ def build(ctx) -> list[dict]:
                                  "household_lending_rate_pct"), "pct2"),
                 ctx.stat({"en": "Non-performing loans", "ru": "Проблемные "
                           "кредиты", "pt": "Inadimplência"},
-                         ctx.col("credit/npl.csv", "npl_pct_loans"), "pct"),
+                         ctx.col("common/wb_npl.csv", "npl_pct_of_loans"),
+                         "pct"),
             ],
         },
         {
@@ -437,49 +445,65 @@ def build(ctx) -> list[dict]:
                               ru="Люди",
                               pt="Pessoas"),
             "blurb": ctx.text(
-                en="Inequality fell for fifteen years — the Gini from 42.3 to "
-                   "33.0 — and poverty on the national line from 15.2% to "
-                   "7.2%. At the atlas's common line of US$15 a day, the "
+                en="Inequality fell: the World Bank's Gini is 42.3 in 2007 on "
+                   "the consumption survey and falls from 36.9 in 2014 to "
+                   "33.0 in 2023 on the income survey that replaced it; "
+                   "poverty on the national line fell from 15.2% to 7.2%. At the atlas's common line of US$15 a day, the "
                    "income survey puts 7.1% of people below it in 2023, "
                    "against 11.5% in 2014.",
-                ru="Неравенство падало пятнадцать лет — Джини с 42,3 до "
-                   "33,0, — а бедность по национальной черте — с 15,2% до "
-                   "7,2%. По единой черте атласа в 15 долл. в день "
+                ru="Неравенство снижалось: Джини Всемирного банка — 42,3 в "
+                   "2007 году по обследованию расходов и с 36,9 в 2014 до "
+                   "33,0 в 2023 году по сменившему его обследованию "
+                   "доходов; бедность по национальной черте упала с 15,2% "
+                   "до 7,2%. По единой черте атласа в 15 долл. в день "
                    "обследование доходов показывает за ней 7,1% людей в "
                    "2023 году против 11,5% в 2014-м.",
-                pt="A desigualdade caiu por quinze anos — o Gini de 42,3 "
-                   "para 33,0 — e a pobreza na linha nacional de 15,2% para "
-                   "7,2%. Pela linha comum do atlas, de US$ 15 por dia, a "
+                pt="A desigualdade caiu: o Gini do Banco Mundial é 42,3 em "
+                   "2007 na pesquisa de consumo e cai de 36,9 em 2014 para "
+                   "33,0 em 2023 na pesquisa de renda que a substituiu; a "
+                   "pobreza na linha nacional caiu de 15,2% para 7,2%. Pela linha comum do atlas, de US$ 15 por dia, a "
                    "pesquisa de renda põe 7,1% das pessoas abaixo dela em "
                    "2023, contra 11,5% em 2014."),
             "alt": {
-                "en": "Four panels on Russian living standards. The Gini "
-                      "falls from 42.3 in 2007 to 33.0 in 2023. Below the "
+                "en": "Four panels on Russian living standards. The World "
+                      "Bank's Gini is 42.3 in 2007 on the consumption survey "
+                      "and falls from 36.9 in 2014 to 33.0 in 2023 on the "
+                      "income survey, drawn apart. Below the "
                       "common US$15 a day line: 50.9% in 2006 and 29.0% in "
                       "2013 on the consumption survey, 11.5% in 2014 and "
                       "7.1% in 2023 on the income survey, drawn apart. The "
-                      "minimum wage is pending. The lens shows poverty on "
+                      "minimum wage at purchasing-power parity rises from 91 "
+                      "international dollars a month in 2006 to 758 in "
+                      "2025. The lens shows poverty on "
                       "the national line, down to 7.2% in 2024.",
-                "ru": "Четыре панели об уровне жизни в России. Джини падает "
-                      "с 42,3 в 2007 до 33,0 в 2023. "
+                "ru": "Четыре панели об уровне жизни в России. Джини "
+                      "Всемирного банка — 42,3 в 2007 году по обследованию "
+                      "расходов и с 36,9 в 2014 до 33,0 в 2023 году по "
+                      "обследованию доходов, раздельно. "
                       "Ниже единой черты в 15 долл. в день: 50,9% в 2006 и "
                       "29,0% в 2013 году по обследованию расходов, 11,5% в "
                       "2014 и 7,1% в 2023 году по обследованию доходов — "
-                      "раздельно. Минимальная оплата труда отсутствует. "
+                      "раздельно. МРОТ по паритету "
+                      "покупательной способности растёт с 91 международного "
+                      "доллара в месяц в 2006 до 758 в 2025 году. "
                       "Правая панель показывает бедность по национальной "
                       "черте: 7,2% в 2024 году.",
                 "pt": "Quatro painéis sobre o padrão de vida russo. O Gini "
-                      "cai de 42,3 em 2007 para 33,0 em 2023. "
+                      "do Banco Mundial é 42,3 em 2007 na pesquisa de consumo "
+                      "e cai de 36,9 em 2014 para 33,0 em 2023 na pesquisa de "
+                      "renda, desenhadas à parte. "
                       "Abaixo da linha comum de US$ 15 por dia: 50,9% em "
                       "2006 e 29,0% em 2013 na pesquisa de consumo, 11,5% em "
                       "2014 e 7,1% em 2023 na pesquisa de renda, desenhadas "
-                      "à parte. O salário mínimo está pendente. A lente "
+                      "à parte. O salário mínimo em paridade de poder de "
+                      "compra sobe de 91 dólares internacionais por mês em "
+                      "2006 para 758 em 2025. A lente "
                       "mostra a pobreza na linha nacional, 7,2% em 2024.",
             },
-            "spark": ctx.col("people/gini.csv", "gini"),
+            "spark": ctx.col("people/poverty_pip.csv", "gini"),
             "stats": [
                 ctx.stat({"en": "Gini", "ru": "Джини", "pt": "Gini"},
-                         ctx.col("people/gini.csv", "gini"), "count"),
+                         ctx.col("people/poverty_pip.csv", "gini"), "count"),
                 ctx.stat({"en": "Poverty, national line",
                           "ru": "Бедность, национальная черта",
                           "pt": "Pobreza, linha nacional"},
@@ -609,36 +633,44 @@ def build(ctx) -> list[dict]:
                               ru="Безопасность",
                               pt="Segurança"),
             "blurb": ctx.text(
-                en="Violence fell by two thirds in fifteen years: the "
-                   "homicide rate from 20.0 to 6.8 per 100,000, suicide from "
-                   "41.4 to 21.4. Every one of these series stops before "
-                   "the war, and the national publishers do not answer.",
-                ru="Насилие упало на две трети за пятнадцать лет: "
-                   "коэффициент убийств с 20,0 до 6,8 на 100 000, "
-                   "самоубийств — с 41,4 до 21,4. Каждый из этих рядов "
+                en="Violent death fell steeply: the homicide rate from 20.0 "
+                   "to 6.8 per 100,000 by 2021, the WHO's age-standardised "
+                   "suicide rate from 38.5 in 2006 to 19.8 in 2023. The "
+                   "homicide series stops before the war, and the national "
+                   "publishers do not answer.",
+                ru="Насильственная смертность резко снизилась: коэффициент "
+                   "убийств — с 20,0 до 6,8 на 100 000 к 2021 году, "
+                   "стандартизованный по возрасту коэффициент самоубийств "
+                   "ВОЗ — с 38,5 в 2006 до 19,8 в 2023 году. Ряд убийств "
                    "обрывается до войны, а национальные публикаторы не "
                    "отвечают.",
-                pt="A violência caiu dois terços em quinze anos: a taxa de "
-                   "homicídios de 20,0 para 6,8 por 100.000, a de suicídios "
-                   "de 41,4 para 21,4. Todas essas séries param antes da "
+                pt="A morte violenta caiu fortemente: a taxa de homicídios "
+                   "de 20,0 para 6,8 por 100.000 até 2021, a taxa de "
+                   "suicídios padronizada por idade da OMS de 38,5 em 2006 "
+                   "para 19,8 em 2023. A série de homicídios para antes da "
                    "guerra, e os publicadores nacionais não respondem."),
             "alt": {
                 "en": "Four panels on Russian violent and accidental death. "
                       "The homicide rate falls from 20.0 per 100,000 in 2006 "
-                      "to 6.8 in 2021. Suicide falls from 41.4 to 21.4. "
-                      "Road deaths fall from 27.5 in 2006 to 12.0 in 2019. "
+                      "to 6.8 in 2021. The WHO's "
+                      "age-standardised suicide rate falls from 38.5 in 2006 "
+                      "to 19.8 in 2023, its road-death estimate from 30.2 to "
+                      "8.1. "
                       "The lens sets 2006 against each series' last year.",
                 "ru": "Четыре панели о насильственной и дорожной смерти в "
                       "России. Коэффициент убийств падает с 20,0 на 100 000 в "
-                      "2006 до 6,8 в 2021. Самоубийства — с 41,4 до 21,4. "
-                      "Смерти в ДТП — с 27,5 в 2006 до 12,0 в 2019. Правая "
+                      "2006 до 6,8 в 2021. Стандартизованный по "
+                      "возрасту коэффициент самоубийств ВОЗ — с 38,5 в 2006 "
+                      "до 19,8 в 2023, оценка ВОЗ смертей в ДТП — с 30,2 до "
+                      "8,1. Правая "
                       "панель сопоставляет 2006 год с последним годом "
                       "каждого ряда.",
                 "pt": "Quatro painéis sobre a morte violenta e no trânsito "
                       "na Rússia. A taxa de homicídios cai de 20,0 por "
-                      "100.000 em 2006 para 6,8 em 2021. A de suicídios cai "
-                      "de 41,4 para 21,4. As mortes no trânsito caem de "
-                      "27,5 em 2006 para 12,0 em 2019. O painel da direita "
+                      "100.000 em 2006 para 6,8 em 2021. A taxa de suicídios "
+                      "padronizada por idade da OMS cai de 38,5 em 2006 para "
+                      "19,8 em 2023, e a estimativa da OMS de mortes no "
+                      "trânsito de 30,2 para 8,1. O painel da direita "
                       "compara 2006 com o último ano de cada série.",
             },
             "spark": ctx.col("security/security.csv", "homicide_per_100k"),
@@ -649,11 +681,11 @@ def build(ctx) -> list[dict]:
                                  "homicide_per_100k"), "per100k"),
                 ctx.stat({"en": "Suicide", "ru": "Самоубийства",
                           "pt": "Suicídios"},
-                         ctx.col("security/security.csv",
-                                 "suicide_per_100k"), "per100k"),
+                         ctx.col("common/who_gho.csv",
+                                 "suicide_age_std_per_100k"), "per100k"),
                 ctx.stat({"en": "Road deaths", "ru": "Дорожные смерти",
                           "pt": "Mortes no trânsito"},
-                         ctx.col("security/security.csv",
+                         ctx.col("common/who_gho.csv",
                                  "road_deaths_per_100k"), "per100k"),
             ],
         },

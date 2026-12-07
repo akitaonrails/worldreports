@@ -47,11 +47,7 @@
    },
    {
     "term": "Gini propio del INE",
-    "detail": "El libro de desigualdad de ingresos 2022-2025 del INE es un .xls antiguo y el único lector del stack de fetchers es openpyxl, que lee .xlsx. Los valores se leyeron a mano en el descubrimiento (2022 44,49; 2023 43,80; 2024 43,87; 2025 43,12) y coinciden con el Gini armonizado del Banco Mundial dentro de 0,4 puntos, que es la serie preparada. Añadir xlrd al stack cierra la brecha."
-   },
-   {
-    "term": "Salario mínimo 2025",
-    "detail": "La serie de ILOSTAT termina en 2024 en la edición consultada y el MTESS publica el decreto anual como comunicado, no como serie. El valor de 2025 no se arrastra desde 2024: la columna queda en blanco hasta que alguna de las dos fuentes lo publique."
+    "detail": "El libro de desigualdad de ingresos 2022-2025 del INE es un .xls antiguo y el único lector del stack de fetchers es openpyxl, que lee .xlsx. Los valores se leyeron a mano en el descubrimiento (2022 44,49; 2023 43,80; 2024 43,87; 2025 43,12) y coinciden dentro de 0,4 puntos con el Gini del PIP del Banco Mundial sobre la misma encuesta, que es la serie que dibuja el panel del Gini, como en todos los países. Añadir xlrd al stack permitiría preparar las cifras propias del INE a su lado."
    }
   ],
   "colophon": [
@@ -73,11 +69,15 @@
    },
    {
     "term": "Pobreza y desigualdad",
-    "detail": "Pobreza, panel común: porcentaje de personas bajo US$ 15 y US$ 8,30 diarios por persona (PPA de 2021), del PIP del Banco Mundial sobre la encuesta del INE, por años de encuesta y cortado donde el PIP cambia de tramo comparable (2022). Pobreza, lente: incidencia nacional y extrema del INE, EPH hasta 2016 y EPHC desde 2017, con la ruptura de diseño anotada y no suavizada; es otra canasta y no se empalma con la línea común. Gini: armonización del Banco Mundial sobre la misma encuesta."
+    "detail": "Pobreza, panel común: porcentaje de personas bajo US$ 15 y US$ 8,30 diarios por persona (PPA de 2021), del PIP del Banco Mundial sobre la encuesta del INE, por años de encuesta y cortado donde el PIP cambia de tramo comparable (2022). Pobreza, lente: incidencia nacional y extrema del INE, EPH hasta 2016 y EPHC desde 2017, con la ruptura de diseño anotada y no suavizada; es otra canasta y no se empalma con la línea común. Gini: el del PIP, sobre las mismas filas de encuesta que el panel común de pobreza."
    },
    {
     "term": "Patrones de comparación",
-    "detail": "PNUD (HDR 2025) para el IDH; UNODC y OMS vía el Banco Mundial para homicidios, suicidios y muertes en el tránsito; ILOSTAT para el salario mínimo legal, convertido con el tipo de cambio promedio del mismo año; UN WPP y UN DESA para la población, la migración neta y el stock de migrantes."
+    "detail": "PNUD (HDR 2025) para el IDH; UNODC vía el Banco Mundial para homicidios; el Observatorio Mundial de la Salud de la OMS para la tasa de suicidio estandarizada por edad y la tasa estimada de muertes en el tránsito; el World Economic Outlook del FMI para el PIB por persona en paridad de poder adquisitivo y la tasa PPA; los Indicadores de Solidez Financiera del FMI, vía el Banco Mundial, para la morosidad; UN WPP y UN DESA para la población, la migración neta y el stock de migrantes."
+   },
+   {
+    "term": "Salario mínimo",
+    "detail": "El mínimo legal general (actividades diversas no especificadas) de los decretos, tal como los tabula el Observatorio Laboral del MTESS (Gaceta Oficial): cada mes a la tasa vigente, el pago del año con el aguinaldo (un doceavo del pago anual, Código del Trabajo art. 243) dividido por 12, y luego por la tasa PPA del FMI del año. 2024: 2.967.619 guaraníes al mes, 1.134 dólares internacionales. No se usa la serie anual de ILOSTAT: repite la tasa de julio de 2021 en 2022 y 2023."
    },
    {
     "term": "La moneda",
@@ -133,11 +133,7 @@
    },
    {
     "term": "INE's own Gini",
-    "detail": "INE's 2022-2025 income-inequality workbook is a legacy .xls and the fetcher stack's only reader is openpyxl, which reads .xlsx. The values were read by hand at discovery (2022 44.49, 2023 43.80, 2024 43.87, 2025 43.12) and agree with the World Bank's harmonised Gini within 0.4 points, which is the staged series. Adding xlrd to the stack closes the gap."
-   },
-   {
-    "term": "Minimum wage 2025",
-    "detail": "ILOSTAT's series ends at 2024 in the vintage consulted, and the MTESS publishes the annual decree as a press release, not as a series. The 2025 value is not carried forward from 2024: the column stays blank until one of the two sources publishes it."
+    "detail": "INE's 2022-2025 income-inequality workbook is a legacy .xls and the fetcher stack's only reader is openpyxl, which reads .xlsx. The values were read by hand at discovery (2022 44.49, 2023 43.80, 2024 43.87, 2025 43.12) and agree within 0.4 points with the World Bank PIP Gini on the same survey, which is the series the Gini panel draws, as for every country. Adding xlrd to the stack would stage INE's own figures beside it."
    }
   ],
   "colophon": [
@@ -159,11 +155,15 @@
    },
    {
     "term": "Poverty and inequality",
-    "detail": "Poverty, common panel: share of people below US$15 and US$8.30 a day per person (2021 PPP), from the World Bank's PIP on INE's survey, survey years only, broken where PIP changes comparability spell (2022). Poverty, lens: INE's national and extreme incidence, EPH to 2016 and EPHC from 2017, with the design break annotated and not smoothed; a different basket, never spliced with the common line. Gini: the World Bank's harmonisation of the same survey."
+    "detail": "Poverty, common panel: share of people below US$15 and US$8.30 a day per person (2021 PPP), from the World Bank's PIP on INE's survey, survey years only, broken where PIP changes comparability spell (2022). Poverty, lens: INE's national and extreme incidence, EPH to 2016 and EPHC from 2017, with the design break annotated and not smoothed; a different basket, never spliced with the common line. Gini: PIP's, on the same survey rows as the common poverty panel."
    },
    {
     "term": "Comparison standards",
-    "detail": "UNDP (HDR 2025) for the HDI; UNODC and WHO via the World Bank for homicide, suicide and road deaths; ILOSTAT for the statutory minimum wage, converted at the same year's average exchange rate; UN WPP and UN DESA for population, net migration and the migrant stock."
+    "detail": "UNDP (HDR 2025) for the HDI; UNODC via the World Bank for homicide; the WHO Global Health Observatory for the age-standardised suicide rate and the estimated road death rate; the IMF World Economic Outlook for GDP per person at purchasing-power parity and the PPP rate; the IMF Financial Soundness Indicators, via the World Bank, for non-performing loans; UN WPP and UN DESA for population, net migration and the migrant stock."
+   },
+   {
+    "term": "Minimum wage",
+    "detail": "The general statutory minimum (actividades diversas no especificadas) from the decrees, as the MTESS Observatorio Laboral tabulates them (Gaceta Oficial): each month at the rate in force, the year's pay including the aguinaldo (one twelfth of the year's pay, Código del Trabajo art. 243) divided by 12, then by the IMF's PPP rate of the year. 2024: 2,967,619 guaraníes a month, 1,134 international dollars. ILOSTAT's annual series is not used: it repeats the July-2021 rate for 2022 and 2023."
    },
    {
     "term": "The currency",
@@ -219,11 +219,7 @@
    },
    {
     "term": "Gini do próprio INE",
-    "detail": "A planilha de desigualdade de renda 2022-2025 do INE é um .xls antigo e o único leitor do stack de fetchers é o openpyxl, que lê .xlsx. Os valores foram lidos à mão no descobrimento (2022 44,49; 2023 43,80; 2024 43,87; 2025 43,12) e concordam com o Gini harmonizado do Banco Mundial dentro de 0,4 ponto, que é a série preparada. Adicionar xlrd ao stack fecha a lacuna."
-   },
-   {
-    "term": "Salário mínimo de 2025",
-    "detail": "A série da ILOSTAT termina em 2024 na edição consultada, e o MTESS publica o decreto anual como release, não como série. O valor de 2025 não é arrastado de 2024: a coluna fica em branco até uma das duas fontes publicá-lo."
+    "detail": "A planilha de desigualdade de renda 2022-2025 do INE é um .xls antigo e o único leitor do stack de fetchers é o openpyxl, que lê .xlsx. Os valores foram lidos à mão no descobrimento (2022 44,49; 2023 43,80; 2024 43,87; 2025 43,12) e concordam dentro de 0,4 ponto com o Gini do PIP do Banco Mundial sobre a mesma pesquisa, que é a série que o painel do Gini desenha, como em todos os países. Adicionar xlrd ao stack permitiria preparar os números do próprio INE ao lado."
    }
   ],
   "colophon": [
@@ -245,11 +241,15 @@
    },
    {
     "term": "Pobreza e desigualdade",
-    "detail": "Pobreza, painel comum: parcela de pessoas abaixo de US$ 15 e US$ 8,30 por dia por pessoa (PPC de 2021), do PIP do Banco Mundial sobre a pesquisa do INE, só anos de pesquisa, interrompida onde o PIP muda de trecho comparável (2022). Pobreza, lente: incidência nacional e extrema do INE, EPH até 2016 e EPHC desde 2017, com a ruptura de desenho anotada e não suavizada; é outra cesta e nunca se emenda com a linha comum. Gini: a harmonização do Banco Mundial sobre a mesma pesquisa."
+    "detail": "Pobreza, painel comum: parcela de pessoas abaixo de US$ 15 e US$ 8,30 por dia por pessoa (PPC de 2021), do PIP do Banco Mundial sobre a pesquisa do INE, só anos de pesquisa, interrompida onde o PIP muda de trecho comparável (2022). Pobreza, lente: incidência nacional e extrema do INE, EPH até 2016 e EPHC desde 2017, com a ruptura de desenho anotada e não suavizada; é outra cesta e nunca se emenda com a linha comum. Gini: o do PIP, sobre as mesmas linhas de pesquisa do painel comum de pobreza."
    },
    {
     "term": "Padrões de comparação",
-    "detail": "PNUD (HDR 2025) para o IDH; UNODC e OMS via Banco Mundial para homicídios, suicídios e mortes no trânsito; ILOSTAT para o salário mínimo legal, convertido pela taxa média do mesmo ano; UN WPP e UN DESA para população, migração líquida e estoque de migrantes."
+    "detail": "PNUD (HDR 2025) para o IDH; UNODC via Banco Mundial para homicídios; o Observatório Global da Saúde da OMS para a taxa de suicídio padronizada por idade e a taxa estimada de mortes no trânsito; o World Economic Outlook do FMI para o PIB por pessoa em paridade de poder de compra e a taxa PPC; os Indicadores de Solidez Financeira do FMI, via Banco Mundial, para a inadimplência; UN WPP e UN DESA para população, migração líquida e estoque de migrantes."
+   },
+   {
+    "term": "Salário mínimo",
+    "detail": "O mínimo legal geral (actividades diversas no especificadas) dos decretos, como o Observatorio Laboral do MTESS os tabula (Gaceta Oficial): cada mês à taxa vigente, o pagamento do ano com o aguinaldo (um doze avos do pagamento anual, Código del Trabajo art. 243) dividido por 12, e depois pela taxa PPC do FMI do ano. 2024: 2.967.619 guaranis por mês, 1.134 dólares internacionais. A série anual da ILOSTAT não é usada: repete a taxa de julho de 2021 em 2022 e 2023."
    },
    {
     "term": "A moeda",

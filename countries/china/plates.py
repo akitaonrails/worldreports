@@ -71,12 +71,16 @@ def plate_economy(ctx, ig):
     _foot(p, ax, "World Bank bars and IMF line; NBS national accounts unavailable (403)")
     ax.legend(loc="upper right", fontsize=7.3, frameon=False)
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    y, v = _yr(ctx, "economy/gdp_pc_usd.csv", "gdp_per_person_usd")
-    ctx.line(ax, y, v, p.RED)
-    ctx.endlabel(ax, y, v, p.RED, lambda n: f"US${n:,.0f}", dy=8)
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # PPP, the same series in every country. The current-US$ reading stays
+    # in economy/gdp_pc_usd.csv (headline figure) and world slot 1 keeps
+    # the dollar size.
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    y, v = _yr(ctx, "common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    plotting.common_line(ax, key, dict(zip(y, v)), p.RED, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    _foot(p, ax, "World Bank harmonised reading; current US$ at market exchange rates")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     y, wb = _yr(ctx, "economy/inflation_intl.csv", "wb_cpi_inflation_pct")
@@ -221,11 +225,13 @@ def plate_credit(ctx, ig):
     _foot(p, ax, "BIS total credit, Q4 stock, adjusted for breaks")
     ax = ig.slot("credit.lending_rate", "Household lending rate vs policy rate (%)")
     _pending(ctx, ig, ax, "Comparable household lending and policy-rate regimes are not staged")
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    y, v = _yr(ctx, "credit/npl_intl.csv", "npl_pct")
-    ctx.line(ax, y, v, p.PURPLE)
+    # Common yardstick: the IMF FSI ratio for deposit takers, as WDI
+    # republishes it. The older pull of the same code stays in
+    # credit/npl_intl.csv, no longer drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    y, v = _yr(ctx, "common/wb_npl.csv", "npl_pct_of_loans")
+    plotting.common_line(ax, "credit.npl", dict(zip(y, v)), p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    _foot(p, ax, "IMF Financial Soundness Indicator via World Bank; bank-wide, not households")
     ax = ig.slot("credit.lens", "Lens — private-sector debt service (% of income)")
     y, v = _yr(ctx, "credit/private_dsr.csv", "private_dsr_pct_q4")
     ctx.line(ax, y, v, p.BLUE, label="Private non-financial sector")
@@ -237,18 +243,19 @@ def plate_credit(ctx, ig):
 
 def plate_people(ctx, ig):
     p = ctx.p
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    y, v = _yr(ctx, "people/gini_intl.csv", "gini")
-    ctx.line(ax, y, v, p.RED, label="World Bank survey series")
+    # Common yardstick: PIP's Gini on the same survey rows as the poverty
+    # panel, broken at the 2013 spell. WDI's copy stays in gini_intl.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.3, frameon=False)
-    _foot(p, ax, "Holes remain holes; the NBS national Gini would ride beside this line")
     # The atlas's common line (core/spine.py). PIP's national row for China
     # is synthetic: rural and urban grouped NBS consumption data combined.
     ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
+    # No statutory national minimum to convert at PPP: a finding, not a gap.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
     _pending(ctx, ig, ax, "No national statutory rate: provinces and municipalities set different floors")
     ax = ig.slot("people.lens", "Lens — poverty at three international lines (%)")
     y, low = _yr(ctx, "people/pov_lines_intl.csv", "poverty_300_pct")
@@ -337,16 +344,16 @@ def plate_security(ctx, ig):
     ig.add_recessions(ax, label=False)
     ax.legend(loc="upper right", fontsize=7.3, frameon=False)
     _foot(p, ax, "No accessible comparable national police series; this ends in 2020")
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    y, v = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, y, v, p.PURPLE, label="WHO via World Bank")
-    ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.3, frameon=False)
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    y, v = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, y, v, p.RED, label="WHO via World Bank")
-    ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.3, frameon=False)
+    # Common yardsticks: the WHO GHO estimates read at the source. The
+    # older WDI republication stays in security_intl.csv, no longer drawn.
+    who = "common/who_gho.csv"
+    for key, column, colour in (
+            ("security.suicide", "suicide_age_std_per_100k", p.PURPLE),
+            ("security.road_deaths", "road_deaths_per_100k", p.RED)):
+        ax = ig.slot(key, spine.SLOTS[key].indicator)
+        y, v = _yr(ctx, who, column)
+        plotting.common_line(ax, key, dict(zip(y, v)), colour, p)
+        ig.add_recessions(ax, label=False)
     ax = ig.slot("security.lens", "Lens — national public-safety series")
     _pending(ctx, ig, ax, "Police and transport series are not published in an accessible comparable form")
     _finish(ig)
@@ -406,7 +413,7 @@ TITLES = ("The Economy", "Public Finances", "Where the Money Goes", "Trade",
 PLATES = tuple(
     dict(id=f"{i:02d}", slug=topic, topic=topic, builder=builder, title=title,
          subtitle="Harmonised readings while national machine sources remain blocked; never spliced.",
-         source="Sources: World Bank · IMF · BIS · UNDP · UN Comtrade · Transparency International",
+         source="Sources: World Bank · IMF · WHO · BIS · UNDP · UN Comtrade · Transparency International",
          alt=f"Four data panels about China: {topic}, 2006–2026.")
     for i, (topic, builder, title) in enumerate(zip(TOPICS, BUILDERS, TITLES), 1)
 )

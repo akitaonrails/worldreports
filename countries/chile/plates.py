@@ -9,10 +9,11 @@ country in the comparison viewer: same indicator, same unit, same y-scale
 Phase A found that almost none of Chile's own publishers answer this
 network as data: the Banco Central's series API is credentialled, INE
 returns monthly PDFs, and Dipres, the CMF, Aduanas and the SII answer with
-HTML or walls. The one official series here is MINSAL/DEIS's registered
-deaths, which is why the mortality plate draws the national count and the
-World Bank rate as two labelled lines on two denominators. Everything else
-is the harmonised layer (World Bank, IMF, BIS, OECD, UNDP, TI, Comtrade),
+HTML or walls. The one official statistical series here is MINSAL/DEIS's
+registered deaths, which is why the mortality plate draws the national
+count and the World Bank rate as two labelled lines on two denominators.
+The minimum wage is read from the statutes themselves (BCN Ley Chile).
+Everything else is the harmonised layer (World Bank, IMF, BIS, OECD, UNDP, TI, Comtrade),
 each panel's footer and SOURCES.yaml naming whose national series it
 republishes. No number is typed in here: every value a note prints is read
 from the CSV at build time.
@@ -24,11 +25,15 @@ Method decisions that run through the file:
   projection is the denominator of the national crude death rate. The
   mortality plate says so.
 - **Survey points stay points.** CASEN is biennial and was rebased twice;
-  the Gini, the national poverty line and the UN migrant stock are drawn
-  as markers, never joined by an annual line and never interpolated. The
-  one exception is the spine's common poverty panel, drawn by the shared
-  core.plotting.common_poverty the same way in every country: it joins
-  PIP's survey years within one comparability spell and marks each.
+  the national poverty line and the UN migrant stock are drawn as
+  markers, never joined by an annual line and never interpolated. The
+  exceptions are the spine's common poverty and Gini panels, drawn by the
+  shared core.plotting helpers the same way in every country: they join
+  PIP's survey years within one comparability spell and mark each.
+- **Six common yardsticks.** GDP per person (IMF PPP), the Gini (PIP),
+  the minimum wage (the statutes, at the IMF's PPP rate), non-performing
+  loans (IMF FSI), suicide and road deaths (WHO GHO) are drawn by
+  core.plotting.common_line and carry nothing else (PLATE_SPINE.md).
 - **Short official windows stay short.** COFOG begins in 2018 and the OECD
   government-investment series ends in 2012; both panels label their window
   instead of borrowing another series' years.
@@ -55,6 +60,11 @@ def _yr(ctx, rel: str, col: str, since: int = W0):
     yrs, vals = ctx.series(t, col)
     keep = [(y, v) for y, v in zip(yrs, vals) if y >= since]
     return [y for y, _ in keep], [v for _, v in keep]
+
+
+def _col(ctx, rel: str, col: str) -> dict:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col)))
 
 
 def _at(years, vals, year):
@@ -123,16 +133,16 @@ def plate_economy(ctx, ig) -> None:
           "outside a contraction", va="bottom")
     _foot(p, ax, "World Bank WDI, constant-price GDP")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/world.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.COBALT)
+    # Common yardstick (core/spine.py COMMON): output at purchasing-power
+    # parity, the same IMF series in every country. The current-dollar
+    # figure stays in world/world.csv and on the world plate's GDP panel.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _col(ctx, "common/imf_ppp.csv",
+                              "gdp_per_person_ppp_intl"), p.COBALT, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    _mark(ig, ax, "estallido", dy=0.97)
-    _note(p, ax, 0.02, 0.96,
-          f"US${_at(py, pv, 2006):,.0f} in 2006 to "
-          f"US${pv[-1]:,.0f} in {py[-1]} —\ncurrent dollars, not adjusted "
-          "for prices")
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year)")
@@ -150,6 +160,7 @@ def plate_economy(ctx, ig) -> None:
     uy, uv = _yr(ctx, E, "unemployment_pct")
     ctx.line(ax, uy, uv, p.NAVY)
     ig.add_recessions(ax, label=False)
+    _mark(ig, ax, "estallido", dy=0.97)
     _note(p, ax, 0.02, 0.96,
           f"{_at(uy, uv, 2009):.1f}% in 2009, {_at(uy, uv, 2020):.1f}% in "
           "2020;\nILO modelled, not the INE survey")
@@ -418,12 +429,12 @@ def plate_credit(ctx, ig) -> None:
              "no machine-readable lending-rate series is staged.")
     _foot(p, ax, "SOURCES.yaml meta.pending")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The CMF publishes provisions in its bank statistics,\n"
-             "not a non-performing ratio, and datos.gob.cl carries board\n"
-             "lending rates but no arrears series.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # Common yardstick: the IMF FSI ratio, deposit takers, via the WDI.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _col(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.BLOOD, p)
+    ig.add_recessions(ax, label=False)
     _finish(ctx, ig)
 
 
@@ -431,13 +442,12 @@ def plate_credit(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini")
-    _points(ax, gy, gv, p.PURPLE)
-    _note(p, ax, 0.02, 0.96,
-          f"{gv[-1]:.1f} in {gy[-1]}, from {gv[0]:.1f} in {gy[0]} —\n"
-          f"nine CASEN surveys, never interpolated")
-    _foot(p, ax, "World Bank WDI from CASEN, income per capita")
+    # Common yardstick: PIP's Gini on the same CASEN rows as the poverty
+    # panel. The WDI copy in people/gini.csv is the same PIP number and is
+    # no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.PURPLE,
+                         p)
 
     # The atlas's common line (core/spine.py): PIP on CASEN at US$15 and
     # US$8.30 a day. Chile's own line, a different question, is the lens.
@@ -445,14 +455,17 @@ def plate_people(ctx, ig) -> None:
     plotting.common_poverty(ax, ctx.table("people/poverty_pip.csv"),
                             p.COBALT, p)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _pending(ig, ax, "Chile's minimum wage is statutory and reajustado\n"
-             "annually, but no machine-readable official series answered:\n"
-             "Dirección del Trabajo and mintrab are HTML, the OECD's\n"
-             "MW_CURP flow returns no record, ILOSTAT answers 403.")
-    _foot(p, ax, "SOURCES.yaml meta.pending — next route: the statutes on "
-          "bcn.cl/leychile, one law per reajuste")
+    # Common yardstick: the Ingreso Mínimo Mensual for workers aged 18-65,
+    # as the year's pay / 12 (the twelve monthly levels in force, from the
+    # statutes; Chile has no statutory 13th salary), at the IMF's PPP rate
+    # for that year. See fetch/fetch_leychile.py.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    imm = _col(ctx, "people/minimum_wage.csv", "monthly_clp")
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(imm, _col(ctx, "common/imf_ppp.csv",
+                                                "ppp_lcu_per_intl")),
+                         p.COPPER, p, loc="upper left")
 
     ax = ig.slot("people.lens", "Lens — poverty on Chile's national line "
                  "(% of people)")
@@ -582,23 +595,22 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "UNODC via the World Bank. Carabineros/PDI and Fiscalía "
           "count on another basis and are pending")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO Global Health Observatory's own series,
+    # which run to 2023; the World Bank's copies in security.csv stop in
+    # 2021 and 2019 and are no longer drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96,
-          f"{max(sv):.1f} in {sy[sv.index(max(sv))]} to {sv[-1]:.1f} in "
-          f"{sy[-1]} —\nthe WHO series stops there")
-    _foot(p, ax, "WHO via the World Bank, age-standardised")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    ry, rv = _yr(ctx, S, "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.COPPER)
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _col(ctx, who, "road_deaths_per_100k"), p.COPPER, p)
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.96,
-          f"{rv[0]:.1f} in {ry[0]} to {rv[-1]:.1f} in {ry[-1]} —\nthe WHO "
-          "series stops there")
-    _foot(p, ax, "WHO via the World Bank")
     _finish(ctx, ig)
 
 
@@ -713,13 +725,16 @@ PLATES = (
     dict(id="01", slug="economy", topic="economy", builder=plate_economy,
          title="The Economy — Copper, a Pandemic and 2022's Price Shock",
          subtitle="Growth, income, prices and jobs, 2006–2025, on the World "
-                  "Bank's records of Chile's own accounts.",
+                  "Bank's records of Chile's own accounts, with income per "
+                  "person at the IMF's purchasing-power parity.",
          source="Sources: World Bank WDI (national accounts, the INE CPI "
-                "and ILO-modelled unemployment) · IMF WEO as the growth check",
+                "and ILO-modelled unemployment) · IMF WEO (GDP per person "
+                "at PPP; the growth check)",
          alt="Four panels on the Chilean economy, 2006–2025. Real GDP grew "
              "6.1% in 2006, fell 1.1% in 2009 and 6.1% in 2020, then "
-             "rebounded 11.3% in 2021; GDP per person in current dollars "
-             "rose from about 9,300 to about 18,000; consumer price "
+             "rebounded 11.3% in 2021; GDP per person at purchasing-power "
+             "parity rose from 16,237 international dollars in 2006 to "
+             "35,791 in 2025; consumer price "
              "inflation was 11.6% in 2022, the highest of the window, "
              "against 0.4% in 2009; unemployment peaked at 11.3% in 2009 "
              "and 10.9% in 2020 on the ILO-modelled series."),
@@ -778,31 +793,37 @@ PLATES = (
              "index stay pending."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — Households Borrowed More Every Year Until 2020",
-         subtitle="Household credit from all sources, year-end stock, on "
-                  "the BIS total-credit series. The CMF's lending rate and "
-                  "arrears series are on closed routes.",
-         source="Sources: BIS total credit WS_TC Q.CL.H.A.M.770.A · CMF "
-                "lending rate and non-performing loans pending",
-         alt="One drawn panel and two pending on Chilean credit. Household "
+         subtitle="Household credit from all sources (BIS, year-end stock) "
+                  "and the IMF's non-performing-loan ratio. The CMF's "
+                  "lending rate is on a closed route.",
+         source="Sources: BIS total credit WS_TC Q.CL.H.A.M.770.A · IMF "
+                "Financial Soundness Indicators via the World Bank "
+                "(FB.AST.NPER.ZS) · CMF lending rate pending",
+         alt="Two drawn panels and one pending on Chilean credit. Household "
              "debt rose from 26.4% of GDP at the end of 2006 to a peak of "
-             "48.3% in 2020, then fell to 43.8% in 2025; the household "
-             "lending rate and the non-performing-loan ratio stay pending "
-             "because the CMF's statistics are HTML or behind a 403."),
+             "48.3% in 2020, then fell to 43.8% in 2025; non-performing "
+             "loans were 0.75% of gross loans in 2006, 2.88% in 2009 and "
+             "2.40% in 2025 on the IMF's definition; the household lending "
+             "rate stays pending because the CMF's statistics are HTML or "
+             "behind a 403."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality and Poverty, Measured Nine Times",
-         subtitle="CASEN's biennial observations: the income Gini, poverty "
-                  "at the atlas's common line and on Chile's own line. The "
-                  "statutory minimum wage is pending.",
-         source="Sources: World Bank WDI from CASEN (Gini, national poverty "
-                "line) and PIP (US$15 and 8.30 a day) · Dirección del "
-                "Trabajo pending",
-         alt="Three drawn panels and one pending on Chile's people. The "
-             "Gini fell from 47.7 in 2006 to 43.0 in 2024 across nine CASEN "
-             "surveys, with a rise to 47.0 in 2020; at the atlas's common "
-             "line of US$15 a day, poverty fell from 63.1% in 2006 to 22.3% "
-             "in 2024, and below US$8.30 from 32.0% to 4.5%; the minimum "
-             "wage panel is pending; the lens shows poverty on Chile's own "
-             "line, 28.7% in 2006 and 6.5% in 2022."),
+         subtitle="CASEN's biennial observations: the income Gini and "
+                  "poverty at the atlas's common line and on Chile's own "
+                  "line; the statutory minimum wage at purchasing-power "
+                  "parity.",
+         source="Sources: World Bank PIP from CASEN (Gini; US$15 and 8.30 a "
+                "day) and WDI (national poverty line) · the minimum-wage "
+                "statutes (BCN Ley Chile) · IMF WEO PPP rate",
+         alt="Four panels on Chile's people. The Gini fell from 47.7 in "
+             "2006 to 43.0 in 2024 across nine CASEN surveys, with a rise "
+             "to 47.0 in 2020; at the atlas's common line of US$15 a day, "
+             "poverty fell from 63.1% in 2006 to 22.3% in 2024, and below "
+             "US$8.30 from 32.0% to 4.5%; the statutory minimum wage, the "
+             "year's pay over twelve months at purchasing-power parity, "
+             "rose from 427 international dollars a month in 2006 to 1,103 "
+             "in 2025; the lens shows poverty on Chile's own line, 28.7% "
+             "in 2006 and 6.5% in 2022."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="Chile in the World — Size, Development and Reserves",
          subtitle="Nominal dollar GDP, the UNDP index, Transparency "
@@ -832,20 +853,23 @@ PLATES = (
              "12.6 in 2018."),
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide Rose After 2019",
-         subtitle="The UNODC and WHO series the World Bank carries: "
-                  "homicide, suicide and road deaths, all per 100,000.",
-         source="Sources: UNODC and WHO via the World Bank WDI · "
-                "Carabineros/PDI and Fiscalía counts pending",
+         subtitle="Homicide on the UNODC series the World Bank carries; "
+                  "suicide and road deaths on the WHO's own estimates; all "
+                  "per 100,000.",
+         source="Sources: UNODC via the World Bank WDI · WHO Global Health "
+                "Observatory (MH_12, RS_198) · Carabineros/PDI and Fiscalía "
+                "counts pending",
          alt="Three panels on Chilean security. The homicide rate fell to "
              "2.3 per 100,000 in 2015, then rose to 4.8 in 2019 and 6.8 in "
              "2022 before 6.4 in 2023, where the UNODC series stops; the "
-             "suicide rate fell from 12.8 in 2009 to 7.7 in 2021; road "
-             "deaths went from 18.7 in 2006 to 14.9 in 2019, where the WHO "
-             "series stops."),
+             "WHO's age-standardised suicide rate fell from 12.6 in 2009 to "
+             "7.5 in 2021 and was 9.1 in 2023; its road-death estimate went "
+             "from 18.6 in 2006 to 9.0 in 2020 and 10.5 in 2023."),
     dict(id="11", slug="mortality", topic="mortality",
          builder=plate_mortality,
          title="Mortality — The Pandemic's Excess Deaths",
-         subtitle="The one official series here: MINSAL/DEIS's registered "
+         subtitle="The one official statistical series here: MINSAL/DEIS's "
+                  "registered "
                   "deaths, with the World Bank's rate on the UN population "
                   "beside it and never joined to it.",
          source="Sources: MINSAL/DEIS weekly deaths via datos.gob.cl "

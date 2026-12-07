@@ -23,13 +23,12 @@ page copy:
     exchange-rate band. The markets slot says so instead of borrowing
     another country's rate.
 
-Two more canonical slots are staged and correct but cannot be drawn on the
-shared scales at all — homicide drops to 0.068 per 100,000 in 2023, below
-the atlas-wide log floor of 0.1, and net migration runs from -25.6 to
-+41.9 per 1,000 against a -10..+40 range. Both are reported to the
-orchestrator as shared-scale requests and kept pending here rather than
-clipped, and net migration is drawn in the migration lens where a
-country-local axis is allowed.
+Homicide drops to 0.068 per 100,000 in 2023, just above the atlas-wide
+log floor of 0.05, and is drawn on the shared scale. Net migration is
+staged and correct but runs from -25.6 to +41.9 per 1,000 against a
+-10..+40 range, so it is kept pending in its canonical slot rather than
+clipped and drawn in the migration lens where a country-local axis is
+allowed.
 
 Pending is a statement, not a hole: every pending panel carries the route
 that was tried and the reason the number is not there, in both locales,
@@ -46,7 +45,7 @@ W0 = 2006
 # country directory is not on sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import events  # noqa: E402
-from core import spine  # noqa: E402
+from core import plotting, spine  # noqa: E402
 
 
 # ------------------------------------------------------------ small helpers
@@ -60,13 +59,26 @@ def _yr(ctx, rel: str, col: str, since: int = W0):
     return [y for y, _ in keep], [v for _, v in keep]
 
 
+def _dict(ctx, rel: str, col: str) -> dict:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col)))
+
+
+# The common-yardstick files (core/spine.py COMMON), fetched by
+# fetch/fetch_imf_ppp.py, fetch_wb_npl.py and fetch_who.py.
+PPP = "common/imf_ppp.csv"
+NPL = "common/wb_npl.csv"
+WHO = "common/who_gho.csv"
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals)).get(year)
 
 
 def _note(p, ax, x, y, text, ha="left", va="top", size=7.9):
     ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va,
-            fontsize=size, style="italic", color=p.MUTED, zorder=7)
+            fontsize=size, style="italic", color=p.MUTED, zorder=7,
+            parse_math=False)  # "S$770bn ... S$3,297bn" is not mathtext
 
 
 def _foot(p, ax, text):
@@ -115,17 +127,14 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "SingStat chained 2015-dollar GDP, one vintage; IMF agrees "
           f"({_at(gy, gv, 2025):.1f}% in 2025)")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "world/world.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): the IMF's PPP series, the
+    # same publisher in every country. The World Bank's current-US$ figure
+    # stays in world/world.csv and on the page's headline strip.
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=9)
-    _note(p, ax, 0.98, 0.06,
-          f"US${pv[0]:,.0f} in {py[0]}, US${pv[-1]:,.0f} in {py[-1]}\n"
-          "over everyone present, not residents only", ha="right",
-          va="bottom")
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD, current US$; the total "
-          "population is the denominator")
+    plotting.common_line(ax, key, _dict(ctx, PPP, "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     cy, cv = _yr(ctx, E, "inflation_pct")
@@ -274,21 +283,18 @@ def plate_people(ctx, ig) -> None:
     p = ctx.p
     I = "people/income.csv"
 
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100)")
-    by, bv = _yr(ctx, I, "gini_before_taxes_transfers")
-    ay, av = _yr(ctx, I, "gini_after_taxes_transfers")
-    ctx.line(ax, by, [v * 100 for v in bv], p.CRIMSON,
-             label="Before taxes and transfers")
-    ctx.line(ax, ay, [v * 100 for v in av], p.TEAL,
-             label="After taxes and transfers")
-    ig.add_recessions(ax, label=False)
-    ax.legend(loc="upper right", fontsize=7.3, frameon=False)
-    gap = bv[-1] * 100 - av[-1] * 100
-    _note(p, ax, 0.02, 0.30,
-          f"{bv[-1] * 100:.1f} before, {av[-1] * 100:.1f} after in {ay[-1]}:\n"
-          f"the {gap:.1f}-point gap is the transfers' effect", size=7.6)
-    _foot(p, ax, "SingStat M810361, resident employed households, employment "
-          "income; published 0–1, ×100 here. No World Bank Gini exists")
+    # Common yardstick: the World Bank PIP Gini. PIP does not cover
+    # Singapore, so the slot is pending; SingStat's own coefficients are a
+    # different measure (employment income only) and are drawn in the lens.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    ctx.pending(ax)
+    _pending(ig, ax, "Singapore is not covered by the World Bank PIP (its\n"
+             "API answers 404 for SGP; checked 7 Dec 2026), so no\n"
+             "Gini on the common basis exists. SingStat's own\n"
+             "coefficients cover employment income only; they are\n"
+             "drawn in the lens, not substituted here.")
+    _foot(p, ax, "A coverage finding, not a fetch failure — SOURCES.yaml "
+          "meta.pending")
 
     ax = ig.slot("people.poverty", spine.POVERTY_TITLE)
     ctx.pending(ax)
@@ -300,23 +306,35 @@ def plate_people(ctx, ig) -> None:
     _foot(p, ax, "A coverage finding, not a fetch failure — SOURCES.yaml "
           "meta.pending")
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
     ctx.pending(ax)
     _pending(ig, ax, "Not applicable: Singapore has no statutory\n"
-             "national minimum wage. The Progressive Wage Model sets\n"
-             "sectoral floors and is not converted into one.")
+             "national minimum wage. The Progressive Wage Model\n"
+             "sets floors by sector and occupation (cleaning,\n"
+             "security, landscaping, retail, food services and\n"
+             "others); none is a national rate or converted into one.")
     _foot(p, ax, "A finding, not a fetch failure — SOURCES.yaml meta.pending")
 
-    ax = ig.slot("people.lens", "Median monthly income per household member "
-                 "(S$)", unit=False)
-    my, mv = _yr(ctx, I, "median_income_per_member_sgd")
-    ctx.line(ax, my, mv, p.GOLD)
+    # The national inequality story, moved out of the canonical slot: one
+    # survey, two coefficients, the gap between them the transfers' effect.
+    ax = ig.slot("people.lens", "Lens — SingStat Gini, employment income "
+                 "(0–100)", unit=False)
+    by, bv = _yr(ctx, I, "gini_before_taxes_transfers")
+    ay, av = _yr(ctx, I, "gini_after_taxes_transfers")
+    ctx.line(ax, by, [v * 100 for v in bv], p.CRIMSON,
+             label="Before taxes and transfers")
+    ctx.line(ax, ay, [v * 100 for v in av], p.TEAL,
+             label="After taxes and transfers")
     ig.add_recessions(ax, label=False)
-    _note(p, ax, 0.02, 0.97,
-          f"S${mv[0]:,.0f} in {my[0]}, S${mv[-1]:,.0f} in {my[-1]} —\n"
-          "nominal, so it is not a real-income series", size=7.6)
-    _foot(p, ax, "SingStat median employment income per household member, "
-          "resident employed households")
+    ax.legend(loc="upper right", fontsize=7.3, frameon=False)
+    gap = bv[-1] * 100 - av[-1] * 100
+    _note(p, ax, 0.02, 0.06,
+          f"{bv[-1] * 100:.1f} before, {av[-1] * 100:.1f} after in {ay[-1]}:\n"
+          f"the {gap:.1f}-point gap is the transfers' effect", va="bottom",
+          size=7.6)
+    _foot(p, ax, "SingStat M810361, resident employed households, employment "
+          "income per member; published 0–1, ×100 here")
     _finish(ctx, ig)
 
 
@@ -574,13 +592,12 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "SOURCES.yaml meta.pending — and there is no policy rate "
           "to compare it with in any case")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ctx.pending(ax)
-    _pending(ig, ax, "The same blocked MAS API carries the banks'\n"
-             "non-performing-loan ratio. Nothing from that host is\n"
-             "cached, and no proxy from a bank's own annual report is\n"
-             "substituted for the system aggregate.")
-    _foot(p, ax, "SOURCES.yaml meta.pending")
+    # Common yardstick: the IMF FSI ratio via WDI. Singapore's reporting
+    # ends in 2019; later years are missing, not zero.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    ig.add_recessions(ax, label=False)
+    plotting.common_line(ax, "credit.npl",
+                         _dict(ctx, NPL, "npl_pct_of_loans"), p.ALERT, p)
 
     ax = ig.slot("credit.lens", "Household net worth (S$ bn)", unit=False)
     wy, wv = _yr(ctx, C, "net_worth_sgd_mn")
@@ -604,36 +621,21 @@ def plate_security(ctx, ig) -> None:
     ctx.line(ax, hy, hv, p.ALERT)
     ig.add_recessions(ax, label=False)
     ctx.endlabel(ax, hy, hv, p.ALERT, lambda v: f"{v:.2f}", dy=-14)
-    _note(p, ax, 0.02, 0.96, f"{hv[-1]:.2f} per 100,000 in {hy[-1]}: four "
-          "murders\non a denominator of everyone present")
+    murders = _at(*_yr(ctx, S, "murder_count"), hy[-1])
+    _note(p, ax, 0.02, 0.96, f"{hv[-1]:.2f} per 100,000 in {hy[-1]}: "
+          f"{murders:.0f} murders\non a denominator of everyone present")
     _foot(p, ax, "C&SD recorded offences ÷ total population; verified "
           "against UNODC to three decimals")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    sy, sv = _yr(ctx, S, "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE, split_year=2024)
-    ig.add_recessions(ax, label=False)
-    ax.annotate(f"{_at(sy, sv, 2025):.1f} — preliminary", (2025, sv[-1]),
-                textcoords="offset points", xytext=(-6, -2), ha="right",
-                va="top", fontsize=8.2, fontweight="bold", color=p.ALERT)
-    _note(p, ax, 0.02, 0.97,
-          f"{_at(sy, sv, 2025):.1f} in 2025 is not a decline: 256 deaths\n"
-          "are coroner's cases still being assigned at publication",
-          size=7.5)
-    _foot(p, ax, "SingStat cause-of-death counts ÷ everyone present; the "
-          "WHO series differs on the denominator")
-
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ry, rv = _yr(ctx, S, "road_death_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD)
-    ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.2f}", dy=9)
-    _note(p, ax, 0.02, 0.30,
-          f"{rv[0]:.2f} in {ry[0]} to {rv[-1]:.2f} in {ry[-1]} —\n"
-          "the 2025 count is not published yet", size=7.6)
-    _foot(p, ax, "SingStat road-death count ÷ everyone present; WHO's "
-          "modelled estimate is higher")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. SingStat's register rates over everyone present
+    # stay in security/security.csv and are no longer drawn.
+    for key, col, colour in (
+            ("security.suicide", "suicide_age_std_per_100k", p.PURPLE),
+            ("security.road_deaths", "road_deaths_per_100k", p.GOLD)):
+        ax = ig.slot(key, spine.SLOTS[key].indicator)
+        ig.add_recessions(ax, label=False)
+        plotting.common_line(ax, key, _dict(ctx, WHO, col), colour, p)
 
     ax = ig.slot("security.lens", "Recorded offences (per 100,000 people)",
                  unit=False)
@@ -806,10 +808,11 @@ PLATES = (
          subtitle="Growth, income per person, prices and jobs on the shared "
                   "scale, with the exchange-rate band where a policy rate "
                   "would be.",
-         source="Sources: SingStat · World Bank · IMF",
+         source="Sources: SingStat · IMF WEO · World Bank",
          alt="Four panels on Singapore's economy: real GDP growth bars over "
              "2006–2025 with the 2008–09 and 2020 contractions banded, GDP "
-             "per person on a log scale rising from US$33,768 to US$98,814, "
+             "per person at purchasing-power parity on a log scale rising "
+             "from 59,942 to 164,244 international dollars (IMF WEO), "
              "consumer price inflation peaking at 6.6% in 2008, and the "
              "seasonally adjusted unemployment rate."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
@@ -864,25 +867,27 @@ PLATES = (
          subtitle="The national balance sheet and the BIS aggregate, seven "
                   "points apart, beside the assets that make the debt "
                   "serviceable.",
-         source="Sources: SingStat M700981 · BIS",
+         source="Sources: SingStat M700981 · BIS · IMF FSI via World Bank",
          alt="Four panels on credit in Singapore: household debt at 51.6% "
              "of GDP nationally and 44.0% on the BIS aggregate, the "
-             "lending rate and the non-performing ratio pending at the "
-             "blocked MAS API, and household net worth reaching S$3,297 "
-             "billion."),
+             "lending rate pending at the blocked MAS API, non-performing "
+             "loans on the IMF's definition at 1.31% of gross loans in "
+             "2019, the last year reported, and household net worth "
+             "reaching S$3,297 billion."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          filename="07-people.png",
          title="People — Inequality Before and After the Transfers",
-         subtitle="One survey, two coefficients, and the income per "
-                  "household member behind them. Poverty and the minimum "
-                  "wage have no national definition to draw.",
+         subtitle="PIP does not cover Singapore and there is no minimum "
+                  "wage; SingStat's Gini before and after transfers is the "
+                  "lens.",
          source="Sources: SingStat M810361",
-         alt="Four panels on people and incomes in Singapore: the Gini "
-             "before and after taxes and transfers, poverty at the common "
-             "US$15 line pending because the World Bank's PIP does not "
-             "cover Singapore (and no official national line exists), the "
-             "minimum wage pending because no statutory one exists, and median monthly income per household "
-             "member rising from S$1,448 to S$3,909."),
+         alt="Four panels on people and incomes in Singapore: the common "
+             "Gini and poverty at the common US$15 line pending because the "
+             "World Bank's PIP does not cover Singapore (and no official "
+             "national poverty line exists), the minimum wage pending "
+             "because no statutory one exists, and a lens drawing "
+             "SingStat's Gini on employment income, 42.6 before and 35.9 "
+             "after taxes and transfers in 2025."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          filename="08-world.png",
          title="Singapore in the World — Size, Development and Reserves",
@@ -905,15 +910,16 @@ PLATES = (
              "birth and death rates per resident; and natural increase."),
     dict(id="10", slug="security", topic="security",
          builder=plate_security, filename="10-security.png",
-         title="Security — A Homicide Rate Below the Atlas's Floor",
-         subtitle="Per 100,000 people, on a log scale for homicide; the "
-                  "2025 suicide count is preliminary and is annotated as "
-                  "such.",
-         source="Sources: SingStat · Singapore Police Force",
+         title="Security — A Homicide Rate Near the Floor of the Shared Scale",
+         subtitle="Per 100,000 people, homicide on a log scale; suicide "
+                  "and road deaths are WHO estimates, as for every country.",
+         source="Sources: SingStat · Singapore Police Force · WHO GHO",
          alt="Four panels on security in Singapore: the homicide rate "
-             "pending because 2023 falls below the shared log floor, the "
-             "suicide rate with 2025 marked preliminary, road traffic "
-             "deaths, and recorded robbery, housebreaking and serious hurt "
+             "on the shared log scale, between 0.068 and 0.321 per 100,000 "
+             "over 2011–2025, the WHO's age-standardised suicide "
+             "rate falling from 11.9 to 7.3 per 100,000 over 2006–2023, "
+             "the WHO's road-death estimate falling from 5.2 to 1.4, and "
+             "recorded robbery, housebreaking and serious hurt "
              "offences per 100,000 people."),
     dict(id="11", slug="mortality", topic="mortality",
          builder=plate_mortality, filename="11-mortality.png",

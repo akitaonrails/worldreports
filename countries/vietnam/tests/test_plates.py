@@ -33,10 +33,61 @@ def test_registry_is_twelve_spine_topics():
     assert [x.topic for x in p] == ["economy","fiscal","spending","trade","markets","credit","people","world","demography","security","mortality","migration"]
 
 
-def test_gdp_scale_seam_is_not_spliced():
-    panel = plate(SLUG,"plate_economy").panel("GDP per person")
-    assert max(panel.points("old GDP scale")) == 2009
-    assert min(panel.points("revalued GDP scale")) == 2010
+def common(slug_plate, key):
+    """{year: value} of a common-yardstick line, and the panel's other
+    labelled lines (there must be none)."""
+    from core import spine
+    panel = plate(SLUG, slug_plate).panel(spine.SLOTS[key].indicator)
+    pts, other = {}, []
+    for ln in panel.ax.get_lines():
+        if ln.get_gid() == f"{key}.common":
+            pts.update({int(x): float(y)
+                        for x, y in zip(ln.get_xdata(), ln.get_ydata())})
+        elif not ln.get_label().startswith("_"):
+            other.append(ln.get_label())
+    return pts, other
+
+
+@pytest.mark.parametrize("name,key,rel,col,year,known", [
+    ("plate_economy", "economy.gdp_per_person", "common/imf_ppp.csv",
+     "gdp_per_person_ppp_intl", 2025, 17962),
+    ("plate_credit", "credit.npl", "common/wb_npl.csv", "npl_pct_of_loans",
+     2024, 4.85),
+    ("plate_security", "security.suicide", "common/who_gho.csv",
+     "suicide_age_std_per_100k", 2023, 10.0),
+    ("plate_security", "security.road_deaths", "common/who_gho.csv",
+     "road_deaths_per_100k", 2023, 12.9),
+    ("plate_people", "people.gini", "social/poverty_pip.csv", "gini",
+     2022, 36.1),
+])
+def test_common_yardsticks_draw_the_csv_and_nothing_else(
+        name, key, rel, col, year, known):
+    pts, other = common(name, key)
+    assert not other
+    table = years(rel, col)
+    assert pts == pytest.approx({y: v for y, v in table.items() if y in pts})
+    assert max(pts) == year and pts[year] == pytest.approx(known)
+
+
+def test_minimum_wage_is_region_iv_over_the_year_at_ppp():
+    """The four-region decree schedule maps to the spine's statutory
+    national minimum through region IV, the floor binding everywhere:
+    the year's pay ÷ 12 (12 payments, July decrees weighted by months in
+    force) divided by the IMF PPP rate."""
+    pts, other = common("plate_people", "people.minimum_wage")
+    assert not other
+    wage = years("social/minimum_wage.csv", "region_iv_vnd_month")
+    ppp = years("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    for y in pts:
+        assert pts[y] == pytest.approx(wage[y] / ppp[y])
+    # 2024: Decree 38/2022 Jan-Jun, Decree 74/2024 from 1 July.
+    assert wage[2024] == (3_250_000 * 6 + 3_450_000 * 6) / 12
+    assert pts[2025] == pytest.approx(3_450_000 / 6991.79)
+    assert round(pts[2025]) == 493
+    # Starts with the unified schedule (Decree 70/2011); 2026 has no
+    # IMF actual PPP rate, so it is not drawn.
+    assert min(pts) == 2012 and max(pts) == 2025
+    assert max(pts.values()) < 3000
 
 
 def test_fiscal_lines_are_general_government():
@@ -91,18 +142,12 @@ def test_excess_deaths_requires_the_canonical_baseline():
     assert any("2015–2019 baseline" in t for t in p.texts())
 
 
-def test_gini_method_segments_do_not_join():
-    p = plate(SLUG,"plate_people").panel("Gini")
-    assert max(p.points("old segment")) == 2019
-    assert min(p.points("2020-on")) == 2020
-
-
-def test_road_death_counts_use_same_year_population_and_break():
-    pop = years("demography/population.csv","population_total_thousand")
-    road = years("security/traffic_fire.csv","traffic_deaths_from2022")
-    p = plate(SLUG,"plate_security").panel("Road traffic")
-    assert p.points("Police, 2022-on")[2022] == pytest.approx(road[2022]/(pop[2022]*1000)*1e5)
-    assert max(p.points("Police, old series")) == 2021
+def test_pip_gini_breaks_at_the_2010_survey_change():
+    from core import spine
+    p = plate(SLUG, "plate_people").panel(spine.SLOTS["people.gini"].indicator)
+    segs = [sorted(int(x) for x in ln.get_xdata())
+            for ln in p.ax.get_lines() if ln.get_gid() == "people.gini.common"]
+    assert [(s[0], s[-1]) for s in segs] == [(2006, 2008), (2010, 2022)]
 
 
 def test_covid_is_who_model_not_registered_deaths():

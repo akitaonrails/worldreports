@@ -9,8 +9,11 @@ published chart. The claims that matter most here:
   rate;
 - the mortality plate draws the national count on DEIS's INE population and
   the World Bank's rate on the UN population as two lines, never joined;
-- a survey or a five-year stock keeps its holes and its spacing: CASEN's
-  nine observations and the UN migrant stock are markers, not annual lines;
+- a survey or a five-year stock keeps its holes and its spacing: the
+  national poverty line and the UN migrant stock are markers, not annual
+  lines;
+- the six common-yardstick slots draw exactly the committed common CSVs,
+  and the minimum wage is the statutory year's pay / 12 at the IMF's PPP;
 - COFOG begins in 2018 and government investment ends in 2012, and neither
   panel borrows another series' years;
 - every slot with no reachable series stays visibly pending, with the Phase
@@ -95,13 +98,21 @@ def test_2022_inflation_is_the_window_peak_and_the_note_says_so():
     assert "11.6%" in joined("plate_economy", "Consumer price inflation")
 
 
-def test_gdp_per_person_is_the_world_banks_current_dollar_level():
+def test_gdp_per_person_is_the_imf_ppp_common_yardstick():
+    """Slot 2 draws only the IMF WEO PPP series, and draws the CSV."""
     w = by_year("world/world.csv")
-    assert num(w[2006], "gdp_per_person_usd") == pytest.approx(9318.66,
-                                                              abs=0.01)
+    # The current-dollar level stays staged (world/world.csv), not drawn.
     assert num(w[2025], "gdp_per_person_usd") == pytest.approx(17994.59,
                                                               abs=0.01)
-    assert "17,995" in joined("plate_economy", "GDP per person")
+    imf = by_year("common/imf_ppp.csv")
+    assert num(imf[2006], "gdp_per_person_ppp_intl") == 16237
+    assert num(imf[2025], "gdp_per_person_ppp_intl") == 35791
+    assert max(imf) == 2025, "IMF projections must not be staged"
+    panel = plate(SLUG, "plate_economy").panel("GDP per person")
+    assert list(panel.lines()) == ["IMF WEO, GDP per person at PPP"]
+    drawn = panel.points("IMF WEO")
+    assert drawn[2025] == pytest.approx(35791)
+    assert drawn[2006] == pytest.approx(16237)
 
 
 def test_unemployment_is_the_ilo_modelled_series_and_not_a_national_one():
@@ -258,23 +269,37 @@ def test_household_debt_is_the_q4_stock_and_not_the_annual_mean():
     assert 2026.0 not in drawn
 
 
-def test_the_cmf_panels_stay_pending():
+def test_the_cmf_lending_rate_stays_pending():
     is_pending("plate_credit", "Household lending rate")
-    is_pending("plate_credit", "Non-performing loans")
+
+
+def test_npl_is_the_imf_fsi_ratio_from_the_csv():
+    npl = by_year("common/wb_npl.csv")
+    panel = plate(SLUG, "plate_credit").panel("Non-performing loans")
+    assert list(panel.lines()) == ["IMF FSI, non-performing loans"]
+    drawn = panel.points("IMF FSI")
+    assert drawn[2025] == pytest.approx(num(npl[2025], "npl_pct_of_loans"))
+    assert drawn[2025] == pytest.approx(2.40)
+    assert drawn[2009] == pytest.approx(2.88)
 
 
 # ------------------------------------------------------------------ people
-def test_gini_is_nine_survey_observations_never_interpolated():
+def test_gini_is_pips_nine_casen_surveys():
+    """The common Gini is PIP's, on the same CASEN rows as the poverty
+    panel; the WDI copy in people/gini.csv is the same number."""
+    pip = by_year("people/poverty_pip.csv")
+    assert sorted(pip) == [2006, 2009, 2011, 2013, 2015, 2017, 2020, 2022,
+                           2024]
     g = by_year("people/gini.csv")
-    assert sorted(g) == [2006, 2009, 2011, 2013, 2015, 2017, 2020, 2022, 2024]
-    assert num(g[2006], "gini") == pytest.approx(47.7, abs=0.05)
-    assert num(g[2024], "gini") == pytest.approx(43.0, abs=0.05)
-    p = plate(SLUG, "plate_people").panel("Income inequality, Gini")
-    markers = [ln for ln in p.data_lines()]
-    assert markers, "the survey points are missing"
-    for ln in markers:
-        assert ln.get_linestyle() in ("None", "none", ""), \
-            "a survey series must not be joined by a line"
+    for y in pip:
+        assert num(pip[y], "gini") == pytest.approx(num(g[y], "gini"),
+                                                    abs=0.05)
+    panel = plate(SLUG, "plate_people").panel("Inequality, Gini")
+    assert list(panel.lines()) == ["World Bank PIP, Gini"]
+    drawn = panel.points("PIP")
+    assert sorted(drawn) == sorted(pip)
+    assert drawn[2024] == pytest.approx(43.0)
+    assert drawn[2020] == pytest.approx(47.0)
 
 
 def test_the_common_poverty_panel_is_pip_and_the_national_line_is_the_lens():
@@ -297,10 +322,40 @@ def test_the_common_poverty_panel_is_pip_and_the_national_line_is_the_lens():
         assert ln.get_linestyle() in ("None", "none", "")
 
 
-def test_the_minimum_wage_is_pending_with_its_next_route_named():
-    is_pending("plate_people", "Minimum wage")
-    note = joined("plate_people", "Minimum wage")
-    assert "bcn.cl" in note
+def test_the_minimum_wage_year_pay_is_the_sum_of_the_statutory_levels():
+    """minimum_wage.csv is the twelve monthly levels in force, summed;
+    no 13th salary (Chile has none by statute)."""
+    levels = sorted((r["in_force_from"], int(r["clp_per_month"]))
+                    for r in rows("people/minimum_wage_levels.csv"))
+    w = by_year("people/minimum_wage.csv")
+    for y, r in w.items():
+        pay = 0
+        for m in range(1, 13):
+            pay += [v for d, v in levels if d <= f"{y}-{m:02d}-01"][-1]
+        assert int(r["year_pay_clp"]) == pay, y
+        assert num(r, "monthly_clp") == pytest.approx(pay / 12, abs=0.5)
+    # Hand-checked: 2025 is $510,636 for January-April (CPI indexation
+    # under Ley 21.578) and $529,000 from May (Ley 21.751).
+    assert int(w[2025]["year_pay_clp"]) == 4 * 510_636 + 8 * 529_000
+    # And the OECD's annual total for a year with a July change.
+    assert int(w[2006]["year_pay_clp"]) == 1_575_000
+    # The adult 18-65 rate, never the under-18/over-65 one.
+    assert int(w[2025]["december_level_clp"]) == 529_000
+
+
+def test_the_minimum_wage_panel_is_the_year_pay_at_imf_ppp():
+    w = by_year("people/minimum_wage.csv")
+    imf = by_year("common/imf_ppp.csv")
+    panel = plate(SLUG, "plate_people").panel("Minimum wage")
+    assert list(panel.lines()) == ["statutory minimum at PPP"]
+    drawn = panel.points("statutory minimum")
+    for y in (2006, 2025):
+        want = (int(w[y]["year_pay_clp"]) / 12
+                / num(imf[y], "ppp_lcu_per_intl"))
+        assert drawn[y] == pytest.approx(want)
+    # Hand-checked: 6,274,544 / 12 / 474.08 = 1,102.9.
+    assert drawn[2025] == pytest.approx(1102.9, abs=0.1)
+    assert max(drawn.values()) < 3000, "outside the shared scale"
 
 
 # ------------------------------------------------------------------- world
@@ -375,10 +430,21 @@ def test_the_degree_of_the_rise_is_in_the_note():
     assert "2.3" in note and "4.8" in note and "6.3" in note
 
 
-def test_suicide_and_road_deaths_keep_their_last_published_years():
-    s = by_year("security/security.csv")
-    assert max(y for y, r in s.items() if has(r, "suicide_per_100k")) == 2021
-    assert max(y for y, r in s.items() if has(r, "road_deaths_per_100k")) == 2019
+def test_suicide_and_road_deaths_are_the_who_gho_estimates():
+    """The WHO's own series run to 2023; the World Bank's copies in
+    security.csv (2021 and 2019) are no longer drawn."""
+    who = by_year("common/who_gho.csv")
+    plate_ = plate(SLUG, "plate_security")
+    suicide = plate_.panel("Suicide rate")
+    assert list(suicide.lines()) == ["WHO, age-standardised"]
+    assert suicide.points("WHO")[2023] == pytest.approx(
+        num(who[2023], "suicide_age_std_per_100k"))
+    assert suicide.points("WHO")[2023] == pytest.approx(9.1)
+    road = plate_.panel("Road traffic deaths")
+    assert list(road.lines()) == ["WHO estimate"]
+    assert road.points("WHO")[2023] == pytest.approx(
+        num(who[2023], "road_deaths_per_100k"))
+    assert road.points("WHO")[2006] == pytest.approx(18.6)
 
 
 def test_the_rates_are_drawn_as_published_not_recomputed():
@@ -516,8 +582,21 @@ def test_every_card_figure_comes_from_a_committed_csv():
     assert cpi["year"] == 2025
     assert cpi["value"]["en"].startswith(f"{num(e[2025], 'inflation_pct'):.1f}")
     gdp = cards[0]["stats"][3]
-    assert gdp["value"]["en"].startswith("17,994") or \
-        gdp["value"]["en"].startswith("17,995")
+    # The card follows the plate: GDP per person at the IMF's PPP.
+    assert gdp["value"]["en"].startswith("35,791")
+
+
+def test_population_reads_in_millions_on_every_card():
+    """The demography card and the headline both show ~19.9 million."""
+    c = Country.load(SLUG)
+    demo = {ch["id"]: ch for ch in sitebuild.chapters_for(c)}["09-demography"]
+    pop = demo["stats"][0]
+    head = sitebuild.headline_for(c)[2]
+    for stat in (pop, head):
+        v = stat["value"]
+        assert v["en"] == "19.9M", v
+        assert v["pt"] == "19,9 mi", v
+        assert v["es"].startswith("19,9") and v["es"].endswith("M"), v
 
 
 def test_the_chilean_peso_is_written_in_each_locale():

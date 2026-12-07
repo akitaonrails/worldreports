@@ -187,6 +187,90 @@ def common_poverty(ax, table: dict, color, palette) -> None:
             style="italic")
 
 
+_CORNER = {  # legend loc -> (x, y, ha, va) of the note under/over it
+    "upper right": (0.98, 0.86, "right", "top"),
+    "upper left": (0.02, 0.86, "left", "top"),
+    "lower right": (0.98, 0.14, "right", "bottom"),
+    "lower left": (0.02, 0.14, "left", "bottom"),
+}
+
+
+def common_line(ax, key: str, values: dict, color, palette, *,
+                spells: dict | None = None, loc: str = "upper right",
+                extra: str | None = None) -> None:
+    """A spine slot's common yardstick (core/spine.py COMMON), drawn alike
+    in every country.
+
+    `values` is {year: value} straight from the country's curated file;
+    the line is labelled and sourced from spine.COMMON[key], so no country
+    words it differently. A year missing from the data breaks the line:
+    nothing is interpolated or zero-filled. `spells`, {year: id}, breaks it
+    as well wherever the id changes (a change of survey). `loc` is the
+    corner the legend takes, the source note sits beside it; `extra` is one
+    more muted line under the note (the welfare basis of a survey series).
+    The line carries the gid "<key>.common", which tests/test_spine.py
+    requires in the slot.
+    """
+    c = spine.COMMON[key]
+    pts = sorted((int(y), float(v)) for y, v in values.items() if v == v)
+    if not pts:
+        raise ValueError(f"{key}: no common-yardstick values to draw")
+    survey = spells is not None
+
+    def continues(prev: int, y: int) -> bool:
+        if survey:
+            return spells[prev] == spells[y]
+        return y - prev == 1
+
+    segs: list[list[tuple[int, float]]] = []
+    for y, v in pts:
+        if segs and continues(segs[-1][-1][0], y):
+            segs[-1].append((y, v))
+        else:
+            segs.append([(y, v)])
+    for i, seg in enumerate(segs):
+        ln, = ax.plot([y for y, _ in seg], [v for _, v in seg], color=color,
+                      lw=2.4, marker="o", ms=4.4 if survey else 3.0,
+                      zorder=3, solid_capstyle="round",
+                      label=c.label if i == 0 else "_nolegend_")
+        ln.set_gid(f"{key}.common")
+    ax.legend(loc=loc, fontsize=7.4, frameon=False)
+    x, y, ha, va = _CORNER[loc]
+    # The note and the extra line are separate texts, so each is one
+    # catalog string; the extra sits beyond the note, away from the legend.
+    lines = [c.note] if extra is None else [c.note, extra]
+    if va == "bottom":
+        lines.reverse()
+    dy = -0.10 if va == "top" else 0.06
+    for text in lines:
+        ax.text(x, y, text, transform=ax.transAxes, ha=ha, va=va,
+                fontsize=7.0, color=palette.muted, linespacing=1.3,
+                style="italic" if text is extra else "normal")
+        y += dy
+
+
+def common_gini(ax, table: dict, color, palette,
+                loc: str = "upper right") -> None:
+    """The spine's people.gini panel: the PIP Gini of the same survey rows
+    as the poverty panel (a country's curated poverty_pip.csv), x100, broken
+    at every change of survey like common_poverty."""
+    rows = [(int(y), float(g), str(sp), str(w), str(lvl))
+            for y, g, sp, w, lvl in zip(
+                table["year"], table["gini"], table["survey_comparability"],
+                table["welfare_type"], table["reporting_level"])
+            if g == g]
+    welfare = {r[3] for r in rows}
+    if {r[4] for r in rows} == {"urban"}:
+        basis = "urban"
+    elif len(welfare) > 1:
+        basis = "mixed"
+    else:
+        basis = next(iter(welfare))
+    common_line(ax, "people.gini", {r[0]: r[1] for r in rows}, color,
+                palette, spells={r[0]: r[2] for r in rows}, loc=loc,
+                extra=spine.POVERTY_WELFARE[basis])
+
+
 def bars(ax, years, vals, color_fn, width=0.72, hatch_partial=True, edge=None,
          last_full_year=None):
     """Bars, with anything past the last full year hatched and faded."""
@@ -257,12 +341,16 @@ def source(*parts: str) -> str:
 
 
 def pending(ax, palette) -> None:
-    """Fill a panel whose source has not published yet.
+    """Fill a panel that has nothing to draw.
 
-    Drawn rather than left blank so a missing series is obvious in review
-    instead of looking like an empty axis someone forgot to delete.
+    The reason may be a finding (no statutory minimum wage, a publisher
+    that does not cover the country) or a source not yet staged; the
+    country's own note on the panel and its ui.json `unavailable` entry
+    say which, so the placeholder itself stays neutral. Drawn rather than
+    left blank so a missing series is obvious, not an empty axis someone
+    forgot to delete.
     """
-    ax.text(0.5, 0.5, "data pending — run fetchers / add CSV",
+    ax.text(0.5, 0.5, "data not available",
             transform=ax.transAxes, ha="center", va="center",
             fontsize=11, color=palette.faint, style="italic")
     ax.grid(False)

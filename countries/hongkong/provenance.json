@@ -1,9 +1,9 @@
 {
  "01-economy": [
+  "common/imf_ppp.csv",
   "macro/cpi.csv",
   "macro/gdp.csv",
-  "macro/labour.csv",
-  "world/gdp_usd.csv"
+  "macro/labour.csv"
  ],
  "02-fiscal": [
   "fiscal/gg_imf.csv",
@@ -28,13 +28,15 @@
   "markets/fx.csv"
  ],
  "06-credit": [
-  "credit/classified_loans.csv",
+  "common/wb_npl.csv",
   "credit/household_debt.csv",
   "markets/base_rate.csv",
   "markets/lending_rate.csv"
  ],
  "07-people": [
-  "people/income.csv"
+  "common/imf_ppp.csv",
+  "people/income.csv",
+  "people/minimum_wage.csv"
  ],
  "08-world": [
   "world/corruption.csv",

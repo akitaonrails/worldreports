@@ -72,6 +72,28 @@ def _fy_gdp(ctx, col="gdp_nominal_fy_bn"):
     return [y for y, _ in out], [v for _, v in out]
 
 
+def _col(ctx, rel: str, col: str) -> dict:
+    """{year: value} of one calendar-year column, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col)))
+
+
+#: The Labour Standards Act's statutory week (art. 32), hours.
+STATUTORY_WEEK_HOURS = 40
+
+
+def minimum_wage_monthly_jpy(ctx) -> dict:
+    """{year: yen a month} at MHLW's national weighted average minimum.
+
+    The calendar-year hourly average (published/minimum_wage_mhlw.csv,
+    derived as 9/12 of the previous fiscal year's 全国加重平均額 and 3/12
+    of this one's) for a full-time adult on the statutory 40-hour week,
+    52 weeks, over 12 months. No statutory extra salary is added: Japan
+    has none (bonuses are contractual)."""
+    hourly = _col(ctx, "published/minimum_wage_mhlw.csv",
+                  "weighted_avg_cy_jpy_hour")
+    return {y: v * STATUTORY_WEEK_HOURS * 52 / 12 for y, v in hourly.items()}
+
+
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
 
@@ -173,15 +195,17 @@ def _finish(ctx, ig):
             # plate keeps only the comparable marks and axes. Legends stay:
             # a stacked layer or a second series nobody can name is not
             # comparable, it is unreadable (issue #3).
-            # The shared poverty panel's survey note is part of the spine.
-            common = any(str(ln.get_gid()).startswith("poverty.common")
+            # A common yardstick's source note (the poverty panel's survey
+            # note, core/plotting.common_line's) is part of the spine.
+            common = any(str(ln.get_gid()).startswith("poverty.common") or
+                         str(ln.get_gid()).endswith(".common")
                          for ln in a.get_lines())
             for text in list(a.texts):
                 # Keep only the spine's own status markers. Data-point labels,
                 # event captions and end labels all fail in at least one
                 # locale on the fixed 2×2 comparison frame.
                 if text.get_gid() == "spine-extended" or \
-                        text.get_text().startswith("data pending") or \
+                        text.get_text().startswith("data not available") or \
                         common:
                     continue
                 text.remove()
@@ -207,15 +231,15 @@ def plate_economy(ctx, ig) -> None:
           "— the band is kept, and a test pins it (DATA_NOTES)")
     _foot(p, ax, "Cabinet Office (ESRI), chained 2020 yen, calendar years")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "published/gdp_pc_wb.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): GDP per person at
+    # purchasing-power parity, the same IMF series in every country. The
+    # World Bank's current-US$ figure stays in published/gdp_pc_wb.csv.
+    key = "economy.gdp_per_person"
+    ax = ig.slot(key, spine.SLOTS[key].indicator)
+    plotting.common_line(ax, key, _col(ctx, "common/imf_ppp.csv",
+                                       "gdp_per_person_ppp_intl"),
+                         p.BLUE, p, loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.30, f"US$ per person, 2012 to 2024: {_at(py, pv, 2012):,.0f} to "
-          f"{_at(py, pv, 2024):,.0f} — the yen,\nnot the economy: in yen the "
-          "figure keeps rising")
-    _foot(p, ax, "World Bank, current US$ at market exchange rates")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year) and the 2% target")
@@ -679,12 +703,13 @@ def plate_credit(ctx, ig) -> None:
           "rates are a spine\nfetch; the call rate beside them would be a "
           "second −0.1% line", ha="center", va="center", size=7.6)
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ctx.pending(ax)
-    _note(p, ax, 0.5, 0.55, "pending: Japan's banks disclose under the "
-          "Resolution and Repair\nAct (FSA) rather than a central-bank "
-          "series; neither the FSA ratio\nnor the IMF FSI line is staged yet",
-          ha="center", va="center", size=7.6)
+    # Common yardstick: the IMF FSI ratio, deposit takers. The FSA's
+    # Financial Reconstruction Act disclosures are not staged.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _col(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.RED, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("credit.lens", "Lens — the household's balance sheet: what "
                  "the debt is (¥tn, year-end)")
@@ -710,26 +735,13 @@ def plate_credit(ctx, ig) -> None:
 # ------------------------------------------------------------------ people
 def plate_people(ctx, ig) -> None:
     p = ctx.p
-    O = "published/gini_oecd.csv"
-
-    ax = ig.slot("people.gini", "Income inequality, Gini (0–100, higher "
-                 "= more unequal)")
-    y1, v1 = _yr(ctx, O, "gini_meth2011")
-    y2, v2 = _yr(ctx, O, "gini_meth2012")
-    wy, wv = _yr(ctx, "published/gini_wb.csv", "gini")
-    ctx.line(ax, y1, [v * 100 for v in v1], p.NAVY, dashed_partial=False,
-             label="OECD, 2011 method (to 2018)")
-    ctx.line(ax, y2, [v * 100 for v in v2], p.RED, dashed_partial=False,
-             label="OECD, 2012 method (from 2018)")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.6, ms=3.0, label="World Bank")
+    # Common yardstick: PIP's Gini on the same LIS-harmonised rows as the
+    # poverty panel. The OECD's two-method series (the MHLW survey) stays
+    # in published/gini_oecd.csv, not drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("published/poverty_pip.csv"), p.NAVY,
+                         p)
     ig.add_recessions(ax, label=False)
-    ax.legend(loc="lower left", fontsize=7.4, frameon=False)
-    _note(p, ax, 0.02, 0.96, "one survey, two income definitions: 2018 exists "
-          "on both, and the\nlines never cross the seam — the OECD "
-          "redrew Japan's disposable-income\nconcept, it is not a jump in "
-          "inequality", size=7.4)
-    _foot(p, ax, "OECD Income Distribution Database (the MHLW survey), and "
-          "the World Bank")
 
     # The atlas's common line (core/spine.py): PIP on LIS-harmonised panel
     # income data. Japan's own relative measure is the lens, not this slot.
@@ -738,10 +750,20 @@ def plate_people(ctx, ig) -> None:
                             p.RED, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (US$ per month)")
-    ctx.pending(ax)
-    _note(p, ax, 0.5, 0.55, "Pending: Japan has a statutory minimum wage set by prefecture; the MHLW national weighted average was ¥1,055 per hour in FY2024, and the monthly conversion is not yet staged.",
-          ha="center", va="center", size=7.6)
+    # Common yardstick: the statutory minimum a full-time adult is paid,
+    # at PPP. Japan's minimums are hourly and prefectural, all set by the
+    # national government under the Minimum Wages Act; the series is MHLW's
+    # national weighted average of the 47, calendar-year (a 1 October
+    # change), at the Labour Standards Act's 40-hour week: × 40 × 52 ÷ 12.
+    # Twelve payments: Japan has no statutory extra salary.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(minimum_wage_monthly_jpy(ctx),
+                                      _col(ctx, "common/imf_ppp.csv",
+                                           "ppp_lcu_per_intl")),
+                         p.GREEN_D, p, loc="upper left")
+    ig.add_recessions(ax, label=False)
 
     # Japan's national measure: below half the median equivalised
     # disposable income (MHLW, triennial). The OECD redrew the income
@@ -891,7 +913,6 @@ def plate_demography(ctx, ig) -> None:
 # ---------------------------------------------------------------- security
 def plate_security(ctx, ig) -> None:
     p = ctx.p
-    C = "published/causes_mhlw.csv"
     jpp = _jp_pop(ctx)
 
     ax = ig.slot("security.homicide", "Homicide rate (per 100,000, log "
@@ -916,28 +937,23 @@ def plate_security(ctx, ig) -> None:
           "against countries an order\nor two up. The police count is the "
           "lens below, not this line", size=7.4)
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
-    t = ctx.table(C)
-    ys, vs = ctx.series(t, "suicide_20200")
-    sy, sv = ctx.per_100k(dict(zip(ys, vs)), jpp)
-    ctx.line(ax, sy, sv, p.PURPLE)
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. MHLW's registered suicides (cause 20200) stay
+    # in published/causes_mhlw.csv; a crude rate over the Japanese-national
+    # population reads an older population as a more suicidal one.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    pk = max(zip(sy, sv), key=lambda t_: t_[1])
-    ax.annotate(f"{pk[1]:.1f} in {pk[0]}", pk, textcoords="offset points",
-                xytext=(0, 6), ha="center", fontsize=8.4, fontweight="bold",
-                color=p.PURPLE)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=-14, ha="left")
-    _note(p, ax, 0.02, 0.96, f"death registrations (ICD X04–X06, Y87.0) ÷ the "
-          f"Japanese-national\npopulation: {sv[0]:.1f} per 100,000 in {sy[0]}, "
-          f"a {pk[1]:.1f} peak in {pk[0]},\nthen a decade of falls — the one "
-          "large Japanese mortality trend\nthat reversed", size=7.4)
-    _foot(p, ax, "MHLW causes of death; the NPA's suicide survey counts "
-          "all residents")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000)")
-    ctx.pending(ax)
-    _foot(p, ax, "MHLW code 20100 covers all accidents, including the 2011 disaster; a verified road-only series is not staged")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _col(ctx, who, "road_deaths_per_100k"), p.GOLD, p)
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("security.lens", "Lens — two counts of the same crime, "
                  "4.6× apart (deaths and cases per year)")
@@ -1134,11 +1150,12 @@ PLATES = (
          title="The Japanese Economy — Two Lost Decades That Ended in Prices",
          subtitle="Growth, income, prices and jobs from the Cabinet Office's "
                   "chained accounts and the Statistics Bureau's surveys.",
-         source="Sources: " + _SRC + " · World Bank",
+         source="Sources: " + _SRC + " · IMF WEO",
          alt="Four panels on the Japanese economy, 2006–2025. Real GDP fell "
-             "about 5% in 2009 and 4% in 2020; GDP per person in US dollars "
-             "round-tripped from near 50,000 to about 34,000 in 2021 and back "
-             "with the yen; consumer price inflation, pinned near zero for a "
+             "about 5% in 2009 and 4% in 2020; GDP per person at "
+             "purchasing-power parity, the IMF's measure for every country, "
+             "rose from about 33,000 to 57,000 international dollars, "
+             "whatever the yen did; consumer price inflation, pinned near zero for a "
              "decade, ran above the BOJ's 2% target from 2022; unemployment "
              "stayed between 2.4% and 5.5% throughout."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
@@ -1197,25 +1214,30 @@ PLATES = (
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — Household Debt That Grew While Wages Didn't",
          subtitle="Household loans from the BoJ flow of funds on the national "
-                  "line; the BIS line, lending rates and NPLs are spine "
-                  "fetches still pending.",
+                  "line, bad loans on the IMF's common measure; household "
+                  "lending rates are still pending.",
          source="Sources: Bank of Japan flow of funds · ESRI national "
-                "accounts · BIS cross-check per DATA_NOTES",
+                "accounts · IMF FSI via the World Bank · BIS cross-check per "
+                "DATA_NOTES",
          alt="Four panels on credit. Household debt runs near 60% of GDP on "
-             "the national line; two panels are pending fetches with their "
-             "reasons stated; the lens shows household loans of about ¥390tn "
+             "the national line; the lending-rate panel is pending with its "
+             "reason stated; non-performing loans on the IMF's common "
+             "measure halve from 2.5% of loans in 2010 to 1.2% in 2022; "
+             "the lens shows household loans of about ¥390tn "
              "with housing the largest part."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality the Quiet, Poverty Two Ways",
-         subtitle="Income distribution from the OECD's database of the MHLW "
-                  "survey, poverty at the atlas's common US$15-a-day line, "
-                  "and Japan's own relative poverty as the lens.",
-         source="Sources: OECD Income Distribution Database · MHLW · "
-                "World Bank PIP (LIS-harmonised panel surveys) · World Bank",
-         alt="Four panels on people. The Gini runs in the low 30s across two "
-             "OECD method segments; 7.1% of people were below US$15 a day "
+         subtitle="Inequality and poverty at the atlas's common lines, the "
+                  "minimum wage at purchasing-power parity, and Japan's own "
+                  "relative poverty as the lens.",
+         source="Sources: World Bank PIP (LIS-harmonised panel surveys) · "
+                "MHLW · IMF WEO",
+         alt="Four panels on people. The World Bank's Gini runs between 31 "
+             "and 35, 32.3 in 2020; 7.1% of people were below US$15 a day "
              "and 3.3% below US$8.30 in 2020 on the World Bank's common "
-             "line; the minimum-wage panel states its pending fetch; the lens "
+             "line; the national weighted-average minimum wage, full time, "
+             "rises from about 900 to 1,960 international dollars a month "
+             "between 2006 and 2025; the lens "
              "shows Japan's relative poverty at 15–16% on triennial points, "
              "15.0% in 2024, its old and new definitions kept apart."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
@@ -1245,15 +1267,16 @@ PLATES = (
              "plate."),
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Security — The Low-Crime Country, Counted Twice",
-         subtitle="Homicide and suicide from MHLW registrations, with the "
-                  "road-only slot visibly pending and the police count as the lens.",
-         source="Sources: MHLW causes of death · World Bank/UNODC · National "
-                "Police Agency",
+         subtitle="Homicide from MHLW registrations, suicide and road deaths "
+                  "on the WHO's common estimates, and the police count as "
+                  "the lens.",
+         source="Sources: MHLW causes of death · World Bank/UNODC · WHO "
+                "Global Health Observatory · National Police Agency",
          alt="Four panels on security. Homicide falls to about 0.19 per "
-             "100,000 on the MHLW deaths and near 0.23 on UNODC; suicide "
-             "runs 23.7 per 100,000 in 2006, peaks inside the window in "
-             "2011, and falls to 16.3 by 2024; road-only deaths remain "
-             "pending because the staged accident category is broader; the lens shows police-recorded homicide at about "
+             "100,000 on the MHLW deaths and near 0.23 on UNODC; the WHO's "
+             "age-standardised suicide rate runs near 21 per 100,000 to 2011 "
+             "and falls to 14.4 by 2023; the WHO's road-death estimate falls "
+             "from 8.6 per 100,000 in 2006 to 2.7 in 2023; the lens shows police-recorded homicide at about "
              "4.6× registered homicide deaths."),
     dict(id="11", slug="mortality", topic="mortality", builder=plate_mortality,
          title="Mortality — An Ageing Pyramid Writing Its Own Statistics",

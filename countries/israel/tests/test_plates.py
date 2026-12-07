@@ -212,17 +212,8 @@ def test_income_distribution_methods_are_separate_segments():
     assert float(income[2023]["poverty50_pct_meth2012_current"]) == \
         pytest.approx(17.1729996800423)
 
-    panel = plate(SLUG, "plate_people").panel("Gini")
-    old = panel.points("2011 method")
-    previous = panel.points("2012 method, previous")
-    assert set(old) == set(range(2008, 2012))
-    assert set(previous) == set(range(2011, 2023))
-    current = [collection for collection in panel.ax.collections
-               if "2012 method, current" in collection.get_label().lower()]
-    assert len(current) == 1
-    assert list(current[0].get_offsets()[0]) == pytest.approx([
-        2023, float(income[2023]["gini_meth2012_current"]) * 100
-    ])
+    # Since 2026-12-07 none of the three OECD segments is drawn: the
+    # people.gini slot is PIP's (test_common_yardsticks_*).
 
 
 def test_minimum_wage_usd_uses_the_calendar_year_average_fx():
@@ -233,8 +224,23 @@ def test_minimum_wage_usd_uses_the_calendar_year_average_fx():
                 / float(wage[2025]["ils_per_usd_avg"]))
     assert float(wage[2025]["monthly_usd_avg"]) == pytest.approx(
         expected, abs=0.01)
-    panel = plate(SLUG, "plate_people").panel("Minimum wage")
-    assert panel.points("US$")[2025] == pytest.approx(expected, abs=0.01)
+
+
+def test_minimum_wage_slot_is_the_ils_rate_at_imf_ppp():
+    """12 payments a year (no statutory 13th salary), so the year's pay
+    ÷ 12 is the month-weighted mean; divided by the same year's PPPEX."""
+    from core import spine
+    wage = by_year("social/minimum_wage.csv")
+    ppp = by_year("common/imf_ppp.csv")
+    expected = (float(wage[2025]["monthly_ils_avg"]) * 12 / 12
+                / float(ppp[2025]["ppp_lcu_per_intl"]))
+    assert expected == pytest.approx(1659.7, abs=0.1)
+    key = "people.minimum_wage"
+    panel = plate(SLUG, "plate_people").panel(spine.SLOTS[key].indicator)
+    drawn = panel.points(spine.COMMON[key].label)
+    assert drawn[2025] == pytest.approx(expected)
+    assert drawn[2006] == pytest.approx(3501.2467 / 3.743)
+    assert max(drawn.values()) < 3000
 
 
 def test_policy_rate_keeps_the_2017_aggregation_seam_visible():
@@ -301,6 +307,8 @@ def test_mortgage_rate_starts_with_complete_2014_new_loan_data():
 
 
 def test_npl_ratio_keeps_the_2022_fsi_method_transition_visible():
+    """The BoI workbook keeps its guide seam in the data; it is no longer
+    drawn, and it agrees with the WDI yardstick to two decimals."""
     npl = by_year("credit/npl_ratio.csv")
     assert {npl[y]["method_vintage"] for y in range(2012, 2022)} == {
         "IMF_FSI_2006_guide"
@@ -308,14 +316,10 @@ def test_npl_ratio_keeps_the_2022_fsi_method_transition_visible():
     assert {npl[y]["method_vintage"] for y in range(2022, 2026)} == {
         "IMF_FSI_2019_guide_transition_2022"
     }
-    panel = plate(SLUG, "plate_credit").panel("Non-performing")
-    old = panel.points("2006 Guide")
-    new = panel.points("2019 Guide")
-    assert max(old) == 2021 and min(new) == 2022
-    assert new[2025] == pytest.approx(
-        float(npl[2025]["npl_to_total_gross_loans_pct"]))
-    assert any("banking system" in text.lower().replace("-", " ")
-               for text in panel.texts())
+    wb = by_year("common/wb_npl.csv")
+    for y in (2012, 2022):
+        assert float(wb[y]["npl_pct_of_loans"]) == pytest.approx(
+            float(npl[y]["npl_to_total_gross_loans_pct"]), abs=0.006)
 
 
 def test_mortality_uses_fixed_baseline_and_underlying_cause_covid():
@@ -410,3 +414,38 @@ def test_common_poverty_slot_reads_pip_and_the_oecd_rate_is_the_lens():
     assert set(old) == set(range(2008, 2012))
     assert set(new) == set(range(2011, 2023))
     assert new[2022] == pytest.approx(16.822187)
+
+
+def _common(plate_fn, key):
+    from core import spine
+    panel = plate(SLUG, plate_fn).panel(spine.SLOTS[key].indicator)
+    return panel.points(spine.COMMON[key].label)
+
+
+def test_common_yardsticks_draw_the_latest_csv_values():
+    ppp = by_year("common/imf_ppp.csv")
+    gdp = _common("plate_economy", "economy.gdp_per_person")
+    assert max(gdp) == 2025
+    assert gdp[2025] == pytest.approx(
+        float(ppp[2025]["gdp_per_person_ppp_intl"]))
+    assert gdp[2025] == pytest.approx(56676)
+
+    npl = _common("plate_credit", "credit.npl")
+    assert max(npl) == 2024 and npl[2024] == pytest.approx(0.72)
+
+    who = by_year("common/who_gho.csv")
+    sui = _common("plate_security", "security.suicide")
+    road = _common("plate_security", "security.road_deaths")
+    assert max(sui) == max(road) == 2023
+    assert sui[2023] == pytest.approx(
+        float(who[2023]["suicide_age_std_per_100k"]))
+    assert road[2023] == pytest.approx(
+        float(who[2023]["road_deaths_per_100k"]))
+
+
+def test_common_gini_is_pip_on_the_poverty_rows():
+    pip = by_year("social/poverty_pip.csv")
+    gini = _common("plate_people", "people.gini")
+    assert set(gini) == set(pip)
+    assert gini[2006] == pytest.approx(41.5)
+    assert gini[2022] == pytest.approx(float(pip[2022]["gini"]))

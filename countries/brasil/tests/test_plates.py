@@ -156,17 +156,27 @@ def test_femicides_are_per_100k_women_and_a_subset_of_womens_homicides():
     assert all(f <= t for _, f, t in pairs)
 
 
-def test_suicide_and_road_rates_divide_sim_counts_by_ibge_population():
-    deaths = DATA / "social/deaths.csv"
-    assert deaths.exists()
-    sui = column("social/deaths.csv", "suicide")
-    road = column("social/deaths.csv", "road")
-    pop = column("social/population.csv", "pop_mn")
+def _common(panel, key: str) -> dict[float, float]:
+    """{year: value} of a common-yardstick line (gid "<key>.common")."""
+    out: dict[float, float] = {}
+    for ln in panel.data_lines():
+        if ln.get_gid() == f"{key}.common":
+            out.update(zip(map(float, ln.get_xdata()),
+                           map(float, ln.get_ydata())))
+    assert out, f"{key}: no common line drawn"
+    return out
+
+
+def test_suicide_and_road_deaths_are_the_who_rates_as_published():
+    """The common yardsticks: the WHO's age-standardised suicide rate and
+    its road-death estimate, straight from common/who_gho.csv."""
     fig = plate(SLUG, "fig_security")
-    assert close(fig.panel("suicide").points("SIM")[2024],
-                 sui[2024] / (pop[2024] * 1e6) * 1e5)
-    assert close(fig.panel("road").points("SIM")[2024],
-                 road[2024] / (pop[2024] * 1e6) * 1e5)
+    sui = _common(fig.panel("Suicide rate"), "security.suicide")
+    road = _common(fig.panel("Road traffic"), "security.road_deaths")
+    assert sui == column("common/who_gho.csv", "suicide_age_std_per_100k")
+    assert road == column("common/who_gho.csv", "road_deaths_per_100k")
+    assert max(sui) == 2023 and sui[2023] == pytest.approx(8.8)
+    assert road[2023] == pytest.approx(15.4)
 
 
 # ---------------------------------------------------------- mortality
@@ -195,19 +205,40 @@ def test_covid_is_per_100k_and_never_drawn_before_2020():
 
 
 # ------------------------------------------------------------- people
-def test_the_minimum_wage_is_converted_at_the_years_average_rate():
+def test_the_minimum_wage_is_a_years_pay_over_12_at_the_imf_ppp_rate():
+    """13 payments a year (the 13th salary) ÷ 12, ÷ IMF WEO PPPEX."""
     mw = column("macro/minimum_wage.csv", "value")
-    fx = column("macro/dollar.csv", "avg")
-    pts = plate(SLUG, "fig_people").panel("minimum wage").points("PTAX")
-    assert close(pts[2025], mw[2025] / fx[2025])
+    ppp = column("common/imf_ppp.csv", "ppp_lcu_per_intl")
+    drawn = _common(plate(SLUG, "fig_people").panel("Minimum wage at PPP"),
+                    "people.minimum_wage")
+    assert set(drawn) == set(mw) & set(ppp), "a year without a PPP rate drawn"
+    for y in drawn:
+        assert close(drawn[y], mw[y] * 13 / 12 / ppp[y])
+    # by hand: R$1,518 × 13 / 12 = R$1,644.50; ÷ 2.555 = 643.6
+    assert drawn[2025] == pytest.approx(643.6, abs=0.05)
+    assert 2026 not in drawn, "no IMF actual PPP rate for 2026"
 
 
-def test_the_gini_is_drawn_on_the_0_to_100_scale_not_inverted():
-    panel = plate(SLUG, "fig_people").panel("gini")
+def test_the_gini_is_pip_on_the_poverty_rows_split_at_the_pnadc_seam():
+    panel = plate(SLUG, "fig_people").panel("Gini")
     lo, hi = panel.ylim()
     assert lo < hi
-    ib = column("social/gini.csv", "ibge")
-    assert close(panel.points("IBGE")[2024], ib[2024] * 100)
+    segs = _common_segments(panel, "people.gini.common")
+    assert [(min(s), max(s)) for s in segs] == [(2006, 2011), (2012, 2024)]
+    drawn = {x: y for s in segs for x, y in s.items()}
+    assert drawn == column("social/poverty_pip.csv", "gini")
+    assert drawn[2024] == pytest.approx(50.3)
+
+
+def test_gdp_per_person_and_npl_are_the_common_series_as_published():
+    gdp = _common(plate(SLUG, "fig_economy").panel("GDP per person"),
+                  "economy.gdp_per_person")
+    assert gdp == column("common/imf_ppp.csv", "gdp_per_person_ppp_intl")
+    assert max(gdp) == 2025 and gdp[2025] == pytest.approx(23363)
+    npl = _common(plate(SLUG, "fig_credit").panel("Non-performing"),
+                  "credit.npl")
+    assert npl == column("common/wb_npl.csv", "npl_pct_of_loans")
+    assert npl[2025] == pytest.approx(3.88)
 
 
 def _common_segments(panel, gid: str) -> list[dict[float, float]]:

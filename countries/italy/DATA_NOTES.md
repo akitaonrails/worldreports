@@ -102,8 +102,8 @@ plate quotes Eurostat's rate, use the published one rather than ours.
   (131.5 per 100k) and 15,851 in 2023. Suicide (17_2) is about 3,650–3,730
   a year, 6.1–6.5 per 100k. Transport accidents (17_1_1) are **all
   modes**, not road only: 2019 3,296 against ISTAT's road-accident count
-  of about 3,170 at 30 days. Label the security slot accordingly, or fetch
-  the road series (see HANDOFF).
+  of about 3,170 at 30 days. Neither is drawn since 2026-12-07: the
+  security slots read the WHO estimates (see "Common yardsticks" below).
 
 ## Homicide: police counts are higher in every year
 
@@ -184,7 +184,9 @@ UNODC `VC.IHR.PSRC.P5` is not staged.
   `tec00104`. The spine's slot is **% of GDP on BIS**. The same loans over
   Eurostat GDP give 36.1 (2024), BIS WS_TC gives 36.0 and Eurostat
   `tipspd22` gives 36.1, so all three agree. BIS is not staged.
-- **NPL.** The primary series is the IMF FSI **gross** NPL ratio, from
+- **NPL.** (Since 2026-12-07 the credit.npl slot draws neither series
+  below: it reads the IMF FSI ratio through the World Bank, see "Common
+  yardsticks".) The primary series was the IMF FSI **gross** NPL ratio, from
   2011: 18.0% at the 2015 peak, 2.4% in 2025. The 2011–2014 values predate
   the 2015 EBA non-performing-exposure definition, so annotate the seam.
   Beside it sits the *sofferenze* stock. The discovery called it "net of
@@ -222,7 +224,9 @@ Points to annotate:
   `tessi190` both hold Italy for survey years 2014–2025 only. This is the
   source, not the fetch. For 2006–2013 the World Bank Gini (EU-SILC
   microdata, its own income definition) is the only line. It runs 1.0–3.2
-  points above Eurostat, so draw both, labelled, and never splice them.
+  points above Eurostat, so the two are never spliced. Since 2026-12-07
+  people.gini draws PIP's Gini (the World Bank's estimate, 2006–2023, one
+  spell) and neither published series.
 - AROP (`ilc_li02`) does cover 2006–2025, on the survey-year axis.
 - ISTAT absolute poverty (household incidence, 34_727) is the national
   headline: 6.0% in 2014, 8.1% in 2025. The new series starts in 2014 on
@@ -338,9 +342,9 @@ statutory minimum wage**. Pay floors come from sector collective agreements
     (36.1 for 2024 against BIS 36.0 and Eurostat 36.1). The S&P 500
     dashed comparator is `meta.pending`.
   - security slot 3: the staged death certificate shortlist carries only
-    `17_1_1`, transport accidents by **all modes**, not road-only. It is
-    therefore kept out of the canonical panel, which remains visibly pending
-    for the ISTAT 30-day road-death or Eurostat `tran_sf_roadus` series.
+    `17_1_1`, transport accidents by **all modes**, not road-only. It was
+    kept out of the canonical panel, which stayed pending until
+    2026-12-07; it now draws the WHO road-death estimate.
   - trade slot 3 uses the 2023 Italy-reporter UN Comtrade customs-goods
     snapshot, with shares divided by the World export total. It is retained
     in the trade lens; canonical destination slot 3 remains pending until an
@@ -361,3 +365,44 @@ statutory minimum wage**. Pay floors come from sector collective agreements
   in it, en and pt — every panel goes through `_finish` (style_axis),
   and notes, legends and event marks sit where the reference scale
   leaves room.
+
+## Common yardsticks (2026-12-07)
+
+Six spine slots now read one publisher for every atlas country
+(PLATE_SPINE.md, "Common yardsticks") and draw nothing else.
+
+| slot | draws | file | readings |
+|---|---|---|---|
+| economy.gdp_per_person | IMF WEO PPPPC, current international $ | `common/imf_ppp.csv` | 39,476 (2008), 63,508 (2025) |
+| people.gini | World Bank PIP Gini × 100, EU-SILC disposable income per person | `social/poverty_pip.csv` (`gini`) | 32.9–35.9; 34.3 (2023) |
+| people.minimum_wage | pending: no statutory minimum | — | — |
+| credit.npl | IMF FSI via WDI FB.AST.NPER.ZS, % of gross loans | `common/wb_npl.csv` | 18.06% (2015 peak), 2.46% (2025) |
+| security.suicide | WHO GHO MH_12, age-standardised, both sexes | `common/who_gho.csv` | 5.5–6.4; 5.7 (2023) |
+| security.road_deaths | WHO GHO RS_198, estimated rate, both sexes | `common/who_gho.csv` | 10.0 (2006), 4.1 (2020), 5.3 (2023) |
+
+- **Minimum wage.** Italy has no statutory minimum wage (CCNL floors are
+  sectoral agreements), a finding; the slot stays `ctx.pending` with that
+  sentence and the `unavailable` entry is unchanged. `ppp_lcu_per_intl`
+  (PPPEX, euros per international $; 0.603 in 2025) converts nothing here.
+- **GDP per person.** The World Bank current-US$ line and its note
+  (`international/gdp_pc.csv`) are no longer drawn; the headline card now
+  shows the IMF PPP figure. WEO years after 2025 are projections, not
+  staged.
+- **Gini.** The Eurostat SILC line (2014+) and the World Bank WDI line are
+  no longer drawn. PIP's Gini is within 0.1 point of the WDI release in
+  `social/gini.csv` every year. The people card's Gini stat reads PIP.
+- **NPL.** Banca d'Italia's FSI column and the discontinued *sofferenze*
+  ratio (`credit/npl.csv`) are no longer drawn. The WDI series adds
+  2006–2010; it matches BdI's FSI column within 0.1 point from 2015 and
+  reads 0.2–0.6 point higher in 2011–2014 (another vintage of the back
+  years). The credit card's NPL stat reads the WDI series.
+- **Suicide.** The crude certificate rate (code 17_2 ÷ 1-January
+  population, 6.1–6.5) is no longer drawn; the security card's suicide
+  stat reads the WHO rate.
+- **Road deaths.** The slot was pending (no road-only series staged); the
+  WHO estimate now fills it and its `unavailable` entry was removed in
+  every locale. The all-transport certificate code 17_1_1 is still not
+  drawn.
+- No lens changed. Plate footers now name the IMF WEO (economy), the IMF
+  FSI via the World Bank (credit), World Bank PIP first (people) and the
+  WHO (security).

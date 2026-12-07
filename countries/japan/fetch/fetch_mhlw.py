@@ -19,6 +19,11 @@ fetch time (file names churn between editions, so none is hardcoded):
     /toukei/saikin/hw/seimei/list54-57-02.html.
   * Comprehensive Survey of Living Conditions (国民生活基礎調査), edition
     list /toukei/list/20-21kekka.html: the relative-poverty table.
+  * Regional minimum wages (地域別最低賃金), the ministry's list page
+    MINWAGE_PAGE and its workbook 「平成14年度から令和N年度までの地域別最低賃金
+    改定状況」: every prefecture's hourly rate and effective date per fiscal
+    year, and the national weighted average (全国加重平均額). Run alone with
+    `--minimum-wage` (it needs neither LibreOffice nor pdftotext).
 
 Things this source will mislead you about.
 
@@ -65,6 +70,18 @@ published every year; the complete table (完全生命表) only for census years
 value in census years. The two are separate columns here; the abridged
 values for census years are read from those years' own abridged editions.
 
+**The minimum wage is prefectural, set by the national government.**
+Under the Minimum Wages Act (最低賃金法) every prefecture has one hourly
+地域別最低賃金, fixed by the Director of the Prefectural Labour Bureau (a
+national MHLW office) after the Central Minimum Wages Council's annual
+guideline. There is no single national rate; the ministry's headline is
+the national weighted average, which is what is kept. It is a FISCAL-year
+figure: the rates take effect from about 1 October (FY2025: from
+2025-10-01 to 2026-03-31, prefecture by prefecture). The calendar-year
+column is derived here (9/12 of the previous fiscal year's average plus
+3/12 of this one's, i.e. a 1 October change) and the run prints how far
+the actual effective dates sit from that convention.
+
 **Poverty is triennial and keyed on the INCOME year.** The 2025 survey
 reports incomes of 2024. 2018 exists on two income definitions (旧基準 /
 新基準, OECD 2015 terms of reference): two columns, one seam.
@@ -84,11 +101,13 @@ file.
 from __future__ import annotations
 
 import csv
+import datetime
 import io
 import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import unicodedata
 import urllib.error
@@ -118,6 +137,8 @@ VITAL_LIST = MHLW + "/toukei/list/81-1a.html"
 LIFE_LIST = MHLW + "/toukei/saikin/hw/seimei/list54-57-02.html"
 KTYOSA_LIST = MHLW + "/toukei/list/20-21kekka.html"
 STAT_EDITIONS = "https://www.stat.go.jp/data/jinsui/2.html"
+MINWAGE_PAGE = (MHLW + "/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/"
+                "minimumichiran/")
 WB = ("https://api.worldbank.org/v2/country/JPN/indicator/{code}"
       "?format=json&date=2006:2026&per_page=100")
 
@@ -131,6 +152,8 @@ SPOT_CAUSES = {2025: {"02100": 378829, "09200": 220539, "18100": 214712,
                       "20200": 18537, "20300": 211, "22201": 21496},
                2024: {"20300": 222, "22201": 35865}}
 SPOT_LIFE = {2025: (81.35, 87.33)}
+# 全国加重平均額, yen an hour, by fiscal year (MHLW press releases).
+SPOT_MINWAGE = {2006: 673, 2019: 901, 2023: 1004, 2024: 1055, 2025: 1121}
 SPOT_POVERTY = {2024: {"poverty_rate_new": 15.0, "child_poverty_new": 11.0},
                 2018: {"poverty_rate_old": 15.4, "poverty_rate_new": 15.7}}
 
@@ -827,6 +850,94 @@ def cross_checks(v: dict[int, dict], life: dict[int, dict]) -> None:
 
 # ------------------------------------------------------------------- main
 
+# ----------------------------------------------------------- minimum wage
+
+def minimum_wage() -> tuple[str, dict[int, float], dict[int, list]]:
+    """(workbook url, {fiscal year: national weighted average, yen/hour},
+    {fiscal year: [effective dates of the 47 prefectures]}).
+
+    The workbook is found on the list page by its title, never by its
+    file number (001756130.xlsx in December 2026). Row 1 holds the fiscal
+    years in wareki (平成14年度 …), two columns each: 改定額(円) and
+    発効年月日; the last row is 全国加重平均額.
+    """
+    html = page(MINWAGE_PAGE, "mhlw_minwage_list.html")
+    found = [(u, t) for u, t in links(MINWAGE_PAGE, html, r"\.xlsx$")
+             if "地域別最低賃金改定状況" in t]
+    if len(found) != 1:
+        raise SystemExit(f"  !! minimum wage: {len(found)} workbooks titled "
+                         f"地域別最低賃金改定状況 on {MINWAGE_PAGE}")
+    url = found[0][0]
+    fetch(url, "mhlw_minwage.xlsx", XLSX)
+    (_, rows), = sheets(CACHE / "mhlw_minwage.xlsx")[:1]
+    head = [norm(c) for c in rows[0]]
+    cols = {}
+    for i, c in enumerate(head):
+        y = wareki(c)
+        if y is not None and c.endswith("年度"):
+            cols[y] = i
+    if not cols or norm(rows[1][1]) != "改定額(円)":
+        raise SystemExit(f"  !! minimum wage: unexpected header {head[:4]}")
+    avg_row = [r for r in rows if norm(r[0]) == "全国加重平均額"]
+    prefs = [r for r in rows[2:] if r[0] and norm(r[0]) != "全国加重平均額"]
+    if len(avg_row) != 1 or len(prefs) != 47:
+        raise SystemExit(f"  !! minimum wage: {len(prefs)} prefectures, "
+                         f"{len(avg_row)} average rows")
+    avg = {y: float(avg_row[0][i]) for y, i in cols.items()}
+    dates = {}
+    for y, i in cols.items():
+        ds = []
+        for r in prefs:
+            d = r[i + 1]
+            if isinstance(d, (int, float)):   # an Excel serial date
+                d = datetime.date(1899, 12, 30) + datetime.timedelta(int(d))
+            elif isinstance(d, datetime.datetime):
+                d = d.date()
+            ds.append(d)
+        dates[y] = ds
+    return url, avg, dates
+
+
+def minimum_wage_main() -> None:
+    print("MHLW regional minimum wages")
+    url, avg, dates = minimum_wage()
+    for y, want in SPOT_MINWAGE.items():
+        check(f"minimum wage FY{y} national weighted average", avg.get(y),
+              want, 0.5)
+    # Calendar year Y: January-September at FY(Y-1)'s average, October-
+    # December at FY(Y)'s, i.e. a 1 October change.
+    rows, late = [], []
+    for y in sorted(avg):
+        if y < Y0 - 1:
+            continue
+        cy = (9 * avg[y - 1] + 3 * avg[y]) / 12 if y - 1 in avg else None
+        rows.append([y, round(avg[y], 2),
+                     None if cy is None or y < Y0 else round(cy, 2)])
+        # Share of the calendar year actually spent at FY(y)'s rates,
+        # unweighted across prefectures (dates the run cannot weight).
+        valid = [d for d in dates[y] if isinstance(d, datetime.date)]
+        share = sum(max(0, (datetime.date(y, 12, 31) - d).days + 1)
+                    for d in valid) / len(valid) / 365
+        late.append(f"FY{y} {share * 12:.1f}")
+    rows = [r for r in rows if r[0] >= Y0]
+    write("social/minimum_wage_from_mhlw.csv", f"""
+MHLW regional minimum wages (地域別最低賃金), workbook
+{url.rsplit('/', 1)[-1]} on {MINWAGE_PAGE}, fetched {datetime.date.today()}.
+Statutory hourly minimums under the Minimum Wages Act, one per prefecture,
+set by the national government (Prefectural Labour Bureau directors); no
+single national rate exists. weighted_avg_fy_jpy_hour = 全国加重平均額, the
+ministry's national weighted average of the 47 rates, yen an hour, for the
+FISCAL year beginning in April of `year` (rates take effect from about
+1 October). weighted_avg_cy_jpy_hour = calendar year `year`, DERIVED here as
+(9 × FY(year-1) + 3 × FY(year)) / 12, a 1 October change. Months of each
+calendar year actually spent at that fiscal year's rates, unweighted
+mean over prefectures, against the 3.0 the convention assumes:
+{", ".join(late[-6:])}.""",
+          ["year", "weighted_avg_fy_jpy_hour", "weighted_avg_cy_jpy_hour"],
+          rows)
+    print("Done. Diff the sidecar before adopting.")
+
+
 def main() -> None:
     print("MHLW")
     eds = editions(VITAL_LIST, "mhlw_vital_list.html",
@@ -988,4 +1099,8 @@ Hyogo; 2015 excludes Kumamoto.""",
 
 
 if __name__ == "__main__":
-    main()
+    if "--minimum-wage" in sys.argv[1:]:
+        minimum_wage_main()
+    else:
+        main()
+        minimum_wage_main()

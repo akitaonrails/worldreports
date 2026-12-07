@@ -4,24 +4,23 @@
     "dek": "国内の公的統計に、Transparency Internationalなどの国際比較と、Yahoo Financeが再配布することを明記した市場系列を組み合わせ、版管理されたCSVから再現できる日本の統計地図を構成しました。",
     "notes": [
       "2026年は途中集計です。年間合計と平均は2025年までとし、実際に最新時点を表す残高や金利だけを最新値として示します。",
-      "人口動態統計は日本国内の日本人を対象とするため、殺人、自殺、COVID-19などの率も同じ範囲の日本人人口で割っています。",
+      "人口動態統計は日本国内の日本人を対象とするため、殺人やCOVID-19などの率も同じ範囲の日本人人口で割っています。自殺率と交通事故死亡率は全ての国に共通のWHO推計(自殺は年齢調整)です。",
+      "最低賃金は都道府県別ですが、すべて最低賃金法に基づき国(都道府県労働局長)が決定します。図版は厚生労働省の全国加重平均(暦年換算、10月改定とみなす)を法定の週40時間で月額にし、IMFの購買力平価で換算しています。",
       "定義の異なる系列は接続しません。三つの政府債務、二つの外国人登録制度、二つのCOVID分類、旧・新の貧困定義は別々に表示します。",
       "年度は4月から翌年3月までで、開始年の年度として表記します。国民経済計算の暦年系列と混同しません。",
       "図版とページは日本語、英語、ポルトガル語で公開しています。"
     ],
     "unavailable": [
-      {"term": "家計貸出金利と不良債権", "detail": "日本銀行の住宅・新規貸出金利と金融庁の不良債権比率は、定義を確認した時系列としてまだ収録できていません。"},
-      {"term": "最低賃金の全国換算", "detail": "最低賃金は都道府県別です。全国加重平均の履歴と月額への換算方法を一つの検証済み系列としてまだ収録していません。"},
+      {"term": "家計貸出金利", "detail": "日本銀行の住宅・新規貸出金利は、定義を確認した時系列としてまだ収録できていません。不良債権のパネルは全ての国に共通のIMF金融健全性指標(世界銀行経由)を表示します。"},
       {"term": "入国と出国の総フロー", "detail": "入管の入国件数は旅行イベントを含み、日本には対応する移住者の出国登録がないため、比較可能な二本の総フローは描いていません。"},
-      {"term": "出生国別人口", "detail": "検証済みの出生国別時系列は見つかっていません。図版は代替であることを明示して外国籍人口を表示します。"},
-      {"term": "道路交通死亡", "detail": "厚生労働省コード20100は道路交通に限定されず、2011年の災害を含む全事故です。検証済みの道路交通限定系列が収録されるまで標準パネルは保留です。"}
+      {"term": "出生国別人口", "detail": "検証済みの出生国別時系列は見つかっていません。図版は代替であることを明示して外国籍人口を表示します。"}
     ],
     "colophon": [
       {"term": "国民経済計算・物価・労働", "detail": "内閣府、総務省統計局"},
       {"term": "財政・金融・市場", "detail": "財務省、日本銀行、IMF"},
       {"term": "人口・死亡・暮らし", "detail": "厚生労働省、総務省統計局、国立社会保障・人口問題研究所"},
       {"term": "貿易・移住", "detail": "税関、出入国在留管理庁、法務省"},
-      {"term": "国際比較", "detail": "世界銀行、OECD、UNDP、UNHCR。一部は非公式・再配布資料として明記"}
+      {"term": "国際比較", "detail": "世界銀行、IMF、WHO、OECD、UNDP、UNHCR。一部は非公式・再配布資料として明記"}
     ]
   },
   "en": {
@@ -29,24 +28,23 @@
     "dek": "A reproducible atlas combining Japan's official national statistics, named international comparisons such as Transparency International, and market series explicitly labelled as redistributed by Yahoo Finance.",
     "notes": [
       "2026 is partial. Annual totals and averages stop at 2025; stocks and rates that are genuinely current are marked as the latest reading.",
-      "Japan's vital statistics cover Japanese nationals in Japan. Homicide, suicide and COVID-19 rates therefore use the Japanese-national population for the same year.",
+      "Japan's vital statistics cover Japanese nationals in Japan. Homicide and COVID-19 rates therefore use the Japanese-national population for the same year. Suicide and road deaths are the WHO estimates every country shares, suicide age-standardised.",
+      "Minimum wages are set by prefecture, all by the national government under the Minimum Wages Act. The plate draws MHLW's national weighted average, as a calendar year (a 1 October change), on the statutory 40-hour week, converted at the IMF's purchasing-power parity.",
       "Differently defined series are never spliced: the three government debts, two foreigner registers, two COVID code regimes and two poverty definitions remain separate.",
       "Fiscal years run April to March and are keyed to their starting year. They are not presented as calendar-year national-accounts observations.",
       "The plates and this page are published in Japanese, English and Portuguese."
     ],
     "unavailable": [
-      {"term": "Household lending and bad loans", "detail": "Bank of Japan housing/new-loan rates and the FSA bad-loan ratio have not yet been staged as definition-checked histories."},
-      {"term": "National minimum-wage conversion", "detail": "Minimum wages are prefectural. A reviewed history of the national weighted average and its monthly conversion is not yet staged."},
+      {"term": "Household lending rates", "detail": "Bank of Japan housing and new-loan rates have not yet been staged as definition-checked histories. The non-performing-loan panel draws the IMF Financial Soundness Indicators ratio (via the World Bank) that every country shares."},
       {"term": "Gross immigration and emigration", "detail": "ISA entries include travel events and Japan has no matching emigrant register, so two comparable gross migration flows cannot be drawn."},
-      {"term": "Country-of-birth population", "detail": "No verified national history by country of birth was found. The plate shows foreign citizenship and labels it as a substitute."},
-      {"term": "Road-traffic deaths", "detail": "MHLW code 20100 is all accidents, not road-only, and includes the 2011 disaster. The canonical panel remains pending until a verified road-only history is staged."}
+      {"term": "Country-of-birth population", "detail": "No verified national history by country of birth was found. The plate shows foreign citizenship and labels it as a substitute."}
     ],
     "colophon": [
       {"term": "National accounts, prices and labour", "detail": "Cabinet Office and Statistics Bureau"},
       {"term": "Public finance, money and markets", "detail": "Ministry of Finance, Bank of Japan and IMF"},
       {"term": "Population, mortality and living conditions", "detail": "MHLW, Statistics Bureau and IPSS"},
       {"term": "Trade and migration", "detail": "Japan Customs, Immigration Services Agency and Ministry of Justice"},
-      {"term": "International comparisons", "detail": "World Bank, OECD, UNDP and UNHCR; non-official redistributors are labelled"}
+      {"term": "International comparisons", "detail": "World Bank, IMF, WHO, OECD, UNDP and UNHCR; non-official redistributors are labelled"}
     ]
   },
   "pt": {
@@ -54,24 +52,23 @@
     "dek": "Um atlas reproduzível que combina estatísticas nacionais oficiais do Japão, comparações internacionais identificadas, como a Transparency International, e séries de mercado rotuladas como redistribuídas pelo Yahoo Finance.",
     "notes": [
       "2026 é parcial. Totais e médias anuais terminam em 2025; estoques e taxas realmente atuais são marcados como a leitura mais recente.",
-      "As estatísticas vitais cobrem cidadãos japoneses no Japão. As taxas de homicídio, suicídio e COVID-19 usam, portanto, a população japonesa do mesmo ano.",
+      "As estatísticas vitais cobrem cidadãos japoneses no Japão. As taxas de homicídio e COVID-19 usam, portanto, a população japonesa do mesmo ano. Suicídio e mortes no trânsito são as estimativas da OMS comuns a todos os países, o suicídio padronizado por idade.",
+      "Os salários mínimos são fixados por prefeitura, todos pelo governo nacional sob a Lei do Salário Mínimo. A prancha mostra a média nacional ponderada do MHLW, em ano-calendário (reajuste em 1º de outubro), na semana legal de 40 horas, convertida pela paridade de poder de compra do FMI.",
       "Séries com definições distintas nunca são emendadas: as três dívidas públicas, os dois registros de estrangeiros, os dois regimes de códigos da COVID e as duas definições de pobreza permanecem separados.",
       "O ano fiscal vai de abril a março e leva o ano em que começa. Ele não é apresentado como observação de ano-calendário das contas nacionais.",
       "As pranchas e esta página são publicadas em japonês, inglês e português."
     ],
     "unavailable": [
-      {"term": "Crédito familiar e empréstimos problemáticos", "detail": "As taxas de crédito habitacional/novo do Banco do Japão e a razão de créditos problemáticos da FSA ainda não foram organizadas como séries com definição verificada."},
-      {"term": "Conversão nacional do salário mínimo", "detail": "Os pisos são definidos por prefeitura. Ainda falta uma história revisada da média nacional ponderada e do método de conversão mensal."},
+      {"term": "Taxas de crédito às famílias", "detail": "As taxas de crédito habitacional e de novos empréstimos do Banco do Japão ainda não foram organizadas como séries com definição verificada. O painel de inadimplência mostra a razão dos Indicadores de Solidez Financeira do FMI (via Banco Mundial), comum a todos os países."},
       {"term": "Imigração e emigração brutas", "detail": "As entradas da ISA incluem eventos de viagem e o Japão não possui registro equivalente de emigrantes; por isso não se desenham dois fluxos brutos comparáveis."},
-      {"term": "População por país de nascimento", "detail": "Não foi encontrada uma série nacional verificada por país de nascimento. A prancha mostra cidadania estrangeira e a identifica como substituto."},
-      {"term": "Mortes no trânsito", "detail": "O código 20100 do MHLW cobre todos os acidentes, não apenas o trânsito, e inclui o desastre de 2011. O painel canônico fica pendente até haver uma série rodoviária verificada."}
+      {"term": "População por país de nascimento", "detail": "Não foi encontrada uma série nacional verificada por país de nascimento. A prancha mostra cidadania estrangeira e a identifica como substituto."}
     ],
     "colophon": [
       {"term": "Contas nacionais, preços e trabalho", "detail": "Gabinete do Governo e Escritório de Estatística"},
       {"term": "Finanças públicas, moeda e mercados", "detail": "Ministério das Finanças, Banco do Japão e FMI"},
       {"term": "População, mortalidade e condições de vida", "detail": "MHLW, Escritório de Estatística e IPSS"},
       {"term": "Comércio e migração", "detail": "Alfândega, Agência de Imigração e Ministério da Justiça"},
-      {"term": "Comparações internacionais", "detail": "Banco Mundial, OCDE, PNUD e ACNUR; redistribuidores não oficiais são identificados"}
+      {"term": "Comparações internacionais", "detail": "Banco Mundial, FMI, OMS, OCDE, PNUD e ACNUR; redistribuidores não oficiais são identificados"}
     ]
   }
 }

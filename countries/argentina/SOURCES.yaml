@@ -60,6 +60,8 @@ datasets:
       recent growth rate is built from four complete quarters of the
       constant-price series — the same aggregate, not a different one.
       Dollar GDP moves with the exchange rate as well as with output.
+      gdp_per_capita_usd is no longer drawn: economy.gdp_per_person draws
+      the IMF's PPP series (common/imf_ppp.csv).
 
   - file: macro/ipc.csv
     title: Consumer price inflation, December to December
@@ -90,17 +92,32 @@ datasets:
       agglomerates only, which is what the EPH covers.
 
   - file: macro/minimum_wage.csv
-    title: Minimum wage, in pesos of the year and in dollars
+    title: Minimum wage, December level and year's pay, in pesos, and in dollars
     publisher: Ministerio de Trabajo — Salario Mínimo Vital y Móvil
     official: true
     access: https://apis.datos.gob.ar/series/api/series/
     fetcher: fetch/fetch_datos_gob.py
+    sidecar: macro/minimum_wage_check.csv
     series: [57.1_SMVMM_0_M_34]
     caveats: >
-      The peso column is only meaningful beside its own year: prices rose
-      roughly 1,200-fold across this window. The dollar column converts at
-      the official annual average rate, which during the two cepos was a
-      price most people could not transact at.
+      Monthly SMVM for a full-time adult (Consejo del Salario resolutions).
+      ars_december is the level in force in December (the series' last
+      reading of the year), not an annual average. ars_year_pay is what the
+      minimum paid over a calendar year: the twelve monthly levels in force
+      plus the aguinaldo (SAC, Ley 23.041: half the highest monthly pay of
+      each semester), complete years only; 2026 is left blank until the
+      year closes. people.minimum_wage draws ars_year_pay ÷ 12 at the IMF
+      PPP rate (common/imf_ppp.csv). Known value: 2023 year's pay
+      1,347,504 pesos against a December level of 156,000 (112,292 a
+      month). The peso columns are only meaningful beside their own year:
+      prices rose roughly 1,200-fold across this window. usd_official is
+      the December level at the official annual average rate, a price most
+      people could not transact at under the two cepos; no longer drawn.
+      On 2026-12-07 the series API answered HTTP 521 (Cloudflare, origin
+      down); ars_year_pay was computed with the fetcher's
+      year_pay_with_sac() from the same series' bulk file,
+      https://infra.datos.gob.ar/catalog/sspm/dataset/57/distribution/57.1/download/indice-salario-minimo-vital-movil-valores-mensuales-pesos-corrientes-desde-1988.csv,
+      whose December values match ars_december in every year.
 
   - file: macro/reserves.csv
     title: Central bank international reserves, year end
@@ -155,7 +172,10 @@ datasets:
     series: [332.1_BANCOS_PRIADA__51, 332.1_BANCOS_PRIADO__43]
     caveats: >
       Both are percentages, although the catalogue declares their unit to be
-      "En millones de pesos".
+      "En millones de pesos". No longer drawn: credit.npl draws the IMF FSI
+      ratio (common/wb_npl.csv), one definition for every country. The
+      BCRA's private-sector ratio is close to it in most years (1.54% and
+      1.56% in 2024) but not all (1.58% against 3.55% in 2023).
 
   - file: fiscal/primary_result.csv
     title: Primary balance of the non-financial public sector, % of GDP
@@ -241,7 +261,9 @@ datasets:
     series: [65.1_CGI_0_0_21]
     caveats: >
       Quarterly, dated at the start of its quarter. The annual average hides
-      the quarterly spike to 0.467 in the first quarter of 2024.
+      the quarterly spike to 0.467 in the first quarter of 2024. No longer
+      drawn: people.gini draws the World Bank PIP Gini (social/poverty_pip.csv,
+      gini) from the same EPH, the one definition used for every country.
 
   - file: social/homicides.csv
     title: Intentional homicide victims and rate
@@ -295,8 +317,10 @@ datasets:
       influenza column is never quoted alone. `suicide` is ICD-10
       X60-X84; `transport` is V01-V89, every land-transport accident,
       because the three-character code cannot separate traffic from
-      non-traffic: it is drawn beside WHO's road-traffic estimate and
-      labelled as the wider, registered count.
+      non-traffic. Neither suicide nor transport is drawn any more: the
+      security slots draw the WHO age-standardised suicide rate and road-
+      death estimate (common/who_gho.csv), one definition for every
+      country; the register codes many crash deaths as undetermined.
 
   - file: social/hdi.csv
     title: Human Development Index
@@ -438,7 +462,9 @@ datasets:
       deaths are WHO modelled estimates (suicide age-standardised),
       ending 2021 and 2019 respectively in this release; later years are
       blank, not zero. Columns: homicide_per_100k, suicide_per_100k,
-      road_deaths_per_100k.
+      road_deaths_per_100k. Only homicide_per_100k is drawn; the WHO
+      columns are superseded by common/who_gho.csv, read from the WHO's
+      own API with later years.
 
   - file: trade/trade_gns.csv
     sidecar: trade/trade_from_wb.csv
@@ -539,7 +565,8 @@ datasets:
     sidecar: social/gini_from_wb.csv
     caveats: >
       Computed by the World Bank from the same urban EPH microdata, on a
-      0-100 scale; 2015 is absent (no survey released for it).
+      0-100 scale; 2015 is absent (no survey released for it). No longer
+      drawn: the plate reads the pinned-release Gini from poverty_pip.csv.
 
   - file: social/poverty_pip.csv
     title: Poverty at the atlas's common line, US$15 and US$8.30 a day (2021 PPP)
@@ -550,7 +577,11 @@ datasets:
     sidecar: social/poverty_pip_from_wb.csv
     caveats: >
       Headcount, % of people, per person, 2021 PPP, survey years only, PIP
-      release 20260922_2021_01_02_PROD (core/spine.py). Urban EPH only (31
+      release 20260922_2021_01_02_PROD (core/spine.py); `gini` is PIP's
+      Gini index × 100 on the same rows, drawn in people.gini. Known value:
+      42.4 in 2024, against INDEC's own quarterly average of 0.442 in
+      social/gini.csv; PIP computes it per person on its own income
+      aggregate from the second-half survey. Urban EPH only (31
       agglomerations), income-based, one comparability spell 2006-2024;
       2015 is absent. US$15 is the line at which PIP reproduces INDEC's
       published rate on this survey (pip_line_calibration.csv), so here it
@@ -583,3 +614,56 @@ datasets:
       dollar line rather than the national basket, so it sits far below
       it. 2015 is absent. No longer drawn: the plate reads the same
       US$8.30 values from poverty_pip.csv.
+
+  - file: common/imf_ppp.csv
+    title: GDP per person at PPP and the implied PPP conversion rate
+    publisher: IMF — World Economic Outlook
+    official: false
+    access: https://www.imf.org/external/datamapper/api/v1/PPPPC/ARG
+    fetcher: fetch/fetch_imf_ppp.py
+    sidecar: common/imf_ppp_from_imf.csv
+    series: [PPPPC, PPPEX]
+    caveats: >
+      WEO October 2026 via DataMapper (also .../PPPEX/ARG). gdp_per_person_ppp_intl
+      is GDP per person in current international dollars, drawn as
+      published in economy.gdp_per_person. ppp_lcu_per_intl is the implied
+      PPP conversion rate, pesos per international dollar, the divisor for
+      the minimum wage in people.minimum_wage. Years after 2025
+      (core/spine.py IMF_LAST_ACTUAL) are staff projections and are not
+      kept; 2025 itself may be an estimate. The IMF republishes INDEC's
+      national accounts, intervention years included. Known values: 2019
+      23,535 international $ and 20.38 pesos per international $.
+
+  - file: common/wb_npl.csv
+    title: Non-performing loans, % of gross loans (IMF FSI)
+    publisher: IMF — Financial Soundness Indicators, via World Bank WDI
+    official: false
+    access: https://api.worldbank.org/v2/country/ARG/indicator/FB.AST.NPER.ZS?format=json&per_page=200&date=2006:2100
+    fetcher: fetch/fetch_wb_npl.py
+    sidecar: common/wb_npl_from_wb.csv
+    series: [FB.AST.NPER.ZS]
+    caveats: >
+      Bank non-performing loans to total gross loans, %, deposit takers,
+      annual, on the IMF FSI Guide definition (90 days past due or
+      unlikely to be paid), the same for every country. Drawn in
+      credit.npl. It differs from the BCRA's private-sector ratio in
+      macro/credit_quality.csv in some years (2023: 3.55 against 1.58).
+      Known value: 5.29% in 2025.
+
+  - file: common/who_gho.csv
+    title: Suicide rate, age-standardised, and road traffic death rate (WHO)
+    publisher: WHO — Global Health Observatory
+    official: false
+    access: https://ghoapi.azureedge.net/api/MH_12?$filter=SpatialDim%20eq%20'ARG'%20and%20Dim1%20eq%20'SEX_BTSX'
+    fetcher: fetch/fetch_who.py
+    sidecar: common/who_gho_from_who.csv
+    series: [MH_12, RS_198]
+    caveats: >
+      Both sexes, per 100,000 people. MH_12 is the suicide rate
+      age-standardised to the WHO world population (drawn in
+      security.suicide); RS_198 (same endpoint) is the WHO's estimated
+      road traffic death rate, which corrects registered deaths for
+      under-coding (security.road_deaths). Modelled estimates, 2006-2023
+      in this release, revised with each Global Health Estimates round.
+      Not the DEIS register in social/causes.csv. Known values: 2019 10.9
+      and 11.3.

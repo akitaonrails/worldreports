@@ -30,17 +30,17 @@ read 42 files).
 
 | # | topic | slots |
 |---|------|--------|
-| 01 | economy | real growth (Eurostat) · GDP per person, US$, log (WB) · IPC + HICP vs the 2% target · EPA unemployment + Eurostat LFS |
+| 01 | economy | real growth (Eurostat) · GDP per person at PPP, log (IMF WEO, common yardstick) · IPC + HICP vs the 2% target · EPA unemployment + Eurostat LFS |
 | 02 | fiscal | revenue and expenditure · balance (bars) + primary · Maastricht debt · interest paid (D41PAY) |
 | 03 | spending | COFOG stack · social protection vs the rest · GFCF, whole economy · government GFCF |
 | 04 | trade | exports and imports % of GDP (openness in the note) · balance % of GDP with goods and services lines · top destinations, % of goods exports (Comext) · lens: products, % of goods exports (Comext) |
 | 05 | markets | ECB DFR + MRO vs Spanish IPC · 10y Maastricht yield · euro vs US$, index 2006 = 100, log · IBEX 35 in US$ vs S&P 500, index 2006 = 100, log |
-| 06 | people | Gini, Eurostat + WB, not inverted · common line: PIP US$15 + US$8.30 · SMI in US$ a month · lens: AROP-60 (national definition) |
+| 06 | people | Gini, PIP (common yardstick) · common line: PIP US$15 + US$8.30 · SMI at PPP, international $ a month (common yardstick) · lens: AROP-60 (national definition) |
 | 07 | world | GDP US$ bn, log (€ level in the note) · HDI · TI CPI 2012–2025 · reserves US$ bn, log |
 | 08 | demography | population index 2006 = 100 · TFR · births and deaths per 1,000 · natural increase + net migration per 1,000, seam kept |
-| 09 | security | homicide per 100k (INE + UNODC, log) · suicide per 100k (INE + WHO) · road deaths per 100k (INE + WHO) · lens: the three side by side; police count pending |
+| 09 | security | homicide per 100k (INE + UNODC, log) · suicide, WHO age-standardised (common yardstick) · road deaths, WHO estimate (common yardstick) · lens: the three on INE's death certificates, crude; police count pending |
 | 10 | mortality | crude death rate · excess deaths % over 2015–19 · COVID per 100k, identified + suspected · lens: tumours vs circulatory per 100k |
-| 11 | credit | household debt % of GDP (BIS) · TEDR + Euribor vs DFR · NPL ratio · lens: BIS debt service ratio |
+| 11 | credit | household debt % of GDP (BIS) · TEDR + Euribor vs DFR · NPL ratio, IMF FSI (common yardstick) · lens: BIS debt service ratio |
 | 12 | migration | **the seam panel**: immigration and emigration per 1,000, Eurostat split at 2021, INE EM 2021 · net migration per 1,000, same seam · foreign-born and foreign-citizen shares · lens: permits, asylum, naturalisations per 1,000 |
 
 ### One core/ change, flagged (the documented extension point)

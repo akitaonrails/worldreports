@@ -5,8 +5,13 @@ the spine's order, so a Taiwanese panel sits over the same panel of every
 other country in the comparison viewer: same indicator, same unit, same
 y-scale (PLATE_SPINE.md, core/spine.py).
 
-Twelve chapters. The World Bank, the IMF and the UN do not carry Taiwan, so
-there is no harmonised second series to lean on: the canonical lines are
+Twelve chapters. The World Bank, the IMF and the UN mostly do not carry
+Taiwan. Two exceptions feed the spine's common yardsticks (PLATE_SPINE.md):
+the World Bank's PIP (Gini, common poverty line) and the IMF WEO (GDP per
+person at PPP, the PPP rate the minimum wage is converted at, and the
+general-government gross debt of the canonical fiscal.debt line). The
+WHO's suicide and road estimates and the IMF FSI's bad-loan ratio have no
+Taiwan row, so those slots are pending. Otherwise the canonical lines are
 Taiwan's own publishers — DGBAS (行政院主計總處), the Central Bank (CBC),
 the Ministry of Finance (MOF) — and each label names which. Where two
 official publishers measure one idea differently (DGBAS vs CBC inflation,
@@ -30,6 +35,7 @@ from core.sideload import sibling
 events = sibling(__file__, "events")
 
 W0 = 2006        # the shared plate window opens here
+PPP = "common/imf_ppp.csv"   # IMF WEO PPPPC and PPPEX (core/spine.py COMMON)
 
 
 # ------------------------------------------------------------- small helpers
@@ -102,6 +108,19 @@ def _finish(ctx, ig):
             ig.style_axis(a)
 
 
+MW_PAYMENTS = 12   # statutory monthly minimum, paid 12 times a year
+
+
+def minimum_wage_ppp(ctx) -> dict:
+    """{year: international $ a month}: the MOL statutory monthly minimum
+    (NTD, day-weighted within the calendar year) × 12 payments ÷ 12, over
+    the IMF WEO PPPEX rate (NTD per international $)."""
+    ntd = dict(zip(*_yr(ctx, "people/minimum_wage.csv",
+                        "monthly_ntd_calendar_average")))
+    return spine.to_ppp({y: v * MW_PAYMENTS / 12 for y, v in ntd.items()},
+                        dict(zip(*_yr(ctx, PPP, "ppp_lcu_per_intl"))))
+
+
 def _pct_of_gdp(ctx, gdp_rel="economy/gdp.csv"):
     """{year: GDP, million NTD}, for every % of GDP division on the plate."""
     return dict(zip(*_yr(ctx, gdp_rel, "gdp_nominal_ntd_mn")))
@@ -133,13 +152,15 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "DGBAS national accounts; the band is dated off the staged "
           "GDP vintage — 2008Q3–2009Q3 negative year on year")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, G, "gdp_per_capita_usd")
-    ctx.line(ax, py, pv, p.RED)
-    ctx.endlabel(ax, py, pv, p.RED, lambda v: f"{v:,.0f}", dy=8)
-    _note(p, ax, 0.02, 0.30, f"more than doubles in the window: US${pv[0]:,.0f} "
-          f"in {W0} to US${pv[-1]:,.0f} in {py[-1]}")
-    _foot(p, ax, "DGBAS, at DGBAS's own average exchange rate")
+    # Common yardstick (core/spine.py COMMON): the IMF WEO's PPP figure,
+    # which does carry Taiwan. DGBAS's US$ figure at its own average rate
+    # stays in economy/gdp.csv (the page headline reads it, labelled US$).
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         dict(zip(*_yr(ctx, PPP, "gdp_per_person_ppp_intl"))),
+                         p.RED, p, loc="lower right")
+    ig.add_recessions(ax, label=False)
 
     ax = ig.slot("economy.inflation", "Consumer price inflation (% per year)")
     dy_, dv = _yr(ctx, C, "cpi_inflation_pct")          # DGBAS, annual averages
@@ -180,6 +201,7 @@ def plate_fiscal(ctx, ig) -> None:
     p = ctx.p
     B = "fiscal/budget.csv"
     D = "fiscal/debt_central.csv"
+    G = "fiscal/debt_gg.csv"
     S = "spending/function.csv"
 
     # i0121 outlays are thousand NTD; the GDP table is million NTD. The
@@ -225,19 +247,23 @@ def plate_fiscal(ctx, ig) -> None:
           "closest published proxy, drawn as a line over the bars")
 
     ax = ig.slot("fiscal.debt", "Gross debt (% of GDP)")
+    gy, gv = _yr(ctx, G, "gg_gross_debt_pct_gdp")
     dly, dlv = _yr(ctx, D, "debt_central_pct_gdp")
-    ctx.line(ax, dly, dlv, p.NAVY, label="Central government gross debt (i0232)")
+    ctx.line(ax, gy, gv, p.PURPLE, label="General government gross debt (IMF WEO)")
+    _second(ctx, ax, dly, dlv, p.NAVY, "Central government gross debt (i0232)")
     ig.add_recessions(ax, label=False)
-    peak = max(zip(dly, dlv), key=lambda t: t[1])
+    peak = max(zip(gy, gv), key=lambda t: t[1])
     ax.annotate(f"{peak[0]}: {peak[1]:.1f}%", peak, textcoords="offset points",
                 xytext=(0, 6), ha="center", va="bottom", fontsize=8.6,
-                fontweight="bold", color=p.NAVY)
-    _note(p, ax, 0.02, 0.55, f"and down again: {peak[1]:.1f}% peak to "
-          f"{dlv[-1]:.1f}% in {dly[-1]} — the debt ratio is shrinking")
-    ctx.endlabel(ax, dly, dlv, p.NAVY, lambda v: f"{v:.0f}", dy=6)
+                fontweight="bold", color=p.PURPLE)
+    cpk = max(zip(dly, dlv), key=lambda t: t[1])
+    _note(p, ax, 0.02, 0.55, f"general government: {peak[1]:.1f}% peak to "
+          f"{gv[-1]:.1f}% in {gy[-1]};\ncentral government: {cpk[1]:.1f}% "
+          f"to {dlv[-1]:.1f}% — two perimeters, never spliced")
+    ctx.endlabel(ax, gy, gv, p.PURPLE, lambda v: f"{v:.0f}", dy=6)
     ax.legend(loc="upper right", fontsize=7.4, frameon=False)
-    _foot(p, ax, "MOF i0232, central government only — no general-government "
-          "debt stock is published (labelled per the spine's perimeter rule)")
+    _foot(p, ax, "IMF WEO GGXWDG_NGDP, general government; MOF i0232 central "
+          "government beside it as a labelled second perimeter")
 
     ax = ig.slot("fiscal.interest", "Interest paid (% of GDP)")
     ctx.line(ax, ds_y, ds_v, p.GOLD, label="Debt-category outlays (i0121)")
@@ -541,18 +567,14 @@ def plate_credit(ctx, ig) -> None:
     _foot(p, ax, "CBC EH45M01 annual mean of monthly new-business rates; "
           "policy line is December rediscount rate")
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, "credit/npl.csv", "bank_npl_ratio_pct")
-    ctx.line(ax, ny, nv, p.PURPLE, label="Banks' overdue-to-loan ratio (CBC)")
-    ig.add_recessions(ax, label=False)
-    # No annotation at the final point: the end label already prints it,
-    # and the note says the whole fall.
-    _note(p, ax, 0.02, 0.62, f"{nv[0]:.2f}% in {ny[0]} to {nv[-1]:.2f}% — "
-          "the banks cleaned up\nafter the 2008 collapse and never went back")
-    ctx.endlabel(ax, ny, nv, p.PURPLE, lambda v: f"{v:.2f}", dy=10)
-    ax.legend(loc="upper right", fontsize=7.6, frameon=False)
-    _foot(p, ax, "CBC EF07M01 overdue-to-loan ratio: loans overdue more "
-          "than three months, the definition in the legend")
+    # Common yardstick: the IMF FSI ratio, which has no Taiwan row. The
+    # CBC's own overdue-to-loan ratio (credit/npl.csv) is a national
+    # definition and does not stand in for it; it is not drawn.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    ctx.pending(ax)
+    _foot(p, ax, "the IMF Financial Soundness Indicators carry no "
+          "non-performing-loan ratio for Taiwan; the CBC's ratio is not "
+          "substituted")
 
     ax = ig.slot("credit.lens", "Lens — developers' credit: building loans "
                  "(% of GDP)")
@@ -581,13 +603,11 @@ def plate_credit(ctx, ig) -> None:
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality — Gini (0–100 points)")
-    gy, gv = _yr(ctx, "people/gini.csv", "gini_points")
-    ctx.line(ax, gy, gv, p.RED, label="DGBAS household disposable income")
+    # Common yardstick: PIP's Gini on the same FIDES-LIS rows as the
+    # poverty panel. DGBAS's household Gini stays in people/gini.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("people/poverty_pip.csv"), p.RED, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, gy, gv, p.RED, lambda v: f"{v:.1f}", dy=8)
-    ax.legend(loc="upper right", fontsize=7.5, frameon=False)
-    _foot(p, ax, "DGBAS Family Income and Expenditure Survey; coefficient ×100")
 
     # The atlas's common line (core/spine.py). PIP does carry Taiwan (code
     # TWN) on LIS-harmonised DGBAS survey microdata. DGBAS's own relative
@@ -597,13 +617,14 @@ def plate_people(ctx, ig) -> None:
                             p.PURPLE, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Statutory minimum wage (US$ per month)")
-    wy, wv = _yr(ctx, "people/minimum_wage.csv", "monthly_usd_at_avg_fx")
-    ctx.line(ax, wy, wv, p.NAVY, label="Calendar-average legal monthly wage")
+    # Common yardstick: the statutory monthly minimum, paid 12 times a
+    # year (no statutory 13th salary), so the year's pay ÷ 12 is the
+    # day-weighted monthly level itself, at the IMF's PPP rate.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage", minimum_wage_ppp(ctx),
+                         p.NAVY, p, loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, wy, wv, p.NAVY, lambda v: f"US${v:,.0f}", dy=8)
-    ax.legend(loc="upper left", fontsize=7.5, frameon=False)
-    _foot(p, ax, "MOL effective-date history, day-weighted by calendar year; ÷ DGBAS annual-average FX")
 
     ax = ig.slot("people.lens", "Lens — relative poverty on Taiwan's "
                  "official definition (% of people)")
@@ -739,46 +760,36 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "the police (NPA) series is walled and the staged "
           "cause-of-death set carries no assault line — pending")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000)")
+    # Common yardsticks: the WHO's age-standardised suicide rate and its
+    # road-death estimate. The WHO publishes neither for Taiwan, and a
+    # crude certificate rate is a different measure: both slots pending.
+    ax = ig.slot("security.suicide", spine.SLOTS["security.suicide"].indicator)
+    ctx.pending(ax)
+    _foot(p, ax, "the WHO publishes no estimate for Taiwan; the national "
+          "register rate is a different measure and is not substituted")
+
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    ctx.pending(ax)
+    _foot(p, ax, "the WHO publishes no estimate for Taiwan; the national "
+          "register rate is a different measure and is not substituted")
+
+    # The chapter's story, moved out of the canonical slot: what the death
+    # certificates themselves say, as crude rates over one population.
+    ax = ig.slot("security.lens", "Lens — death certificates: suicide and "
+                 "all accidents (crude, per 100,000)")
     sy, sv = _yr(ctx, C, "deaths_suicide")
     uy, uv = ctx.per_100k(dict(zip(sy, sv)), pop)
-    ctx.line(ax, uy, uv, p.PURPLE, label="Certificates (DGBAS A170101020)")
-    ig.add_recessions(ax, label=False)
-    first, last = uv[0], uv[-1]
-    low = min(zip(uy, uv), key=lambda t: t[1])
-    ax.annotate(f"{low[1]:.1f} in {low[0]}", low, textcoords="offset points",
-                xytext=(0, -12), ha="center", va="top", fontsize=8.2,
-                fontweight="bold", color=p.PURPLE)
-    ctx.endlabel(ax, uy, uv, p.PURPLE, lambda v: f"{v:.1f}", dy=8)
-    _note(p, ax, 0.02, 0.55, f"from {first:.1f} to {last:.1f} per 100,000, "
-          f"with a floor at {low[1]:.1f} —\nthe line never bends down for good")
-    ax.legend(loc="upper right", fontsize=7.6, frameon=False)
-    _foot(p, ax, "death certificates by underlying cause; the police "
-          "place-of-occurrence series will be a second column, not a splice")
-
-    ax = ig.slot("security.road_deaths", "Road traffic deaths (per 100,000)")
-    ctx.pending(ax)
-    _foot(p, ax, "traffic deaths are measured by the police and the "
-          "transport ministry, both walled — the staged accidents line "
-          "counts all accidents, so it goes to the lens, not here")
-
-    ax = ig.slot("security.lens", "Lens — all accidental deaths (per 100,000)")
     ay, av = _yr(ctx, C, "deaths_accidents")
     wy, wv = ctx.per_100k(dict(zip(ay, av)), pop)
-    ctx.bars(ax, wy, wv, lambda v: p.NAVY)
-    _barkey(ax, p.NAVY, "Accidents, all kinds (DGBAS certificates)")
+    ctx.line(ax, wy, wv, p.NAVY, label="Accidents, all kinds")
+    ctx.line(ax, uy, uv, p.PURPLE, label="Suicide")
     ig.add_recessions(ax, label=False)
-    pk = max(zip(wy, wv), key=lambda t: t[1])
-    ax.annotate(f"{pk[1]:.1f} in {pk[0]}", pk, textcoords="offset points",
-                xytext=(0, 4), ha="center", fontsize=8.4, fontweight="bold",
-                color=p.NAVY)
-    _note(p, ax, 0.02, 0.96, "not a road-traffic count — the certificates "
-          "lump every\naccident kind, and the honest label says so")
     ax.set_ylabel("per 100,000", fontsize=8.6, color=p.MUTED)
-    ax.set_ylim(0, max(wv) * 1.45)
+    ax.set_ylim(0, 45)
     ax.legend(loc="upper right", fontsize=7.6, frameon=False)
-    _foot(p, ax, "DGBAS death certificates ÷ the same population, per "
-          "core/rates.py; falls as cars get safer, as everywhere")
+    _foot(p, ax, "DGBAS A170101020 death certificates ÷ the DGBAS mid-year "
+          "population; crude rates, not the WHO measures")
 
     _finish(ctx, ig)
 
@@ -913,27 +924,30 @@ PLATES = (
          subtitle="Real growth and income from the DGBAS national accounts; "
                   "inflation published twice, by the DGBAS and by the Central "
                   "Bank; unemployment is DGBAS's annual total rate.",
-         source="Sources: DGBAS A018101010 national-income key table · DGBAS "
-                "CPI (2021=100) · DGBAS A040107010 unemployment · CBC EF07M01 CPI y/y",
+         source="Sources: DGBAS A018101010 national-income key table · IMF "
+                "WEO GDP per person at PPP · DGBAS CPI (2021=100) · DGBAS "
+                "A040107010 unemployment · CBC EF07M01 CPI y/y",
          alt="Four panels on Taiwan's macroeconomy. Real growth falls to "
              "−1.6% in 2009 after the export collapse and rebounds to +8.8% "
              "in 2025, the window's fastest; 2020, pandemic or not, grew "
-             "+3.4% and is not banded. GDP per person more than doubles, "
-             "from US$16,934 in 2006 to US$39,515 in 2025. Inflation is "
+             "+3.4% and is not banded. GDP per person at purchasing-power "
+             "parity (IMF WEO) triples, from 29,769 international dollars "
+             "in 2006 to 90,256 in 2025. Inflation is "
              "drawn twice: the DGBAS sees −0.9% in 2009, the Central Bank's "
              "period rate −0.3%. Unemployment peaks at 5.85% in 2009 and "
              "falls to 3.35% in 2025."),
     dict(id="02", slug="fiscal", topic="fiscal", builder=plate_fiscal,
          title="The Government's Books, Kept Twice",
-         subtitle="All-levels accrual final accounts with the treasury's cash "
-                  "ledger as a labelled second reading; central-government "
-                  "debt is the published stock.",
-         source="Sources: MOF i2101 / i0121 final accounts · MOF i0232 "
-                "central debt · GDP: DGBAS A018101010",
+         subtitle="All-levels accrual accounts with the treasury's cash "
+                  "ledger beside them; IMF general-government debt with the "
+                  "MOF's central debt beside it.",
+         source="Sources: MOF i2101 / i0121 final accounts · IMF WEO "
+                "GGXWDG_NGDP · MOF i0232 central debt · GDP: DGBAS A018101010",
          alt="Four panels on Taiwan's public finances. Revenue eases from "
              "17.3% of GDP in 2006 to 14.7% in 2025; the balance swings from "
-             "−4.3% in the 2009 collapse to +0.3% in 2025; central debt "
-             "peaks at 34.0% in 2012 and falls to 21.1%; debt-category "
+             "−4.3% in the 2009 collapse to +0.3% in 2025; general-government "
+             "gross debt peaks at 39.2% in 2012 and falls to 23.6% in 2025 "
+             "(central government: 34.0% to 21.1%); debt-category "
              "outlays fall from 1.1% to 0.3% of GDP."),
     dict(id="03", slug="spending", topic="spending", builder=plate_spending,
          title="Where the Money Goes — Eight Groups, Not COFOG's Seven",
@@ -975,21 +989,22 @@ PLATES = (
              "the year-end close reaches 385; the bond panel is pending."),
     dict(id="06", slug="credit", topic="credit", builder=plate_credit,
          title="Credit — the Household Book That Barely Grew",
-         subtitle="Consumer loans near half of GDP and falling bad debt, on "
-                  "the CBC's own definitions (BIS does not carry Taiwan); "
-                  "the lens panel is the developers' boom.",
+         subtitle="Consumer loans near half of GDP, on the CBC's own "
+                  "definitions; the IMF's bad-loan ratio has no Taiwan row; "
+                  "the lens is the developers' boom.",
          source="Sources: CBC EF99Y01 loan balances · CBC EH45M01 housing "
-                "rate · CBC EF07M01 overdue ratio · GDP: DGBAS A018101010",
+                "rate · GDP: DGBAS A018101010",
          alt="Four panels on credit. Consumer loans decline from their 52% "
-             "of GDP peak in 2006 to 47% in 2025; bad loans fall "
-             "from 2.1% of all loans to 0.15%. New-housing rates are compared "
+             "of GDP peak in 2006 to 47% in 2025; the non-performing-loan "
+             "panel is pending because the IMF Financial Soundness "
+             "Indicators carry no ratio for Taiwan. New-housing rates are compared "
              "with the rediscount rate. In the lens, building loans double, "
              "from 6.5% of GDP to 12.0%, peaking at 14.0% in 2023."),
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="Income, the Floor, and the Distance Between",
-         subtitle="Survey inequality, poverty at the atlas's common US$15-a-day line and the statutory monthly wage, with Taiwan's official relative poverty as the lens.",
-         source="Sources: DGBAS household income survey and National Well-being Indicators · World Bank PIP (LIS-harmonised DGBAS survey) · Ministry of Labor minimum-wage history · DGBAS FX",
-         alt="Four panels on income distribution and the wage floor. The disposable-income Gini stays near 34 points; on the World Bank's common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the calendar-average statutory wage reaches US$917 a month in 2025; the lens shows relative poverty at 7.57% in 2024 on the official 50%-of-median definition."),
+         subtitle="Inequality and poverty on the World Bank's PIP survey rows, the statutory monthly wage at purchasing-power parity, and Taiwan's official relative poverty as the lens.",
+         source="Sources: World Bank PIP (LIS-harmonised DGBAS survey) · Ministry of Labor minimum-wage history · IMF WEO PPP rate · DGBAS National Well-being Indicators",
+         alt="Four panels on income distribution and the wage floor. The World Bank PIP Gini runs between 31.2 and 33.2 points and is 31.6 in 2021; on the common line 1.8% of people were below US$15 a day in 2021 and 0.3% below US$8.30; the statutory monthly wage at the IMF's purchasing-power parity rises from 858 international dollars in 2006 to 2,094 in 2025; the lens shows relative poverty at 7.57% in 2024 on the official 50%-of-median definition."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="In the World, on Uneven Statistical Ground",
          subtitle="Size and reserves from Taiwan's own publishers; HDI is "
@@ -1017,16 +1032,18 @@ PLATES = (
              "international movement is shown separately on migration."),
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Deaths by Certificate — the Suicide Line and the Accidents",
-         subtitle="Suicide never falls for good; all accidental deaths "
-                  "fall; the homicide and road panels say exactly which "
-                  "police series is missing.",
+         subtitle="The WHO publishes no suicide or road-death estimate for "
+                  "Taiwan and the police homicide series is missing; the "
+                  "death certificates' own lines ride in the lens.",
          source="Sources: DGBAS A170101020 deaths by cause, ÷ DGBAS "
                 "population",
-         alt="Four panels on violent and accidental death. Suicide runs "
-             "between 15.1 and 17.9 per 100,000 and is 16.9 in 2025; all "
-             "accidental deaths fall from 30.8 per 100,000 to 28.6. The "
-             "homicide and road-traffic panels are pending — the police "
-             "series are walled and the certificates lump accidents."),
+         alt="Four panels on violent and accidental death. The homicide "
+             "panel is pending because the police series is walled; the "
+             "suicide and road-death panels are pending because the WHO "
+             "publishes no estimate for Taiwan. In the lens the death "
+             "certificates give a crude suicide rate between 15.1 and 17.9 "
+             "per 100,000, 16.9 in 2025, and all accidental deaths falling "
+             "from 30.8 to 28.6."),
     dict(id="11", slug="mortality", topic="mortality", builder=plate_mortality,
          title="Mortality — Ageing, and a Late Pandemic Wave",
          subtitle="Crude death rate, excess deaths against the 2015–2019 "

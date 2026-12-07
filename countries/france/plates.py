@@ -129,7 +129,6 @@ def _style(ig):
 # ============================================================== economy
 def fig_economy(ctx, ig) -> None:
     gdp = ctx.table("macro/gdp.csv")
-    wb = ctx.table("international/world_wb.csv")
     infl = ctx.table("macro/inflation.csv")
     unemp = ctx.table("macro/unemployment.csv")
 
@@ -151,24 +150,15 @@ def fig_economy(ctx, ig) -> None:
         _pending(ctx, ax, "national accounts not staged")
     _bands(ig, ax, first=True)
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person")
-    pp = _d(wb, "gdp_per_person_usd")
-    if pp:
-        ctx.line(ax, *_xy(pp), ctx.p.BLUE, label="World Bank, current US$")
-        ctx.endlabel(ax, *_xy(pp), ctx.p.BLUE, lambda v: f"US$ {v:,.0f}",
-                     dy=10)
-        # The dips are the dollar, not the economy: in euros GDP per
-        # person fell only in the two recessions.
-        eur = {y: n / p for y, n, p in zip(gdp["year"], gdp["nominal_eurbn"],
-                                           gdp["population_mn"])
-               if n == n and p == p}
-        fell = [y for y in sorted(eur) if y - 1 in eur and eur[y] < eur[y - 1]]
-        ig.add_event(ax, 2015.0, "euro slump, not a recession", dy=0.30)
-        _note(ctx, ax, "in euros it fell only in "
-              + " and ".join(str(y) for y in fell), x=0.02, y=0.06,
-              va="bottom")
-    else:
-        _pending(ctx, ax, "World Bank series not staged")
+    # Common yardstick (core/spine.py COMMON): the IMF's GDP per person at
+    # purchasing-power parity, the same series in every country. The World
+    # Bank's current-US$ figure stays in international/world_wb.csv.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _d(ctx.table("common/imf_ppp.csv"),
+                            "gdp_per_person_ppp_intl"), ctx.p.BLUE, ctx.p,
+                         loc="lower right")
     _bands(ig, ax)
 
     ax = ig.slot("economy.inflation",
@@ -641,28 +631,29 @@ def fig_markets(ctx, ig) -> None:
 
 
 # =============================================================== people
-def fig_people(ctx, ig) -> None:
-    gini = ctx.table("social/gini.csv")
-    pov = ctx.table("social/poverty.csv")
-    smic = ctx.table("macro/smic.csv")
-    fx = ctx.table("macro/eurusd.csv")
+#: Hours a month in a full-time SMIC month: the 35-hour legal week × 52 / 12
+#: = 151.67 h, the basis INSEE quotes the monthly SMIC on.
+SMIC_HOURS_MONTH = 35 * 52 / 12
 
-    ax = ig.slot("people.gini", "Income inequality: the Gini coefficient")
-    gi, gs = _d(gini, "insee"), _d(gini, "silc")
-    if gi:
-        ctx.line(ax, *_xy({y: v * 100 for y, v in gi.items()}),
-                 ctx.p.PURPLE, label="INSEE (tax-based ERFS survey)")
-        if gs:
-            ctx.line(ax, *_xy({y: v * 100 for y, v in gs.items()}),
-                     ctx.p.FAINT, lw=1.8, label="Eurostat (EU-SILC)",
-                     dashed_partial=False)
-        ax.legend(loc="upper left", fontsize=8.2)
-        y0, y1 = min(gi), max(gi)
-        _note(ctx, ax, f"INSEE: {gi[y0] * 100:.1f} in {y0}, "
-              f"{gi[y1] * 100:.1f} in {y1}; higher = more unequal",
-              x=0.02, y=0.72)
-    else:
-        _pending(ctx, ax, "Gini not staged")
+
+def smic_monthly_eur(ctx) -> dict[int, float]:
+    """The year's SMIC pay ÷ 12 for a full-time adult, gross €: INSEE's
+    annual-average hourly rate × 151.67 h. France has no statutory 13th
+    month, so twelve payments are the year's pay."""
+    return {y: v * SMIC_HOURS_MONTH
+            for y, v in _d(ctx.table("macro/smic_avg.csv"),
+                           "hourly_avg_eur").items()}
+
+
+def fig_people(ctx, ig) -> None:
+    pov = ctx.table("social/poverty.csv")
+
+    # Common yardstick: PIP's Gini on the same EU-SILC rows as the poverty
+    # panel. INSEE's ERFS and Eurostat's coefficients stay in
+    # social/gini.csv.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"),
+                         ctx.p.PURPLE, ctx.p, loc="lower right")
     _bands(ig, ax, first=True)
 
     # The atlas's common absolute line (core/spine.py): France's own
@@ -672,20 +663,16 @@ def fig_people(ctx, ig) -> None:
                             ctx.p.TEAL, ctx.p)
     _bands(ig, ax)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage (SMIC), in US$")
-    mw, avg = _d(smic, "monthly_eur"), _d(fx, "avg")
-    if mw and avg:
-        usd = {y: mw[y] * avg[y] for y in mw if y in avg}
-        ctx.line(ax, *_xy(usd), ctx.p.GOLD, lw=2.6,
-                 label="SMIC, gross, per month, at the annual average rate")
-        ctx.endlabel(ax, *_xy(usd), ctx.p.GOLD, lambda v: f"US$ {v:,.0f}",
-                     dy=10)
-        ax.legend(loc="upper left", fontsize=8.0)
-        y1 = ctx.LAST_FULL_YEAR
-        _note(ctx, ax, f"€{mw[y1]:,.0f} gross a month in {y1}, for a "
-              f"35-hour week", x=0.02, y=0.80)
-    else:
-        _pending(ctx, ax, "SMIC or exchange rate not staged")
+    # Common yardstick: the year's gross SMIC pay ÷ 12 (smic_monthly_eur)
+    # at the IMF's PPP rate for that year. The rate-in-force series in
+    # macro/smic.csv and the dollar conversion are no longer drawn.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage",
+                         spine.to_ppp(smic_monthly_eur(ctx),
+                                      _d(ctx.table("common/imf_ppp.csv"),
+                                         "ppp_lcu_per_intl")),
+                         ctx.p.GOLD, ctx.p, loc="lower right")
     _bands(ig, ax)
 
     ax = ig.slot("people.lens", "Poverty on the national definition")
@@ -879,7 +866,6 @@ def fig_demographics(ctx, ig) -> None:
 def fig_security(ctx, ig) -> None:
     hom = ctx.table("social/homicides.csv")
     who = ctx.table("social/security_wb.csv")
-    cod = ctx.table("social/causes.csv")
     vio = ctx.table("social/violence.csv")
     fem = ctx.table("social/population_wb.csv")
     pop = _avg_pop(ctx)
@@ -908,41 +894,23 @@ def fig_security(ctx, ig) -> None:
         _pending(ctx, ax, "homicides not staged")
     _bands(ig, ax, first=True)
 
-    ax = ig.slot("security.suicide", "Suicide rate")
-    sn, sw = _d(cod, "suicide_rate"), _d(who, "suicide_who")
-    if sn or sw:
-        if sw:
-            ctx.line(ax, *_xy(sw), ctx.p.FAINT, lw=1.8, ms=3,
-                     label="WHO estimate, age-standardised",
-                     dashed_partial=False)
-        if sn:
-            ctx.line(ax, *_xy(sn), ctx.p.PURPLE,
-                     label="CépiDc death certificates, crude")
-        ax.legend(loc="upper right", fontsize=8.2)
-        y1 = max(sn)
-        _note(ctx, ax, f"{_d(cod, 'suicide_count')[y1]:,.0f} certified "
-              f"suicides in {y1}; WHO adds a correction for under-recording",
-              x=0.02, y=0.10, va="bottom")
-    else:
-        _pending(ctx, ax, "suicide not staged")
+    # Common yardsticks: the WHO GHO's age-standardised suicide rate and
+    # road-death estimate. CépiDc's crude rate and ONISR's 30-day count
+    # stay in social/causes.csv; the WDI copies in security_wb.csv end
+    # earlier and are not drawn.
+    whog = ctx.table("common/who_gho.csv")
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _d(whog, "suicide_age_std_per_100k"),
+                         ctx.p.PURPLE, ctx.p)
     _bands(ig, ax)
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths")
-    rp, rw = _d(cod, "road_per_million"), _d(who, "road_who")
-    if rp:
-        if rw:
-            ctx.line(ax, *_xy(rw), ctx.p.FAINT, lw=1.8, ms=3,
-                     label="WHO estimate", dashed_partial=False)
-        # Eurostat publishes the rate per million; ÷10 is per 100,000.
-        ctx.line(ax, *_xy({y: v / 10 for y, v in rp.items()}), ctx.p.GOLD,
-                 label="ONISR, killed within 30 days")
-        ax.legend(loc="upper right", fontsize=8.2)
-        k = _d(cod, "road_killed")
-        y1 = max(k)
-        _note(ctx, ax, f"{k[2006]:,.0f} killed in 2006, {k[y1]:,.0f} in "
-              f"{y1}; metropolitan France", x=0.02, y=0.10, va="bottom")
-    else:
-        _pending(ctx, ax, "road deaths not staged")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _d(whog, "road_deaths_per_100k"), ctx.p.GOLD,
+                         ctx.p)
     _bands(ig, ax)
 
     # The lens: deaths within the couple. The count of women killed is put
@@ -1126,7 +1094,6 @@ def fig_credit(ctx, ig) -> None:
     debt = ctx.table("credit/household_debt.csv")
     rates = ctx.table("credit/lending_rates.csv")
     pol = ctx.table("macro/policy_rate.csv")
-    npl = ctx.table("credit/npl.csv")
     sur = ctx.table("credit/overindebtedness.csv")
 
     ax = ig.slot("credit.household_debt", "Household debt")
@@ -1168,23 +1135,12 @@ def fig_credit(ctx, ig) -> None:
         _pending(ctx, ax, "MIR rates not staged")
     _bands(ig, ax)
 
-    ax = ig.slot("credit.npl", "Non-performing loans")
-    fsi, ssm = _d(npl, "npl_fsi_pct"), _d(npl, "npl_ssm_pct")
-    if fsi or ssm:
-        if fsi:
-            ctx.line(ax, *_xy(fsi), ctx.p.RED,
-                     label="IMF FSI, all deposit takers")
-        if ssm:
-            ctx.line(ax, *_xy(ssm), ctx.p.NAVY, lw=2.0, ls=(0, (5, 3)),
-                     label="ECB supervision, significant banks",
-                     dashed_partial=False)
-        ax.legend(loc="upper right", fontsize=8.0)
-        peak = max(fsi, key=fsi.get)
-        _note(ctx, ax, f"peak {fsi[peak]:.1f}% in {peak}, after the euro "
-              f"crisis; % of gross loans, year end", x=0.02, y=0.62,
-              size=7.6)
-    else:
-        _pending(ctx, ax, "NPL ratios not staged")
+    # Common yardstick: the IMF FSI ratio through the World Bank. The
+    # ECB supervisory ratio for significant banks stays in credit/npl.csv.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _d(ctx.table("common/wb_npl.csv"),
+                            "npl_pct_of_loans"), ctx.p.RED, ctx.p)
     _bands(ig, ax)
 
     ax = ig.slot("credit.lens", "Over-indebtedness filings (thousands)")
@@ -1320,7 +1276,7 @@ def fig_migration(ctx, ig) -> None:
 # --------------------------------------------------------------- plates
 _SRC = {
     "economy": ("INSEE / Eurostat — national accounts (ESA 2010)",
-                "World Bank WDI (US$)", "INSEE (IPC) · Eurostat (HICP)",
+                "IMF WEO (PPP)", "INSEE (IPC) · Eurostat (HICP)",
                 "INSEE — enquête Emploi"),
     "fiscal": ("Eurostat — gov_10a_main, EDP notification",
                "INSEE — prélèvements obligatoires"),
@@ -1331,19 +1287,19 @@ _SRC = {
     "markets": ("ECB — deposit facility and reference rates",
                 "Eurostat irt_lt_mcby_a", "INSEE (IPC)",
                 "Euronext / S&P — index closes (price indices)"),
-    "people": ("INSEE ERFS / Eurostat EU-SILC",
-               "World Bank PIP", "INSEE / Légifrance (SMIC)", "ECB"),
+    "people": ("World Bank PIP", "INSEE (SMIC) · IMF WEO (PPP)",
+               "INSEE ERFS / Eurostat EU-SILC"),
     "world": ("World Bank WDI", "UNDP HDR 2025",
               "Transparency International", "IMF reserve template"),
     "demography": ("INSEE via Eurostat demo_gind",
                    "INSEE — Bilan démographique, Projections 2021-2070"),
     "security": ("SSMSI", "Inserm-CépiDc (via Eurostat)",
-                 "UNODC / WHO via World Bank", "ONISR via Eurostat CARE",
+                 "UNODC via World Bank", "WHO GHO",
                  "Ministère de l'Intérieur"),
     "mortality": ("INSEE — état civil", "Santé publique France",
                   "Inserm-CépiDc via DREES"),
-    "credit": ("BIS", "ECB — MIR, supervisory statistics",
-               "IMF FSI via World Bank", "Banque de France"),
+    "credit": ("BIS", "ECB — MIR", "IMF FSI via World Bank",
+               "Banque de France"),
     "migration": ("Eurostat — migr_imm1ctz, migr_emi1ctz, migr_pop3ctb, "
                   "migr_pop1ctz, migr_resfirst, migr_asyappctza, migr_acq",),
 }
@@ -1362,8 +1318,9 @@ PLATES = (
                   "inflation ended by the energy shock, and unemployment "
                   "back to its pre-crisis level only in 2022.",
          source=_src("economy"),
-         alt="Four panels: real GDP growth by year, GDP per person in "
-             "current US dollars, consumer price inflation against the "
+         alt="Four panels: real GDP growth by year, GDP per person at "
+             "purchasing-power parity (IMF), consumer price inflation "
+             "against the "
              "ECB's 2% aim, and the unemployment rate."),
     dict(slug="02_fiscal", topic="fiscal", builder=fig_fiscal,
          title="Taxes, the Deficit & Public Debt, 2006–2026",
@@ -1408,13 +1365,15 @@ PLATES = (
     dict(slug="06_people", topic="people", builder=fig_people,
          title="People — Inequality, Poverty and the Minimum Wage, "
                "2006–2026",
-         subtitle="Slowly rising inequality, few people below a common "
+         subtitle="Inequality little changed, few people below a common "
                   "US$15-a-day line, and a national poverty rate that has "
                   "not improved in twenty years.",
          source=_src("people"),
-         alt="Four panels: the Gini coefficient from INSEE and EU-SILC; "
+         alt="Four panels: the World Bank's Gini on EU-SILC; "
              "the share of people below US$15 and US$8.30 a day (World "
-             "Bank PIP, 2021 PPP); the SMIC in US dollars; and, as a lens, "
+             "Bank PIP, 2021 PPP); the SMIC a full-time worker is paid "
+             "over the year, per month, at purchasing-power parity; and, "
+             "as a lens, "
              "poverty at 60% and 50% of the median income."),
     dict(slug="07_world", topic="world", builder=fig_world,
          title="France in the World — Size, Development, Corruption & "
@@ -1444,7 +1403,8 @@ PLATES = (
                   "women killed by a partner.",
          source=_src("security"),
          alt="Four panels: homicide rates from police records, death "
-             "certificates and UNODC; suicide rates; road deaths; and women "
+             "certificates and UNODC; the WHO's age-standardised suicide "
+             "rate; the WHO's road-death estimate; and women "
              "killed by a partner per 100,000 women."),
     dict(slug="10_mortality", topic="mortality", builder=fig_mortality,
          title="Mortality — All Causes, COVID-19 and Influenza",

@@ -12,7 +12,9 @@ EU-SILC cubes come back well-formed and empty, HICP and the whole migration
 suite are frozen at 2019, and only demography and the Maastricht yield still
 run. So the national series are the ONS, the Bank of England, the Treasury,
 the Home Office, HMRC and DWP, and the harmonised comparisons come from the
-IMF (fiscal) and the World Bank (everything else). Where a slot has no
+IMF (fiscal, PPP, bank soundness), the WHO and the World Bank. The six
+common-yardstick slots draw one publisher's series, as in every country
+(PLATE_SPINE.md, "Common yardsticks"). Where a slot has no
 harmonised twin in the lane, the panel says so; where a series genuinely
 does not exist for the UK, the panel says that instead (core.ctx.pending).
 
@@ -73,6 +75,31 @@ def _fy(ctx, rel: str, col: str, since: int = W0):
 
 def _at(years, vals, year):
     return dict(zip(years, vals))[year]
+
+
+def _col(ctx, rel: str, col: str, since: int = W0) -> dict[int, float]:
+    """{year: value} from a calendar-year CSV, blanks dropped."""
+    return dict(zip(*_yr(ctx, rel, col, since=since)))
+
+
+#: The Low Pay Commission's full-time week: its October 2024 rates
+#: announcement prices the April 2025 NLW rise "for an NLW worker working
+#: 37.5 hours per week". UK law sets an hourly floor, no weekly hours.
+FT_HOURS_WEEK = 37.5
+
+
+def min_wage_gbp_month(rate_gbp_hour: float) -> float:
+    """A full-time month on an hourly rate: hours x 52 / 12, no extra
+    salaries (the UK has no statutory 13th payment)."""
+    return rate_gbp_hour * FT_HOURS_WEEK * 52 / 12
+
+
+def _min_wage_ppp(ctx) -> dict[int, float]:
+    """The statutory adult minimum in international $ per month."""
+    gbp = {y: min_wage_gbp_month(v) for y, v in _col(
+        ctx, "social/minimum_wage.csv", "adult_rate_gbp_hour_avg").items()}
+    return spine.to_ppp(gbp, _col(ctx, "common/imf_ppp.csv",
+                                  "ppp_lcu_per_intl"))
 
 
 def _nominal_gdp(ctx) -> dict[int, float]:
@@ -165,16 +192,16 @@ def plate_economy(ctx, ig) -> None:
     _foot(p, ax, "ONS national accounts: annual growth computed from the "
           "chained-volume levels")
 
-    ax = ig.slot("economy.gdp_per_person", "GDP per person (US$, current)")
-    py, pv = _yr(ctx, "international/gdp_pc.csv", "gdp_per_person_usd")
-    ctx.line(ax, py, pv, p.BLUE)
+    # Common yardstick (core/spine.py COMMON): IMF WEO GDP per person at
+    # PPP, the same series in every country. The World Bank current-US$
+    # figure stays in international/gdp_pc.csv and is no longer drawn.
+    ax = ig.slot("economy.gdp_per_person",
+                 spine.SLOTS["economy.gdp_per_person"].indicator)
+    plotting.common_line(ax, "economy.gdp_per_person",
+                         _col(ctx, "common/imf_ppp.csv",
+                              "gdp_per_person_ppp_intl"), p.BLUE, p,
+                         loc="lower right")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, py, pv, p.BLUE, lambda v: f"US${v:,.0f}", dy=8)
-    low = min(zip(py, pv), key=lambda t: t[1])
-    _note(p, ax, 0.02, 0.30, f"the 2008–09 dollar fall combines a real recession with\n"
-          f"sterling depreciation; {low[0]} ({low[1]:,.0f}) is its trough. "
-          "The\n2016 and 2022 falls are dominated by the exchange rate", size=7.8)
-    _foot(p, ax, "World Bank NY.GDP.PCAP.CD, current US$ at market rates")
 
     ax = ig.slot("economy.inflation", "Consumer price inflation "
                  "(% per year) and the 2% target")
@@ -227,13 +254,12 @@ PLATES = (
          subtitle="Two contractions the year can see, and an unemployment "
                   "line that changed survey in 2023.",
          source="Sources: ONS national accounts, CPIH and CPI, Labour Force "
-                "Survey · World Bank WDI",
+                "Survey · IMF WEO",
          alt="Four panels on the United Kingdom economy, 2006–2025. Real GDP "
              "fell 4.5% in 2009 and 10.1% in 2020; growth in 2023 was 0.4% "
-             "inside a two-quarter technical recession. GDP per person in US "
-             "dollars is 57,602 in 2025; its 2008–09 fall combines the real "
-             "recession and sterling depreciation, while exchange rates "
-             "dominate the 2016 and 2022 falls. Consumer price inflation "
+             "inside a two-quarter technical recession. GDP per person at "
+             "purchasing-power parity, on the IMF's series, rises from 36,133 "
+             "international dollars in 2006 to 65,758 in 2025. Consumer price inflation "
              "peaked at 9.1% on the CPI in 2022 and 7.9% on CPIH, against a "
              "2% target. Unemployment peaked at 8.1% in 2011 and reached a "
              "low of 3.8% in 2019 and 2022 before the survey was reweighted."),
@@ -567,13 +593,14 @@ def plate_credit(ctx, ig) -> None:
     ig.add_recessions(ax, label=False)
     ax.legend(loc="upper left", fontsize=8, frameon=False)
 
-    ax = ig.slot("credit.npl", "Non-performing loans (% of loans)")
-    ny, nv = _yr(ctx, "credit/npl.csv", "npl_pct")
-    ctx.line(ax, ny, nv, p.RED)
+    # Common yardstick: the IMF FSI ratio via the World Bank. It is the
+    # same series credit/npl.csv already held, now read from the common
+    # file every country shares.
+    ax = ig.slot("credit.npl", spine.SLOTS["credit.npl"].indicator)
+    plotting.common_line(ax, "credit.npl",
+                         _col(ctx, "common/wb_npl.csv", "npl_pct_of_loans"),
+                         p.RED, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ny, nv, p.RED, lambda v: f"{v:.2f}%", dy=8)
-    _note(p, ax, 0.02, 0.90, "Bank non-performing loans; IMF Financial Soundness\n"
-          "Indicator distributed by the World Bank.")
 
     ax = ig.slot("credit.lens", "Lens — household debt "
                  "(% of disposable income)")
@@ -601,21 +628,13 @@ PLATES += (
 def plate_people(ctx, ig) -> None:
     p = ctx.p
 
-    ax = ig.slot("people.gini", "Income inequality, Gini "
-                 "(0–100, higher = more unequal)")
-    oy, ov = _fy(ctx, "social/gini.csv", "gini_pct")
-    wy, wv = _yr(ctx, "international/gini.csv", "gini")
-    ctx.line(ax, oy, ov, p.PURPLE,
-             label="ONS, disposable income (financial year)")
-    ctx.line(ax, wy, wv, p.FAINT, lw=1.7, ms=3.2,
-             label="World Bank (calendar year)")
-    _bands_labelled_at(ig, ax, 0.10, p)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.96, "two definitions from the same survey family, not two\n"
-          "measurements of one number; the World Bank series ends in 2021",
-          size=7.7)
-    _foot(p, ax, "ONS FYE series is drawn at the financial-year midpoint; "
-          "World Bank is calendar-year")
+    # Common yardstick: PIP's Gini on the same FRS-LIS rows as the poverty
+    # panel. The ONS disposable-income Gini (social/gini.csv) and the WDI
+    # copy (international/gini.csv) stay in their CSVs, no longer drawn.
+    ax = ig.slot("people.gini", spine.SLOTS["people.gini"].indicator)
+    plotting.common_gini(ax, ctx.table("social/poverty_pip.csv"), p.PURPLE,
+                         p)
+    ig.add_recessions(ax, label=False)
 
     # The atlas's common absolute line (core/spine.py); DWP's relative
     # measure is a different definition and lives in the lens below.
@@ -624,18 +643,16 @@ def plate_people(ctx, ig) -> None:
                             p.NAVY, p)
     ig.add_recessions(ax, label=False)
 
-    ax = ig.slot("people.minimum_wage", "Minimum wage "
-                 "(US$ per month)")
-    my, mv = _yr(ctx, "social/minimum_wage.csv", "adult_rate_usd_month")
-    ctx.line(ax, my, mv, p.GREEN_D, label="Statutory adult rate")
+    # Common yardstick: the statutory adult hourly rate (LPC history,
+    # day-weighted over the calendar year) at the Low Pay Commission's
+    # 37.5-hour full-time week, x 52 / 12, at the IMF's PPP rate for the
+    # year. No statutory extra salaries exist in the UK. The US$ column at
+    # 40 hours stays in the CSV, no longer drawn.
+    ax = ig.slot("people.minimum_wage",
+                 spine.SLOTS["people.minimum_wage"].indicator)
+    plotting.common_line(ax, "people.minimum_wage", _min_wage_ppp(ctx),
+                         p.GREEN_D, p, loc="upper left")
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, my, mv, p.GREEN_D, lambda v: f"US${v:,.0f}", dy=-24)
-    ax.legend(loc="upper left", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.98, 0.05, "calendar-year average of the adult hourly floor;\n"
-          "40 hours/week × 52 ÷ 12, at annual-average USD/GBP",
-          ha="right", va="bottom", size=7.6)
-    _foot(p, ax, "Low Pay Commission statutory-rate history; Bank of England "
-          "exchange rate (2026 year-to-date)")
 
     ax = ig.slot("people.lens", "Lens — poverty on the national "
                  "definition (% of people)")
@@ -821,8 +838,8 @@ PLATES += (
     dict(id="07", slug="people", topic="people", builder=plate_people,
          title="People — Inequality, Poverty and the Income Floor",
          subtitle="Household inequality, poverty at a common line and on the national definition, and the statutory adult wage floor.",
-         source="Sources: ONS · World Bank PIP · DWP HBAI · Low Pay Commission · World Bank WDI",
-         alt="Four panels on people in the United Kingdom: two definitions of the Gini index; the share of people below the atlas's common lines of US$15 and US$8.30 a day; the statutory adult minimum wage converted to a monthly US-dollar equivalent; and DWP's relative low income before and after housing costs, split at the 2021/22 method seam."),
+         source="Sources: World Bank PIP · DWP HBAI · Low Pay Commission · IMF WEO",
+         alt="Four panels on people in the United Kingdom: the World Bank PIP Gini index on the same survey rows as the poverty panel; the share of people below the atlas's common lines of US$15 and US$8.30 a day; the statutory adult minimum wage as a full-time month in international dollars at purchasing-power parity; and DWP's relative low income before and after housing costs, split at the 2021/22 method seam."),
     dict(id="08", slug="world", topic="world", builder=plate_world,
          title="The United Kingdom in the World — Size and Development",
          subtitle="Current-dollar output, human development, corruption perceptions and reserves.",
@@ -872,31 +889,23 @@ def plate_security(ctx, ig) -> None:
     _foot(p, ax, "same-year ONS England & Wales population; certificate "
           "line starts in 2007 after the Y33.9-to-U50.9 coding break")
 
-    ax = ig.slot("security.suicide", "Suicide rate (per 100,000, UK)")
-    sy, sv = _yr(ctx, "international/suicide.csv", "suicide_per_100k")
-    ctx.line(ax, sy, sv, p.PURPLE, split_year=max(sy),
-             label="WHO age-standardised estimate")
+    # Common yardsticks: the WHO GHO age-standardised suicide rate and
+    # road-death estimate, read straight from the GHO. The earlier copies
+    # via World Bank WDI (international/suicide.csv, road_deaths.csv) stay
+    # in their CSVs, no longer drawn.
+    who = "common/who_gho.csv"
+    ax = ig.slot("security.suicide",
+                 spine.SLOTS["security.suicide"].indicator)
+    plotting.common_line(ax, "security.suicide",
+                         _col(ctx, who, "suicide_age_std_per_100k"),
+                         p.PURPLE, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, sy, sv, p.PURPLE, lambda v: f"{v:.1f}", dy=8)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.96, f"publisher-supplied UK rate; the series ends in {sy[-1]}",
-          size=7.7)
-    _foot(p, ax, "WHO Global Health Observatory via World Bank "
-          "SH.STA.SUIC.P5; rate is not recomputed")
 
-    ax = ig.slot("security.road_deaths", "Road traffic deaths "
-                 "(per 100,000, UK)")
-    ry, rv = _yr(ctx, "international/road_deaths.csv",
-                 "road_deaths_per_100k")
-    ctx.line(ax, ry, rv, p.GOLD, split_year=max(ry),
-             label="WHO estimate")
+    ax = ig.slot("security.road_deaths",
+                 spine.SLOTS["security.road_deaths"].indicator)
+    plotting.common_line(ax, "security.road_deaths",
+                         _col(ctx, who, "road_deaths_per_100k"), p.GOLD, p)
     ig.add_recessions(ax, label=False)
-    ctx.endlabel(ax, ry, rv, p.GOLD, lambda v: f"{v:.1f}", dy=8)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=False)
-    _note(p, ax, 0.02, 0.96, f"publisher-supplied UK rate; the series ends in {ry[-1]}",
-          size=7.7)
-    _foot(p, ax, "WHO Global Health Observatory via World Bank "
-          "SH.STA.TRAF.P5; rate is not recomputed")
 
     ax = ig.slot("security.lens", "Lens — police-recorded homicide revisions "
                  "(England & Wales)")
@@ -1130,8 +1139,8 @@ PLATES += (
     dict(id="10", slug="security", topic="security", builder=plate_security,
          title="Security — Homicide, Suicide and Road Deaths",
          subtitle="England & Wales homicide systems beside comparable WHO rates for the UK.",
-         source="Sources: Home Office Homicide Index · ONS · WHO / World Bank WDI",
-         alt="Four panels on security: separately labelled police-recorded and death-certificate homicide rates for England and Wales; WHO suicide and road-death rates for the UK; and revisions to the police-recorded homicide count."),
+         source="Sources: Home Office Homicide Index · ONS · WHO Global Health Observatory",
+         alt="Four panels on security: separately labelled police-recorded and death-certificate homicide rates for England and Wales; the WHO's age-standardised suicide rate and road-death estimate for the UK; and revisions to the police-recorded homicide count."),
     dict(id="11", slug="mortality", topic="mortality", builder=plate_mortality,
          title="Mortality — Registered Deaths and the Classification Seam",
          subtitle="England & Wales registrations, with exact COVID deaths left pending rather than proxied.",

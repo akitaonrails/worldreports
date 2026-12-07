@@ -10,7 +10,10 @@ usual harmonised second series does not exist for this country. One
 exception: the World Bank's Poverty and Inequality Platform (PIP) does
 carry Taiwan (code TWN), on the LIS-harmonised DGBAS Family Income and
 Expenditure Survey, and it feeds people slot 2 (see below). WDI itself
-still has no Taiwan row. Every
+still has no Taiwan row. A second exception is the IMF World Economic
+Outlook, which carries Taiwan Province of China: it supplies the PPP
+yardsticks and, since 2026-12-07, the general-government gross debt of
+fiscal slot 3 (see "Fiscal ratios"). Every
 canonical slot that would normally lean on them is drawn from what
 Taiwan publishes about itself — DGBAS (行政院主計總處), the Central Bank
 (CBC), the Ministry of Finance (MOF) — and the label says so. Where a
@@ -56,7 +59,8 @@ in 2019–2021".
   A170101020, monthly, aggregated to years); the series starts 2008, so
   the crude-death panel runs 2008–2025, not 2006 — the spine's axis does
   not clip it.
-- **Suicide (security slot 2) and accidents (security slot 4 lens):**
+- **Suicide and accidents (both in the security lens, slot 4, since
+  2026-12-07; see "Common yardsticks"):** crude rates
   per 100,000 via `rates.per_100k`, same population. These are
   death-certificate counts — the police (NPA) place-of-occurrence series
   is a second column when it lands, not a splice.
@@ -84,11 +88,21 @@ in 2019–2021".
   the test. Primary balance = overall balance + that ratio, labelled
   honestly as balance + debt-category outlays (the MOF category is
   債務; treat it as interest-plus-charges, the closest published proxy).
+- **Gross debt (fiscal slot 3):** the canonical line is the IMF WEO
+  general-government gross debt, `fiscal/debt_gg.csv` (DataMapper
+  `GGXWDG_NGDP/TWN`, calendar years 2006–2025, projections after 2025
+  dropped; fetched by `fetch/fetch_imf_fiscal.py`, promoted unchanged from
+  `debt_gg_from_imf.csv`). It peaks at 39.2% of GDP in 2012 and falls to
+  23.6% in 2025. The MOF's central-government i0232 ratio
+  (`fiscal/debt_central.csv`, 34.0% in 2012, 21.1% in 2025) rides beside
+  it as a dotted, labelled second line: a narrower perimeter, 2.5–5.2
+  points lower every year, never spliced. The MOF publishes no
+  general-government debt stock of its own.
 - **Minimum wage:** MOL effective-date monthly NTD levels are day-weighted
-  within each calendar year and divided by that year's DGBAS annual-average
-  NTD/US$ rate from `economy/gdp.csv`. Mid-year changes are therefore neither
-  backdated nor treated as a year-end annual value; 2026 is not drawn without
-  a complete annual FX observation.
+  within each calendar year (`monthly_ntd_calendar_average`). Mid-year
+  changes are neither backdated nor treated as a year-end annual value.
+  The CSV's US$ column (÷ DGBAS annual-average NTD/US$) is no longer drawn;
+  the plate converts at PPP (see "Common yardsticks").
 - **Registered migration:** RIS ODRP011 is summed over every village, sex,
   month and API page. `foreign in + initial registration` is the registered
   incoming flow; `foreign out` is the outgoing flow. Rates divide by the
@@ -135,9 +149,12 @@ in 2019–2021".
   and current months on 2026-10-23. ODRP011 fills registered international
   migration, but does not publish births or fertility; those remain pending
   rather than being inferred from a different table.
-- **security slots 1 and 3 (homicide, road deaths):** police series are
-  NPA-walled; the DGBAS death-certificate assault count was not in the
-  staged cause set — pending with reason.
+- **security slot 1 (homicide):** police series are NPA-walled; the DGBAS
+  death-certificate assault count was not in the staged cause set —
+  pending with reason.
+- **security slots 2 and 3 (suicide, road deaths), credit slot 3 (NPL):**
+  common yardsticks whose publisher has no Taiwan row — see "Common
+  yardsticks (2026-12-07)".
 - **mortality slot 3 (COVID underlying cause):** the staged cause set
   does not carry the COVID code; pending, and it will be a second column
   against the excess series, never merged.
@@ -177,3 +194,53 @@ answers for TWN at release 20260922_2021_01_02_PROD.
   relative line, not comparable across countries. The highest/lowest
   quintile ratio it displaced is no longer drawn; the column stays in
   `people/gini.csv`.
+
+## Common yardsticks (2026-12-07)
+
+Six canonical slots now read one publisher for every country and draw
+nothing else (PLATE_SPINE.md, "Common yardsticks"; `core/spine.py`
+`COMMON`).
+
+- **economy slot 2, GDP per person at PPP:** IMF WEO (October 2026)
+  DataMapper PPPPC for TWN, `common/imf_ppp.csv`, fetched by
+  `fetch/fetch_imf_ppp.py` and promoted unchanged from
+  `common/imf_ppp_from_imf.csv`. Years to 2025 only (`IMF_LAST_ACTUAL`).
+  29,769 international $ in 2006, 90,256 in 2025. The IMF does carry
+  Taiwan in the WEO, unlike WDI. DGBAS's US$ per-capita column
+  (`economy/gdp.csv`, US$39,515 in 2025) is no longer drawn; the page
+  headline still reads it, labelled US$.
+- **people slot 1, Gini:** World Bank PIP Gini from the same FIDES-LIS rows
+  as the poverty panel (`people/poverty_pip.csv`, column `gini`), drawn by
+  `plotting.common_gini`. 32.1 in 2007, 33.2 at the 2010 high, 31.6 in
+  2021. DGBAS's household disposable-income Gini (`people/gini.csv`, 34.1
+  in 2025) is a household-basis measure and is no longer drawn.
+- **people slot 3, minimum wage at PPP:** the MOL statutory monthly minimum
+  (`people/minimum_wage.csv`, `monthly_ntd_calendar_average`, NTD,
+  day-weighted within the calendar year) × 12 payments ÷ 12 ÷ the IMF WEO
+  PPPEX rate (`common/imf_ppp.csv`, `ppp_lcu_per_intl`, NTD per
+  international $). Taiwan's minimum is a monthly wage paid 12 times a
+  year; the year-end bonus (年終獎金) is customary, and the Labor Standards
+  Act (art. 29) ties any bonus to a profit with no amount set, so there
+  is no statutory extra salary to add and no hours conversion (the hourly minimum
+  is a separate rate for part-time work and is not used). 858
+  international $ a month in 2006, 2,093.7 in 2025 (28,590 / 13.655).
+  2026 has no IMF rate (projection) and is not drawn; no other year is
+  dropped.
+- **credit slot 3, non-performing loans:** pending. The IMF Financial
+  Soundness Indicators (via WDI FB.AST.NPER.ZS) carry no ratio for
+  Taiwan, so `fetch_wb_npl.py` was not copied and no `wb_npl.csv` exists.
+  The CBC overdue-to-loan ratio (`credit/npl.csv`, 0.15% in 2025) is a
+  national definition and is not substituted; it is no longer drawn.
+- **security slot 2, suicide (age-standardised) and slot 3, road traffic
+  deaths:** pending. The WHO GHO publishes no MH_12 or RS_198 estimate for
+  Taiwan (no `who_gho.csv`). The national certificate rate is a crude,
+  not age-standardised, measure and is not substituted.
+- **Where the displaced series went:** the security chapter's story is the
+  certificates, so the lens (slot 4) now draws both crude certificate
+  rates over the DGBAS population: suicide (15.1–17.9 per 100,000, 16.9
+  in 2025) and all accidents (30.8 in 2008, 28.6 in 2025; every accident
+  kind, not a road count). The earlier lens drew accidents alone as bars.
+  The CBC NPL ratio, DGBAS's Gini and the US$ minimum wage and GDP per
+  person stay in their CSVs and manifest entries, not drawn.
+- Every locale's `unavailable` list in `ui.json` names the NPL, suicide
+  and road gaps; the panel footers say why in every locale.

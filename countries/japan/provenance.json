@@ -1,8 +1,8 @@
 {
  "01-economy": [
+  "common/imf_ppp.csv",
   "published/cpi_stat.csv",
   "published/gdp_esri.csv",
-  "published/gdp_pc_wb.csv",
   "published/labour_stat.csv"
  ],
  "02-fiscal": [
@@ -30,12 +30,13 @@
   "published/usdjpy_boj.csv"
  ],
  "06-credit": [
+  "common/wb_npl.csv",
   "published/gdp_esri.csv",
   "published/household_debt_boj.csv"
  ],
  "07-people": [
-  "published/gini_oecd.csv",
-  "published/gini_wb.csv",
+  "common/imf_ppp.csv",
+  "published/minimum_wage_mhlw.csv",
   "published/poverty_mhlw.csv",
   "published/poverty_pip.csv"
  ],
@@ -51,7 +52,7 @@
   "published/vital_mhlw.csv"
  ],
  "10-security": [
-  "published/causes_mhlw.csv",
+  "common/who_gho.csv",
   "published/census_stat.csv",
   "published/homicide_deaths_mhlw.csv",
   "published/homicide_police_npa.csv",
